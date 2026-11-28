@@ -6,6 +6,7 @@ import { m } from 'framer-motion';
 import { ClipboardList, Dumbbell, Pencil, Loader2, Target, Clock, SlidersHorizontal } from 'lucide-react';
 import Guard from '@/components/Guard';
 import { Button, HeroChip, PageActions, PageHero } from '@/components/ui';
+import { TextArea, FormField } from '@/components/ui/form';
 import { api } from '@/lib/api';
 import type { WorkoutPlan, WorkoutPlanExercise } from '@/lib/api';
 import { useToast } from '@/lib/toast';
@@ -211,17 +212,14 @@ function Inner() {
                       ['Mobility', 'mobility'],
                       ['Cool-down', 'cooldown'],
                     ] as const).map(([heading, key]) => (
-                      <label key={key} className="block">
-                        <span className="text-[10.5px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{heading}</span>
-                        <textarea
+                      <FormField key={key} label={heading} density="compact">
+                        <TextArea
                           value={protocolDraft[key]}
                           onChange={(e) => setProtocolDraft((d) => ({ ...d, [key]: e.target.value }))}
                           rows={3}
-                          placeholder="One instruction per line"
-                          className="mt-1 w-full rounded-[12px] px-3 py-2 text-[12.5px] outline-none"
-                          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
+                          className="mt-1 w-full text-[12.5px]"
                         />
-                      </label>
+                      </FormField>
                     ))}
                     <div className="flex items-center gap-2">
                       <Button className="h-[40px]" onClick={() => void saveProtocols()} disabled={savingProtocols}

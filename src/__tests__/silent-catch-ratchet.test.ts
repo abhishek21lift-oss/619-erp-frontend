@@ -105,7 +105,7 @@ const KNOWN = [
   // the bare `null` shape this ratchet pins; the interview fallback is an
   // object literal and does not match.
   'app/(chrome)/pt-os/goals/page.tsx:278',
-  'app/(chrome)/pt-os/workout-plans/[id]/page.tsx:51',
+  'app/(chrome)/pt-os/workout-plans/[id]/page.tsx:87',
   // 442 -> 436: the side-tab stripe removal deleted the six-line category
   // colour table above this site. File set and per-file count unchanged.
   'app/(chrome)/settings/integrations/page.tsx:273',

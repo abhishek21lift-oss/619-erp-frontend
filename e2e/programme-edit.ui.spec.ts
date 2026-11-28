@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { gotoApp, apiToken, apiGet, apiPost, apiDelete } from './helpers/session';
+import { gotoApp, apiToken, apiGet, apiPost, apiPut, apiDelete } from './helpers/session';
 
 /**
  * Journey — Programme details: editing a programme after it exists.
@@ -18,6 +18,15 @@ type Plan = {
   id: string; name: string; goal: string | null; difficulty: string | null;
   duration_weeks: number; sessions_per_week: number;
 };
+
+type PlanWithProtocols = Plan & {
+  warmup_protocol: unknown;
+  mobility_protocol: unknown;
+  cooldown_protocol: unknown;
+};
+
+const protocolLines = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((line): line is string => typeof line === 'string') : [];
 
 const planById = (token: string, id: string) => apiGet<Plan>(`/api/workouts/plans/${id}`, token);
 
@@ -103,5 +112,81 @@ test.describe('Programme — edit details', () => {
     await expect(dialog(page)).toBeVisible();
     expect(puts).toBe(0);
     expect((await planById(token, plan.id)).name).toBe(plan.name);
+  });
+});
+
+/**
+ * Journey — the session protocols on the programme page.
+ *
+ * Warm-up, mobility and cool-down used to live only in the generated plan's
+ * JSON, with no screen that read or wrote them. The editor is the only way a
+ * trainer can change them, so the journey checks the round trip: type into the
+ * real form, save, read the stored lines back, then clear them and read that
+ * back too. A form that posts the wrong field name would pass every
+ * source-level check and fail here.
+ */
+test.describe('Programme — session protocols', () => {
+  let token: string;
+  let plan: PlanWithProtocols;
+  const created: string[] = [];
+
+  test.afterAll(async () => {
+    const t = await apiToken();
+    for (const id of created) await apiDelete(`/api/workouts/plans/${id}`, t);
+  });
+
+  test.beforeEach(async ({ page }) => {
+    token = await apiToken();
+    const res = await apiPost<{ plan: PlanWithProtocols }>('/api/workouts/plans', token, {
+      name: uniqueName(), goal: 'general_fitness', duration_weeks: 4, is_template: false,
+    });
+    expect(res.status, 'arranging the programme').toBe(201);
+    plan = res.body.plan;
+    created.push(plan.id);
+
+    await gotoApp(page, `/pt-os/workout-plans/${plan.id}`);
+    await expect(page.getByRole('button', { name: 'Add protocols' })).toBeVisible({ timeout: 20_000 });
+  });
+
+  test('the lines a trainer types reach the database', async ({ page }) => {
+    await page.getByRole('button', { name: 'Add protocols' }).click();
+    await page.getByLabel('Warm-up').fill('5 min bike\nArm circles');
+    await page.getByLabel('Mobility').fill('Hip openers');
+    await page.getByLabel('Cool-down').fill('Walk 5 min');
+    await page.getByRole('button', { name: 'Save protocols' }).click();
+
+    // The saved values are rendered from the reloaded plan, not from the draft.
+    await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('Arm circles')).toBeVisible();
+    await expect(page.getByText('Hip openers')).toBeVisible();
+    await expect(page.getByText('Walk 5 min')).toBeVisible();
+
+    const after = await apiGet<PlanWithProtocols>(`/api/workouts/plans/${plan.id}`, token);
+    expect(protocolLines(after.warmup_protocol)).toEqual(['5 min bike', 'Arm circles']);
+    expect(protocolLines(after.mobility_protocol)).toEqual(['Hip openers']);
+    expect(protocolLines(after.cooldown_protocol)).toEqual(['Walk 5 min']);
+  });
+
+  test('clearing every line clears the stored protocols', async ({ page }) => {
+    const seeded = await apiPut<{ plan: PlanWithProtocols }>(`/api/workouts/plans/${plan.id}`, token, {
+      warmup_protocol: ['Bike'],
+      mobility_protocol: ['Hips'],
+      cooldown_protocol: ['Walk'],
+    });
+    expect(seeded.status, 'seeding protocols').toBe(200);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible({ timeout: 20_000 });
+
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.getByLabel('Warm-up').fill('');
+    await page.getByLabel('Mobility').fill('');
+    await page.getByLabel('Cool-down').fill('');
+    await page.getByRole('button', { name: 'Save protocols' }).click();
+
+    await expect(page.getByRole('button', { name: 'Add protocols' })).toBeVisible({ timeout: 15_000 });
+    const after = await apiGet<PlanWithProtocols>(`/api/workouts/plans/${plan.id}`, token);
+    expect(protocolLines(after.warmup_protocol)).toEqual([]);
+    expect(protocolLines(after.mobility_protocol)).toEqual([]);
+    expect(protocolLines(after.cooldown_protocol)).toEqual([]);
   });
 });
