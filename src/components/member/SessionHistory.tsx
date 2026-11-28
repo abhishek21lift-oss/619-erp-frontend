@@ -8,6 +8,8 @@ import { useState } from 'react';
 import { ChevronDown, History, Trophy } from 'lucide-react';
 import { Card, MC, Section, longDate } from '@/components/member/MemberUI';
 import { rgba } from '@/lib/palette';
+import { api } from '@/lib/api';
+import { errorMessage } from '@/lib/forms/errors';
 import type { MeSession, MeSessionSet } from '@/lib/api';
 
 function setLabel(x: MeSessionSet): string {
@@ -22,9 +24,30 @@ function setLabel(x: MeSessionSet): string {
   return x.weight_kg != null ? `${x.weight_kg} kg` : '—';
 }
 
-export default function SessionHistory({ sessions, today }: { sessions: MeSession[]; today?: string | null }) {
+export default function SessionHistory({ sessions, today, onChanged }: {
+  sessions: MeSession[];
+  today?: string | null;
+  /** A reopened workout became the open session; the page refreshes. */
+  onChanged?: () => void;
+}) {
   const [open, setOpen] = useState<string | null>(null);
+  const [reopening, setReopening] = useState<string | null>(null);
+  const [reopenError, setReopenError] = useState<string | null>(null);
   if (sessions.length === 0) return null;
+
+  const reopen = async (id: string) => {
+    if (reopening) return;
+    setReopening(id);
+    setReopenError(null);
+    try {
+      await api.me.reopenWorkout(id);
+      onChanged?.();
+    } catch (err: unknown) {
+      setReopenError(errorMessage(err, 'Could not reopen this workout.'));
+    } finally {
+      setReopening(null);
+    }
+  };
 
   // The studio's month when the page knows it; the device's otherwise. The
   // session dates are the studio's days, so the count must use the same
@@ -103,6 +126,23 @@ export default function SessionHistory({ sessions, today }: { sessions: MeSessio
                       <p className="mt-1 text-[12.5px] leading-relaxed" style={{ color: MC.ink }}>
                         {s.review_feedback}
                       </p>
+                    </div>
+                  )}
+                  {s.review_status === 'changes_requested' && (
+                    <div className="px-4 pt-3">
+                      <button type="button" onClick={() => void reopen(s.id)} disabled={reopening === s.id}
+                        className="min-h-[40px] rounded-[12px] px-3.5 text-[12px] font-[750] disabled:opacity-60"
+                        style={{ background: MC.primary, color: '#fff' }}>
+                        {reopening === s.id ? 'Reopening…' : 'Correct this workout'}
+                      </button>
+                      <p className="mt-1.5 text-[11px] leading-relaxed" style={{ color: MC.muted }}>
+                        Reopens this same session with what you logged, so you can fix it and submit again.
+                      </p>
+                      {reopenError && (
+                        <p className="mt-1.5 text-[11.5px] font-[650]" style={{ color: '#b91c1c' }}>
+                          {reopenError}
+                        </p>
+                      )}
                     </div>
                   )}
                   <ul className="px-4 py-2">

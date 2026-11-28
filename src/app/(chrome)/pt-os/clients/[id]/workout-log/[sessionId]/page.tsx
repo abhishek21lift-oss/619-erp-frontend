@@ -110,6 +110,22 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
   const [dayOptions, setDayOptions] = useState<string[]>([]);
   const [loadingPlanned, setLoadingPlanned] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteSession = async () => {
+    if (deleting) return;
+    if (!window.confirm('Delete this session and every set logged in it? This cannot be undone.')) return;
+    setDeleting(true);
+    try {
+      await api.progress.workoutLog.sessions.delete(sessionId);
+      toast.success('Session deleted.');
+      router.push(`/pt-os/clients/${clientId}/workout-log`);
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Could not delete session.'));
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   // A member's workout is theirs: the trainer reads and reviews it, never
   // edits its exercises or sets — whether it is still in progress in the
@@ -823,6 +839,11 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
               {session.status === 'completed' ? 'Completed' : 'Finish Workout'}
             </Button>
           </div>
+          <button type="button" onClick={() => void handleDeleteSession()} disabled={deleting}
+            className="w-full pt-0.5 text-center text-[11px] font-[650] disabled:opacity-50"
+            style={{ color: '#b91c1c' }}>
+            {deleting ? 'Deleting…' : 'Delete this session'}
+          </button>
         </div>
       </div>
     </div>
@@ -1279,8 +1300,17 @@ function SetRow({ set, kind, modes, onChanged }: { set: WorkoutSet; kind: Tracki
       <div className="flex items-center justify-between mb-2.5">
         <div className="flex items-center gap-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-[800]" style={{ background: '#0f172a', color: '#fff' }}>
-            {set.set_number}
+            {set.set_type === 'warmup' ? 'W' : set.set_number}
           </span>
+          <button type="button" onClick={() => save({ set_type: set.set_type === 'warmup' ? 'working' : 'warmup' })}
+            aria-pressed={set.set_type === 'warmup'}
+            aria-label={`Set ${set.set_number} ${set.set_type === 'warmup' ? 'is a warm-up' : 'mark as warm-up'}`}
+            className="rounded-full px-2 py-1 text-[9.5px] font-[800] transition"
+            style={set.set_type === 'warmup'
+              ? { background: 'rgba(16,185,129,0.14)', color: '#047857' }
+              : { background: 'var(--bg-card)', color: 'var(--text-muted)' }}>
+            {set.set_type === 'warmup' ? 'Warm-up ✓' : 'Warm-up'}
+          </button>
           {isPr && (
             <span className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-[800]" style={{ background: 'rgba(245,158,11,0.18)', color: '#d97706' }}>
               <Award size={10} /> New PR — {prLabel}

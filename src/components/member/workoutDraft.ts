@@ -30,6 +30,8 @@ export type DraftSet = {
   /** Effort, as the member records it: 0–10, 0–5, and a one-line note. */
   rpe?: string;
   rir?: string;
+  /** A warm-up is logged but excluded from volume, PRs and muscle sets. */
+  set_type?: 'warmup' | 'working';
   notes?: string;
   done: boolean;
 };
@@ -76,6 +78,16 @@ export type DraftExercise = {
   prescription: string | null;
   rest_seconds: number | null;
   notes: string | null;
+  /** Tempo as written ("3-1-1-0"), when the coach prescribed one. */
+  tempo?: string | null;
+  /** Warm-up sets prescribed before the working sets. */
+  warmup_sets?: number | null;
+  /** Exercises sharing a value are performed together. */
+  superset_group?: string | null;
+  /** Coaching cues for this movement, as written. */
+  cues?: string[] | null;
+  /** Named substitutes when the movement cannot be done as written. */
+  alternatives?: Array<string | { name: string; reason?: string }> | null;
   media_url: string | null;
   video_url: string | null;
   /** Heaviest completed set ever, kg — for the "new best" moment. */
@@ -136,6 +148,11 @@ type PlannedInput = {
   target_duration_seconds?: number | null;
   target_distance?: number | null;
   target_distance_unit?: string | null;
+  tempo?: string | null;
+  warmup_sets?: number | null;
+  superset_group?: string | null;
+  cues?: string[] | null;
+  alternatives?: Array<string | { name: string; reason?: string }> | null;
 };
 
 /** Target distance in metres, whatever unit the trainer wrote it in. */
@@ -234,6 +251,11 @@ export function newDraft(input: {
       prescription: prescriptionOf(x),
       rest_seconds: x.rest_seconds ?? null,
       notes: x.notes ?? null,
+      tempo: x.tempo ?? null,
+      warmup_sets: x.warmup_sets ?? null,
+      superset_group: x.superset_group ?? null,
+      cues: x.cues ?? null,
+      alternatives: x.alternatives ?? null,
       media_url: x.media_url ?? null,
       video_url: x.video_url ?? null,
       best_kg: input.last[keyOf(x.name)]?.best_kg ?? null,
@@ -335,6 +357,7 @@ function toLogSet(s: DraftSet, kind: TrackingKind | undefined): MeWorkoutLogInpu
   const out: MeWorkoutLogInput['exercises'][number]['sets'][number] = {
     weight_kg: shape.load === 'none' ? null : num(s.weight),
     reps: shape.reps ? num(s.reps) : null,
+    ...(s.set_type === 'warmup' ? { set_type: 'warmup' as const } : {}),
   };
   if (shape.duration && time !== null) {
     out.duration_seconds = Math.round(kind === 'cardio' ? time * 60 : time);

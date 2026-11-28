@@ -58,6 +58,10 @@ export const workouts = {
       progression_type?: ProgressionType;
       progression_amount?: number | null;
       progression_every_weeks?: number;
+      /** Session protocols, as an array of lines or a structured object. */
+      warmup_protocol?: unknown;
+      mobility_protocol?: unknown;
+      cooldown_protocol?: unknown;
       exercises?: Array<{ exercise_id: string; day_of_week: number; sort_order?: number; sets?: number; reps?: number; rest_seconds?: number; notes?: string }>;
     }) =>
       http<{ message: string; plan: WorkoutPlan }>(`/api/workouts/plans/${id}`, {

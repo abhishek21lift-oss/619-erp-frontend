@@ -27,6 +27,7 @@ import type { MeSession, MeWorkoutExercise, MeWorkoutPlan, MeWorkoutSession } fr
 import { rgba } from '@/lib/palette';
 import WorkoutLauncher from '@/components/member/WorkoutLauncher';
 import { describePrescription, trackingKind } from '@/lib/training-tracking';
+import { protocolLines } from '@/lib/workoutProtocol';
 
 const DAY_NAMES = ['Anytime', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -151,7 +152,8 @@ function WorkoutBody() {
           today={today}
         />
       ))}
-      <SessionHistory sessions={sessions} today={studioToday} />
+      <SessionHistory sessions={sessions} today={studioToday}
+        onChanged={() => { void loadWorkout(); void loadSessions(); }} />
     </>
   );
 }
@@ -186,6 +188,32 @@ function PlanBlock({ plan, titled, current = false, today }: { plan: MeWorkoutPl
       {plan.description && (
         <p className="mb-2.5 text-[12.5px] leading-relaxed" style={{ color: MC.muted }}>{plan.description}</p>
       )}
+
+      {(() => {
+        const all: [string, string[]][] = [
+          ['Warm-up', protocolLines(plan.warmup_protocol)],
+          ['Mobility', protocolLines(plan.mobility_protocol)],
+          ['Cool-down', protocolLines(plan.cooldown_protocol)],
+        ];
+        const protocols = all.filter(([, lines]) => lines.length > 0);
+        if (protocols.length === 0) return null;
+        return (
+          <Card className="mb-2.5 p-4">
+            <div className="space-y-2.5">
+              {protocols.map(([heading, lines]) => (
+                <div key={heading}>
+                  <p className="text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: MC.muted }}>{heading}</p>
+                  <ul className="mt-1 space-y-0.5">
+                    {lines.map((line, i) => (
+                      <li key={`${heading}-${i}`} className="text-[12px] leading-relaxed" style={{ color: MC.ink }}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </Card>
+        );
+      })()}
 
       {plan.days.length === 0 ? (
         <Card className="p-4">

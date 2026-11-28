@@ -408,6 +408,24 @@ function ExerciseCard({ ex }: { ex: DraftExercise }) {
               <Timer size={12} aria-hidden /> Rest {ex.rest_seconds}s
             </span>
           ) : null}
+          {ex.tempo ? (
+            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-[700]"
+              style={{ background: 'var(--bg-subtle)', color: MC.muted }}>
+              Tempo {ex.tempo}
+            </span>
+          ) : null}
+          {ex.superset_group ? (
+            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-[700]"
+              style={{ background: rgba(MC.primary, 0.12), color: MC.primary }}>
+              Superset {ex.superset_group}
+            </span>
+          ) : null}
+          {ex.warmup_sets ? (
+            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-[700]"
+              style={{ background: 'var(--bg-subtle)', color: MC.muted }}>
+              {ex.warmup_sets} warm-up {ex.warmup_sets === 1 ? 'set' : 'sets'} first
+            </span>
+          ) : null}
           {ex.best_kg !== null && (
             <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-[700]"
               style={{ background: rgba(GOOD, 0.1), color: GOOD }}>
@@ -422,6 +440,19 @@ function ExerciseCard({ ex }: { ex: DraftExercise }) {
           </p>
         )}
         {ex.notes && <p className="mt-2 text-[12.5px] leading-relaxed" style={{ color: MC.muted }}>{ex.notes}</p>}
+        {ex.cues && ex.cues.length > 0 && (
+          <ul className="mt-2 space-y-0.5">
+            {ex.cues.map((cue, i) => (
+              <li key={i} className="text-[12.5px] leading-relaxed" style={{ color: MC.muted }}>• {cue}</li>
+            ))}
+          </ul>
+        )}
+        {ex.alternatives && ex.alternatives.length > 0 && (
+          <p className="mt-2 text-[12px] leading-relaxed" style={{ color: MC.muted }}>
+            <span className="font-[700]" style={{ color: MC.ink }}>If this hurts:</span>{' '}
+            {ex.alternatives.map((a) => (typeof a === 'string' ? a : a.name)).join(', ')}
+          </p>
+        )}
         {ex.video_url && (
           <a href={ex.video_url} target="_blank" rel="noopener noreferrer"
             className="mt-2 inline-block text-[12.5px] font-[750]" style={{ color: MC.primaryText }}>
@@ -491,7 +522,8 @@ function SetRow({ n, s, best, canRemove, columns, onField, onStep, onToggle, onR
         <button type="button" onClick={canRemove && !s.done ? onRemove : undefined} disabled={!canRemove || s.done}
           aria-label={canRemove && !s.done ? `Remove set ${n}` : `Set ${n}`}
           className="grid h-9 w-7 place-items-center text-[13px] font-[800] tabular-nums" style={{ color: pr ? GOOD : MC.muted }}>
-          {pr ? <Trophy size={14} aria-label="New best" /> : n}
+          {pr ? <Trophy size={14} aria-label="New best" />
+            : s.set_type === 'warmup' ? <span aria-label={`Set ${n}, warm-up`}>W</span> : n}
         </button>
         {columns.map((c) => (
           <Stepper key={c.field} label={`Set ${n} ${c.spoken}`} value={s[c.field] ?? ''} inputMode={c.inputMode} disabled={s.done}
@@ -506,11 +538,20 @@ function SetRow({ n, s, best, canRemove, columns, onField, onStep, onToggle, onR
       </div>
 
       <div className="mt-1 flex items-center justify-between gap-2 px-1">
-        <button type="button" onClick={() => setDetails((v) => !v)} aria-expanded={details}
-          aria-label={`Set ${n} effort and notes`}
-          className="text-[10.5px] font-[700]" style={{ color: MC.muted }}>
-          {details ? 'Hide effort' : 'Effort & notes'}
-        </button>
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={() => setDetails((v) => !v)} aria-expanded={details}
+            aria-label={`Set ${n} effort and notes`}
+            className="text-[10.5px] font-[700]" style={{ color: MC.muted }}>
+            {details ? 'Hide effort' : 'Effort & notes'}
+          </button>
+          <button type="button" onClick={() => onMeta({ set_type: s.set_type === 'warmup' ? 'working' : 'warmup' })}
+            aria-pressed={s.set_type === 'warmup'}
+            aria-label={`Set ${n} ${s.set_type === 'warmup' ? 'is a warm-up' : 'mark as warm-up'}`}
+            className="text-[10.5px] font-[750]"
+            style={{ color: s.set_type === 'warmup' ? GOOD : MC.muted }}>
+            {s.set_type === 'warmup' ? 'Warm-up ✓' : 'Warm-up'}
+          </button>
+        </div>
         {!details && effort && (
           <span className="truncate text-[10.5px] font-[650] tabular-nums" style={{ color: MC.muted }}>{effort}</span>
         )}

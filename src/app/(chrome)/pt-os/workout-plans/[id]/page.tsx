@@ -11,6 +11,7 @@ import type { WorkoutPlan, WorkoutPlanExercise } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import EditProgrammeDialog from '@/components/pt-os/builder/EditProgrammeDialog';
 import { PROGRAMME_GOALS } from '@/lib/programme-options';
+import { protocolLines } from '@/lib/workoutProtocol';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -43,6 +44,40 @@ function Inner() {
   const [plan, setPlan] = useState<WorkoutPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [editingProtocols, setEditingProtocols] = useState(false);
+  const [protocolDraft, setProtocolDraft] = useState({ warmup: '', mobility: '', cooldown: '' });
+  const [savingProtocols, setSavingProtocols] = useState(false);
+
+  const openProtocolEditor = () => {
+    if (!plan) return;
+    setProtocolDraft({
+      warmup: protocolLines(plan.warmup_protocol).join('\n'),
+      mobility: protocolLines(plan.mobility_protocol).join('\n'),
+      cooldown: protocolLines(plan.cooldown_protocol).join('\n'),
+    });
+    setEditingProtocols(true);
+  };
+
+  const saveProtocols = async () => {
+    if (!plan || savingProtocols) return;
+    const lines = (v: string) => v.split('\n').map((s) => s.trim()).filter(Boolean);
+    setSavingProtocols(true);
+    try {
+      await api.workouts.plans.update(plan.id, {
+        warmup_protocol: lines(protocolDraft.warmup),
+        mobility_protocol: lines(protocolDraft.mobility),
+        cooldown_protocol: lines(protocolDraft.cooldown),
+      });
+      const fresh = await api.workouts.plans.detail(plan.id);
+      setPlan(fresh);
+      setEditingProtocols(false);
+      toast.success('Session protocols saved.');
+    } catch {
+      toast.error('Could not save the session protocols.');
+    } finally {
+      setSavingProtocols(false);
+    }
+  };
 
   useEffect(() => {
     if (!clientId) return;
@@ -149,6 +184,76 @@ function Inner() {
               </p>
             </div>
           )}
+          {(() => {
+            const all: [string, string[]][] = [
+              ['Warm-up', protocolLines(plan.warmup_protocol)],
+              ['Mobility', protocolLines(plan.mobility_protocol)],
+              ['Cool-down', protocolLines(plan.cooldown_protocol)],
+            ];
+            const protocols = all.filter(([, lines]) => lines.length > 0);
+            return (
+              <div className="rounded-[18px] p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>Session protocols</p>
+                  {!editingProtocols && (
+                    <button type="button" onClick={openProtocolEditor}
+                      className="min-h-[36px] rounded-[10px] px-3 text-[11.5px] font-[750]"
+                      style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}>
+                      {protocols.length === 0 ? 'Add protocols' : 'Edit'}
+                    </button>
+                  )}
+                </div>
+
+                {editingProtocols ? (
+                  <div className="space-y-3">
+                    {([
+                      ['Warm-up', 'warmup'],
+                      ['Mobility', 'mobility'],
+                      ['Cool-down', 'cooldown'],
+                    ] as const).map(([heading, key]) => (
+                      <label key={key} className="block">
+                        <span className="text-[10.5px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{heading}</span>
+                        <textarea
+                          value={protocolDraft[key]}
+                          onChange={(e) => setProtocolDraft((d) => ({ ...d, [key]: e.target.value }))}
+                          rows={3}
+                          placeholder="One instruction per line"
+                          className="mt-1 w-full rounded-[12px] px-3 py-2 text-[12.5px] outline-none"
+                          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
+                        />
+                      </label>
+                    ))}
+                    <div className="flex items-center gap-2">
+                      <Button className="h-[40px]" onClick={() => void saveProtocols()} disabled={savingProtocols}
+                        iconLeft={savingProtocols ? <Loader2 size={14} className="animate-spin" /> : undefined}>
+                        {savingProtocols ? 'Saving…' : 'Save protocols'}
+                      </Button>
+                      <Button variant="outline" className="h-[40px]" onClick={() => setEditingProtocols(false)} disabled={savingProtocols}>
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                ) : protocols.length === 0 ? (
+                  <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                    None recorded. Add the warm-up, mobility and cool-down the client should do around this session.
+                  </p>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    {protocols.map(([heading, lines]) => (
+                      <div key={heading}>
+                        <p className="text-[10.5px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{heading}</p>
+                        <ul className="mt-1.5 space-y-1">
+                          {lines.map((line, n) => (
+                            <li key={`${heading}-${n}`} className="text-[12.5px] leading-relaxed" style={{ color: 'var(--text-primary)' }}>{line}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
           {WEEKDAYS.map((day, i) => {
             const exercises = grouped.get(i + 1);
             if (!exercises?.length) return null;
