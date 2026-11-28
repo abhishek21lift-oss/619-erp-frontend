@@ -51,6 +51,7 @@ const dashData = {
   total_monthly_commission: 20000,
   total_outstanding: 15000,
   trainers: [],
+  setup: null as null | { clients_added: number; intake_complete: number; plan_assigned: number },
   // Three months, which is the floor for drawing a sparkline at all — see
   // "too few months to be a shape" below.
   revenueTrend: [
@@ -60,7 +61,11 @@ const dashData = {
   ],
 };
 
-const opsData = { today_sessions: [], today_unscheduled: [], renewals_due: [], overdue_payments: [] };
+const opsData = {
+  today_sessions: [], today_unscheduled: [], renewals_due: [], overdue_payments: [],
+  session_stats: { this_month_total: 0, this_month_completed: 0, last_month_completed: 0, last_month_completed_to_date: 0 },
+  trainer_sessions: [],
+};
 
 vi.mock('@/lib/http', () => ({
   default: (url: string) => {
@@ -78,8 +83,20 @@ const FULL_TREND = [...dashData.revenueTrend];
 describe('PT-OS dashboard KPIs', () => {
   beforeEach(() => {
     requested.length = 0;
+    // The first-run test changes these; every other test expects a studio
+    // with clients.
+    dashData.active_pt_clients = 12;
+    dashData.expired_clients = 3;
+    dashData.setup = null;
     // One test trims the series to prove the floor; put it back.
     dashData.revenueTrend = [...FULL_TREND];
+    // And the session-stats test below changes these.
+    opsData.session_stats = {
+      this_month_total: 0, this_month_completed: 0,
+      last_month_completed: 0, last_month_completed_to_date: 0,
+    };
+    // The pending-client test books a session; put the day back.
+    opsData.today_sessions = [];
   });
 
   it('shows the three metrics that are on every screen size', async () => {
@@ -90,6 +107,95 @@ describe('PT-OS dashboard KPIs', () => {
       // the whole page per test. 5s keeps it deterministic under load.
       expect(await screen.findByText(label, undefined, { timeout: 5000 })).toBeTruthy();
     }
+  });
+
+  it('shows a first-run card instead of zero-value month cards', async () => {
+    dashData.active_pt_clients = 0;
+    dashData.expired_clients = 0;
+    render(<PtOsDashboard />);
+
+    expect(await screen.findByText('No active clients yet')).toBeTruthy();
+    expect(screen.getByText('0 of 3 done')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /add your first client/i }).getAttribute('href'))
+      .toBe('/pt-os/new-client');
+    expect(screen.queryByText('Key Metrics')).toBeNull();
+    expect(screen.queryByText('Active Clients')).toBeNull();
+    expect(screen.queryByText('Money')).toBeNull();
+  });
+
+  it('ticks the setup steps the studio has actually finished', async () => {
+    dashData.active_pt_clients = 0;
+    dashData.expired_clients = 0;
+    dashData.setup = { clients_added: 1, intake_complete: 1, plan_assigned: 0 };
+    render(<PtOsDashboard />);
+
+    expect(await screen.findByText('2 of 3 done')).toBeTruthy();
+    // The finished rows say so; the remaining one is still numbered.
+    expect(screen.getAllByText(/— done/)).toHaveLength(2);
+    expect(screen.getByText('3. Build and assign a plan')).toBeTruthy();
+    // The primary action moves from "add" to "finish", and no longer offers
+    // a second "Open Clients" link that says the same thing.
+    expect(screen.getByRole('link', { name: /finish enrolment/i }).getAttribute('href'))
+      .toBe('/pt-os/clients?status=pending');
+    expect(screen.queryByRole('link', { name: /add your first client/i })).toBeNull();
+  });
+
+  it('replaces the checklist with the one remaining step when setup is done', async () => {
+    dashData.active_pt_clients = 0;
+    dashData.expired_clients = 0;
+    dashData.setup = { clients_added: 1, intake_complete: 1, plan_assigned: 1 };
+    render(<PtOsDashboard />);
+
+    expect(await screen.findByText('Setup complete')).toBeTruthy();
+    expect(screen.queryByText('0 of 3 done')).toBeNull();
+    expect(screen.queryByText('Build and assign a plan')).toBeNull();
+    expect(screen.getByRole('link', { name: /enrol in pt/i }).getAttribute('href'))
+      .toBe('/pt-os/clients?status=pending');
+  });
+
+  it('keeps today when a pending client has a booked session', async () => {
+    // `active_pt_clients` counts clients whose PT term has started, so a
+    // pending client is not in it. Their booked appointment is still real
+    // work: the setup card must not replace the day.
+    dashData.active_pt_clients = 0;
+    dashData.expired_clients = 0;
+    opsData.today_sessions = [{
+      id: 's1', title: 'PT Session', session_date: '2026-11-22',
+      start_time: '18:00', end_time: null, status: 'scheduled', notes: null,
+      client_name: 'Pending Client', client_photo: null, trainer_name: null,
+      plan_name: null, plan_id: null,
+    }] as typeof opsData.today_sessions;
+    render(<PtOsDashboard />);
+
+    expect(await screen.findByText(/Today.s Sessions/i)).toBeTruthy();
+    expect(screen.queryByText('No active clients yet')).toBeNull();
+    // The month still has nothing to report.
+    expect(screen.queryByText('Key Metrics')).toBeNull();
+  });
+
+  it('fills the mobile KPI grid instead of leaving an orphan', async () => {
+    // Three cards in a two-column grid left the third alone on its own row,
+    // which reads as a missing fourth. Active Clients spans the row on
+    // phones and tablets; the aspect override keeps that wide tile from
+    // becoming a 6:5 slab.
+    render(<PtOsDashboard />);
+    const card = (await screen.findByText('Active Clients')).closest('.group');
+    expect(card!.className).toContain('col-span-2');
+    expect(card!.className).toContain('aspect-auto');
+    expect(card!.className).toContain('lg:aspect-[6/5]');
+  });
+
+  it('compares session activity with the same point last month, and says so', async () => {
+    // 40 sessions so far this month against 10 by the same day last month is
+    // +300%. Comparing 40 with last month's FULL 90 is the bug this replaced:
+    // a normal start to a month read as a verdict on the whole month.
+    opsData.session_stats = {
+      this_month_total: 60, this_month_completed: 40,
+      last_month_completed: 90, last_month_completed_to_date: 10,
+    };
+    render(<PtOsDashboard />);
+    expect(await screen.findByText('vs same point last mo.')).toBeTruthy();
+    expect(screen.getByText('300%')).toBeTruthy();
   });
 
   it('does not call the active/expired snapshot Retention', async () => {

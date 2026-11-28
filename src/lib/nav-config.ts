@@ -60,6 +60,11 @@ export const PINNED_ITEMS: NavItem[] = [
 // groups them into four headings. Per-client forms (PAR-Q, consent, the
 // assessment suite) are deliberately absent: they live in the client record's
 // Documents tab, where the client is already chosen.
+//
+// Progress and Reports are one group because they answer the same question.
+// The trainer sees four pinned links and eight group rows — the first
+// screenful, not a module map. Adding a ninth group needs a reason stronger
+// than "a new page exists"; see nav-ia.test.ts.
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'clients',
@@ -83,7 +88,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/pt-os/availability',      label: 'Availability',        icon: 'CalendarClock' },
       { href: '/pt-os/session-balance',   label: 'Session Balance',     icon: 'Gauge' },
       { href: '/pt-os/sessions',          label: 'Session History',     icon: 'History' },
-      { href: '/checkin/dashboard',       label: 'Attendance Dashboard', icon: 'Monitor', feature: 'attendance', roles: ['trainer'] },
+      { href: '/checkin/dashboard',       label: 'Check-in Dashboard',  icon: 'Monitor', feature: 'attendance', roles: ['trainer'] },
       { href: '/attendance',              label: 'Attendance Records',  icon: 'ClipboardList', feature: 'attendance', roles: ['trainer'] },
     ],
   },
@@ -96,22 +101,38 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/pt-os/workout-plans',       label: 'Workouts',             icon: 'Dumbbell',    matchPrefix: '/pt-os/workout-plans' },
       { href: '/pt-os/workout-log',         label: 'Workout Log',          icon: 'ClipboardList', matchPrefix: '/pt-os/workout-log' },
       { href: '/pt-os/diet-plans',          label: 'Diet Plans',           icon: 'Apple' },
-      { href: '/pt-os/macrocycle',          label: 'Macrocycle',           icon: 'Layers' },
+      { href: '/pt-os/macrocycle',          label: 'Training Cycles',      icon: 'Layers' },
       { href: '/pt-os/exercise-library',    label: 'Exercise Library',     icon: 'BookOpen',    feature: 'exercise_library' },
-      { href: '/pt-os/cardio-calculator',   label: 'Cardio & FITT',        icon: 'HeartPulse' },
+      { href: '/pt-os/cardio-calculator',   label: 'Cardio Calculator',    icon: 'HeartPulse' },
       // One photo destination for the studio. The per-client gallery is the
       // Photos tab inside the client record.
       { href: '/training/transformations',  label: 'Photos & Transformations', icon: 'Sparkles', roles: ['trainer'], feature: 'progress_photos' },
     ],
   },
   {
-    id: 'progress',
-    label: 'Progress',
-    icon: 'LineChart',
+    id: 'insights',
+    label: 'Progress & Reports',
+    icon: 'FileBarChart',
+    roles: ['trainer'],
     items: [
-      { href: '/pt-os/progress',           label: 'Progress Hub',        icon: 'LineChart' },
+      // Progress and Reports were two accordions that both answer "how is
+      // this going?". One group, ordered from the client outward: their own
+      // progress first, then the studio's numbers.
+      { href: '/pt-os/progress',           label: 'Client Progress',     icon: 'LineChart' },
       { href: '/pt-os/progress-report',    label: 'Progress Report',     icon: 'TrendingUp' },
       { href: '/pt-os/weekly-checkin',     label: 'Weekly Check-in',     icon: 'ClipboardCheck' },
+      // One revenue page: All Reports and PT Revenue Report were thinner
+      // copies of it. Session Utilisation's weekday chart is on the
+      // Attendance Report, which reads the same endpoint.
+      // The insights key sits on the report pages themselves: switching it
+      // off must not take Trainer Feedback, the Leaderboard or the Activity
+      // Log with it.
+      { href: '/insights/revenue',         label: 'Revenue Report',      icon: 'TrendingUp',    roles: ['trainer'], feature: 'insights' },
+      { href: '/insights/renewal',         label: 'Renewal Report',      icon: 'RefreshCcw',    roles: ['trainer'], feature: 'insights' },
+      { href: '/insights/traffic',         label: 'Attendance Report',   icon: 'Activity',      roles: ['trainer'], feature: 'insights' },
+      { href: '/pt-os/feedback',           label: 'Trainer Feedback',    icon: 'Star',          roles: ['trainer'] },
+      { href: '/operations/leaderboard',   label: 'Member Leaderboard',  icon: 'Trophy',        roles: ['trainer'] },
+      { href: '/pt-os/activity-log',       label: 'Activity Log',        icon: 'ScrollText',    roles: ['trainer'] },
     ],
   },
   {
@@ -135,26 +156,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/pt-os/balance-sheet',       label: 'Balance Sheet',        icon: 'Wallet' },
       { href: '/finance/forecast',          label: 'Revenue Forecast',     icon: 'TrendingUp',   roles: ['trainer'] },
       // UPI Payment Settings lives in My Profile → UPI Payments now.
-    ],
-  },
-  {
-    id: 'insights',
-    label: 'Reports',
-    icon: 'FileBarChart',
-    roles: ['trainer'],
-    items: [
-      // One revenue page: All Reports and PT Revenue Report were thinner
-      // copies of it. Session Utilisation's weekday chart is on the
-      // Attendance Report, which reads the same endpoint.
-      // The insights key sits on the report pages themselves: switching it
-      // off must not take Trainer Feedback, the Leaderboard or the Activity
-      // Log with it.
-      { href: '/insights/revenue',         label: 'Revenue Report',      icon: 'TrendingUp',    roles: ['trainer'], feature: 'insights' },
-      { href: '/insights/renewal',         label: 'Renewal Report',      icon: 'RefreshCcw',    roles: ['trainer'], feature: 'insights' },
-      { href: '/insights/traffic',         label: 'Attendance Report',   icon: 'Activity',      roles: ['trainer'], feature: 'insights' },
-      { href: '/pt-os/feedback',           label: 'Trainer Feedback',    icon: 'Star',          roles: ['trainer'] },
-      { href: '/operations/leaderboard',   label: 'Member Leaderboard',  icon: 'Trophy',        roles: ['trainer'] },
-      { href: '/pt-os/activity-log',       label: 'Activity Log',        icon: 'ScrollText',    roles: ['trainer'] },
     ],
   },
   {
@@ -201,6 +202,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/ai/workout-generator', label: 'AI Workout Generator', icon: 'Dumbbell' },
       { href: '/ai/diet-generator',    label: 'AI Diet Generator',    icon: 'Apple' },
       { href: '/ai/progress-analysis', label: 'AI Progress Analysis', icon: 'TrendingUp' },
+      { href: '/ai/ops-queue',         label: 'AI Ops Queue',        icon: 'Inbox',       roles: ['trainer'] },
       { href: '/ai/business-insights', label: 'Business Insights',    icon: 'BarChart3',  roles: ['trainer'] },
       { href: '/ai-coach/knowledge',   label: 'Knowledge Base',       icon: 'BookOpen',   roles: ['trainer'], feature: 'ai_knowledge_base' },
     ],

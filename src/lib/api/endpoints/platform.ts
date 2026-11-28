@@ -11,10 +11,11 @@ import type {
   ActiveSession, ActivityEntry, AiModelRate, AiModelUsage, AiOverview, AiRouting,
   AiSettings, AiStudioUsage, AiTrendPoint, Announcement, AnnouncementInput,
   AnnouncementPreview, AuditEntry, AuditFilters, AuditPaging, AuditQuery, Coupon, FeatureCatalogue,
-  FeatureOverrideRow, ImpersonationSession, Invitation, InvitationDetail,
+  FeatureOverrideRow, ImpersonationSession, ImpersonationSessionRecord, ImpersonationAction, Invitation, InvitationDetail, RevenueForecast,
   ClientActivationPreview, ClientLoginStatus,
   MeProfile, MeCoach, MeMembership, MeSessionBalance, MePayment, MeAttendance, MeMeasurement, MeSession,
   MeWorkoutState, MeWorkoutSession, MeDietPlan, MeCheckin, MeCheckinInput, MeContact, MeContactInput, MeForms, MeAchievements, MeMessageThread, ChatMessage, MePhoto, MePhotoType,
+  MeAiHistory,
   MeLastPerformance, MeWorkoutLogInput, MeWorkoutSummary, MeGoals, MeGoal, MeGoalInput, MeRecap, MeRenewal,
   MeRequestState, MePauseInput, MeFitnessHistory,
   MeFormCheck, SessionFeedback, SessionFeedbackInput,
@@ -618,13 +619,35 @@ export const superAdmin = {
   storageTrend: (days = 30) => http<{ data: StorageTrendPoint[] }>(`/api/platform/storage/trend?days=${days}`),
   storageLargest: (limit = 25) => http<{ data: StorageObject[] }>(`/api/platform/storage/largest?limit=${limit}`),
 
-  impersonate: (orgId: string, opts: { userId?: string; mode?: 'read_only' | 'full' } = {}) =>
+  impersonate: (orgId: string, opts: { userId?: string; mode?: 'read_only' | 'full'; reason: string }) =>
     http<{ data: ImpersonationSession }>(`/api/platform/organizations/${orgId}/impersonate`, {
       method: 'POST',
       body: JSON.stringify({
+        reason: opts.reason,
         ...(opts.userId ? { user_id: opts.userId } : {}),
         ...(opts.mode ? { mode: opts.mode } : {}),
       }),
+    }),
+  // ── Impersonation sessions (migration 285) ──────────────────────────────
+  // `asPlatform` is load-bearing: these calls must run as the operator's
+  // platform session, not as the studio identity currently being impersonated.
+  impersonationSessions: (params: { status?: 'all' | 'active' | 'ended'; organizationId?: string; limit?: number } = {}) => {
+    const q = new URLSearchParams();
+    if (params.status) q.set('status', params.status);
+    if (params.organizationId) q.set('organization_id', params.organizationId);
+    if (params.limit) q.set('limit', String(params.limit));
+    const qs = q.toString();
+    return http<{ data: ImpersonationSessionRecord[] }>(`/api/platform/impersonation/sessions${qs ? `?${qs}` : ''}`, { asPlatform: true });
+  },
+  impersonationSessionActions: (id: string) =>
+    http<{ data: ImpersonationAction[] }>(`/api/platform/impersonation/sessions/${id}/actions`, { asPlatform: true }),
+  endImpersonationSession: (id: string) =>
+    http<{ data: { id: string; ended_at: string; end_reason: string } }>(`/api/platform/impersonation/sessions/${id}/end`, {
+      method: 'POST', asPlatform: true,
+    }),
+  revokeImpersonationSession: (id: string, reason?: string) =>
+    http<{ data: { id: string; ended_at: string; end_reason: string; revoked_at: string } }>(`/api/platform/impersonation/sessions/${id}/revoke`, {
+      method: 'POST', asPlatform: true, body: JSON.stringify({ reason }),
     }),
   // ── Subscription / billing management ──
   subscriptions: () =>
@@ -636,6 +659,9 @@ export const superAdmin = {
     http<{ data: { plans: SubPlan[]; founder_slots_remaining: number; founder_limit: number } }>('/api/platform/plans'),
   subscriptionMetrics: () =>
     http<{ data: SubscriptionMetrics }>('/api/platform/subscription-metrics'),
+  /** Cash-trend and MRR run-rate projections, two separate models. */
+  revenueForecast: (months = 6) =>
+    http<{ data: RevenueForecast }>(`/api/platform/revenue-forecast?months=${months}`),
 
   // ── Coupons ──────────────────────────────────────────────────────────────
   listCoupons: () => http<{ data: Coupon[] }>('/api/platform/coupons'),
@@ -969,6 +995,10 @@ export const me = {
   messagesUnread: () => http<{ data: { unread: number } }>('/api/me/messages/unread-count'),
   sendMessage: (body: string) =>
     http<{ data: ChatMessage }>('/api/me/messages', { method: 'POST', body: JSON.stringify({ body }) }),
+  /** The member's own AI thread. The stream endpoint is lib/ai-stream.ts. */
+  aiHistory: () => http<{ data: MeAiHistory }>('/api/me/ai/history'),
+  aiClear: () =>
+    http<{ data: { cleared: boolean } }>('/api/me/ai/history', { method: 'DELETE' }),
   /** Progress photos, the trainer's and the member's own. */
   photos: () => http<{ data: MePhoto[] }>('/api/me/progress-photos'),
   /** Multipart upload. The server decides the type from the bytes; send a compressed JPEG. */
@@ -1023,7 +1053,7 @@ export const me = {
    * session. 403 SELF_WORKOUT_NOT_ALLOWED when the trainer has not enabled it.
    */
   startWorkout: (body: { assignment_id?: string | null; day_of_week?: number | null } = {}) =>
-    http<{ data: { session: MeWorkoutSession; resumed: boolean } }>('/api/me/workout/sessions', {
+    http<{ data: { session: MeWorkoutSession; resumed: boolean; conflict?: boolean } }>('/api/me/workout/sessions', {
       method: 'POST', body: JSON.stringify(body),
     }),
   /** Autosave the in-progress workout. Safe on every change; 409 once submitted. */

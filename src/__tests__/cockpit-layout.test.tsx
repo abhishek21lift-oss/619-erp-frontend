@@ -1,10 +1,11 @@
 // The cockpit's section order, and what survives when the roster sweep fails.
 //
-// Order is the design: the day's schedule, then the one thing to do, then who
-// to call, then the rest of the board, then money. A reorder here is a product
-// decision, so it is pinned in one place rather than inferred from source.
+// Order is the design: the day's schedule, then the one thing to do, then the
+// client signals, then the month (target, KPIs, renewals, money), then the
+// secondary board behind one disclosure. A reorder here is a product decision,
+// so it is pinned in one place rather than inferred from source.
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 
 const { signalsMock } = vi.hoisted(() => ({ signalsMock: vi.fn() }));
 
@@ -24,7 +25,7 @@ const dashData = {
 };
 const opsData = {
   today_sessions: [], today_unscheduled: [], renewals_due: [], top_dues: [],
-  session_stats: { this_month_total: 0, this_month_completed: 0, last_month_completed: 0 },
+  session_stats: { this_month_total: 0, this_month_completed: 0, last_month_completed: 0, last_month_completed_to_date: 0 },
   trainer_sessions: [],
 };
 
@@ -38,7 +39,7 @@ vi.mock('@/lib/http', () => ({
 
 import PtOsDashboard from '@/components/dashboards/PtOsDashboard';
 
-const SWEEP = { clients: 3, clients_with_signals: 0, critical: 0, not_assessable: 0, clients_detail: [] };
+const SWEEP = { clients: 3, active_clients: 3, clients_with_signals: 0, critical: 0, not_assessable: 0, clients_detail: [] };
 
 async function assertOrder(labels: (string | RegExp)[]) {
   // Each section has its own fetch. Waiting only for the first one made this
@@ -61,18 +62,32 @@ describe('cockpit section order', () => {
     signalsMock.mockResolvedValue({ data: SWEEP });
   });
 
-  it('orders the day: schedule, next action, who to call, board, money', async () => {
+  it('orders the day first, then the month, then the secondary board', async () => {
     render(<PtOsDashboard />);
     await screen.findByText('Active Clients', undefined, { timeout: 3000 });
     await assertOrder([
       /Today.s Sessions/i,
-      'Next Best Action',
-      'Who to call',
-      'AI Coach',
-      'Progress Radar',
+      'Do this next',
+      'Client signals',
       'This Month',
       'Key Metrics',
+      'Renewals',
+      'Money',
+      'More today',
+      'AI Coach',
+      'Progress Radar',
     ]);
+  }, 30_000);
+
+  it('keeps the secondary board behind one closed disclosure', async () => {
+    render(<PtOsDashboard />);
+    const summary = await screen.findByText('More today');
+    const details = summary.closest('details');
+    expect(details).toBeTruthy();
+    expect(details!.open).toBe(false);
+    expect(within(details!).getByText('AI Coach')).toBeTruthy();
+    expect(within(details!).getByText('Progress Radar')).toBeTruthy();
+    expect(within(details!).getByText('Session Activity')).toBeTruthy();
   }, 30_000);
 
   it('keeps the rest of the cockpit when the roster sweep fails', async () => {
@@ -81,7 +96,7 @@ describe('cockpit section order', () => {
     // A full cockpit render under a loaded machine can outrun findBy's
     // one-second default; the assertion is about presence, not speed.
     await screen.findByText(/roster check did not come back/i, undefined, { timeout: 3000 });
-    expect(screen.getByText('Next Best Action')).toBeTruthy();
+    expect(screen.getByText('Do this next')).toBeTruthy();
     expect(screen.getByText('Active Clients')).toBeTruthy();
   });
 });

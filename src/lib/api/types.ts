@@ -942,10 +942,34 @@ export interface WorkoutSession {
   volume?: number;
 }
 
+/**
+ * The LIVE programme day behind a session.
+ *
+ * `planned` is what the member was prescribed (a snapshot on a member
+ * session); this is what the plan says now, with the row ids the plan API
+ * needs to edit it. It never contains the member's session exercises or sets.
+ */
+export interface WorkoutSessionProgramme {
+  plan_id: string;
+  plan_name: string;
+  assignment_id: string;
+  /** 1 = Monday … 7 = Sunday. */
+  day_of_week: number;
+  week: number;
+  duration_weeks?: number | null;
+  progression_type?: ProgressionType;
+  source?: 'derived' | 'override';
+  /** False for a shared platform template, which every studio can read and none can edit. */
+  editable: boolean;
+  exercises: WorkoutPlannedExercise[];
+}
+
 export interface WorkoutSessionDetail extends WorkoutSession {
   exercises: WorkoutSessionExercise[];
   summary: WorkoutSessionSummary;
   planned: WorkoutPlanned | null;
+  /** Absent on an older server or a freestyle session with no assignment. */
+  programme?: WorkoutSessionProgramme | null;
 }
 
 /** One submitted member workout waiting for the trainer's review. */
@@ -1347,7 +1371,7 @@ export interface LibraryExercise {
   use_count?: number;
   used_at?: string;
 
-  /** Detail endpoint only. */
+  /** Served by the list and detail endpoints; the card prefers this map. */
   muscles?: ExerciseMuscleLink[];
   progressions?: ExerciseRelation[];
   regressions?: ExerciseRelation[];
@@ -1434,8 +1458,12 @@ export interface WorkoutPlanExercise {
   superset_group?: string | null;
   /** True when the week resolved for a powerlifting block is a deload. */
   is_deload?: boolean;
-  /** Named swaps for this movement, as written. */
-  alternatives?: Array<string | { name: string; reason?: string }> | null;
+  /**
+   * Named swaps for this movement, as written. The AI save path stores
+   * `{ name, exercise_id }` once the name resolves, so a surface can open the
+   * library row directly; trainer-entered lists may still be plain strings.
+   */
+  alternatives?: Array<string | { name: string; exercise_id?: string; reason?: string }> | null;
   /** Coaching cues for this movement, as written. */
   cues?: string[] | null;
   /**
@@ -1614,6 +1642,16 @@ export interface WorkoutAssignment {
   plan_goal: string;
   duration_weeks: number;
   sessions_per_week: number;
+  /**
+   * Which week of the programme this client is on today.
+   *
+   * Computed by the server with the same function the session engine uses, so
+   * a screen that asks the plan for `?week=` passes this number rather than
+   * working it out again from `start_date` — two implementations of "what week
+   * is this client on" eventually disagree, and the trainer then edits a
+   * different week than the member is training.
+   */
+  current_week?: number | null;
 }
 
 export interface WorkoutAssignmentDetail extends WorkoutAssignment {
@@ -2493,6 +2531,19 @@ export interface CommandCenterObservability {
   coverage: number;
 }
 
+/** Graded companion to `status`; same evidence, finer resolution. */
+export interface CommandCenterHealth {
+  /** 0–100, or null when no card could be measured. Never 0 for "no data". */
+  score: number | null;
+  grade: 'A' | 'B' | 'C' | 'D' | 'F' | 'unknown';
+  worst: CommandCenterStatus;
+  measured: number;
+  not_configured: number;
+  /** True when process-scope cards were counted at half weight. */
+  process_weighted: boolean;
+  components: Record<'healthy' | 'warning' | 'degraded' | 'timeout' | 'critical' | 'unavailable', number>;
+}
+
 /** Why the rollup is not green, before anyone opens a card. */
 export interface CommandCenterDegradedReason {
   card: string;
@@ -2509,6 +2560,8 @@ export interface CommandCenterSnapshot {
     env: string; node: string; contract: number; instance: string;
   };
   observability: CommandCenterObservability;
+  /** Present from migration-era servers too; optional for old payloads. */
+  health?: CommandCenterHealth;
   degraded_reasons: CommandCenterDegradedReason[];
   collected_at: string;
   duration_ms: number;
@@ -3263,11 +3316,68 @@ export type SupportOverview = {
   median_resolution_hours: number | null;
 };
 
+export type RevenueForecast = {
+  generated_at: string;
+  horizon_months: number;
+  currency: string;
+  current: {
+    mrr_inr: number;
+    arr_inr: number;
+    paying_studios: number;
+    active_studios: number;
+    trailing_3m_cash_inr: number;
+    last_complete_month: { month: string; revenue_inr: number } | null;
+  };
+  history: { month: string; label: string; revenue_inr: number; payments: number }[];
+  cash_forecast: { month: string; label: string; revenue_inr: number; low_inr: number; high_inr: number }[];
+  cash_model: {
+    method: string; months_fitted: number;
+    partial_month_excluded?: string | null;
+    slope_inr_per_month?: number; r2?: number; residual_std_inr?: number;
+    reason?: string;
+  };
+  mrr_forecast: { month: string; label: string; mrr_inr: number }[];
+  mrr_model: {
+    method: string; months_observed?: number; activations?: number; losses?: number;
+    monthly_growth_pct?: number; clamped?: boolean; clamp_pct?: number;
+    reason?: string;
+  };
+};
+
 export type ImpersonationSession = {
   token: string; readonly: boolean;
   /** The account being acted as — the studio's trainer unless another was named. */
   account: { id: string; name: string; email: string; role: string };
   organization: { id: string; name: string; slug: string; logo_url?: string | null };
+  /** The revocable server-side record behind the token (migration 285). */
+  session: { id: string; reason: string; mode: 'read_only' | 'full'; started_at: string; expires_at: string };
+};
+
+export type ImpersonationSessionRecord = {
+  id: string;
+  mode: 'read_only' | 'full';
+  readonly: boolean;
+  reason: string;
+  started_at: string;
+  expires_at: string;
+  ended_at: string | null;
+  end_reason: 'operator_exit' | 'revoked' | 'expired' | 'target_revoked' | null;
+  revoked_at: string | null;
+  active: boolean;
+  operator: { id: string; name: string | null; email: string | null };
+  account: { id: string; name: string | null; email: string | null };
+  organization: { id: string; name: string | null; slug: string | null };
+  ip: string | null;
+  user_agent: string | null;
+  action_count: number;
+};
+
+export type ImpersonationAction = {
+  id: number;
+  method: string;
+  path: string;
+  status_code: number | null;
+  at: string;
 };
 
 // ── Subscription / billing types ──────────────────────────────────────────────
@@ -3753,6 +3863,20 @@ export type MePhoto = {
   by_me: boolean;
 };
 
+/** Where a message travelled: inside the app, or through the studio's WhatsApp. */
+export type ChatChannel = 'in_app' | 'whatsapp';
+
+/** What a WhatsApp message carried. Only `text` is produced by the inbox today. */
+export type ChatMessageType =
+  | 'text' | 'image' | 'video' | 'audio' | 'document'
+  | 'sticker' | 'location' | 'contact' | 'other';
+
+/**
+ * WhatsApp's delivery ladder. `null` for in-app messages: they have no
+ * provider, so they have no receipts.
+ */
+export type ChatDeliveryStatus = 'queued' | 'sent' | 'delivered' | 'read' | 'failed';
+
 /** One message in a member ↔ studio conversation. */
 export type ChatMessage = {
   id: string;
@@ -3762,12 +3886,29 @@ export type ChatMessage = {
   /** Set when the OTHER side opened the thread. */
   read_at: string | null;
   created_at: string;
+  channel: ChatChannel;
+  message_type: ChatMessageType;
+  delivery_status: ChatDeliveryStatus | null;
+  /** The gateway's sanitised reason, for a failed WhatsApp send. */
+  failure_reason: string | null;
 };
 
 /** The member's conversation with their studio (GET /api/me/messages). */
 export type MeMessageThread = {
   messages: ChatMessage[];
   with: { studio_name: string | null; trainer_name: string | null };
+};
+
+/** One turn in the member's own AI thread (GET /api/me/ai/history). */
+export type MeAiMessage = {
+  role: 'user' | 'assistant';
+  content: string;
+  created_at: string;
+};
+
+export type MeAiHistory = {
+  messages: MeAiMessage[];
+  configured: boolean;
 };
 
 /** One conversation in the trainer's inbox (GET /api/messages). */
@@ -3779,6 +3920,8 @@ export type StudioConversation = {
   last_sender: 'member' | 'studio';
   last_body: string;
   last_at: string;
+  /** The channel of the newest message, so the inbox can label the row. */
+  last_channel: ChatChannel;
   /** The member's messages the trainer has not opened. */
   unread: number;
   /** False when the client has no active app login, so a reply cannot be read. */
@@ -3788,7 +3931,15 @@ export type StudioConversation = {
 /** One thread, trainer side (GET /api/messages/:clientId). */
 export type StudioMessageThread = {
   messages: ChatMessage[];
+  /** Computed by the server: which channel the composer starts on, and whether WhatsApp can send at all. */
+  channels: { default: ChatChannel; whatsapp_available: boolean };
   client: { id: string; name: string; photo_url: string | null; member_code: string | null; has_login: boolean };
+};
+
+/** A proposal-only reply from the AI (POST /api/messages/:clientId/ai-draft). */
+export type InboxDraft = {
+  draft: string;
+  meta: { model: string | null; used_fallback: boolean };
 };
 
 /** What a member may change about themselves (PATCH /api/me/profile). */
@@ -3865,7 +4016,16 @@ export type MeSession = MeWorkoutReview & {
   status: 'completed' | 'in_progress' | string;
   /** Who logged it: the trainer at the studio, or the member in the guided workout. */
   source?: 'studio' | 'member';
-  exercises: { name: string; sets: MeSessionSet[] }[];
+  exercises: {
+    name: string;
+    sets: MeSessionSet[];
+    /** How the member logged it; absent on sessions recorded before tracking modes. */
+    tracking_mode?: string | null;
+    /** Time/distance targets from the prescription snapshot, for a repeat. */
+    target_duration_seconds?: number | null;
+    target_distance?: number | null;
+    target_distance_unit?: string | null;
+  }[];
 };
 
 /** One exercise in the member's programme, for the week they have reached. */
@@ -3884,7 +4044,7 @@ export type MeWorkoutExercise = {
   /** Exercises sharing a value are performed together. */
   superset_group?: string | null;
   /** Named substitutes for a movement the client cannot do as written. */
-  alternatives?: Array<string | { name: string; reason?: string }> | null;
+  alternatives?: Array<string | { name: string; exercise_id?: string; reason?: string }> | null;
   /** Coaching cues for this movement, as written. */
   cues?: string[] | null;
   /** True when the resolved week is a deload. */
@@ -3942,6 +4102,8 @@ export type MeWorkoutState = {
   data: MeWorkoutPlan[];
   allow_self_workout: boolean;
   open_session: MeWorkoutSession | null;
+  /** The studio's calendar day (YYYY-MM-DD); absent on older servers. */
+  today?: string;
 };
 
 export type MeDietMeal = {
@@ -4527,6 +4689,13 @@ export type SavedFromGeneration = {
    * trainer has to pick. Reported so they can, rather than guessed at.
    */
   other_active_assignments?: number;
+  /**
+   * Alternatives the proposal offered that were not stored: either the name
+   * does not resolve to a library row, or the frozen audit excluded it for
+   * this client. Returned so a trainer does not discover a missing option by
+   * opening the plan. Absent on a server that predates it.
+   */
+  dropped_alternatives?: Array<{ name: string; reason: string }>;
   /**
    * Missing or stale screening paperwork. Saving assigns the plan, so the
    * server runs the same PAR-Q / consent gate as /workouts/assign: a hard
@@ -5423,10 +5592,12 @@ export interface RosterSignalClient {
  * The sweep. `clients_detail` holds only the clients with something to say —
  * already sorted worst-first, longest-silence-first by the server, and not to
  * be re-sorted here: two independent sorts of the same data is how two screens
- * end up disagreeing about who to call first.
+ * end up disagreeing about who needs attention first.
  */
 export interface RosterSignalSweep {
   clients: number;
+  /** Clients whose paid term is still running. The sweep also reads finished terms. */
+  active_clients: number;
   clients_with_signals: number;
   critical: number;
   warning: number;
@@ -6073,4 +6244,89 @@ export interface MeBooking {
 export interface MeBookingAvailability {
   days: { date: string; slots: { start: string; end: string }[] }[];
   settings: { slot_minutes: number; cancel_cutoff_hours: number; horizon_days: number };
+}
+
+// ── AI Ops Queue ───────────────────────────────────────────────────────────
+// The server decides the score, band, reasons and channel. The browser renders
+// them; it never recomputes priority or invents an action.
+
+export type AiOpsBand = 'critical' | 'high' | 'medium' | 'low';
+export type AiOpsItemStatus = 'open' | 'snoozed' | 'actioned' | 'dismissed' | 'resolved';
+export type AiOpsAiStatus = 'ok' | 'cooldown' | 'failed' | 'not_generated';
+
+export interface AiOpsReason {
+  code: string;
+  label: string;
+  points: number;
+  family: 'churn' | 'engagement' | 'training' | 'screening' | 'leads';
+  evidence: Record<string, unknown>;
+  due_at: string | null;
+  days_quiet?: number | null;
+}
+
+export interface AiOpsDraft {
+  body: string;
+  channel: 'whatsapp';
+  source: 'ai' | 'template' | 'trainer';
+  model?: string | null;
+  generated_at: string;
+  confidence?: number | null;
+}
+
+export interface AiOpsRecommendedAction {
+  kind: 'message' | 'internal';
+  label: string;
+  href: string | null;
+  reason_code: string | null;
+}
+
+export interface AiOpsChannel {
+  status: 'connected' | 'unavailable';
+  reason: 'not_connected' | 'no_recipient' | 'opted_out' | null;
+}
+
+export interface AiOpsItem {
+  id: string;
+  subject: { type: 'client' | 'lead'; id: string; name: string; photo_url: string | null };
+  status: AiOpsItemStatus;
+  priority_score: number;
+  priority_band: AiOpsBand;
+  reasons: AiOpsReason[];
+  next_due_at: string | null;
+  recommended_action: AiOpsRecommendedAction | null;
+  draft: AiOpsDraft | null;
+  channel: AiOpsChannel;
+  last_contacted_at: string | null;
+  last_actioned_at: string | null;
+  last_error: { code: string; message: string } | null;
+  created_at: string;
+}
+
+export interface AiOpsQueue {
+  as_of: string;
+  brief: { text: string; source: 'ai' | 'template'; generated_at: string } | null;
+  ai: { status: AiOpsAiStatus; message: string | null; last_generated_at: string | null };
+  counts: {
+    total: number;
+    by_band: Record<AiOpsBand, number>;
+    by_family: Record<AiOpsReason['family'], number>;
+  };
+  items: AiOpsItem[];
+}
+
+export interface AiOpsEvent {
+  id: string;
+  event_type: string;
+  actor_role: string | null;
+  payload: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface AiOpsItemDetail { item: AiOpsItem; events: AiOpsEvent[] }
+
+export interface AiOpsDelivery {
+  status: 'sent' | 'failed';
+  communication_log_id: string;
+  provider_id: string | null;
+  error: string | null;
 }
