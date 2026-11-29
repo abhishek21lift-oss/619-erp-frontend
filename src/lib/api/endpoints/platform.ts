@@ -14,7 +14,7 @@ import type {
   FeatureOverrideRow, ImpersonationSession, ImpersonationSessionRecord, ImpersonationAction, Invitation, InvitationDetail, RevenueForecast,
   ClientActivationPreview, ClientLoginStatus,
   MeProfile, MeCoach, MeMembership, MeSessionBalance, MePayment, MeAttendance, MeMeasurement, MeSession,
-  MeWorkoutState, MeWorkoutSession, MeDietPlan, MeCheckin, MeCheckinInput, MeContact, MeContactInput, MeForms, MeAchievements, MeMessageThread, ChatMessage, MePhoto, MePhotoType,
+  MeExerciseProgress, MeWorkoutState, MeWorkoutSession, MeDietPlan, MeCheckin, MeCheckinInput, MeContact, MeContactInput, MeForms, MeAchievements, MeMessageThread, ChatMessage, MePhoto, MePhotoType,
   MeAiHistory,
   MeLastPerformance, MeWorkoutLogInput, MeWorkoutSummary, MeGoals, MeGoal, MeGoalInput, MeRecap, MeRenewal,
   MeRequestState, MePauseInput, MeFitnessHistory,
@@ -976,6 +976,17 @@ export const me = {
   cancelBooking: (id: string) =>
     http<{ data: { id: string; status: string } }>(`/api/me/booking/${id}`, { method: 'DELETE' }),
   workout: () => http<MeWorkoutState>('/api/me/workout'),
+  /**
+   * One exercise's per-session best, from the member's own logged sets.
+   *
+   * Same arithmetic as the trainer's analytics screen, scoped to the signed-in
+   * member. Strength and cardio come back on the same rows; a session only
+   * carries the shape it recorded.
+   */
+  workoutProgress: (exerciseName: string) =>
+    http<{ data: MeExerciseProgress[] }>(
+      `/api/me/workout/progress?exercise_name=${encodeURIComponent(exerciseName)}`,
+    ),
   diet: () => http<{ data: MeDietPlan[] }>('/api/me/diet'),
   checkins: () => http<{ data: { this_week: string; checkins: MeCheckin[] } }>('/api/me/checkins'),
   /** This week's check-in. The server picks the week; nothing here names a client. */

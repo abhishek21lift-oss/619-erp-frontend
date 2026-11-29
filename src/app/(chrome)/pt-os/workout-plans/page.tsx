@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { m, AnimatePresence } from 'framer-motion';
 import {
   Dumbbell, Plus, Search, User, FileText, LayoutGrid, List,
-  Users, Trophy, CalendarDays, Sparkles, X, ShieldAlert, Loader2,
+  Users, Trophy, CalendarDays, Sparkles, X, ShieldAlert, Loader2, Check,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, PageActions, PageContainer, PageHero } from '@/components/ui';
@@ -134,6 +134,9 @@ function Inner() {
   const [plans, setPlans] = useState<WorkoutPlan[]>([]);
   const [clients, setClients] = useState<ClientOption[]>([]);
   const [assignPlan, setAssignPlan] = useState<WorkoutPlan | null>(null);
+  // Archived plans are hidden by default. The switch exists because the only
+  // route back from an archive is a list that can show one.
+  const [showArchived, setShowArchived] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
   // Arriving with ?client_id= is the client profile's "Workout Plans" button:
   // somebody has opened ONE client meaning to design for them.
@@ -183,7 +186,10 @@ function Inner() {
       const [exRes, metaRes, plRes, clRes] = await Promise.all([
         api.exercises.list(),
         api.exercises.meta(),
-        api.workouts.plans.list(presetClientId ? { client_id: presetClientId } : undefined),
+        api.workouts.plans.list({
+          ...(presetClientId ? { client_id: presetClientId } : {}),
+          ...(showArchived ? { include_archived: 1 } : {}),
+        }),
         api.pt.clients(),
       ]);
       // /api/exercises returns a paged envelope, and its filter facets are
@@ -198,7 +204,7 @@ function Inner() {
       toast.error(errorMessage(err, 'Failed to load data'));
     } finally { setDataLoading(false); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [presetClientId]);
+  }, [presetClientId, showArchived]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -214,10 +220,20 @@ function Inner() {
     [toast, router],
   );
 
-  const handleAssignFromModal = useCallback(async (client: ClientOption) => {
+  /**
+   * Assign to several clients at once.
+   *
+   * One request per client rather than a new batch endpoint: the assign route
+   * is transactional and retires each client's previous plan, so batching them
+   * would mean rewriting that transaction. Results are reported per client and
+   * the list refreshes once.
+   */
+  const handleAssignMany = useCallback(async (selected: ClientOption[]) => {
     if (!assignPlan) return;
-    const ok = await assignPlanToClient(assignPlan, client);
-    if (ok) { setAssignPlan(null); fetchData(); }
+    const results = await Promise.all(selected.map((c) => assignPlanToClient(assignPlan, c)));
+    const ok = results.filter(Boolean).length;
+    if (ok > 0) fetchData();
+    if (ok === selected.length) setAssignPlan(null);
   }, [assignPlan, assignPlanToClient, fetchData]);
 
   const handleDuplicatePlan = useCallback(async (plan: WorkoutPlan) => {
@@ -227,6 +243,27 @@ function Inner() {
       fetchData();
     } catch (err: unknown) {
       toast.error(errorMessage(err, 'Could not duplicate plan.'));
+    }
+  }, [toast, fetchData]);
+
+  const handleArchivePlan = useCallback(async (plan: WorkoutPlan) => {
+    if (!window.confirm(`Archive "${plan.name}"? It keeps its exercises and history, and can be restored.`)) return;
+    try {
+      await api.workouts.plans.archive(plan.id);
+      toast.success('Plan archived.');
+      fetchData();
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Could not archive plan.'));
+    }
+  }, [toast, fetchData]);
+
+  const handleRestorePlan = useCallback(async (plan: WorkoutPlan) => {
+    try {
+      await api.workouts.plans.unarchive(plan.id);
+      toast.success('Plan restored.');
+      fetchData();
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Could not restore plan.'));
     }
   }, [toast, fetchData]);
 
@@ -506,6 +543,17 @@ function Inner() {
 
           {activeTab === 'plans' && (
             <m.div key="plans" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+              <div className="mb-3 flex justify-end">
+                <Button
+                  variant={showArchived ? 'secondary' : 'ghost'}
+                  size="md"
+                  className="min-h-[44px]"
+                  aria-pressed={showArchived}
+                  onClick={() => setShowArchived((v) => !v)}
+                >
+                  Show archived
+                </Button>
+              </div>
               {dataLoading ? (
                 <div style={{ display: 'grid', gridTemplateColumns: view === 'grid' ? 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))' : '1fr', gap: 12 }}>
                   {Array.from({ length: 4 }).map((_, i) => (
@@ -578,6 +626,9 @@ function Inner() {
                           onAssign={() => setAssignPlan(plan)}
                           onDuplicate={() => handleDuplicatePlan(plan)}
                           onDelete={() => handleDeletePlan(plan)}
+                          archived={plan.is_active === false}
+                          onArchive={plan.is_active === false ? undefined : () => handleArchivePlan(plan)}
+                          onRestore={plan.is_active === false ? () => handleRestorePlan(plan) : undefined}
                           onAddExercises={() => router.push(editHref)}
                         />
                       </m.div>
@@ -715,7 +766,7 @@ function Inner() {
       <AssignClientModal
         plan={assignPlan}
         onClose={() => setAssignPlan(null)}
-        onSelectClient={handleAssignFromModal}
+        onAssign={handleAssignMany}
       />
 
     </div>
@@ -724,19 +775,20 @@ function Inner() {
 
 /* ── Assign-to-client modal — PAR-Q gate pre-check happens on selection ── */
 function AssignClientModal({
-  plan, onClose, onSelectClient,
+  plan, onClose, onAssign,
 }: {
   plan: WorkoutPlan | null;
   onClose: () => void;
-  onSelectClient: (client: ClientOption) => Promise<void>;
+  onAssign: (clients: ClientOption[]) => Promise<void>;
 }) {
   const [clients, setClients] = useState<ClientOption[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
-  const [assigningId, setAssigningId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [assigning, setAssigning] = useState(false);
 
   useEffect(() => {
-    if (!plan) { setClients([]); setSearch(''); return; }
+    if (!plan) { setClients([]); setSearch(''); setSelected(new Set()); return; }
     setLoading(true);
     api.pt.clients().then((r: { data?: unknown[] }) => {
       const arr = Array.isArray(r?.data) ? r.data : [];
@@ -746,12 +798,23 @@ function AssignClientModal({
 
   const filtered = clients.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()));
 
-  const handleSelect = async (client: ClientOption) => {
-    setAssigningId(client.id);
+  const toggle = (client: ClientOption) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(client.id)) next.delete(client.id);
+      else next.add(client.id);
+      return next;
+    });
+  };
+
+  const assignSelected = async () => {
+    const chosen = clients.filter((c) => selected.has(c.id));
+    if (chosen.length === 0) return;
+    setAssigning(true);
     try {
-      await onSelectClient(client);
+      await onAssign(chosen);
     } finally {
-      setAssigningId(null);
+      setAssigning(false);
     }
   };
 
@@ -759,14 +822,20 @@ function AssignClientModal({
     <Dialog open={Boolean(plan)} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Assign &quot;{plan?.name}&quot; to a Client</DialogTitle>
+          <DialogTitle>Assign &quot;{plan?.name}&quot;</DialogTitle>
+          <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+            Pick one or more clients. Each gets the plan as their active programme.
+          </p>
         </DialogHeader>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-subtle)', borderRadius: 10, padding: '8px 12px', border: '1px solid var(--border)' }}>
-          <Search size={14} color="var(--text-disabled)" />
-          <input aria-label="Search clients"
-            autoFocus value={search} onChange={(e) => setSearch(e.target.value)}
-            style={{ flex: 1, background: 'transparent', border: 'none', color: 'var(--text-primary)', fontSize: 13 }}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-subtle)', borderRadius: 8, padding: '8px 12px', border: '1px solid var(--border)' }}>
+          <Search size={13} color="var(--text-disabled)" />
+          <input
+            autoFocus
+            aria-label="Search clients"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            style={{ flex: 1, minWidth: 0, background: 'transparent', border: 'none', color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}
           />
         </div>
 
@@ -782,28 +851,49 @@ function AssignClientModal({
           {!loading && filtered.length === 0 && (
             <p style={{ textAlign: 'center', padding: 24, fontSize: 12.5, color: 'var(--text-muted)' }}>No clients found.</p>
           )}
-          {!loading && filtered.map((c) => (
-            <button
-              key={c.id}
-              disabled={assigningId !== null}
-              onClick={() => handleSelect(c)}
-              style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
-                padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border)',
-                background: 'var(--bg-card)', cursor: assigningId !== null ? 'not-allowed' : 'pointer',
-                textAlign: 'left', opacity: assigningId !== null && assigningId !== c.id ? 0.5 : 1,
-              }}
-            >
-              <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>
-                <User size={13} color="var(--text-disabled)" /> {c.name}
-              </span>
-              {assigningId === c.id && <Loader2 size={14} className="animate-spin" />}
-            </button>
-          ))}
+          {!loading && filtered.map((c) => {
+            const on = selected.has(c.id);
+            return (
+              <button
+                key={c.id}
+                type="button"
+                disabled={assigning}
+                aria-pressed={on}
+                onClick={() => toggle(c)}
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
+                  padding: '10px 12px', borderRadius: 10,
+                  border: `1px solid ${on ? 'var(--brand, #A33757)' : 'var(--border)'}`,
+                  background: on ? 'rgba(163,55,87,0.07)' : 'var(--bg-card)',
+                  cursor: assigning ? 'not-allowed' : 'pointer', textAlign: 'left',
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>
+                  <User size={13} color="var(--text-disabled)" /> {c.name}
+                </span>
+                <span
+                  aria-hidden
+                  style={{
+                    display: 'grid', placeItems: 'center', width: 20, height: 20, borderRadius: 6,
+                    border: `1px solid ${on ? 'var(--brand, #A33757)' : 'var(--border)'}`,
+                    background: on ? 'var(--brand, #A33757)' : 'transparent',
+                    color: '#fff', flexShrink: 0,
+                  }}
+                >
+                  {on && <Check size={13} strokeWidth={3} />}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button variant="ghost" onClick={onClose} disabled={assigning}>Cancel</Button>
+          <Button onClick={() => void assignSelected()} disabled={assigning || selected.size === 0}>
+            {assigning
+              ? <><Loader2 size={14} className="animate-spin" /> Assigning…</>
+              : selected.size > 0 ? `Assign to ${selected.size} client${selected.size === 1 ? '' : 's'}` : 'Assign'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

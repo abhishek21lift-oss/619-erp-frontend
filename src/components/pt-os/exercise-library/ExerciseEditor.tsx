@@ -3,7 +3,7 @@
 import * as React from 'react';
 import {
   X, Check, Loader2, AlertCircle, Plus, Trash2, Eye, ChevronLeft, Save,
-  Type, Layers, Target, ListOrdered, Lightbulb, Timer, StickyNote, Tag, Pencil,
+  Type, Layers, Target, ListOrdered, Lightbulb, Timer, StickyNote, Tag, Pencil, Video,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Badge, Button, cn } from '@/components/ui';
@@ -402,6 +402,42 @@ export function ExerciseEditor({
                       rows={2}
                       maxLength={1000}
                       serverError={f.errors.fieldErrors.description}
+                    />
+                  )}
+                </form.Field>
+              </Fieldset>
+
+              <Fieldset title="Demo media" icon={Video}>
+                <form.Field name="video_url">
+                  {(field) => (
+                    <TextField
+                      field={field}
+                      type="url"
+                      label="Video URL"
+                      description="An http(s) link to a demo clip. Shown in the member's workout."
+                      serverError={f.errors.fieldErrors.video_url}
+                    />
+                  )}
+                </form.Field>
+                <form.Field name="image_url">
+                  {(field) => (
+                    <TextField
+                      field={field}
+                      type="url"
+                      label="Image URL"
+                      description="A still frame, used when there is no video."
+                      serverError={f.errors.fieldErrors.image_url}
+                    />
+                  )}
+                </form.Field>
+                <form.Field name="gif_url">
+                  {(field) => (
+                    <TextField
+                      field={field}
+                      type="url"
+                      label="GIF URL"
+                      description="A short looping demo. Optional."
+                      serverError={f.errors.fieldErrors.gif_url}
                     />
                   )}
                 </form.Field>

@@ -221,6 +221,21 @@ export const progress = {
         }),
       delete: (id: string) =>
         http<{ message: string }>(`/api/pt-os/workout-log/sessions/${id}`, { method: 'DELETE' }),
+      /**
+       * Retire a finished workout without deleting it.
+       *
+       * A member's submission is immutable by design, so a duplicate or bogus
+       * one could never be corrected. Voiding keeps the row and its sets for
+       * the audit trail and drops it from volume, PRs and history.
+       */
+      void: (id: string, body?: { reason?: string }) =>
+        http<{ data: { id: string; status: string } }>(
+          `/api/pt-os/workout-log/sessions/${id}/void`,
+          { method: 'POST', body: JSON.stringify(body ?? {}) },
+        ),
+      /** Send a submitted member workout back for correction. */
+      reopen: (id: string) =>
+        http<{ data: unknown }>(`/api/pt-os/workout-log/sessions/${id}/reopen`, { method: 'POST' }),
       plannedDayOptions: (id: string) =>
         http<{ data: string[] }>(`/api/pt-os/workout-log/sessions/${id}/planned-day-options`),
     },

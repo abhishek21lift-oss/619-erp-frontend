@@ -909,7 +909,11 @@ export interface TodayRoster {
  * 'abandoned' is an empty log left open on an earlier day, closed by the
  * server's sweep (migration 220). It is kept, and counted nowhere.
  */
-export type WorkoutSessionStatus = 'in_progress' | 'completed' | 'abandoned';
+/**
+ * 'voided' is a finished workout the studio retired (migration 295): the row
+ * and its sets stay for the audit trail but stop counting as work.
+ */
+export type WorkoutSessionStatus = 'in_progress' | 'completed' | 'abandoned' | 'voided';
 
 /** The trainer's decision on a member's submitted workout. */
 export type WorkoutReviewStatus = 'pending' | 'approved' | 'changes_requested';
@@ -993,10 +997,14 @@ export type WorkoutReviewDecision = 'approved' | 'changes_requested';
 
 export interface WorkoutProgressPoint {
   session_date: string;
-  best_weight: number;
-  best_reps: number;
-  est_1rm: number | null;
-  volume: number;
+  /** Strength shape. Absent on a cardio-only session. */
+  best_weight?: number;
+  best_reps?: number;
+  est_1rm?: number | null;
+  volume?: number;
+  /** Cardio shape: the longest effort and the longest distance, in metres. */
+  best_duration_seconds?: number;
+  best_distance_m?: number;
 }
 
 export interface WorkoutVolumePoint {
@@ -1311,10 +1319,9 @@ export interface LibraryExercise {
   equipment: string | null;
   difficulty: string;
   instructions: string | null;
-  /**
-   * Retained in the database but never rendered — the library is deliberately
-   * media-free. Present here only so legacy readers type-check.
-   */
+  /** Demo media, rendered by the detail drawer and the member's workout. */
+  video_url?: string | null;
+  image_url?: string | null;
   gif_url: string | null;
   exercise_type: string | null;
   force: string | null;
@@ -3741,6 +3748,8 @@ export type MeWorkoutLogInput = {
   duration_minutes?: number | null;
   exercises: {
     name: string;
+    /** Library id, for a movement the prescription did not name. */
+    exercise_id?: string | null;
     /** What the member was told to do, kept on the session as a snapshot. */
     notes?: string | null;
     /** Position in the prescription snapshot, when the app knows it. */
@@ -4111,6 +4120,23 @@ export type MeWorkoutState = {
   open_session: MeWorkoutSession | null;
   /** The studio's calendar day (YYYY-MM-DD); absent on older servers. */
   today?: string;
+};
+
+/**
+ * One session's best set for one exercise.
+ *
+ * `best_weight`/`best_reps`/`est_1rm`/`volume` are present for a lift;
+ * `best_duration_seconds`/`best_distance_m` for cardio. A session can carry
+ * both when the member logged both shapes, which is why nothing is required.
+ */
+export type MeExerciseProgress = {
+  session_date: string;
+  best_weight?: number;
+  best_reps?: number;
+  est_1rm?: number;
+  volume?: number;
+  best_duration_seconds?: number;
+  best_distance_m?: number;
 };
 
 export type MeDietMeal = {

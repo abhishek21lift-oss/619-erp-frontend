@@ -59,6 +59,9 @@ const itemVariants = {
 
 function statusStyle(status: string) {
   if (status === 'completed') return { label: 'Completed', bg: 'rgba(16,185,129,0.12)', color: '#059669' };
+  // Retired after submission: the row stays for the audit trail, but the
+  // workout no longer counts as work.
+  if (status === 'voided') return { label: 'Voided', bg: 'rgba(148,163,184,0.16)', color: '#475569' };
   // An empty log left open on an earlier day, closed by the server's sweep
   // (migration 220). Still listed — it can be opened and finished — but it
   // was never a workout, so it reads as one that did not happen.
@@ -650,14 +653,33 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
                 ? `No logged sets for ${chartExercise} in this range.`
                 : 'Choose an exercise above to chart progress.'}
             </p>
-          ) : (
+          ) : chartProgress.some((p) => p.best_weight != null) ? (
             <PremiumAreaChart
-              data={chartProgress.map((p) => ({ date: fmtDate(p.session_date), 'Est. 1RM': p.est_1rm ?? 0, 'Best Weight': p.best_weight }))}
+              data={chartProgress.map((p) => ({ date: fmtDate(p.session_date), 'Est. 1RM': p.est_1rm ?? 0, 'Best Weight': p.best_weight ?? 0 }))}
               xKey="date"
               areas={[
                 { key: 'Est. 1RM', label: 'Est. 1RM (kg)', color: '#A33757' },
                 { key: 'Best Weight', label: 'Best Weight (kg)', color: '#FF853D' },
               ]}
+              height={220}
+              bordered={false}
+            />
+          ) : chartProgress.some((p) => p.best_distance_m != null) ? (
+            // A run has no weight to chart. Distance is the number that
+            // answers "am I getting fitter" for it, so the same panel shows it
+            // rather than an empty strength chart.
+            <PremiumAreaChart
+              data={chartProgress.map((p) => ({ date: fmtDate(p.session_date), Distance: Math.round((p.best_distance_m ?? 0) / 100) / 10 }))}
+              xKey="date"
+              areas={[{ key: 'Distance', label: 'Best distance (km)', color: '#A33757' }]}
+              height={220}
+              bordered={false}
+            />
+          ) : (
+            <PremiumAreaChart
+              data={chartProgress.map((p) => ({ date: fmtDate(p.session_date), Duration: Math.round((p.best_duration_seconds ?? 0) / 60) }))}
+              xKey="date"
+              areas={[{ key: 'Duration', label: 'Longest effort (min)', color: '#A33757' }]}
               height={220}
               bordered={false}
             />

@@ -23,21 +23,30 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
 import {
-  Check, ChevronLeft, ChevronRight, Dumbbell, Flag, History, Loader2, Minus, Pause, Plus, Timer, Trophy, X,
+  Check, ChevronLeft, ChevronRight, Dumbbell, Flag, History, Loader2, Minus, Pause, Plus, Repeat, Search,
+  Timer, Trophy, X,
 } from 'lucide-react';
 import { api } from '@/lib/api';
-import type { MeWorkoutSession, MeWorkoutSummary } from '@/lib/api';
+import type { LibraryExercise, MeWorkoutSession, MeWorkoutSummary } from '@/lib/api';
+import { ExerciseMedia } from '@/components/fitness/ExerciseMedia';
 import { ApiError } from '@/lib/http';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 import { palette, rgba } from '@/lib/palette';
 import { EASE, MC } from './MemberUI';
 import {
   DEFAULT_REST, beatsBest, clearDraft, exercisesDone, fmtKg, isLogged, loggedSetCount, num, saveDraft,
-  nextExerciseIndex, toLogInput, volumeOf, hasWork, setColumns,
+  nextExerciseIndex, supersetPartner, toLogInput, volumeOf, hasWork, setColumns,
   type DraftExercise, type DraftSet, type SetColumn, type SetField, type WorkoutDraft,
 } from './workoutDraft';
 
 const GOOD = palette.emerald[500];
+
+/** Set labels the server understands; clicking the active one clears it. */
+const SET_TYPES: Array<{ value: 'warmup' | 'dropset' | 'amrap'; label: string }> = [
+  { value: 'warmup', label: 'Warm-up' },
+  { value: 'dropset', label: 'Drop' },
+  { value: 'amrap', label: 'AMRAP' },
+];
 
 type Phase = 'train' | 'saving' | 'done';
 type SaveState = 'idle' | 'saving' | 'saved' | 'local';
@@ -67,7 +76,13 @@ export default function GuidedWorkout({
   const [confirmClose, setConfirmClose] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<SaveState>('idle');
+  const [picker, setPicker] = useState<{ mode: 'swap' | 'add'; index: number } | null>(null);
   const titleId = useId();
+
+  // Keep the screen awake while a rest timer runs: on a phone the screen locks
+  // a few seconds after the last tap, which suspends the timer's buzz exactly
+  // when the member is waiting for it.
+  useWakeLock(rest !== null && phase === 'train');
 
   // Every change is on the phone before the next tap.
   useEffect(() => { if (phase !== 'done') saveDraft(draft); }, [draft, phase]);
@@ -132,19 +147,29 @@ export default function GuidedWorkout({
     if (becomingDone && !hasWork(s)) return;
     const next = structuredClone(draft);
     next.exercises[next.current].sets[i].done = becomingDone;
-    if (becomingDone) {
+
+    // A superset is one round of two movements: the partner's matching set
+    // comes first and the rest belongs after the group, not after every set.
+    const partner = becomingDone ? supersetPartner(next, next.current, i) : null;
+    if (partner !== null) {
+      next.current = partner;
+    } else if (becomingDone) {
       // A finished exercise folds away and the next unfinished one opens.
       const target = nextExerciseIndex(next);
-      if (target !== next.current) {
-        next.current = target;
-        document.getElementById('gw-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      if (target !== next.current) next.current = target;
     }
+
+    const moved = next.current !== draft.current;
     setDraft(next);
+    if (moved) document.getElementById('gw-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
     if (!becomingDone) return;
     if (beatsBest(s, ex.best_kg)) {
       setFlash(`New best on ${ex.name}: ${fmtKg(num(s.weight))} kg`);
       buzz([60, 40, 60]);
+    }
+    if (partner !== null) {
+      setFlash(`Superset: ${next.exercises[partner].name} next`);
+      return;
     }
     const seconds = ex.rest_seconds && ex.rest_seconds > 0 ? ex.rest_seconds : DEFAULT_REST;
     const lastOfAll = isLast && ex.sets.every((x, j) => j === i || x.done);
@@ -170,6 +195,52 @@ export default function GuidedWorkout({
     d.exercises[d.current].sets[i] = { ...d.exercises[d.current].sets[i], ...patch };
     return d;
   });
+
+  /** Replace the movement, keeping the sets already typed. */
+  const swapExercise = (index: number, name: string, exerciseId: string | null) => update((d) => {
+    const x = d.exercises[index];
+    if (!x) return d;
+    d.exercises[index] = {
+      ...x,
+      name,
+      exercise_id: exerciseId,
+      // Everything below describes the movement that is no longer here.
+      prescription: null,
+      cues: null,
+      media_url: null,
+      video_url: null,
+      best_kg: null,
+      last_summary: null,
+      last_date: null,
+      // The snapshot position belongs to the movement that was prescribed.
+      prescribed_index: null,
+    };
+    return d;
+  });
+
+  /** Add an unplanned movement after the prescription. */
+  const addExercise = (name: string, exerciseId: string | null) => {
+    const index = draft.exercises.length;
+    update((d) => {
+      d.exercises.push({
+        name,
+        exercise_id: exerciseId,
+        kind: 'load_reps',
+        prescription: null,
+        rest_seconds: null,
+        notes: null,
+        media_url: null,
+        video_url: null,
+        best_kg: null,
+        last_summary: null,
+        last_date: null,
+        sets: [{ weight: '', reps: '', done: false }],
+      });
+      d.current = index;
+      return d;
+    });
+    document.getElementById('gw-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const go = (index: number) => {
     update((d) => { d.current = Math.max(0, Math.min(d.exercises.length - 1, index)); return d; });
@@ -242,13 +313,20 @@ export default function GuidedWorkout({
                   <m.div key={draft.current}
                     initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }}
                     transition={{ duration: 0.28, ease: EASE }}>
-                    <ExerciseCard ex={ex} />
+                    <ExerciseCard ex={ex} onSwap={() => setPicker({ mode: 'swap', index: draft.current })} />
                     <SetTable ex={ex} onField={setField} onStep={step} onToggle={toggleDone} onRemove={removeSet} onMeta={setMeta} />
-                    <button type="button" onClick={addSet}
-                      className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-[12px] text-[13px] font-[700]"
-                      style={{ border: '1px dashed var(--border)', color: MC.muted }}>
-                      <Plus size={15} aria-hidden /> Add a set
-                    </button>
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      <button type="button" onClick={addSet}
+                        className="flex h-11 items-center justify-center gap-1.5 rounded-[12px] text-[13px] font-[700]"
+                        style={{ border: '1px dashed var(--border)', color: MC.muted }}>
+                        <Plus size={15} aria-hidden /> Add a set
+                      </button>
+                      <button type="button" onClick={() => setPicker({ mode: 'add', index: draft.current })}
+                        className="flex h-11 items-center justify-center gap-1.5 rounded-[12px] text-[13px] font-[700]"
+                        style={{ border: '1px dashed var(--border)', color: MC.muted }}>
+                        <Plus size={15} aria-hidden /> Add exercise
+                      </button>
+                    </div>
                   </m.div>
                 </AnimatePresence>
 
@@ -287,6 +365,19 @@ export default function GuidedWorkout({
         {flash && <PrFlash key={flash} text={flash} onGone={() => setFlash(null)} />}
       </AnimatePresence>
 
+      {picker && (
+        <ExercisePickerSheet
+          mode={picker.mode}
+          alternatives={picker.mode === 'swap' ? ex.alternatives ?? null : null}
+          onPick={(name, exerciseId) => {
+            if (picker.mode === 'swap') swapExercise(picker.index, name, exerciseId);
+            else addExercise(name, exerciseId);
+            setPicker(null);
+          }}
+          onClose={() => setPicker(null)}
+        />
+      )}
+
       {confirmClose && (
         <CloseSheet
           onKeep={() => { setConfirmClose(false); onClose(); }}
@@ -300,6 +391,42 @@ export default function GuidedWorkout({
 
 function buzz(pattern: number[]) {
   try { navigator.vibrate?.(pattern); } catch { /* no vibration motor, or not allowed — the screen still shows it */ }
+}
+
+/**
+ * Hold the screen awake while `active`.
+ *
+ * A phone locks seconds after the last tap, and a locked screen suspends the
+ * rest timer's buzz — the one moment it is needed. The browser drops the lock
+ * whenever the page is hidden, so it is taken again on return. Silence is the
+ * fallback: an old browser, a denied request or a low battery simply behaves
+ * as before.
+ */
+function useWakeLock(active: boolean) {
+  useEffect(() => {
+    if (!active || typeof navigator === 'undefined' || !('wakeLock' in navigator)) return;
+    let dead = false;
+    let sentinel: WakeLockSentinel | null = null;
+
+    const acquire = () => {
+      if (dead || document.visibilityState !== 'visible') return;
+      navigator.wakeLock.request('screen')
+        .then((s) => {
+          if (dead) { void s.release().catch(() => {}); return; }
+          sentinel = s;
+        })
+        .catch(() => { /* not allowed, or the battery is low */ });
+    };
+
+    acquire();
+    const onVisible = () => { if (document.visibilityState === 'visible') acquire(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      dead = true;
+      document.removeEventListener('visibilitychange', onVisible);
+      void sentinel?.release().catch(() => {});
+    };
+  }, [active]);
 }
 
 // ── Header ───────────────────────────────────────────────────────────────────
@@ -384,17 +511,23 @@ function ExerciseTabs({ draft, onPick }: { draft: WorkoutDraft; onPick: (i: numb
   );
 }
 
-function ExerciseCard({ ex }: { ex: DraftExercise }) {
+function ExerciseCard({ ex, onSwap }: { ex: DraftExercise; onSwap: () => void }) {
   return (
     <section className="mb-3 overflow-hidden rounded-[18px]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
       {ex.media_url && (
         <div className="flex max-h-[220px] items-center justify-center overflow-hidden" style={{ background: 'var(--bg-subtle)' }}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- library GIFs/images from arbitrary hosts */}
-          <img src={ex.media_url} alt={`How to do ${ex.name}`} loading="lazy" className="max-h-[220px] w-auto object-contain" />
+          <ExerciseMedia src={ex.media_url} alt={`How to do ${ex.name}`} className="max-h-[220px] w-auto object-contain" />
         </div>
       )}
       <div className="p-4">
-        <h3 className="text-[20px] font-[820] leading-tight tracking-[-0.02em]" style={{ color: MC.ink }}>{ex.name}</h3>
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="min-w-0 text-[20px] font-[820] leading-tight tracking-[-0.02em]" style={{ color: MC.ink }}>{ex.name}</h3>
+          <button type="button" onClick={onSwap}
+            className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-[750]"
+            style={{ background: 'var(--bg-subtle)', color: MC.muted, minHeight: 32 }}>
+            <Repeat size={12} aria-hidden /> Swap
+          </button>
+        </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {ex.prescription && (
             <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-[700]"
@@ -538,19 +671,25 @@ function SetRow({ n, s, best, canRemove, columns, onField, onStep, onToggle, onR
       </div>
 
       <div className="mt-1 flex items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
           <button type="button" onClick={() => setDetails((v) => !v)} aria-expanded={details}
             aria-label={`Set ${n} effort and notes`}
-            className="text-[10.5px] font-[700]" style={{ color: MC.muted }}>
+            className="shrink-0 text-[10.5px] font-[700]" style={{ color: MC.muted }}>
             {details ? 'Hide effort' : 'Effort & notes'}
           </button>
-          <button type="button" onClick={() => onMeta({ set_type: s.set_type === 'warmup' ? 'working' : 'warmup' })}
-            aria-pressed={s.set_type === 'warmup'}
-            aria-label={`Set ${n} ${s.set_type === 'warmup' ? 'is a warm-up' : 'mark as warm-up'}`}
-            className="text-[10.5px] font-[750]"
-            style={{ color: s.set_type === 'warmup' ? GOOD : MC.muted }}>
-            {s.set_type === 'warmup' ? 'Warm-up ✓' : 'Warm-up'}
-          </button>
+          {SET_TYPES.map((t) => {
+            const on = s.set_type === t.value;
+            return (
+              <button key={t.value} type="button"
+                onClick={() => onMeta({ set_type: on ? 'working' : t.value })}
+                aria-pressed={on}
+                aria-label={`Set ${n} ${t.label}`}
+                className="shrink-0 text-[10.5px] font-[750]"
+                style={{ color: on ? GOOD : MC.muted }}>
+                {t.label}{on ? ' ✓' : ''}
+              </button>
+            );
+          })}
         </div>
         {!details && effort && (
           <span className="truncate text-[10.5px] font-[650] tabular-nums" style={{ color: MC.muted }}>{effort}</span>
@@ -617,6 +756,19 @@ function Footer({ canBack, isLast, saving, logged, onBack, onNext, onSubmit, onP
   return (
     <footer className="shrink-0 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3"
       style={{ borderTop: '1px solid var(--border)', background: 'var(--bg-card)' }}>
+      <div className="mx-auto max-w-[560px]">
+        {/* The workout can end anywhere. Submitting only from the last tab
+            meant a member who was done after three of five exercises had to
+            page through the rest to find the button. */}
+        {!isLast && logged > 0 && (
+          <button type="button" onClick={onSubmit} disabled={saving}
+            className="mb-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-[10px] text-[12.5px] font-[750] disabled:opacity-50"
+            style={{ color: GOOD }}>
+            {saving ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Flag size={14} aria-hidden />}
+            Finish workout now
+          </button>
+        )}
+      </div>
       <div className="mx-auto flex max-w-[560px] gap-2">
         <button type="button" onClick={onBack} disabled={!canBack} aria-label="Previous exercise"
           className="grid h-12 w-12 shrink-0 place-items-center rounded-[13px] disabled:opacity-30"
@@ -723,6 +875,138 @@ function PrFlash({ text, onGone }: { text: string; onGone: () => void }) {
       <Trophy size={20} aria-hidden />
       <span className="text-[13.5px] font-[780]">{text}</span>
     </m.div>
+  );
+}
+
+/**
+ * Swap the current movement, or add one that was not prescribed.
+ *
+ * Two sources: the trainer's named alternatives (which carry a library id) and
+ * the studio library itself. A free-text name is allowed because a member may
+ * know exactly what they did and the library may not hold it; the server stores
+ * that as a name with no id, which is what the trainer's log does too.
+ */
+function ExercisePickerSheet({ mode, alternatives, onPick, onClose }: {
+  mode: 'swap' | 'add';
+  alternatives: DraftExercise['alternatives'] | null;
+  onPick: (name: string, exerciseId: string | null) => void;
+  onClose: () => void;
+}) {
+  const ref = useDialogA11y({ open: true, onClose });
+  const id = useId();
+  const [q, setQ] = useState('');
+  const [results, setResults] = useState<LibraryExercise[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) { setResults([]); setLoading(false); return; }
+    let live = true;
+    setLoading(true);
+    const t = window.setTimeout(() => {
+      api.exercises.list({ q: term, limit: 12 })
+        .then((r) => { if (live) setResults(r.exercises ?? []); })
+        .catch(() => { if (live) setResults([]); })
+        .finally(() => { if (live) setLoading(false); });
+    }, 250);
+    return () => { live = false; window.clearTimeout(t); };
+  }, [q]);
+
+  const named = (alternatives ?? []).map((a) => (
+    typeof a === 'string' ? { name: a, id: null as string | null } : { name: a.name, id: a.exercise_id ?? null }
+  ));
+  const term = q.trim();
+  const exact = [...named, ...results.map((r) => ({ name: r.name, id: r.id }))]
+    .some((r) => r.name.trim().toLowerCase() === term.toLowerCase());
+
+  return (
+    <div data-no-pull-refresh className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center">
+      <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.5)' }} onClick={onClose} aria-hidden />
+      <m.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
+        initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, ease: EASE }}
+        className="relative m-3 flex max-h-[80vh] w-full max-w-[460px] flex-col rounded-[20px] p-5 pb-[max(20px,env(safe-area-inset-bottom))]"
+        style={{ background: 'var(--bg-card)' }}>
+        <h3 id={id} className="text-[16px] font-[800]" style={{ color: MC.ink }}>
+          {mode === 'swap' ? 'Swap this exercise' : 'Add an exercise'}
+        </h3>
+        <p className="mt-1 text-[12.5px] leading-relaxed" style={{ color: MC.muted }}>
+          {mode === 'swap'
+            ? 'The sets you have already typed stay. The prescription is cleared.'
+            : 'It is added after your planned exercises and saved with the workout.'}
+        </p>
+
+        <label className="mt-3 flex h-11 items-center gap-2 rounded-[12px] px-3"
+          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+          <Search size={15} aria-hidden style={{ color: MC.muted }} />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            aria-label="Search the exercise library"
+            className="h-full w-full min-w-0 bg-transparent text-[13.5px] font-[650] outline-none"
+            style={{ color: MC.ink }}
+          />
+        </label>
+
+        <div className="mt-2 min-h-0 flex-1 overflow-y-auto">
+          {named.length > 0 && (
+            <>
+              <p className="mt-2 text-[10.5px] font-[780] uppercase tracking-[0.1em]" style={{ color: MC.muted }}>
+                From your trainer
+              </p>
+              {named.map((a) => (
+                <button key={`alt-${a.name}`} type="button" onClick={() => onPick(a.name, a.id)}
+                  className="mt-1 flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[10px] px-2 text-left text-[13px] font-[700]"
+                  style={{ color: MC.ink }}>
+                  <span className="truncate">{a.name}</span>
+                  <ChevronRight size={14} aria-hidden style={{ color: MC.muted }} />
+                </button>
+              ))}
+            </>
+          )}
+
+          {loading && (
+            <p className="mt-3 flex items-center gap-2 text-[12.5px]" style={{ color: MC.muted }}>
+              <Loader2 size={13} className="animate-spin" aria-hidden /> Searching…
+            </p>
+          )}
+
+          {results.length > 0 && (
+            <p className="mt-2 text-[10.5px] font-[780] uppercase tracking-[0.1em]" style={{ color: MC.muted }}>
+              Library
+            </p>
+          )}
+          {results.map((r) => (
+            <button key={r.id} type="button" onClick={() => onPick(r.name, r.id)}
+              className="mt-1 flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[10px] px-2 text-left text-[13px] font-[700]"
+              style={{ color: MC.ink }}>
+              <span className="truncate">{r.name}</span>
+              {r.equipment_name && (
+                <span className="shrink-0 text-[11px] font-[650]" style={{ color: MC.muted }}>{r.equipment_name}</span>
+              )}
+            </button>
+          ))}
+
+          {term.length >= 2 && !exact && (
+            <button type="button" onClick={() => onPick(term, null)}
+              className="mt-2 flex min-h-[44px] w-full items-center gap-2 rounded-[10px] px-2 text-left text-[13px] font-[750]"
+              style={{ color: MC.primaryText, border: '1px dashed var(--border)' }}>
+              <Plus size={14} aria-hidden /> Use “{term}”
+            </button>
+          )}
+
+          {term.length < 2 && named.length === 0 && (
+            <p className="mt-4 text-[12.5px]" style={{ color: MC.muted }}>
+              Type at least two letters to search, or name the exercise yourself.
+            </p>
+          )}
+        </div>
+
+        <button type="button" onClick={onClose}
+          className="mt-3 h-11 w-full shrink-0 rounded-[13px] text-[13.5px] font-[700]" style={{ color: MC.muted }}>
+          Cancel
+        </button>
+      </m.div>
+    </div>
   );
 }
 

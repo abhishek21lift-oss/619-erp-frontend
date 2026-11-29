@@ -19,13 +19,16 @@ import {
   TrendingDown, TrendingUp,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
+import { FormField, SelectInput } from '@/components/ui';
 import MemberShell from '@/components/member/MemberShell';
 import {
   Card, EmptyState, LoadError, MC, PageSkeleton, PageTitle, Section, Stat, longDate,
 } from '@/components/member/MemberUI';
 import WeightChart, { type WeightPoint } from '@/components/member/WeightChart';
 import { api } from '@/lib/api';
-import type { MeMeasurement, ProgressComparison, ProgressRetestOverview } from '@/lib/api';
+import type {
+  MeExerciseProgress, MeMeasurement, ProgressComparison, ProgressRetestOverview,
+} from '@/lib/api';
 
 export default function MemberProgressPage() {
   return (
@@ -73,7 +76,7 @@ function ProgressBody() {
       const d = day(r.measured_at);
       const source: WeightPoint['source'] = r.source === 'checkin' ? 'checkin'
         : r.source === 'assessment' ? 'assessment' : 'trainer';
-      const rank = { checkin: 0, trainer: 1, assessment: 2 };
+      const rank = { checkin: 0, trainer: 1, assessment: 2, workout: 2 };
       const prev = byDay.get(d);
       if (!prev || rank[source] > rank[prev.source]) byDay.set(d, { date: d, kg, source });
     }
@@ -157,9 +160,119 @@ function ProgressBody() {
         </>
       )}
 
+      <StrengthTrend />
+
       <BodyMeasurements rows={body} />
       <PhotosLink />
     </>
+  );
+}
+
+/**
+ * One lift's trend, chosen from the member's own programme.
+ *
+ * The numbers come from logged sets, not from a test: the same query the
+ * trainer's analytics screen uses, so the member and the trainer cannot read
+ * different bests for the same session. An exercise with no completed working
+ * sets is simply absent from the chart.
+ */
+function StrengthTrend() {
+  const [names, setNames] = useState<string[]>([]);
+  const [name, setName] = useState('');
+  const [rows, setRows] = useState<MeExerciseProgress[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    api.me.workout().then((s) => {
+      if (!live) return;
+      const all = (s.data ?? []).flatMap((p) => p.days.flatMap((d) => d.exercises.map((e) => e.name)));
+      const unique = [...new Set(all.map((n) => n.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      setNames(unique);
+      setName((prev) => prev || unique[0] || '');
+    }).catch(() => { /* no programme is not an error here */ });
+    return () => { live = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!name) return;
+    let live = true;
+    setRows(null);
+    setFailed(false);
+    api.me.workoutProgress(name)
+      .then((r) => { if (live) setRows(r.data); })
+      .catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [name]);
+
+  // Nothing to pick from means nothing to chart; the weight sections above
+  // already carry the page.
+  if (names.length === 0) return null;
+
+  const points: WeightPoint[] = (rows ?? [])
+    .filter((r) => typeof r.best_weight === 'number')
+    .map((r) => ({ date: day(r.session_date), kg: r.best_weight as number, source: 'workout' }));
+  const best1rm = (rows ?? []).reduce((best, r) => Math.max(best, r.est_1rm ?? 0), 0);
+
+  return (
+    <Section
+      title="Strength"
+      aside={best1rm > 0
+        ? <span className="text-[11px] font-[700]" style={{ color: MC.muted }}>Best est. 1RM {fmt(best1rm)} kg</span>
+        : null}
+    >
+      <Card className="px-4 pb-3 pt-3">
+        <FormField label="Exercise" id="strength-exercise">
+          <SelectInput
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="h-11 text-[13.5px] font-[650]"
+          >
+            {names.map((n) => <option key={n} value={n}>{n}</option>)}
+          </SelectInput>
+        </FormField>
+
+        {failed ? (
+          <p className="mt-3 text-[12.5px]" style={{ color: MC.muted }}>Could not load that trend. Try again.</p>
+        ) : rows === null ? (
+          <p className="mt-3 text-[12.5px]" style={{ color: MC.muted }}>Loading…</p>
+        ) : (rows ?? []).length === 0 ? (
+          <p className="mt-3 text-[12.5px]" style={{ color: MC.muted }}>
+            No completed sets for {name} yet. Log one in your workout and it appears here.
+          </p>
+        ) : (
+          <>
+            {points.length > 1 && <div className="mt-3 -mx-2"><WeightChart points={points} /></div>}
+            {points.length === 1 && (
+              <p className="mt-3 text-[12.5px]" style={{ color: MC.muted }}>
+                One session so far ({fmt(points[0].kg)} kg on {longDate(points[0].date)}). The trend appears with your next one.
+              </p>
+            )}
+            {points.length === 0 && (
+              <p className="mt-3 text-[12.5px]" style={{ color: MC.muted }}>
+                Cardio sessions so far. A weighted set adds the trend line.
+              </p>
+            )}
+            <div className="mt-2">
+              {[...(rows ?? [])].reverse().slice(0, 5).map((r, i, arr) => (
+                <div key={`${r.session_date}-${i}`} className="flex items-center justify-between gap-3 py-2"
+                  style={i === arr.length - 1 ? undefined : { borderBottom: '1px solid var(--border)' }}>
+                  <span className="text-[12.5px] font-[650]" style={{ color: MC.ink }}>{longDate(day(r.session_date))}</span>
+                  <span className="text-[12.5px] tabular-nums" style={{ color: MC.muted }}>
+                    {r.best_weight != null && r.best_reps != null
+                      ? `${fmt(r.best_weight)} kg × ${r.best_reps}`
+                      : r.best_distance_m != null
+                        ? `${r.best_distance_m} m`
+                        : `${Math.round((r.best_duration_seconds ?? 0) / 60)} min`}
+                    {r.est_1rm ? ` · e1RM ${fmt(r.est_1rm)} kg` : ''}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </Card>
+    </Section>
   );
 }
 

@@ -30,8 +30,11 @@ export type DraftSet = {
   /** Effort, as the member records it: 0–10, 0–5, and a one-line note. */
   rpe?: string;
   rir?: string;
-  /** A warm-up is logged but excluded from volume, PRs and muscle sets. */
-  set_type?: 'warmup' | 'working';
+  /**
+   * A warm-up is logged but excluded from volume, PRs and muscle sets. A drop
+   * set and an AMRAP are working sets with a name, so they count.
+   */
+  set_type?: 'warmup' | 'working' | 'dropset' | 'amrap';
   notes?: string;
   done: boolean;
 };
@@ -72,6 +75,8 @@ export function setColumns(kind: TrackingKind | undefined): [SetColumn, SetColum
 
 export type DraftExercise = {
   name: string;
+  /** Library id, when the movement is one the studio's library holds. */
+  exercise_id?: string | null;
   /** How it is measured; absent on drafts saved before modes, which were all load × reps. */
   kind?: TrackingKind;
   /** "3 × 8–10 · 60 kg" — what the trainer prescribed, if anything. */
@@ -87,7 +92,7 @@ export type DraftExercise = {
   /** Coaching cues for this movement, as written. */
   cues?: string[] | null;
   /** Named substitutes when the movement cannot be done as written. */
-  alternatives?: Array<string | { name: string; reason?: string }> | null;
+  alternatives?: Array<string | { name: string; reason?: string; exercise_id?: string }> | null;
   media_url: string | null;
   video_url: string | null;
   /** Heaviest completed set ever, kg — for the "new best" moment. */
@@ -141,6 +146,7 @@ export function fmtKg(n: number | null | undefined): string {
 
 /** A planned exercise as the member app receives it (see MeWorkoutExercise). */
 type PlannedInput = {
+  exercise_id?: string | null;
   sets: number | null;
   reps: string | number | null;
   target_weight: number | null;
@@ -152,7 +158,7 @@ type PlannedInput = {
   warmup_sets?: number | null;
   superset_group?: string | null;
   cues?: string[] | null;
-  alternatives?: Array<string | { name: string; reason?: string }> | null;
+  alternatives?: Array<string | { name: string; reason?: string; exercise_id?: string }> | null;
 };
 
 /** Target distance in metres, whatever unit the trainer wrote it in. */
@@ -262,7 +268,18 @@ export function newDraft(input: {
       last_summary: lastSummary(input.last[keyOf(x.name)]),
       last_date: input.last[keyOf(x.name)]?.date?.slice(0, 10) ?? null,
       prescribed_index: x.prescribed_index ?? null,
-      sets: prefillSets(x, input.last[keyOf(x.name)]),
+      exercise_id: x.exercise_id ?? null,
+      // Warm-up rows exist before the member taps anything: the prescription
+      // said "3 warm-up sets first", and a label with nowhere to write them
+      // was the whole gap. Left blank on purpose — a warm-up load is the
+      // member's own ramp, not a number the trainer wrote.
+      sets: [
+        ...Array.from(
+          { length: Math.max(0, Math.min(6, x.warmup_sets ?? 0)) },
+          () => ({ weight: '', reps: '', done: false, set_type: 'warmup' as const }),
+        ),
+        ...prefillSets(x, input.last[keyOf(x.name)]),
+      ],
     })),
   };
 }
@@ -296,6 +313,27 @@ export function isLogged(s: DraftSet): boolean {
 
 export function loggedSetCount(d: WorkoutDraft): number {
   return d.exercises.reduce((n, x) => n + x.sets.filter(isLogged).length, 0);
+}
+
+/**
+ * The next exercise in the same superset whose set at `setIndex` is still
+ * unticked, or null when the group is done for that round.
+ *
+ * A superset is performed back to back, so rest belongs after the last member
+ * of the group — not after every set. Returns the exercise's index so the
+ * screen can move there.
+ */
+export function supersetPartner(d: WorkoutDraft, index: number, setIndex: number): number | null {
+  const group = d.exercises[index]?.superset_group;
+  if (!group) return null;
+  for (let k = 1; k < d.exercises.length; k += 1) {
+    const j = (index + k) % d.exercises.length;
+    const x = d.exercises[j];
+    if (x.superset_group !== group) continue;
+    const s = x.sets[setIndex];
+    if (s && !s.done) return j;
+  }
+  return null;
 }
 
 /** The next exercise still to log: the first with an unfinished set, else the last. */
@@ -343,6 +381,7 @@ export function toLogInput(d: WorkoutDraft, now: Date = new Date()): MeWorkoutLo
         // unchanged; the server treats absent and null the same.
         ...(x.notes ? { notes: x.notes } : {}),
         ...(x.prescribed_index != null ? { prescribed_index: x.prescribed_index } : {}),
+        ...(x.exercise_id ? { exercise_id: x.exercise_id } : {}),
         sets: x.sets.filter(isLogged).map((s) => toLogSet(s, x.kind)),
       }))
       .filter((x) => x.sets.length > 0),
@@ -357,7 +396,7 @@ function toLogSet(s: DraftSet, kind: TrackingKind | undefined): MeWorkoutLogInpu
   const out: MeWorkoutLogInput['exercises'][number]['sets'][number] = {
     weight_kg: shape.load === 'none' ? null : num(s.weight),
     reps: shape.reps ? num(s.reps) : null,
-    ...(s.set_type === 'warmup' ? { set_type: 'warmup' as const } : {}),
+    ...(s.set_type && s.set_type !== 'working' ? { set_type: s.set_type } : {}),
   };
   if (shape.duration && time !== null) {
     out.duration_seconds = Math.round(kind === 'cardio' ? time * 60 : time);

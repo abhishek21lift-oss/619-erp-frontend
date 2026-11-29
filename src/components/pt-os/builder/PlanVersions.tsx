@@ -26,9 +26,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { m, useReducedMotion } from 'framer-motion';
-import { ChevronDown, History, Loader2, Save } from 'lucide-react';
+import { ChevronDown, History, Loader2, RotateCcw, Save } from 'lucide-react';
 import { api } from '@/lib/api';
-import type { WorkoutPlanVersion } from '@/lib/api';
+import type { WorkoutPlan, WorkoutPlanVersion } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 
 export interface PlanVersionsProps {
@@ -46,9 +46,16 @@ export interface PlanVersionsProps {
    * is taken.
    */
   beforeSave?: () => Promise<boolean>;
+  /**
+   * Called after a restore with the live plan's new version number.
+   *
+   * The builder must re-read the week: restore replaces the prescription
+   * underneath the screen, and the rows on it are now the old ones.
+   */
+  onRestored?: (nextVersion: number) => void;
 }
 
-export default function PlanVersions({ planId, version, onSaved, beforeSave }: PlanVersionsProps) {
+export default function PlanVersions({ planId, version, onSaved, beforeSave, onRestored }: PlanVersionsProps) {
   const { toast } = useToast();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
@@ -56,6 +63,10 @@ export default function PlanVersions({ planId, version, onSaved, beforeSave }: P
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [historyError, setHistoryError] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<WorkoutPlan | null>(null);
+  const [loadingDetail, setLoadingDetail] = useState(false);
+  const [restoring, setRestoring] = useState<string | null>(null);
 
   // Fetched on expand, not on mount: most visits to the builder are to edit
   // the programme, and a request nobody reads is a request not worth making.
@@ -76,6 +87,43 @@ export default function PlanVersions({ planId, version, onSaved, beforeSave }: P
   useEffect(() => {
     if (open && rows === null && !loadingHistory) void load();
   }, [open, rows, loadingHistory, load]);
+
+  /** Open one archived state. Fetched on demand, like the list itself. */
+  const toggle = async (v: WorkoutPlanVersion) => {
+    if (openId === v.id) {
+      setOpenId(null);
+      setDetail(null);
+      return;
+    }
+    setOpenId(v.id);
+    setDetail(null);
+    setLoadingDetail(true);
+    try {
+      setDetail(await api.workouts.plans.versions.detail(planId, v.id));
+    } catch {
+      setOpenId(null);
+      toast.error('Could not open that version');
+    } finally {
+      setLoadingDetail(false);
+    }
+  };
+
+  const restore = async (v: WorkoutPlanVersion) => {
+    const when = formatDate(v.created_at);
+    if (!window.confirm(
+      `Put the ${when} version back on this plan? Clients stay assigned; only the prescription changes.`,
+    )) return;
+    setRestoring(v.id);
+    try {
+      const res = await api.workouts.plans.versions.restore(planId, v.id);
+      onRestored?.(res.plan.version ?? version + 1);
+      toast.success('Version restored');
+    } catch {
+      toast.error('Could not restore that version');
+    } finally {
+      setRestoring(null);
+    }
+  };
 
   const save = async () => {
     setSaving(true);
@@ -184,21 +232,80 @@ export default function PlanVersions({ planId, version, onSaved, beforeSave }: P
             </p>
           ) : (
             <ul className="flex flex-col gap-1.5">
-              {rows.map((v) => (
-                <li
-                  key={v.id}
-                  className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 rounded-[12px] px-3 py-2.5"
-                  style={{ background: 'var(--bg-subtle)' }}
-                >
-                  <span className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>
-                    {formatDate(v.created_at)}
-                  </span>
-                  <span className="text-[11px] font-[650]" style={{ color: 'var(--text-muted)' }}>
-                    {v.exercise_count} exercise{v.exercise_count === 1 ? '' : 's'}
-                    {v.created_by_name ? ` · ${v.created_by_name}` : ''}
-                  </span>
-                </li>
-              ))}
+              {rows.map((v) => {
+                const expanded = openId === v.id;
+                return (
+                  <li
+                    key={v.id}
+                    className="rounded-[12px] px-3 py-2.5"
+                    style={{ background: 'var(--bg-subtle)' }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => void toggle(v)}
+                      aria-expanded={expanded}
+                      className="flex min-h-[32px] w-full flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-left"
+                    >
+                      <span className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>
+                        {formatDate(v.created_at)}
+                      </span>
+                      <span className="flex items-center gap-1.5 text-[11px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+                        {v.exercise_count} exercise{v.exercise_count === 1 ? '' : 's'}
+                        {v.created_by_name ? ` · ${v.created_by_name}` : ''}
+                        <ChevronDown
+                          size={12}
+                          aria-hidden
+                          style={{ transform: expanded ? 'rotate(180deg)' : 'none', transition: 'transform .18s' }}
+                        />
+                      </span>
+                    </button>
+
+                    {expanded && (
+                      <div className="mt-2 border-t pt-2" style={{ borderColor: 'var(--border)' }}>
+                        {loadingDetail ? (
+                          <div role="status" aria-live="polite" className="flex justify-center py-2">
+                            <Loader2 size={14} className="animate-spin" aria-hidden style={{ color: 'var(--text-muted)' }} />
+                            <span className="sr-only">Loading version</span>
+                          </div>
+                        ) : detail ? (
+                          <>
+                            {detail.exercises.length === 0 ? (
+                              <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                                This version has no exercises.
+                              </p>
+                            ) : (
+                              <ul className="flex flex-col gap-1">
+                                {detail.exercises.map((ex) => (
+                                  <li key={ex.id} className="flex items-baseline justify-between gap-3">
+                                    <span className="min-w-0 truncate text-[11.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>
+                                      {ex.name}
+                                    </span>
+                                    <span className="shrink-0 text-[11px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                                      Day {ex.day_of_week} · {ex.sets}×{ex.reps}
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => void restore(v)}
+                              disabled={restoring === v.id}
+                              className="mt-2 flex h-[36px] items-center gap-1.5 rounded-[10px] px-2.5 text-[12px] font-[700] disabled:opacity-60"
+                              style={{ color: 'var(--brand)' }}
+                            >
+                              {restoring === v.id
+                                ? <Loader2 size={13} className="animate-spin" />
+                                : <RotateCcw size={13} />}
+                              Restore this version
+                            </button>
+                          </>
+                        ) : null}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </m.div>

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  DRAFT_KEY, beatsBest, firstInt, lastSummary, loadDraft, newDraft, prefillSets, saveDraft, toLogInput,
-  volumeOf, type WorkoutDraft,
+  DRAFT_KEY, beatsBest, firstInt, lastSummary, loadDraft, newDraft, prefillSets, saveDraft, supersetPartner,
+  toLogInput, volumeOf, type WorkoutDraft,
 } from '@/components/member/workoutDraft';
 import {
   favouriteDay, headlineStats, isEmptyMonth, monthName, previousMonthOf, slidesFor, versus, weightTotal,
@@ -86,6 +86,51 @@ describe('the finished workout', () => {
       { weight_kg: 60, reps: 8, duration_seconds: null }, { weight_kg: null, reps: 12, duration_seconds: null },
       { weight_kg: null, reps: null, duration_seconds: 600 },
     ] })).toBe('60 kg × 8, 12 reps, 10 min');
+  });
+});
+
+describe('warm-ups, supersets and swaps', () => {
+  it('opens a prescribed warm-up with blank warm-up rows before the working sets', () => {
+    const d = newDraft({
+      title: 'T',
+      exercises: [{ name: 'Squat', sets: 2, reps: 5, target_weight: 100, warmup_sets: 2 }],
+      last: {},
+    });
+    const sets = d.exercises[0].sets;
+    expect(sets).toHaveLength(4);
+    expect(sets.slice(0, 2).map((s) => [s.set_type, s.weight, s.reps]))
+      .toEqual([['warmup', '', ''], ['warmup', '', '']]);
+    expect(sets[2].set_type).toBeUndefined();
+  });
+
+  it('rests after the superset partner, not after every set', () => {
+    const d = newDraft({
+      title: 'T',
+      exercises: [
+        { name: 'Bench', sets: 2, reps: 8, target_weight: 60, superset_group: 'A' },
+        { name: 'Row', sets: 2, reps: 10, target_weight: 40, superset_group: 'A' },
+      ],
+      last: {},
+    });
+    expect(supersetPartner(d, 0, 0)).toBe(1);
+    d.exercises[0].sets[0].done = true;
+    expect(supersetPartner(d, 1, 0)).toBeNull();
+    // The next round pairs again.
+    expect(supersetPartner(d, 1, 1)).toBe(0);
+    // A movement outside the group never pairs.
+    expect(supersetPartner(d, 0, 5)).toBeNull();
+  });
+
+  it('sends the swapped exercise id and the set type', () => {
+    const d = newDraft({ title: 'T', exercises: [{ name: 'Squat', sets: 1, reps: 5, target_weight: 100 }], last: {} });
+    d.exercises[0].exercise_id = 'ex-9';
+    d.exercises[0].sets[0] = { weight: '60', reps: '12', done: true, set_type: 'dropset' };
+    const body = toLogInput(d);
+    expect(body.exercises[0]).toMatchObject({
+      name: 'Squat',
+      exercise_id: 'ex-9',
+      sets: [{ weight_kg: 60, reps: 12, set_type: 'dropset' }],
+    });
   });
 });
 
