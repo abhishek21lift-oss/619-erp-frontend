@@ -822,6 +822,8 @@ export interface WorkoutSet {
   floors_completed?: number | null;
   rounds_completed?: number | null;
   completed: boolean;
+  /** Warm-ups are recorded but excluded from volume, PRs and muscle sets. */
+  set_type?: 'warmup' | 'working' | 'dropset' | 'amrap' | null;
   notes?: string | null;
   is_pr_weight: boolean;
   is_pr_reps: boolean;
@@ -3752,6 +3754,7 @@ export type MeWorkoutLogInput = {
       rir?: number | null;
       tempo?: string | null;
       rest_seconds?: number | null;
+      set_type?: 'warmup' | 'working' | 'dropset' | 'amrap';
       notes?: string | null;
     }[];
   }[];
@@ -4073,6 +4076,10 @@ export type MeWorkoutPlan = {
   start_date: string | null;
   end_date: string | null;
   current_week: number | null;
+  /** Plan-level protocols the trainer or the AI generator wrote. */
+  warmup_protocol?: unknown;
+  mobility_protocol?: unknown;
+  cooldown_protocol?: unknown;
   days: { day_of_week: number; phase?: BlockPhase | null; exercises: MeWorkoutExercise[] }[];
 };
 

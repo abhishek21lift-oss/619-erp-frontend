@@ -1070,6 +1070,15 @@ export const me = {
   /** Discard an open workout. The row stays as 'abandoned'; nothing is deleted. */
   discardWorkout: (id: string) =>
     http<void>(`/api/me/workout/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  /**
+   * Reopen a submitted workout the trainer asked changes on. The same record
+   * comes back as the open session, with a draft rebuilt from what was logged.
+   */
+  reopenWorkout: (id: string) =>
+    http<{ data: { session_id: string; draft: unknown } }>(
+      `/api/me/workout/sessions/${encodeURIComponent(id)}/reopen`,
+      { method: 'POST' },
+    ),
   /** Module 5: countdown, seven-domain comparison, daily habits, goal and workouts in one read. */
   progress: (params: { date?: string; days?: number } = {}) =>
     http<{ data: ProgressDashboard }>(`/api/me/progress${qsOf(params)}`),

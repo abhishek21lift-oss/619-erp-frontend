@@ -266,6 +266,7 @@ exports[`api surface > has not lost or renamed a single endpoint method 1`] = `
   "me.recap → /api/me/recap",
   "me.removePhoto → /api/me/photo",
   "me.renewal → /api/me/renewal",
+  "me.reopenWorkout → /api/me/workout/sessions/",
   "me.requestDeletion → /api/me/deletion/request",
   "me.requestPause → /api/me/pause/request",
   "me.requestRenewal → /api/me/renewal/request",
