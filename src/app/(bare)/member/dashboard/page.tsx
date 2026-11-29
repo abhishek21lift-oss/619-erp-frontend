@@ -44,6 +44,7 @@ import Guard from '@/components/Guard';
 import MemberShell from '@/components/member/MemberShell';
 import PayBalanceButton from '@/components/member/PayBalanceButton';
 import TodayCard from '@/components/member/TodayCard';
+import DailyCheckin from '@/components/member/DailyCheckin';
 import FeedbackPrompt from '@/components/member/FeedbackPrompt';
 import InstallAppCard from '@/components/member/InstallAppCard';
 import HomeHighlights from '@/components/member/HomeHighlights';
@@ -199,6 +200,9 @@ function MemberDashboard() {
         sessions={achievements ? achievements.totals.sessions : null}
       />
       <HomeActions />
+
+      {/* ── The daily recovery log, ten seconds ────────────────────────────── */}
+      <DailyCheckin />
 
       {/* ── The member's assistant, when the studio has the AI suite ──────── */}
       <MemberAiEntry variant="card" />

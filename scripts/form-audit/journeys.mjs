@@ -82,6 +82,9 @@ export const JOURNEYS = {
   'e2e/member-habits.ui.spec.ts': [
     'src/app/(bare)/member/habits/page.tsx',
   ],
+  'e2e/member-daily-checkin.ui.spec.ts': [
+    'src/components/member/DailyCheckin.tsx',
+  ],
   'e2e/member-pause.ui.spec.ts': [
     'src/components/member/MemberPauseCard.tsx',
   ],
