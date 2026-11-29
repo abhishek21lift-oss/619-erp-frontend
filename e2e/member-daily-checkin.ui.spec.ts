@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { ALPHA_MEMBER, apiGet, memberApiToken } from './helpers/session';
+import { ALPHA_MEMBER, apiGet, memberApiToken, studioToday } from './helpers/session';
 
 /**
  * Journey — a member logs the daily check-in on Home.
@@ -18,11 +18,6 @@ type HabitLog = {
 };
 
 type HabitResponse = { data: HabitLog[] };
-
-function today(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -68,7 +63,7 @@ test.describe('Member — daily check-in on home', () => {
     await expect(card.getByRole('status')).toContainText('Energy 4', { timeout: 15_000 });
     await expect(card.getByRole('status')).toContainText('7.5 h sleep');
 
-    const day = today();
+    const day = studioToday();
     const body = await apiGet<HabitResponse>(`/api/me/habits?from=${day}&to=${day}`, token);
     expect(body.data).toHaveLength(1);
     const row = body.data[0];

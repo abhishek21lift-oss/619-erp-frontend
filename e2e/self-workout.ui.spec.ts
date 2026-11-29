@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import {
-  ALPHA, ALPHA_MEMBER, apiGet, apiPatch, apiPost, apiToken, memberApiToken,
+  ALPHA, ALPHA_MEMBER, apiGet, apiPatch, apiPost, apiToken, memberApiToken, studioWeekday,
 } from './helpers/session';
 
 /**
@@ -26,7 +26,7 @@ type Session = {
 };
 
 /** 1 = Monday … 7 = Sunday, the day_of_week the programme stores. */
-const TODAY_DAY = new Date().getDay() === 0 ? 7 : new Date().getDay();
+const TODAY_DAY = studioWeekday();
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
