@@ -219,6 +219,8 @@ export default function WorkoutBuilder({ planId }: WorkoutBuilderProps) {
     progression_type: ProgressionType;
     progression_amount: number | null;
     progression_every_weeks: number;
+    deload_every_weeks?: number | null;
+    deload_intensity_pct?: number | null;
   }) => {
     const snapshot = plan;
     setPlan((p) => (p ? { ...p, ...patch } : p));   // paint the chip immediately
@@ -247,6 +249,8 @@ export default function WorkoutBuilder({ planId }: WorkoutBuilderProps) {
           progression_type: snapshot.progression_type,
           progression_amount: snapshot.progression_amount,
           progression_every_weeks: snapshot.progression_every_weeks,
+          deload_every_weeks: snapshot.deload_every_weeks,
+          deload_intensity_pct: snapshot.deload_intensity_pct,
         } : p));
       }
       toast.error('Could not save the progression rule');
@@ -779,6 +783,12 @@ export default function WorkoutBuilder({ planId }: WorkoutBuilderProps) {
                 planId={planId}
                 version={plan.version ?? 1}
                 onSaved={(next) => setPlan((p) => (p ? { ...p, version: next } : p))}
+                onRestored={(next) => {
+                  setPlan((p) => (p ? { ...p, version: next } : p));
+                  // The rows on screen are the pre-restore prescription; the
+                  // load effect refetches when this token moves.
+                  setReloadToken((n) => n + 1);
+                }}
                 beforeSave={flushNow}
               />
             )}

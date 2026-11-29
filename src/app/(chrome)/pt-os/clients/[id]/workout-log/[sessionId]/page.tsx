@@ -112,6 +112,40 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  const [voiding, setVoiding] = useState(false);
+
+  /** Retire a submitted member workout: it stays on file but stops counting. */
+  const handleVoidSession = async () => {
+    if (voiding) return;
+    const reason = window.prompt(
+      'Why is this workout being voided? It stays in the record, but it stops counting toward volume, PRs and history.',
+      '',
+    );
+    if (reason === null) return;
+    setVoiding(true);
+    try {
+      await api.progress.workoutLog.sessions.void(sessionId, { reason: reason.trim() });
+      toast.success('Workout voided.');
+      loadSession();
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Could not void this workout.'));
+    } finally {
+      setVoiding(false);
+    }
+  };
+
+  /** Hand a submitted workout back to the member so they can fix it. */
+  const handleReopenSession = async () => {
+    if (!window.confirm('Reopen this workout for correction? The member can edit and resubmit it, and the review is cleared.')) return;
+    try {
+      await api.progress.workoutLog.sessions.reopen(sessionId);
+      toast.success('Workout reopened for the member.');
+      loadSession();
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Could not reopen this workout.'));
+    }
+  };
+
   const handleDeleteSession = async () => {
     if (deleting) return;
     if (!window.confirm('Delete this session and every set logged in it? This cannot be undone.')) return;
@@ -520,12 +554,14 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
             <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-[800] uppercase tracking-[0.1em]"
               style={session.status === 'completed'
                 ? { background: 'rgba(16,185,129,0.18)', color: '#6EE7B7' }
-                : { background: 'rgba(245,158,11,0.2)', color: '#FCD34D' }}>
-              {/* A dot as well as a colour: the two states must not be
+                : session.status === 'voided'
+                  ? { background: 'rgba(148,163,184,0.2)', color: '#CBD5E1' }
+                  : { background: 'rgba(245,158,11,0.2)', color: '#FCD34D' }}>
+              {/* A dot as well as a colour: the states must not be
                   distinguishable by hue alone. */}
               <span className="h-1.5 w-1.5 rounded-full"
-                style={{ background: session.status === 'completed' ? '#6EE7B7' : '#FCD34D' }} />
-              {session.status === 'completed' ? 'Completed' : 'In Progress'}
+                style={{ background: session.status === 'completed' ? '#6EE7B7' : session.status === 'voided' ? '#CBD5E1' : '#FCD34D' }} />
+              {session.status === 'completed' ? 'Completed' : session.status === 'voided' ? 'Voided' : 'In Progress'}
             </span>
             {session.planned?.week != null && (
               <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-[750]"
@@ -834,16 +870,35 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
             <Button variant="outline" className="h-[44px] flex-1" onClick={() => router.push(`/pt-os/clients/${clientId}/workout-log`)}>
               Save & Exit
             </Button>
-            <Button className="h-[44px] flex-1" iconLeft={<Check size={14} />} disabled={session.status === 'completed'}
+            <Button className="h-[44px] flex-1" iconLeft={<Check size={14} />} disabled={session.status !== 'in_progress' && session.status !== 'abandoned'}
               onClick={handleFinish} style={{ background: 'linear-gradient(135deg, #F59E0B, #D97706)', color: '#fff' }}>
-              {session.status === 'completed' ? 'Completed' : 'Finish Workout'}
+              {session.status === 'completed' ? 'Completed' : session.status === 'voided' ? 'Voided' : 'Finish Workout'}
             </Button>
           </div>
-          <button type="button" onClick={() => void handleDeleteSession()} disabled={deleting}
-            className="w-full pt-0.5 text-center text-[11px] font-[650] disabled:opacity-50"
-            style={{ color: '#b91c1c' }}>
-            {deleting ? 'Deleting…' : 'Delete this session'}
-          </button>
+          {session.source === 'member' ? (
+            // A member's submission is immutable by design, so Delete is not
+            // offered. These are the two ways it can still be corrected.
+            session.status === 'completed' && (
+              <div className="flex gap-2 pt-0.5">
+                <button type="button" onClick={() => void handleReopenSession()}
+                  className="h-[40px] flex-1 rounded-[11px] text-[11.5px] font-[700]"
+                  style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}>
+                  Reopen for correction
+                </button>
+                <button type="button" onClick={() => void handleVoidSession()} disabled={voiding}
+                  className="h-[40px] flex-1 rounded-[11px] text-[11.5px] font-[700] disabled:opacity-50"
+                  style={{ background: 'rgba(185,28,28,0.08)', color: '#b91c1c' }}>
+                  {voiding ? 'Voiding…' : 'Void this workout'}
+                </button>
+              </div>
+            )
+          ) : (
+            <button type="button" onClick={() => void handleDeleteSession()} disabled={deleting}
+              className="w-full pt-0.5 text-center text-[11px] font-[650] disabled:opacity-50"
+              style={{ color: '#b91c1c' }}>
+              {deleting ? 'Deleting…' : 'Delete this session'}
+            </button>
+          )}
         </div>
       </div>
     </div>

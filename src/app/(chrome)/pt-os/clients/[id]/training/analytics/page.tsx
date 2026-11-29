@@ -159,8 +159,10 @@ export default function TrainingAnalyticsPage({ params }: { params: Promise<{ id
   }, [volume]);
 
   const best = useMemo(() => {
-    if (!progress.length) return null;
-    return progress.reduce((b, p) => (p.best_weight > b.best_weight ? p : b));
+    // Cardio rows carry no weight; they are not candidates for "heaviest set".
+    const lifts = progress.filter((p) => p.best_weight != null);
+    if (!lifts.length) return null;
+    return lifts.reduce((b, p) => ((p.best_weight ?? 0) > (b.best_weight ?? 0) ? p : b));
   }, [progress]);
 
   return (

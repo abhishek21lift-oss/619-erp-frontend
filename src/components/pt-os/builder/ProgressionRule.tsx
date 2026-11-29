@@ -29,7 +29,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { m, useReducedMotion } from 'framer-motion';
-import { ChevronDown, TrendingUp } from 'lucide-react';
+import { ChevronDown, Moon, TrendingUp } from 'lucide-react';
 import type { ProgressionType, WorkoutPlan } from '@/lib/api';
 import { FormField, SelectInput, TextInput } from '@/components/ui/form';
 
@@ -53,6 +53,8 @@ export interface ProgressionRuleProps {
     progression_type: ProgressionType;
     progression_amount: number | null;
     progression_every_weeks: number;
+    deload_every_weeks?: number | null;
+    deload_intensity_pct?: number | null;
   }) => void;
 }
 
@@ -66,6 +68,40 @@ export default function ProgressionRule({ plan, onChange }: ProgressionRuleProps
   const committed = plan.progression_amount == null ? '' : String(plan.progression_amount);
   const [amount, setAmount] = useState(committed);
   const last = useRef(committed);
+
+  // Deload cadence and intensity. NULL is "off", which is every plan that
+  // never opted in; the server stores the same pair, so the UI has no third
+  // state to reconcile.
+  const deloadEvery = plan.deload_every_weeks ?? null;
+  const deloadPct = plan.deload_intensity_pct ?? 60;
+  const [pct, setPct] = useState(String(deloadPct));
+  const lastPct = useRef(String(deloadPct));
+
+  useEffect(() => {
+    const next = String(plan.deload_intensity_pct ?? 60);
+    if (next !== lastPct.current) { lastPct.current = next; setPct(next); }
+  }, [plan.deload_intensity_pct]);
+
+  const setDeload = (weeks: number | null, intensity = deloadPct) => {
+    onChange({
+      progression_type: type,
+      progression_amount: plan.progression_amount ?? null,
+      progression_every_weeks: every,
+      deload_every_weeks: weeks,
+      deload_intensity_pct: weeks == null ? null : intensity,
+    });
+  };
+
+  const commitPct = () => {
+    const trimmed = pct.trim();
+    if (trimmed === lastPct.current) return;
+    const n = Number(trimmed);
+    // 30-100 is the database's range; anything else would be rejected on
+    // save, so it is refused here where it can still be corrected.
+    if (!Number.isFinite(n) || n < 30 || n > 100) { setPct(lastPct.current); return; }
+    lastPct.current = trimmed;
+    setDeload(deloadEvery ?? 4, n);
+  };
 
   useEffect(() => {
     if (committed !== last.current) { last.current = committed; setAmount(committed); }
@@ -232,6 +268,81 @@ export default function ProgressionRule({ plan, onChange }: ProgressionRuleProps
               </p>
             </m.div>
           )}
+
+          {/* Deloads are opt-in and orthogonal to the rule: a plan that adds
+              weight every week can still cut load every fourth week. */}
+          <div className="mt-3 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5 text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
+                <Moon size={13} aria-hidden style={{ color: 'var(--brand)' }} />
+                Deload week
+              </span>
+              {deloadEvery == null ? (
+                <button
+                  type="button"
+                  onClick={() => setDeload(4)}
+                  className="flex h-[36px] items-center rounded-[10px] px-3 text-[12px] font-[700]"
+                  style={{ background: 'var(--bg-subtle)', color: 'var(--brand)', border: '1px solid var(--border)' }}
+                >
+                  Add one
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setDeload(null)}
+                  className="flex h-[36px] items-center rounded-[10px] px-3 text-[12px] font-[700]"
+                  style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)', border: '1px solid var(--border)' }}
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+
+            {deloadEvery == null ? (
+              <p className="mt-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                Every week adds load. A deload cuts the prescribed weight on a fixed cadence.
+              </p>
+            ) : (
+              <div className="mt-2 flex flex-wrap items-end gap-2">
+                <FormField label="Every" density="compact">
+                  <SelectInput
+                    value={deloadEvery}
+                    onChange={(e) => setDeload(Number(e.target.value))}
+                    aria-label="Deload every N weeks"
+                    className="h-[44px] rounded-[12px] px-2.5 pr-8 text-[13px] font-[700]"
+                    style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
+                  >
+                    {[2, 3, 4, 5, 6, 8, 10, 12].map((n) => (
+                      <option key={n} value={n}>{n} weeks</option>
+                    ))}
+                  </SelectInput>
+                </FormField>
+                <FormField label="At" density="compact">
+                  <div
+                    className="flex w-[104px] items-center overflow-hidden rounded-[12px]"
+                    style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
+                  >
+                    <TextInput
+                      value={pct}
+                      onChange={(e) => setPct(e.target.value)}
+                      onBlur={commitPct}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') e.currentTarget.blur();
+                        if (e.key === 'Escape') { setPct(lastPct.current); e.currentTarget.blur(); }
+                      }}
+                      inputMode="numeric"
+                      aria-label="Deload intensity, percent of the prescribed load"
+                      className="h-[44px] w-full min-w-0 flex-1 bg-transparent px-2 text-center text-[14px] font-[700]"
+                      style={{ background: 'transparent', border: 'none', borderRadius: 0, color: 'var(--text-primary)' }}
+                    />
+                    <span className="shrink-0 pr-2 text-[10px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+                      % load
+                    </span>
+                  </div>
+                </FormField>
+              </div>
+            )}
+          </div>
         </m.div>
       )}
     </div>

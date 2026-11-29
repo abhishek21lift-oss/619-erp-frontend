@@ -59,6 +59,15 @@ type Source = {
     target_duration_seconds?: number | null;
     target_distance?: number | null;
     target_distance_unit?: string | null;
+    // Carried into the draft: warm-up rows, superset pairing, cues and the
+    // trainer's named substitutes all come from these.
+    exercise_id?: string | null;
+    tempo?: string | null;
+    warmup_sets?: number | null;
+    superset_group?: string | null;
+    cues?: string[] | null;
+    alternatives?: Array<string | { name: string; reason?: string; exercise_id?: string }> | null;
+    prescribed_index?: number | null;
   }[];
 };
 

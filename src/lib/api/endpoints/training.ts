@@ -58,6 +58,12 @@ export const workouts = {
       progression_type?: ProgressionType;
       progression_amount?: number | null;
       progression_every_weeks?: number;
+      /**
+       * Automatic deloads. Sending the field is what makes it writable, so
+       * `null` really turns the deload off — a rename cannot.
+       */
+      deload_every_weeks?: number | null;
+      deload_intensity_pct?: number | null;
       /** Session protocols, as an array of lines or a structured object. */
       warmup_protocol?: unknown;
       mobility_protocol?: unknown;
@@ -106,6 +112,18 @@ export const workouts = {
       http<{ message: string }>(`/api/workouts/plans/${id}`, { method: 'DELETE' }),
 
     /**
+     * Archive or restore a plan.
+     *
+     * Archived plans keep their exercises, assignments and history; they just
+     * stop appearing in the library and cannot be assigned. Deleting a plan a
+     * client trained on is not the same action, which is why this exists.
+     */
+    archive: (id: string) =>
+      http<{ message: string }>(`/api/workouts/plans/${id}/archive`, { method: 'POST' }),
+    unarchive: (id: string) =>
+      http<{ message: string }>(`/api/workouts/plans/${id}/unarchive`, { method: 'POST' }),
+
+    /**
      * Frozen copies of what the plan USED to say.
      *
      * The client's history is safe without this — sessions and sets record
@@ -124,6 +142,19 @@ export const workouts = {
       create: (planId: string) =>
         http<{ message: string; plan: WorkoutPlan; snapshot: { id: string; version: number; exercise_count: number } }>(
           `/api/workouts/plans/${planId}/versions`,
+          { method: 'POST' },
+        ),
+      /** One archived state, with the exercises it prescribed. */
+      detail: (planId: string, versionId: string) =>
+        http<WorkoutPlan>(`/api/workouts/plans/${planId}/versions/${versionId}`),
+      /**
+       * Put an archived prescription back on the live plan.
+       *
+       * The plan keeps its id and its clients; only what it says changes.
+       */
+      restore: (planId: string, versionId: string) =>
+        http<{ message: string; plan: WorkoutPlan }>(
+          `/api/workouts/plans/${planId}/versions/${versionId}/restore`,
           { method: 'POST' },
         ),
     },

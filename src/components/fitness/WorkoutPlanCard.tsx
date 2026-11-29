@@ -27,7 +27,7 @@
 // instead of rendering the "0" that used to read as a broken card.
 
 import { m, type Variants } from 'framer-motion'
-import { AlertTriangle, Copy, Edit3, Trash2, UserPlus, MoreHorizontal, Plus, User } from 'lucide-react'
+import { AlertTriangle, Archive, ArchiveRestore, Copy, Edit3, Trash2, UserPlus, MoreHorizontal, Plus, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/components/ui/cn'
 
@@ -53,6 +53,10 @@ export interface WorkoutPlanCardProps {
   onAssign?: () => void
   onDuplicate?: () => void
   onDelete?: () => void
+  /** Archived plans are hidden from the library but can be restored. */
+  archived?: boolean
+  onArchive?: () => void
+  onRestore?: () => void
   /** Shown instead of the progress block when the plan has no exercises. */
   onAddExercises?: () => void
   compact?: boolean
@@ -70,6 +74,7 @@ export function WorkoutPlanCard({
   name, goal, prescription, exerciseCount, progress = 0,
   clientName, currentWeek, durationWeeks, note,
   onOpen, onEdit, onAssign, onDuplicate, onDelete, onAddExercises,
+  archived = false, onArchive, onRestore,
   compact = false, className, variants,
 }: WorkoutPlanCardProps) {
   const pct = Math.min(100, Math.max(0, Math.round(progress)))
@@ -112,6 +117,14 @@ export function WorkoutPlanCard({
             >
               {name}
             </h3>
+            {archived && (
+              <span
+                className="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[11px] font-[700]"
+                style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
+              >
+                <Archive size={11} aria-hidden /> Archived
+              </span>
+            )}
             {clientName && (
               <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] font-[600]" style={{ color: ACCENT }}>
                 <User size={12} className="shrink-0" />
@@ -140,8 +153,14 @@ export function WorkoutPlanCard({
               </p>
             )}
           </div>
-          {(onDuplicate || onDelete) && (
-            <OverflowMenu onDuplicate={onDuplicate} onDelete={onDelete} planName={name} />
+          {(onDuplicate || onDelete || onArchive || onRestore) && (
+            <OverflowMenu
+              onDuplicate={onDuplicate}
+              onDelete={onDelete}
+              onArchive={onArchive}
+              onRestore={onRestore}
+              planName={name}
+            />
           )}
         </div>
 
@@ -270,9 +289,11 @@ export function WorkoutPlanCard({
  * behind a disclosure rather than beside the action a trainer presses daily.
  * Duplicate lives here too: reuse is useful but not the daily primary.
  */
-function OverflowMenu({ onDuplicate, onDelete, planName }: {
+function OverflowMenu({ onDuplicate, onDelete, onArchive, onRestore, planName }: {
   onDuplicate?: () => void
   onDelete?: () => void
+  onArchive?: () => void
+  onRestore?: () => void
   planName: string
 }) {
   const [open, setOpen] = useState(false)
@@ -327,6 +348,28 @@ function OverflowMenu({ onDuplicate, onDelete, planName }: {
               style={{ color: 'var(--text-primary)', minHeight: 44 }}
             >
               <Copy size={13} /> Duplicate plan
+            </button>
+          )}
+          {onArchive && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => { setOpen(false); onArchive() }}
+              className="flex w-full items-center gap-2 px-3 text-left text-[12.5px] font-[650] transition-colors hover:bg-black/[0.04]"
+              style={{ color: 'var(--text-primary)', minHeight: 44 }}
+            >
+              <Archive size={13} /> Archive plan
+            </button>
+          )}
+          {onRestore && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => { setOpen(false); onRestore() }}
+              className="flex w-full items-center gap-2 px-3 text-left text-[12.5px] font-[650] transition-colors hover:bg-black/[0.04]"
+              style={{ color: 'var(--text-primary)', minHeight: 44 }}
+            >
+              <ArchiveRestore size={13} /> Restore plan
             </button>
           )}
           {onDelete && (

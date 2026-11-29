@@ -43,10 +43,6 @@ export function microCycleDays(daysPerWeek: number): string[] {
   return labels.slice(0, Math.max(1, Math.min(7, daysPerWeek)));
 }
 
-export function deloadWeek(loadMultiplier: number = 0.6): number {
-  return loadMultiplier;
-}
-
 /** The goals a macrocycle can be built for, in display order. */
 export const MACRO_GOALS: Array<{ value: MacroGoal; label: string }> = [
   { value: 'strength', label: 'Strength' },

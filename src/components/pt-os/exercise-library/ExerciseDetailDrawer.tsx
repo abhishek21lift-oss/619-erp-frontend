@@ -6,7 +6,7 @@ import {
   X, Star, Pencil, Copy, History, AlertTriangle, Lightbulb, ShieldAlert,
   Wind, Timer, TrendingUp, TrendingDown, Repeat, Loader2, ChevronRight,
   BookOpen, ListOrdered, Layers, StickyNote, Tag, GraduationCap, Ban,
-  Archive, ArchiveRestore, Trash2,
+  Archive, ArchiveRestore, Trash2, Play,
 } from 'lucide-react';
 import { Badge, Skeleton, cn } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -15,6 +15,9 @@ import { useDialogA11y } from '@/hooks/useDialogA11y';
 import { errorMessage } from '@/lib/forms/errors';
 import { exerciseRegion, regionTone, toneGradient, toneVars } from './libraryTheme';
 import { TRACKING_MODE_LABEL, isTrackingMode } from '@/lib/training-tracking';
+
+/** Only an http(s) demo is rendered; a legacy data: URL is not a video. */
+const safeMedia = (u?: string | null) => (u && /^https?:\/\//i.test(u) ? u : null);
 
 /** "Hold (time)" rather than "HOLD"; unknown values fall back to readable text. */
 const modeLabel = (mode: string) => (isTrackingMode(mode) ? TRACKING_MODE_LABEL[mode] : mode.replace(/_/g, ' '));
@@ -27,9 +30,10 @@ const modeLabel = (mode: string) => (isTrackingMode(mode) ? TRACKING_MODE_LABEL[
  * one exercise then coming back to a reset scroll position is the single most
  * annoying thing a library can do.
  *
- * No media. Everything here is text a coach can actually say out loud on the
- * gym floor: cues, mistakes, safety, breathing, tempo, and where the movement
- * sits on a progression ladder.
+ * Mostly text a coach can actually say out loud on the gym floor: cues,
+ * mistakes, safety, breathing, tempo, and where the movement sits on a
+ * progression ladder. A demo clip, when the studio has uploaded one, comes
+ * first because it answers "what does this look like" faster than any cue.
  */
 
 export interface ExerciseDetailDrawerProps {
@@ -245,6 +249,31 @@ export function ExerciseDetailDrawer({
               )}
 
               <MuscleMap exercise={ex} />
+
+              {(safeMedia(ex.video_url) || safeMedia(ex.image_url) || safeMedia(ex.gif_url)) && (
+                <Section title="Demo" icon={Play} tone="region">
+                  {safeMedia(ex.video_url) && (
+                    <a
+                      href={safeMedia(ex.video_url)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mb-2 flex h-[44px] items-center justify-center gap-2 rounded-[12px] text-[12.5px] font-[720] text-white"
+                      style={{ background: 'linear-gradient(135deg, var(--rg-from), var(--rg-to))' }}
+                    >
+                      <Play size={14} aria-hidden /> Watch demo
+                    </a>
+                  )}
+                  {(safeMedia(ex.image_url) || safeMedia(ex.gif_url)) && (
+                    // eslint-disable-next-line @next/next/no-img-element -- remote demo, not a Next asset
+                    <img
+                      src={(safeMedia(ex.image_url) || safeMedia(ex.gif_url))!}
+                      alt={`${ex.name} demonstration`}
+                      loading="lazy"
+                      className="w-full rounded-[12px] object-cover"
+                    />
+                  )}
+                </Section>
+              )}
 
               {ex.description && (
                 <Section title="Overview" icon={BookOpen} tone="region">

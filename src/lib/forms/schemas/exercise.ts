@@ -112,6 +112,12 @@ export const exerciseSchema = z.object({
   advanced_notes: note('Advanced notes'),
   trainer_notes: note('Trainer notes'),
   tags: z.array(z.string()),
+
+  // Demo media. The server refuses anything that is not http(s); the form
+  // keeps the raw text so a bad paste is visible and correctable.
+  video_url: textField({ label: 'Video URL', maxLength: 500 }),
+  image_url: textField({ label: 'Image URL', maxLength: 500 }),
+  gif_url: textField({ label: 'GIF URL', maxLength: 500 }),
 });
 
 export type ExerciseValues = z.output<typeof exerciseSchema>;
@@ -143,6 +149,9 @@ export type ExerciseFormState = {
   advanced_notes: string;
   trainer_notes: string;
   tags: string[];
+  video_url: string;
+  image_url: string;
+  gif_url: string;
 };
 
 /**
@@ -165,6 +174,7 @@ export function blankExercise(): ExerciseFormState {
     recommended_sets: '', recommended_reps: '', rest_seconds: '',
     beginner_notes: '', advanced_notes: '', trainer_notes: '',
     tags: [],
+    video_url: '', image_url: '', gif_url: '',
   };
 }
 
@@ -191,6 +201,7 @@ export function exerciseToFormValues(
     rest_seconds?: number | string | null;
     beginner_notes?: string | null; advanced_notes?: string | null;
     trainer_notes?: string | null; tags?: string[] | null;
+    video_url?: string | null; image_url?: string | null; gif_url?: string | null;
   },
   secondaryMuscleIds: string[] = [],
 ): ExerciseFormState {
@@ -226,6 +237,9 @@ export function exerciseToFormValues(
     advanced_notes: text(ex.advanced_notes),
     trainer_notes: text(ex.trainer_notes),
     tags: list(ex.tags),
+    video_url: text(ex.video_url),
+    image_url: text(ex.image_url),
+    gif_url: text(ex.gif_url),
   };
 }
 
@@ -288,5 +302,8 @@ export function toExercisePayload(v: ExerciseValues): Record<string, unknown> {
     advanced_notes: v.advanced_notes,
     trainer_notes: v.trainer_notes,
     tags: v.tags,
+    video_url: v.video_url,
+    image_url: v.image_url,
+    gif_url: v.gif_url,
   };
 }
