@@ -19,6 +19,7 @@ import {
   TrendingDown, TrendingUp,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
+import { FormField, SelectInput } from '@/components/ui';
 import MemberShell from '@/components/member/MemberShell';
 import {
   Card, EmptyState, LoadError, MC, PageSkeleton, PageTitle, Section, Stat, longDate,
@@ -221,18 +222,15 @@ function StrengthTrend() {
         : null}
     >
       <Card className="px-4 pb-3 pt-3">
-        <label className="block text-[11px] font-[700] uppercase tracking-wide" style={{ color: MC.muted }} htmlFor="strength-exercise">
-          Exercise
-        </label>
-        <select
-          id="strength-exercise"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="mt-1 h-11 w-full rounded-[12px] px-3 text-[13.5px] font-[650]"
-          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: MC.ink }}
-        >
-          {names.map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
+        <FormField label="Exercise" id="strength-exercise">
+          <SelectInput
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="h-11 text-[13.5px] font-[650]"
+          >
+            {names.map((n) => <option key={n} value={n}>{n}</option>)}
+          </SelectInput>
+        </FormField>
 
         {failed ? (
           <p className="mt-3 text-[12.5px]" style={{ color: MC.muted }}>Could not load that trend. Try again.</p>

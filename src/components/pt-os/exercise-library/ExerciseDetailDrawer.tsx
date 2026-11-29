@@ -13,6 +13,7 @@ import { api } from '@/lib/api';
 import type { ExerciseVersion, LibraryExercise } from '@/lib/api';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 import { errorMessage } from '@/lib/forms/errors';
+import { ExerciseMedia } from '@/components/fitness/ExerciseMedia';
 import { exerciseRegion, regionTone, toneGradient, toneVars } from './libraryTheme';
 import { TRACKING_MODE_LABEL, isTrackingMode } from '@/lib/training-tracking';
 
@@ -264,11 +265,9 @@ export function ExerciseDetailDrawer({
                     </a>
                   )}
                   {(safeMedia(ex.image_url) || safeMedia(ex.gif_url)) && (
-                    // eslint-disable-next-line @next/next/no-img-element -- remote demo, not a Next asset
-                    <img
-                      src={(safeMedia(ex.image_url) || safeMedia(ex.gif_url))!}
+                    <ExerciseMedia
+                      src={safeMedia(ex.image_url) || safeMedia(ex.gif_url)}
                       alt={`${ex.name} demonstration`}
-                      loading="lazy"
                       className="w-full rounded-[12px] object-cover"
                     />
                   )}

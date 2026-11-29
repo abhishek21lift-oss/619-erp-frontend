@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { LibraryExercise, MeWorkoutSession, MeWorkoutSummary } from '@/lib/api';
+import { ExerciseMedia } from '@/components/fitness/ExerciseMedia';
 import { ApiError } from '@/lib/http';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 import { palette, rgba } from '@/lib/palette';
@@ -515,8 +516,7 @@ function ExerciseCard({ ex, onSwap }: { ex: DraftExercise; onSwap: () => void })
     <section className="mb-3 overflow-hidden rounded-[18px]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
       {ex.media_url && (
         <div className="flex max-h-[220px] items-center justify-center overflow-hidden" style={{ background: 'var(--bg-subtle)' }}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- library GIFs/images from arbitrary hosts */}
-          <img src={ex.media_url} alt={`How to do ${ex.name}`} loading="lazy" className="max-h-[220px] w-auto object-contain" />
+          <ExerciseMedia src={ex.media_url} alt={`How to do ${ex.name}`} className="max-h-[220px] w-auto object-contain" />
         </div>
       )}
       <div className="p-4">
@@ -941,7 +941,6 @@ function ExercisePickerSheet({ mode, alternatives, onPick, onClose }: {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search the library"
             aria-label="Search the exercise library"
             className="h-full w-full min-w-0 bg-transparent text-[13.5px] font-[650] outline-none"
             style={{ color: MC.ink }}

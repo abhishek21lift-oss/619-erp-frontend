@@ -543,15 +543,17 @@ function Inner() {
 
           {activeTab === 'plans' && (
             <m.div key="plans" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-              <label className="mb-3 flex min-h-[44px] cursor-pointer items-center justify-end gap-2 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
-                <input
-                  type="checkbox"
-                  checked={showArchived}
-                  onChange={(e) => setShowArchived(e.target.checked)}
-                  className="h-4 w-4 accent-[#A33757]"
-                />
-                Show archived
-              </label>
+              <div className="mb-3 flex justify-end">
+                <Button
+                  variant={showArchived ? 'secondary' : 'ghost'}
+                  size="md"
+                  className="min-h-[44px]"
+                  aria-pressed={showArchived}
+                  onClick={() => setShowArchived((v) => !v)}
+                >
+                  Show archived
+                </Button>
+              </div>
               {dataLoading ? (
                 <div style={{ display: 'grid', gridTemplateColumns: view === 'grid' ? 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))' : '1fr', gap: 12 }}>
                   {Array.from({ length: 4 }).map((_, i) => (
@@ -826,11 +828,14 @@ function AssignClientModal({
           </p>
         </DialogHeader>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-subtle)', borderRadius: 10, padding: '8px 12px', border: '1px solid var(--border)' }}>
-          <Search size={14} color="var(--text-disabled)" />
-          <input aria-label="Search clients"
-            autoFocus value={search} onChange={(e) => setSearch(e.target.value)}
-            style={{ flex: 1, background: 'transparent', border: 'none', color: 'var(--text-primary)', fontSize: 13 }}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-subtle)', borderRadius: 8, padding: '8px 12px', border: '1px solid var(--border)' }}>
+          <Search size={13} color="var(--text-disabled)" />
+          <input
+            autoFocus
+            aria-label="Search clients"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            style={{ flex: 1, minWidth: 0, background: 'transparent', border: 'none', color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}
           />
         </div>
 
