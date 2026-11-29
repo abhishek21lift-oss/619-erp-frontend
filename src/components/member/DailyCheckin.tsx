@@ -18,6 +18,7 @@ import { CheckCircle2, ChevronRight } from 'lucide-react';
 import { triggerHaptic } from '@/components/common/PullToRefresh/utils';
 import { api } from '@/lib/api';
 import type { ProgressHabitLog } from '@/lib/api';
+import { TextInput } from '@/components/ui/form/controls';
 import { MC } from './MemberUI';
 
 const SAVE_ERROR = "Couldn't save. Check your connection and try again.";
@@ -182,15 +183,13 @@ export default function DailyCheckin() {
           <Scale label="Energy" value={energy} onChange={setEnergy} disabled={saving} />
           <Scale label="Soreness" value={soreness} onChange={setSoreness} disabled={saving} />
           <div className="flex items-end gap-2">
-            <label htmlFor="daily-sleep" className="flex-1">
+            <label className="flex-1">
               <span className="mb-1.5 block text-[12px] font-[700]" style={{ color: MC.muted }}>Sleep</span>
-              <input id="daily-sleep" type="number" inputMode="decimal" min={0} max={24} step={0.5}
+              <TextInput inputMode="decimal"
                 value={sleep} disabled={saving}
                 onChange={(e) => { setSleep(e.target.value); setError(null); }}
                 aria-invalid={error === SLEEP_ERROR}
-                aria-describedby={error ? 'daily-checkin-error' : undefined}
-                className="h-11 w-full rounded-[12px] px-3 text-[15px] font-[650] outline-none disabled:opacity-50"
-                style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: MC.ink }} />
+                className="h-11 text-[15px] font-[650]" />
             </label>
             <span className="pb-3 text-[13px] font-[650]" style={{ color: MC.muted }}>h</span>
           </div>

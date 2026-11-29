@@ -106,7 +106,7 @@ describe('DailyCheckin', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
     const energy = screen.getByRole('group', { name: /Energy/ });
     expect(within(energy).getByRole('button', { name: '3' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByLabelText('Sleep')).toHaveValue(7.5);
+    expect(screen.getByLabelText('Sleep')).toHaveValue('7.5');
     fireEvent.click(within(energy).getByRole('button', { name: '4' }));
     fireEvent.click(screen.getByRole('button', { name: 'Update check-in' }));
     expect(await screen.findByText('Last 7 days · 5 logged')).toBeTruthy();
