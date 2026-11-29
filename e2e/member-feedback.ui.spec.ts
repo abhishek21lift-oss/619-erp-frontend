@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import {
-  ALPHA, ALPHA_MEMBER, apiGet, apiPatch, apiPost, apiToken, memberApiToken,
+  ALPHA, ALPHA_MEMBER, apiGet, apiPatch, apiPost, apiToken, memberApiToken, studioToday,
 } from './helpers/session';
 
 /**
@@ -25,12 +25,6 @@ type SessionFeedback = {
   additional_feedback: string | null;
 };
 
-/** Today as YYYY-MM-DD, the plain date the sessions API takes. */
-function today(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
 test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe('Member — session feedback', () => {
@@ -54,7 +48,7 @@ test.describe('Member — session feedback', () => {
     const created = await apiPost<{ data: { id: string } }>('/api/pt-os/sessions', owner, {
       client_id: ALPHA.clientId,
       title,
-      date: today(),
+      date: studioToday(),
       start_time: '06:00',
       duration_minutes: 60,
       session_type: '1-on-1',

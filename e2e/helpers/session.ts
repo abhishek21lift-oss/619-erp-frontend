@@ -331,3 +331,22 @@ export async function signInPlatform(page: Page): Promise<void> {
     page.getByRole('button', { name: /log in|sign in/i }).first().click(),
   ]);
 }
+
+/**
+ * The studio's calendar date, not the runner's.
+ *
+ * CI runs in UTC and the product files everything under Asia/Kolkata. Between
+ * 18:30 and 24:00 UTC the two disagree by a day, so a test that builds "today"
+ * from its own clock looks at yesterday's rows — or assigns a programme for
+ * yesterday's weekday and then cannot find the Start button. Both failed that
+ * way in one run (frontend main CI 46295320727, 18:27Z).
+ */
+export function studioToday(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+}
+
+/** 1 = Monday … 7 = Sunday, in the studio's timezone. */
+export function studioWeekday(): number {
+  const dow = new Date(`${studioToday()}T00:00:00Z`).getUTCDay();
+  return dow === 0 ? 7 : dow;
+}
