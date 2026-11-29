@@ -19,6 +19,7 @@ import { triggerHaptic } from '@/components/common/PullToRefresh/utils';
 import { api } from '@/lib/api';
 import type { ProgressHabitLog } from '@/lib/api';
 import { TextInput } from '@/components/ui/form/controls';
+import { FormField } from '@/components/ui/form/FormField';
 import { MC } from './MemberUI';
 
 const SAVE_ERROR = "Couldn't save. Check your connection and try again.";
@@ -183,14 +184,13 @@ export default function DailyCheckin() {
           <Scale label="Energy" value={energy} onChange={setEnergy} disabled={saving} />
           <Scale label="Soreness" value={soreness} onChange={setSoreness} disabled={saving} />
           <div className="flex items-end gap-2">
-            <label className="flex-1">
-              <span className="mb-1.5 block text-[12px] font-[700]" style={{ color: MC.muted }}>Sleep</span>
+            <FormField label="Sleep" className="flex-1" disabled={saving}
+              error={error === SLEEP_ERROR ? SLEEP_ERROR : undefined}>
               <TextInput inputMode="decimal"
                 value={sleep} disabled={saving}
                 onChange={(e) => { setSleep(e.target.value); setError(null); }}
-                aria-invalid={error === SLEEP_ERROR}
                 className="h-11 text-[15px] font-[650]" />
-            </label>
+            </FormField>
             <span className="pb-3 text-[13px] font-[650]" style={{ color: MC.muted }}>h</span>
           </div>
           <div className="flex gap-2">
@@ -210,7 +210,7 @@ export default function DailyCheckin() {
         </div>
       )}
 
-      {error && <p id="daily-checkin-error" role="alert" className="mt-2 text-[12px] font-[650]" style={{ color: MC.dangerText }}>{error}</p>}
+      {error && error !== SLEEP_ERROR && <p role="alert" className="mt-2 text-[12px] font-[650]" style={{ color: MC.dangerText }}>{error}</p>}
 
       {loggedDays != null && (
         <div className="mt-3 flex items-center gap-2">
