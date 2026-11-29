@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitness Testing — Redesign Concept · MY PT STUDIO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #fff;
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+    --muted-2: #6e6e73;
+    --line: rgba(60, 60, 67, 0.1);
+    --rose: #a33757;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 24px 60px -42px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--bg);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased; letter-spacing: -.012em;
+    background-image:
+      radial-gradient(900px 500px at 86% -10%, rgba(163,55,87,.09), transparent 62%),
+      radial-gradient(760px 460px at -6% -4%, rgba(255,149,0,.07), transparent 60%);
+    background-repeat: no-repeat;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 32px 96px; }
+  .kicker { display: flex; align-items: center; gap: 10px; font-size: 11.5px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: var(--rose); }
+  .kicker .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rose); }
+  h1 { margin: 18px 0 14px; font-size: 56px; line-height: 1.02; letter-spacing: -.045em; font-weight: 750; max-width: 900px; }
+  .intro { max-width: 760px; margin: 0; font-size: 17px; line-height: 1.6; color: var(--muted); }
+  .intro strong { color: var(--ink); font-weight: 600; }
+  .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 99px; background: rgba(255,255,255,.8); border: 1px solid var(--line); font-size: 12px; font-weight: 600; color: #4c4c51; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+  .pill .sw { width: 10px; height: 10px; border-radius: 50%; }
+
+  section { margin-top: 64px; }
+  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+  .sec-head h2 { margin: 0; font-size: 27px; letter-spacing: -.03em; font-weight: 700; }
+  .sec-head p { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; }
+  .sec-head .open { flex: none; }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); overflow: hidden; }
+  .shot { display: block; width: 100%; height: auto; }
+  .shot-link { display: block; }
+  .shot-link:hover .shot { opacity: .985; }
+  .cap { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 16px 22px 20px; border-top: 1px solid var(--line); }
+  .cap .num { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 700; }
+  .cap h3 { margin: 1px 0 3px; font-size: 15.5px; letter-spacing: -.02em; font-weight: 650; }
+  .cap p { margin: 0; max-width: 720px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .open { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--rose); text-decoration: none; white-space: nowrap; }
+  .open:hover { text-decoration: underline; }
+  .stack { display: grid; gap: 26px; }
+
+  /* before / after */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
+  .compare .panel { border-radius: 22px; }
+  .compare img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
+  .compare .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .compare .tag.now { color: var(--rose); }
+  .compare .body { padding: 15px 18px 17px; }
+  .compare h3 { margin: 8px 0 4px; font-size: 15px; letter-spacing: -.015em; }
+  .compare p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .compare .before-img { filter: saturate(.92); }
+
+  /* phone row */
+  .phones { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .phone-card { background: var(--card); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); padding: 26px 26px 22px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .phone { width: 286px; padding: 9px; border-radius: 40px; background: #1d1d1f; box-shadow: 0 28px 60px -30px rgba(0,0,0,.5); }
+  .phone img { display: block; width: 100%; height: auto; border-radius: 32px; }
+  .phone-card .txt { width: 100%; }
+  .phone-card h3 { margin: 0 0 4px; font-size: 15.5px; letter-spacing: -.02em; }
+  .phone-card p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+
+  /* palette */
+  .palette { display: grid; grid-template-columns: repeat(9, 1fr); gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
+  .swatch { min-width: 0; }
+  .swatch .disc { height: 54px; border-radius: 14px; margin-bottom: 9px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+  .swatch b { display: block; font-size: 11.5px; font-weight: 650; letter-spacing: -.01em; }
+  .swatch small { display: block; margin-top: 1px; font-size: 10.5px; color: var(--muted-2); font-variant-numeric: tabular-nums; }
+
+  /* changes */
+  .changes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .change { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 19px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+  .change h3 { margin: 0 0 5px; font-size: 14px; letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
+  .change h3 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rose); flex: none; }
+  .change p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+
+  .footnote { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 20px; color: var(--muted-2); font-size: 11.5px; line-height: 1.6; }
+  .footnote strong { color: var(--muted); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .wrap { padding: 26px 18px 72px; }
+    h1 { font-size: 38px; letter-spacing: -.04em; }
+    .intro { font-size: 15px; }
+    section { margin-top: 46px; }
+    .sec-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .sec-head h2 { font-size: 22px; }
+    .compare, .phones, .changes { grid-template-columns: 1fr; }
+    .palette { grid-template-columns: repeat(3, 1fr); }
+    .cap { flex-direction: column; gap: 10px; }
+    .footnote { flex-direction: column; }
+    .phone { width: 264px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker"><span class="dot"></span>MY PT STUDIO · Redesign concept · 10 Nov 2026</div>
+    <h1>Fitness Testing, without the wall of fields.</h1>
+    <p class="intro">A test-card wizard in an Apple-inspired light shell: a compact header instead of a 190&nbsp;px dark hero, a <strong>numbered path</strong> that colours warm→cool across seven chapters, one white card per job, and live results split <strong>hero reading + supporting vitals</strong> so the number that matters reads first.</p>
+    <div class="meta-pills">
+      <span class="pill"><span class="sw" style="background:#a33757"></span>Brand rose kept</span>
+      <span class="pill"><span class="sw" style="background:#f5f5f7"></span>Light-first canvas</span>
+      <span class="pill"><span class="sw" style="background:#ff9500"></span>Warm→cool chapter ramp</span>
+      <span class="pill"><span class="sw" style="background:#34c759"></span>Semantic status only</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <div>
+        <h2>Before → after</h2>
+        <p>Same step, same fields, same brand. The dark hero goes; the form gets a frame.</p>
+      </div>
+    </div>
+    <div class="compare">
+      <div class="panel">
+        <img class="before-img" src="before-step1.png" alt="Current Step 1 with dark hero and flat fields">
+        <div class="body">
+          <span class="tag">Today</span>
+          <h3>190 px hero, fields on the page</h3>
+          <p>Three different surfaces across the wizard. Vitals float on the background; 768 px of usable width under an oversized gradient.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <img src="step1-desktop.png" alt="Redesigned Step 1 with compact header, colour rail and white cards">
+        <div class="body">
+          <span class="tag now">Concept</span>
+          <h3>Compact header, numbered path</h3>
+          <p>Identity in 88 px, completed steps become checks, the active chapter carries its colour, details and vitals as two-tier cards.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div>
+        <h2>Desktop · 1440 px</h2>
+        <p>Form column + sticky live summary. Sample client: Sarah Mitchell, 34, intermediate.</p>
+      </div>
+      <a class="open" href="step1.html" target="_blank">Open step 1 mockup ↗</a>
+    </div>
+    <div class="stack">
+      <div class="panel">
+        <a class="shot-link" href="step1.html" target="_blank">
+          <img class="shot" src="step1-desktop.png" alt="Redesigned Step 1 desktop screen">
+        </a>
+        <div class="cap">
+          <span class="num">1</span>
+          <div>
+            <h3>Blood pressure + assessment details</h3>
+            <p>Disabled client and number read as read-only values, not inputs. BP is a two-tier hero reading; resting HR and SpO₂ sit in a compact supporting row with inline classification chips and a green safety verdict. “Not measured today” is a switch, not a competing button.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <a class="shot-link" href="step4.html" target="_blank">
+          <img class="shot" src="step4-desktop.png" alt="Redesigned Step 4 desktop screen with test picker">
+        </a>
+        <div class="cap">
+          <span class="num">4</span>
+          <div>
+            <h3>Cardio: picker instead of an empty dropdown</h3>
+            <p>Six tests as cards with protocol and equipment (“12 in step · recovery pulse”). Icons stay neutral until a test is chosen, then the whole card turns teal. The result card splits recovery HR into a hero reading with the rating and last-time delta beneath.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div>
+        <h2>Mobile · 390 px</h2>
+        <p>One action dock, no second bottom bar, live values stay visible above the form.</p>
+      </div>
+      <a class="open" href="step1.html" target="_blank">Open step 1 mockup ↗</a>
+    </div>
+    <div class="phones">
+      <div class="phone-card">
+        <div class="phone"><img src="step1-mobile.png" alt="Redesigned Step 1 on a phone"></div>
+        <div class="txt">
+          <h3>Step 1 — vitals</h3>
+          <p>Header trims to back + title. The rail becomes a compact dot strip with “Step 1 of 7” and the section name above it. Live chips replace the desktop summary. Dock shows Back and one primary Next.</p>
+        </div>
+      </div>
+      <div class="phone-card">
+        <div class="phone"><img src="step4-mobile.png" alt="Redesigned Step 4 on a phone"></div>
+        <div class="txt">
+          <h3>Step 4 — cardio</h3>
+          <p>The picker becomes a single column of full-width test cards. Selected state is a teal ring, filled radio and tinted background — not colour alone.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div>
+        <h2>Colour with a job</h2>
+        <p>Seven chapters run warm→cool once, in order. Green, amber and red never label a step — they stay reserved for clinical status.</p>
+      </div>
+    </div>
+    <div class="palette">
+      <div class="swatch"><div class="disc" style="background:#f5f5f7"></div><b>Canvas</b><small>#F5F5F7</small></div>
+      <div class="swatch"><div class="disc" style="background:#1d1d1f"></div><b>Ink</b><small>#1D1D1F</small></div>
+      <div class="swatch"><div class="disc" style="background:#a33757"></div><b>1 · BP</b><small>#A33757</small></div>
+      <div class="swatch"><div class="disc" style="background:#d95f7a"></div><b>2 · Anthropometric</b><small>#D95F7A</small></div>
+      <div class="swatch"><div class="disc" style="background:#ff9500"></div><b>3 · Body comp.</b><small>#FF9500</small></div>
+      <div class="swatch"><div class="disc" style="background:#30b0c7"></div><b>4 · Cardio</b><small>#30B0C7</small></div>
+      <div class="swatch"><div class="disc" style="background:#4a9fe0"></div><b>5 · Strength</b><small>#4A9FE0</small></div>
+      <div class="swatch"><div class="disc" style="background:#5856d6"></div><b>6 · Endurance</b><small>#5856D6</small></div>
+      <div class="swatch"><div class="disc" style="background:#34c759"></div><b>7 · Flexibility</b><small>#34C759</small></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div>
+        <h2>What actually changed</h2>
+        <p>Layout and hierarchy, not new features. Every field and calculation stays.</p>
+      </div>
+    </div>
+    <div class="changes">
+      <div class="change"><h3><span class="dot"></span>One surface system</h3><p>Every step is a white 24 px card on <code>#F5F5F7</code>. Steps 2–7 keep their data; step 1 stops floating its fields on the page.</p></div>
+      <div class="change"><h3><span class="dot"></span>Header 190 px → 88 px</h3><p>A 44 px back button, the wizard name and one line of context. The client identity moves into the form and the sticky summary.</p></div>
+      <div class="change"><h3><span class="dot"></span>Numbered path rail</h3><p>Seven circles on one connector. Completed steps become rose checks, the active step carries its chapter colour, future steps stay neutral. On mobile the labels hide and “Step 4 of 7 · Cardiorespiratory” sits above the dots.</p></div>
+      <div class="change"><h3><span class="dot"></span>Empty states become choices</h3><p>Steps 4 and 6 open with test cards that explain protocol and equipment — no blank dropdown and half a screen of whitespace.</p></div>
+      <div class="change"><h3><span class="dot"></span>Entered vs derived vs graded</h3><p>One hero reading gets the size; supporting vitals compress into a two-up row. Inputs are quiet, calculated values sit in a tinted band, grades are chips with a dot and a word — never colour alone.</p></div>
+      <div class="change"><h3><span class="dot"></span>One action dock</h3><p>Back, Save draft and Next sit in a glass bar clear of the mobile nav. On phones, Back and Next only — the duplicate top-bar save is gone.</p></div>
+    </div>
+  </section>
+
+  <div class="footnote">
+    <div><strong>Concept only.</strong> Throwaway HTML/CSS mockups with sample values. No product source, schema or dependency was changed in this pass.</div>
+    <div>Inter · 24 px cards · 12 px radii on controls · 150–200 ms motion · <span style="white-space:nowrap">reduced-motion respected</span></div>
+  </div>
+</div>
+</body>
+</html>
