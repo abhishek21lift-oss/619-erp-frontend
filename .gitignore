@@ -9,6 +9,9 @@
 # testing
 /coverage
 
+# local tool state
+.superpowers/
+
 # next.js
 /.next/
 /out/

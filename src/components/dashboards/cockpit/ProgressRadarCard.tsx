@@ -121,6 +121,8 @@ function Radar({ row, name, photo }: { row: Row; name: string; photo: string | n
   const clientId = typeof row.client_id === 'string' ? row.client_id : '';
   const href = clientId ? `/pt-os/assessment?client_id=${encodeURIComponent(clientId)}` : '/pt-os/assessment';
   const radar = radarDataFromScores(scores);
+  // A v1 score with no denominator is a different formula, not a broken v2 row.
+  const legacy = scoreNum(row.overall_max) == null && scoreNum(row.overall_fitness_score) != null;
 
   return (
     <div className="mt-3">
@@ -161,7 +163,9 @@ function Radar({ row, name, photo }: { row: Row; name: string; photo: string | n
           style={{ background: rgba(palette.blue[500], 0.06), color: 'var(--text-muted)' }}>
           {measured > 0
             ? `Only ${measured} of the 7 steps were measured on this test, so there is no radar to draw — the assessment itself has the detail.`
-            : 'No step scores on this test, so there is no radar to draw — the assessment itself has the detail.'}
+            : legacy
+              ? 'This test was scored on the old formula, so it has no 100-point radar or overall score.'
+              : 'No step scores on this test, so there is no radar to draw — the assessment itself has the detail.'}
         </p>
       )}
 

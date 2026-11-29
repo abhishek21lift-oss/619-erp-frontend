@@ -149,7 +149,7 @@ Rating band: 10-13 Acceptable.
 - Impact: N/A.
 
 **[P3] Console/noise: design-prototypes + public wireframes not production**
-- Location: design-prototypes/, public/wireframes.html
+- Location: design-prototypes/
 - Category: Implementation Integrity
 - Impact: Detector noise from non-shipping files; exclude from CI.
 - Recommendation: Add to detector ignore list.
@@ -187,5 +187,5 @@ Rating band: 10-13 Acceptable.
 ## Notes
 
 - Detector findings include `src/__tests__/page-shell.test.ts` and `src/__tests__/print-popup-xss.test.ts` (test files) — verify before treating as app issues.
-- `design-prototypes/` and `public/wireframes.html` excluded from scoring; they are non-shipping.
+- `design-prototypes/` excluded from scoring; it is non-shipping.
 - No PRODUCT.md/DESIGN.md present; consider `/impeccable init` + `/impeccable document` to capture durable context.

@@ -38,7 +38,7 @@ const PtOsDashboard = dynamic(() => import('@/components/dashboards/PtOsDashboar
 const INIT_TIMEOUT_MS = 20_000;
 
 /**
- * `anonymousHint`: the request carried no session cookie (lib/session-hint.ts).
+ * `anonymousHint`: the request carried no session cookie.
  * While the session check is still running, such a request renders the landing
  * page rather than the loading splash, so the server HTML holds the real
  * content. ChromeGate lays the same splash over it until the check answers.

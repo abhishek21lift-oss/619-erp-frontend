@@ -9,7 +9,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import FounderBadge from '@/components/FounderBadge';
 import { useFounder } from '@/lib/use-founder';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { m, AnimatePresence } from 'framer-motion';
 import { cn } from '@/components/ui/cn';
@@ -660,7 +660,6 @@ function SidebarNav({ collapsed, onLinkClick, onExpand, mobile, drawerOpen, poll
 // ── User profile footer ───────────────────────────────────────────────────────
 function SidebarProfile({ collapsed, onClose, mobile }: { collapsed?: boolean; onClose?: () => void; mobile?: boolean }) {
   const { user, logout } = useAuth();
-  const router = useRouter();
 
   const initials = user?.name
     ? user.name.split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase()
@@ -672,8 +671,14 @@ function SidebarProfile({ collapsed, onClose, mobile }: { collapsed?: boolean; o
     // dialog keeps the drawer's focus trap out of it.
     if (!window.confirm('Log out of the studio? You will need to sign in again.')) return;
     onClose?.();
-    await logout();
-    router.push('/login');
+    try {
+      // The provider revokes the session and the device token, retires the
+      // native FCM token, then routes to this door's sign-in page. If any of
+      // that fails it throws and leaves the session intact on purpose.
+      await logout();
+    } catch {
+      window.alert('Could not sign you out. Check your connection and try again.');
+    }
   };
 
   if (collapsed) {

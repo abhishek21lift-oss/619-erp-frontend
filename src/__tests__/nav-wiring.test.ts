@@ -9,7 +9,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { NAV_GROUPS, QUICK_ACTIONS } from '@/lib/nav-config';
+import { NAV_GROUPS, QUICK_ACTIONS, SETTINGS_GROUP } from '@/lib/nav-config';
 import { readApp, srcPath } from '@/__tests__/helpers/app-routes';
 
 const read = (...p: string[]) => readFileSync(srcPath(...p), 'utf8');
@@ -46,9 +46,23 @@ describe('quick actions are trainer-only', () => {
   });
 });
 
-describe('support is reachable from the avatar menu', () => {
-  it('links /support, not only /help', () => {
-    expect(shell).toContain('href="/support"');
+describe('support is reachable from the sidebar settings group', () => {
+  it('keeps /support in SETTINGS_GROUP', () => {
+    expect(SETTINGS_GROUP.items.map((i) => i.href)).toContain('/support');
+  });
+});
+
+describe('the account opens from the topbar avatar', () => {
+  it('moves My Profile out of the sidebar Settings group', () => {
+    expect(SETTINGS_GROUP.items.map((i) => i.href)).not.toContain('/settings/profile');
+  });
+
+  it('renders the profile menu beside the bell', () => {
+    const profileMenu = read('components', 'TopbarProfileMenu.tsx');
+    expect(shell).toContain('TopbarProfileMenu');
+    expect(profileMenu).toContain('/settings/profile');
+    expect(profileMenu).toContain('/settings/profile?tab=preferences');
+    expect(profileMenu).toContain('Log out');
   });
 });
 
@@ -81,18 +95,16 @@ describe('one search owner', () => {
 describe('the member bottom bar is built from nav-config', () => {
   const account = NAV_GROUPS.find((g) => g.id === 'my-account')!;
 
-  it('keeps the seven real destinations in the config', () => {
+  it('keeps five legible destinations in the config', () => {
     expect(account.items.map((i) => i.href)).toEqual([
       '/member/dashboard',
       '/member/workout',
       '/member/diet',
       '/member/checkin',
-      '/member/book',
-      '/member/payments',
       '/member/more',
     ]);
     expect(account.items.map((i) => i.label)).toEqual([
-      'Home', 'Workout', 'Diet', 'Check-in', 'Book', 'Payments', 'Profile',
+      'Home', 'Workout', 'Diet', 'Check-in', 'Profile',
     ]);
   });
 
@@ -115,8 +127,8 @@ describe('the member bottom bar is built from nav-config', () => {
     expect(memberNav).toContain('isVisibleForFeature');
   });
 
-  it('keeps Payments lit on the checkout route', () => {
-    expect(memberNav).toContain("startsWith('/member/pay/')");
+  it('keeps Profile lit on the checkout route, now that Payments lives there', () => {
+    expect(memberNav).toContain("'/member/pay'");
   });
 
   it('is labelled for assistive technology', () => {

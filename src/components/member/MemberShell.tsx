@@ -2,6 +2,7 @@
 
 import MemberNav, { MEMBER_NAV_CLEARANCE } from './MemberNav';
 import PasskeySetupPrompt from '@/components/auth/PasskeySetupPrompt';
+import NativeBiometricPrompt from '@/components/auth/NativeBiometricPrompt';
 
 /**
  * The member portal's page shell: status-bar inset, then the page, then the
@@ -39,8 +40,13 @@ export default function MemberShell({
           paddingBottom: MEMBER_NAV_CLEARANCE,
         }}
       >
-        <PasskeySetupPrompt />
-        {children}
+        {/* The skip link at the root targets #main-content; without this the
+            first Tab stop on every member page went nowhere. */}
+        <main id="main-content">
+          <PasskeySetupPrompt />
+          <NativeBiometricPrompt />
+          {children}
+        </main>
       </div>
       <MemberNav />
     </div>

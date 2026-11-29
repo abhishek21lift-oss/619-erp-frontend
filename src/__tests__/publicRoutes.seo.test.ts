@@ -519,7 +519,7 @@ describe('search-engine ownership proof', () => {
   it('does not open arbitrary .html files', () => {
     expect(isPublicProxyPath('/checkout.html')).toBe(false);
     expect(isPublicProxyPath('/google-verify.html')).toBe(false);
-    expect(isPublicProxyPath('/wireframes.html')).toBe(false);
+    expect(isPublicProxyPath('/prototype.html')).toBe(false);
   });
 });
 

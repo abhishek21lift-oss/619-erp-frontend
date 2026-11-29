@@ -167,10 +167,52 @@ describe('AuthProvider', () => {
     await waitFor(() => expect(captured().loading).toBe(false));
     expect(sessionStorage.getItem(CACHE_KEY)).toBeTruthy();
 
-    await act(async () => { captured().logout(); });
+    await act(async () => { await captured().logout(); });
 
     expect(captured().user).toBeNull();
     expect(sessionStorage.getItem(CACHE_KEY)).toBeNull();
+    expect(mocks.mockRouterReplace).toHaveBeenCalledWith('/login');
+  });
+
+  it('names the cached device token in the logout request', async () => {
+    localStorage.setItem('mps.push.token', 'tok-device');
+    mocks.mockHttp.mockResolvedValue({ user: FRESH });
+    wrap(<CaptureApi />);
+    await waitFor(() => expect(captured().loading).toBe(false));
+
+    await act(async () => { await captured().logout(); });
+
+    expect(mocks.mockLogoutApi).toHaveBeenCalledWith('tok-device');
+    expect(localStorage.getItem('mps.push.token')).toBeNull();
+  });
+
+  it('keeps the session when the logout request is interrupted', async () => {
+    // Clearing locally on a failed request would tell the user they are signed
+    // out while the cookie and the device token are still live.
+    mocks.mockHttp.mockResolvedValue({ user: FRESH });
+    mocks.mockLogoutApi.mockRejectedValue(Object.assign(new Error('down'), { status: 503 }));
+    wrap(<CaptureApi />);
+    await waitFor(() => expect(captured().loading).toBe(false));
+
+    let thrown: unknown;
+    await act(async () => {
+      try { await captured().logout(); } catch (err) { thrown = err; }
+    });
+
+    expect(thrown).toBeTruthy();
+    expect(captured().user?.email).toBe('fresh@x.com');
+    expect(mocks.mockRouterReplace).not.toHaveBeenCalled();
+  });
+
+  it('finishes locally when the session is already gone', async () => {
+    mocks.mockHttp.mockResolvedValue({ user: FRESH });
+    mocks.mockLogoutApi.mockRejectedValue(Object.assign(new Error('401'), { status: 401 }));
+    wrap(<CaptureApi />);
+    await waitFor(() => expect(captured().loading).toBe(false));
+
+    await act(async () => { await captured().logout(); });
+
+    expect(captured().user).toBeNull();
     expect(mocks.mockRouterReplace).toHaveBeenCalledWith('/login');
   });
 
@@ -290,10 +332,10 @@ describe('impersonation does not survive a session change', () => {
     // exercising Google and passkey needs their whole SDK surface mocked, and a
     // test that heavy tends to be the one that gets deleted.
     expect(src).toMatch(/const _adoptSession = useCallback/);
-    // Four call sites: password, Google login, Google link, passkey. The
-    // definition itself is `= useCallback` and the dep arrays carry no paren,
+    // Five call sites: password, Google login, Google link, passkey, device.
+    // The definition itself is `= useCallback` and the dep arrays carry no paren,
     // so this counts calls and nothing else.
-    expect(src.match(/_adoptSession\(/g) ?? []).toHaveLength(4);
+    expect(src.match(/_adoptSession\(/g) ?? []).toHaveLength(5);
     // No sign-in path may still write the cache itself — that is the shape the
     // triplication had, and the shape a fourth login would copy.
     const logins = src.slice(src.indexOf('const login ='));

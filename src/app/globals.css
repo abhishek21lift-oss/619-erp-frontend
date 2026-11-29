@@ -7,6 +7,9 @@
    ══════════════════════════════════════════════════════════════════ */
 
 @import "tailwindcss";
+/* Entry/exit animations for components added through `npx shadcn add` (see
+   the bridge at the end of this file). CSS only; no JS reaches the client. */
+@import "tw-animate-css";
 @config "../../tailwind.config.ts";
 
 /* Tailwind v4 defaults bare `border` to currentColor; v3 used gray-200.
@@ -253,8 +256,18 @@
   --sidebar-w-collapsed: 68px;
 
   /* ── Top bar ─────────────────────────────────────────────── */
-  --topbar-bg:     rgba(248,250,252,0.85);
-  --topbar-border: rgba(15,23,42,0.08);
+  --topbar-bg:     rgba(252,250,251,0.72);
+  --topbar-border: rgba(163,55,87,0.14);
+  /* Rose → amber → sky, kept faint: a wash, not a rainbow. */
+  --topbar-wash:   linear-gradient(105deg, rgba(163,55,87,0.10) 0%, rgba(245,158,11,0.08) 38%, rgba(236,72,153,0.05) 62%, rgba(56,189,248,0.09) 100%);
+  --topbar-hairline: linear-gradient(90deg, rgba(163,55,87,0) 0%, rgba(163,55,87,0.38) 16%, rgba(245,158,11,0.34) 48%, rgba(56,189,248,0.30) 78%, rgba(56,189,248,0) 100%);
+  --topbar-capsule:        rgba(255,255,255,0.55);
+  --topbar-capsule-border: rgba(255,255,255,0.85);
+  --topbar-capsule-sheen:  rgba(255,255,255,0.75);
+  --topbar-control:        #64748B;
+  --topbar-control-hover:  rgba(163,55,87,0.10);
+  --topbar-control-active: rgba(163,55,87,0.14);
+  --topbar-control-fg:     #A33757;
 
   /* ── Shape ───────────────────────────────────────────────── */
   --radius-xs:   6px;
@@ -435,8 +448,17 @@
   --sidebar-icon-active: #FFBB94;
 
   /* Top bar */
-  --topbar-bg:     rgba(15,23,42,0.85);
-  --topbar-border: rgba(255,255,255,0.08);
+  --topbar-bg:     rgba(15,23,42,0.78);
+  --topbar-border: rgba(255,255,255,0.10);
+  --topbar-wash:   linear-gradient(105deg, rgba(163,55,87,0.22) 0%, rgba(245,158,11,0.10) 42%, rgba(56,189,248,0.14) 100%);
+  --topbar-hairline: linear-gradient(90deg, rgba(163,55,87,0) 0%, rgba(244,114,182,0.45) 18%, rgba(245,158,11,0.35) 50%, rgba(56,189,248,0.40) 80%, rgba(56,189,248,0) 100%);
+  --topbar-capsule:        rgba(255,255,255,0.06);
+  --topbar-capsule-border: rgba(255,255,255,0.12);
+  --topbar-capsule-sheen:  rgba(255,255,255,0.08);
+  --topbar-control:        #94A3B8;
+  --topbar-control-hover:  rgba(255,255,255,0.10);
+  --topbar-control-active: rgba(255,255,255,0.14);
+  --topbar-control-fg:     #F8FAFC;
 
   /* Elevation / shadows */
   --shadow-xs:    0 1px 2px rgba(0,0,0,0.38);
@@ -581,6 +603,42 @@ body {
 }
 .menu-toggle:hover { background: var(--logo-blue-soft-h); }
 .menu-toggle:active { transform: scale(0.94); }
+
+/* Top-bar glass: a translucent surface with a rose/amber/sky wash and a
+   gradient hairline instead of a flat border. Tokens carry both themes, so the
+   component has no darkMode branch for the surface. */
+.topbar-surface {
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+}
+.topbar-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--topbar-wash);
+  pointer-events: none;
+}
+.topbar-surface::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--topbar-hairline);
+  pointer-events: none;
+}
+/* The right-hand controls sit in one glass capsule, the way iOS groups bar
+   buttons. Kept separate from .topbar-surface so the bell panel can still
+   anchor to its own wrapper. */
+.topbar-cluster {
+  background: var(--topbar-capsule);
+  border: 1px solid var(--topbar-capsule-border);
+  box-shadow: inset 0 1px 0 var(--topbar-capsule-sheen), 0 6px 18px rgba(163,55,87,0.10);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
 
 /* The top-bar controls are 32–36px so they fit the 32px compact bar. Apple asks
    for 44px targets; this extends the hit area without changing what is drawn.
@@ -2143,3 +2201,101 @@ a[href="/pt-os"], button[data-href="/pt-os"] { font-weight:900; letter-spacing:.
   pointer-events: none;
   box-shadow: inset 0 1px 1px rgba(255,255,255,0.50), inset 0 -2px 4px rgba(60,34,10,0.55);
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   shadcn/ui BRIDGE
+   `components.json` lets `npx shadcn add <name>` drop registry components
+   into src/components/ui. shadcn's generated code paints with semantic
+   names (`bg-primary`, `text-muted-foreground`, `border-border`); this
+   block points those names at the tokens above, so added components come
+   out in the brand instead of shadcn's neutral palette.
+
+   Additive only: no existing token is redefined here, and Tailwind's
+   default `--radius-*` is already overridden by the shape block above, so
+   rounded-* utilities keep the app scale. `--accent` is deliberately not
+   redefined — the app uses it for the brand action colour, so shadcn's
+   accent surface (a hover tint) maps to --bg-hover instead.
+
+   The data-* variants below are the ones the registry's components style
+   off (open/closed/checked/...). They ship inside the shadcn package's own
+   CSS entry; inlined here so the design system does not depend on the CLI
+   at build time. wholesale refresh if the upstream set changes.
+   ════════════════════════════════════════════════════════════════════ */
+@custom-variant data-open {
+  &:where([data-state="open"]), &:where([data-open]:not([data-open="false"])) { @slot; }
+}
+@custom-variant data-closed {
+  &:where([data-state="closed"]), &:where([data-closed]:not([data-closed="false"])) { @slot; }
+}
+@custom-variant data-checked {
+  &:where([data-state="checked"]), &:where([data-checked]:not([data-checked="false"])) { @slot; }
+}
+@custom-variant data-unchecked {
+  &:where([data-state="unchecked"]), &:where([data-unchecked]:not([data-unchecked="false"])) { @slot; }
+}
+@custom-variant data-selected {
+  &:where([data-selected="true"]) { @slot; }
+}
+@custom-variant data-disabled {
+  &:where([data-disabled="true"]), &:where([data-disabled]:not([data-disabled="false"])) { @slot; }
+}
+@custom-variant data-active {
+  &:where([data-state="active"]), &:where([data-active]:not([data-active="false"])) { @slot; }
+}
+@custom-variant data-horizontal {
+  &:where([data-orientation="horizontal"]) { @slot; }
+}
+@custom-variant data-vertical {
+  &:where([data-orientation="vertical"]) { @slot; }
+}
+
+/* Bklit's sunburst (src/components/charts/sunburst-*) reads --chart-* directly,
+   with no fallbacks, so they are declared here rather than in the component.
+   Same palette as --color-chart-* below; both follow the theme automatically. */
+:root {
+  --chart-1: var(--indigo-500);
+  --chart-2: var(--mint-500);
+  --chart-3: var(--amber-500);
+  --chart-4: var(--orange-500);
+  --chart-5: var(--red-500);
+  --chart-background: var(--bg-card);
+  --chart-foreground: var(--text-primary);
+  --chart-foreground-muted: var(--text-muted);
+  --chart-label: var(--text-secondary);
+}
+
+@theme inline {
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--bg-card);
+  --color-card-foreground: var(--text-primary);
+  --color-popover: var(--bg-elevated);
+  --color-popover-foreground: var(--text-primary);
+  --color-primary: var(--action);
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: var(--bg-subtle);
+  --color-secondary-foreground: var(--text-primary);
+  --color-muted: var(--bg-subtle);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--bg-hover);
+  --color-accent-foreground: var(--text-primary);
+  --color-destructive: var(--danger);
+  --color-destructive-foreground: #FFFFFF;
+  --color-border: var(--border);
+  --color-input: var(--border-input);
+  --color-ring: var(--border-focus);
+  --color-chart-1: var(--indigo-500);
+  --color-chart-2: var(--mint-500);
+  --color-chart-3: var(--amber-500);
+  --color-chart-4: var(--orange-500);
+  --color-chart-5: var(--red-500);
+  --color-sidebar: var(--sidebar-bg);
+  --color-sidebar-foreground: var(--sidebar-text);
+  --color-sidebar-primary: var(--sidebar-icon-active);
+  --color-sidebar-primary-foreground: var(--sidebar-bg);
+  --color-sidebar-accent: var(--sidebar-item-active);
+  --color-sidebar-accent-foreground: var(--sidebar-icon-active);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-icon-active);
+}
+

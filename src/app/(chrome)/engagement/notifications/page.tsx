@@ -7,6 +7,7 @@ import { Button, PullToRefresh, PageActions, PageContainer, PageHero } from '@/c
 import { Bell, Send, Users, CheckCircle2, Clock, Plus, Trash2, MessageSquare, RefreshCw, Loader2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast';
+import PushEnableCard from '@/components/push/PushEnableCard';
 import { TextField, TextAreaField, SelectField, FormErrorBanner } from '@/components/ui/form';
 import { errorMessage } from '@/lib/forms/errors';
 import { useAppForm } from '@/lib/forms/useAppForm';
@@ -49,6 +50,14 @@ function NContent() {
     } catch (err: unknown) { setError(errorMessage(err, 'Failed to load history')); }
     finally { setLoading(false); }
   }
+
+  // A foreground push carries no tray notification; refresh the history so the
+  // new message is visible without reopening the page.
+  useEffect(() => {
+    const onPush = () => { void load(); };
+    window.addEventListener('mps:push', onPush);
+    return () => window.removeEventListener('mps:push', onPush);
+  }, []);
 
   const f = useAppForm({
     schema: notificationSchema,
@@ -118,6 +127,8 @@ function NContent() {
           {showForm?'Cancel':'Compose'}
         </Button>
       </PageActions>
+
+      <PushEnableCard app="studio" />
 
       {error && (
         <m.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}

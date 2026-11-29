@@ -21,6 +21,7 @@ import {
 } from '@/components/member/MemberUI';
 import { loadMemberNotifications } from '@/components/member/memberNotifications';
 import { api } from '@/lib/api';
+import PushEnableCard from '@/components/push/PushEnableCard';
 import type { MeNotification } from '@/lib/api';
 import { rgba } from '@/lib/palette';
 import { useToast } from '@/lib/toast';
@@ -54,6 +55,13 @@ function NotificationsBody() {
 
   useEffect(() => {
     loadMemberNotifications().then(setItems).catch(() => setFailed(true));
+  }, []);
+
+  // Foreground pushes are not shown by the system; reload the list instead.
+  useEffect(() => {
+    const onPush = () => { loadMemberNotifications().then(setItems).catch(() => {}); };
+    window.addEventListener('mps:push', onPush);
+    return () => window.removeEventListener('mps:push', onPush);
   }, []);
 
   const unread = items?.filter((n) => !n.read_at).length ?? 0;
@@ -93,6 +101,7 @@ function NotificationsBody() {
     return (
       <>
         {title}
+        <PushEnableCard app="member" />
         <EmptyState icon={<Bell size={18} />} title="Nothing yet"
           body="When your trainer confirms a payment or sends you an update, it will show up here." />
       </>
@@ -102,10 +111,11 @@ function NotificationsBody() {
   return (
     <>
       {title}
+      <PushEnableCard app="member" />
       <Section title="Recent"
         aside={unread > 0 ? (
           <button type="button" onClick={() => void markAll()}
-            className="inline-flex items-center gap-1 text-[11.5px] font-[720]" style={{ color: MC.primary }}>
+            className="inline-flex items-center gap-1 text-[11.5px] font-[720]" style={{ color: MC.primaryText }}>
             <CheckCheck size={13} aria-hidden /> Mark all read
           </button>
         ) : null}>

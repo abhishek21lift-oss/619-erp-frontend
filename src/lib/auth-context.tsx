@@ -4,6 +4,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { clearAllDrafts, clearDraftsOutside, draftScopeFor, DraftScopeContext } from '@/hooks/useAutoSaveDraft';
 import { api, type User, http } from './api';
 import { resetRedirectLock, refreshSession, clearImpersonation } from './http';
+import { forgetPushToken, getCachedPushToken, installPushRegistration } from './push';
+import { deviceAuthSign } from './device-auth';
 // Minimal non-sensitive user fields cached in sessionStorage (cleared on tab
 // close); the full user, email included, stays in memory only. The key and its
 // accessors live in session-cache.ts rather than here because http.ts clears
@@ -22,7 +24,13 @@ interface Ctx {
   loginWithGoogle: (credential: string, portal?: PagePortal) => Promise<User>;
   linkGoogle: (credential: string, password: string, portal?: PagePortal) => Promise<User>;
   loginWithPasskey: (email?: string) => Promise<void>;
-  logout: () => void;
+  /**
+   * Android shell only: sign a fresh server challenge with the phone's
+   * Keystore key, after a strong biometric. The account is selected by the
+   * device credential, so no email is involved.
+   */
+  loginWithDevice: (deviceId: string, portal?: PagePortal) => Promise<void>;
+  logout: () => Promise<void>;
   /**
    * Merge fields into the signed-in user — the photo or studio logo just
    * uploaded on My Profile — so the top bar and sidebar change at once rather
@@ -38,7 +46,8 @@ const AuthContext = createContext<Ctx>({
   loginWithGoogle: async () => { throw new Error('AuthProvider is not mounted'); },
   linkGoogle: async () => { throw new Error('AuthProvider is not mounted'); },
   loginWithPasskey: async () => {},
-  logout: () => {},
+  loginWithDevice: async () => {},
+  logout: async () => {},
   updateUser: () => {},
 });
 
@@ -80,11 +89,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loggedInRef = useRef(false);
   const initDone    = useRef(false);
 
-  // ── Internal logout helper (shared by the public logout() and the
-  //    session-expired event listener below) ────────────────────────────
+  // ── Internal session reset (shared by the public logout() and the
+  //    session-expired event listener below) ─────────────────────────────
+  //
+  // Local state only. The public logout() asks the server first and refuses
+  // to clear anything if that request failed, so a user whose network dropped
+  // can retry instead of being told they signed out while the cookie and the
+  // device token are still live.
   const _clearSession = useCallback(function () {
     loggedInRef.current = false;
-    api.auth.logout?.().catch((_err) => console.warn('[auth] logout failed', _err));
     setUser(null);
     clearCachedUser();
     // Unsent assessment drafts are client health data; they do not outlive
@@ -102,6 +115,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // and the tab was still the Command Centre.
     clearImpersonation();
   }, []);
+
+  // Native push registration follows the signed-in account. In a browser the
+  // bridge is absent and this is a no-op; in the shell it posts the FCM token
+  // on every login, so a shared device moves to the current user instead of
+  // continuing to alert the one before them.
+  const signedInUserId = user?.id ?? null;
+  useEffect(() => {
+    if (!signedInUserId) return;
+    return installPushRegistration(signedInUserId);
+  }, [signedInUserId]);
 
   useEffect(() => {
     // Guard against React StrictMode double-invocation: if already initialised,
@@ -218,6 +241,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     function onSessionExpired() {
+      // The server already considers this session dead, so there is nothing to
+      // ask it to revoke. Retire the native token locally anyway: otherwise the
+      // tray keeps showing this account's messages after the next person signs
+      // in.
+      void forgetPushToken();
       _clearSession();
       backToSignIn();
     }
@@ -251,6 +279,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     function resetIdleTimer() {
       clearTimeout(idleTimer);
       idleTimer = setTimeout(() => {
+        void forgetPushToken();
         _clearSession();
         backToSignIn();
       }, SESSION_TIMEOUT_MS);
@@ -340,13 +369,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     _adoptSession(data.user as User);
   }, [_adoptSession]);
 
-  const logout = useCallback(function (): void {
+  const loginWithDevice = useCallback(async function (
+    deviceId: string, portal?: PagePortal,
+  ): Promise<void> {
+    // A fresh challenge per tap: a consumed or expired one must never be
+    // replayed, and the server refuses a second signature over the same value.
+    const opts = await api.deviceAuth.loginOptions({ deviceId });
+    const signature = await deviceAuthSign(`MPS-DEVICE-LOGIN-V1\n${opts.challenge}`);
+    const data = await api.deviceAuth.loginVerify({
+      deviceId, challenge: opts.challenge, signature, portal,
+    });
+    _adoptSession(data.user as User);
+  }, [_adoptSession]);
+
+  const logout = useCallback(async function (): Promise<void> {
+    // Order matters. The server must revoke the refresh session and the device
+    // token while it can still authenticate the cookie; clearing local state
+    // first would leave both live and turn a failed request into a silent
+    // "logged out" that the next notification contradicts.
+    const deviceToken = getCachedPushToken();
+    try {
+      await api.auth.logout(deviceToken ?? undefined);
+    } catch (err) {
+      // A 401 means the session is already gone — there is nothing left to
+      // revoke; finish locally. Any other failure keeps the user signed in so
+      // they can retry rather than believing the device is clean when it isn't.
+      if ((err as { status?: number })?.status !== 401) throw err;
+    }
+    // The server has revoked the row. Now retire the token in the app itself:
+    // deleteToken stops already-in-flight FCM sends and cancelAll clears the
+    // tray, so the next account on this device starts clean.
+    await forgetPushToken();
     _clearSession();
     backToSignIn();
   }, [_clearSession, backToSignIn]);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, loginWithGoogle, linkGoogle, loginWithPasskey, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, loading, login, loginWithGoogle, linkGoogle, loginWithPasskey, loginWithDevice, logout, updateUser }}>
       <DraftScopeContext.Provider value={draftScopeFor(user)}>
         {children}
       </DraftScopeContext.Provider>
