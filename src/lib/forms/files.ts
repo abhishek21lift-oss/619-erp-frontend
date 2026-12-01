@@ -100,6 +100,33 @@ const TEXT: FileSignature = {
   label: 'text file',
 };
 
+/** Same "verify by decoding" treatment as plain text. */
+const CSV: FileSignature = {
+  mime: 'text/csv',
+  extensions: ['csv'],
+  magic: [],
+  label: 'CSV file',
+};
+
+/**
+ * OOXML formats are ZIP containers, so the leading bytes only prove "a ZIP".
+ * The server repeats this check and looks for `word/document.xml` or
+ * `xl/workbook.xml` inside; here the extension narrows it down.
+ */
+const DOCX: FileSignature = {
+  mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  extensions: ['docx'],
+  magic: [{ offset: 0, bytes: [0x50, 0x4b, 0x03, 0x04] }], // "PK\x03\x04"
+  label: 'Word document',
+};
+
+const XLSX: FileSignature = {
+  mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  extensions: ['xlsx'],
+  magic: [{ offset: 0, bytes: [0x50, 0x4b, 0x03, 0x04] }], // "PK\x03\x04"
+  label: 'Excel workbook',
+};
+
 /**
  * Lift videos from a phone. MP4 and MOV are both ISO base media files: the box
  * type "ftyp" sits at byte 4, after a four-byte size. The major brand that
@@ -122,7 +149,7 @@ const MOV: FileSignature = {
   label: 'MOV video',
 };
 
-export const SIGNATURES = { PNG, JPEG, WEBP, GIF, PDF, TEXT, MP4, MOV } as const;
+export const SIGNATURES = { PNG, JPEG, WEBP, GIF, PDF, TEXT, CSV, DOCX, XLSX, MP4, MOV } as const;
 
 /** Photos: what an avatar, logo or progress picture may be. */
 export const IMAGE_FORMATS = [PNG, JPEG, WEBP] as const;
@@ -134,7 +161,7 @@ export const IMAGE_FORMATS_WITH_GIF = [PNG, JPEG, WEBP, GIF] as const;
 export const DOCUMENT_FORMATS = [PDF, PNG, JPEG] as const;
 
 /** What the AI knowledge base ingests. */
-export const KNOWLEDGE_FORMATS = [PDF, TEXT] as const;
+export const KNOWLEDGE_FORMATS = [PDF, TEXT, CSV, DOCX, XLSX] as const;
 
 /** A lift clip a member sends for form review. */
 export const VIDEO_FORMATS = [MP4, MOV] as const;
@@ -281,16 +308,23 @@ export async function checkFile(file: File, rules: FileRules): Promise<FileCheck
   // Text has no signature; verify by decoding instead. A UTF-8 decode with
   // fatal:true rejects arbitrary binary, which is the useful distinction —
   // "is this actually text" rather than "does it start with the right bytes".
-  if (declared.mime === 'text/plain' && declared.magic.length === 0) {
+  // `stream: true` keeps a multibyte character split at the 32-byte boundary
+  // from being reported as invalid.
+  if (declared.magic.length === 0) {
     try {
-      new TextDecoder('utf-8', { fatal: true }).decode(head);
+      new TextDecoder('utf-8', { fatal: true }).decode(head, { stream: true });
       return { ok: true, format: declared };
     } catch {
       return reject('signature', 'That file is not readable text.');
     }
   }
 
-  const actual = rules.formats.find((f) => matches(head, f));
+  // DOCX and XLSX share the ZIP signature, so the declared format wins when it
+  // matches; otherwise the extension would be ignored in favour of whichever
+  // ZIP format happens to be listed first.
+  const actual = matches(head, declared)
+    ? declared
+    : rules.formats.find((f) => matches(head, f));
 
   if (!actual) {
     // The specific case worth naming: the extension says one thing and the

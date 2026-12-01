@@ -229,7 +229,7 @@ export default function KnowledgeTab() {
           <div className="mt-3">
             <label htmlFor="mpts-file" className="mb-1.5 block text-[11px] font-[700]"
               style={{ color: 'var(--text-muted)' }}>
-              File (PDF or .txt, up to {formatBytes(KNOWLEDGE_RULES.maxBytes)})
+              File (PDF, .txt, .csv, .docx or .xlsx, up to {formatBytes(KNOWLEDGE_RULES.maxBytes)})
             </label>
             <input id="mpts-file" ref={fileInputRef} type="file" accept={acceptAttribute(KNOWLEDGE_RULES)}
               aria-describedby={fileError ? 'mpts-file-error' : undefined}

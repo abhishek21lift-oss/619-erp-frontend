@@ -27,6 +27,7 @@ const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const JPEG_MAGIC = [0xff, 0xd8, 0xff, 0xe0];
 const GIF_MAGIC = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61];
 const PDF_MAGIC = [0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37];
+const ZIP_MAGIC = [0x50, 0x4b, 0x03, 0x04];
 
 /** "RIFF" + 4 size bytes + "WEBP". */
 const WEBP_MAGIC = [
@@ -159,6 +160,28 @@ describe('formats', () => {
     const r = await checkFile(binary, KNOWLEDGE_RULES);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.code).toBe('signature');
+  });
+
+  it('accepts the other knowledge-base formats: CSV, DOCX and XLSX', async () => {
+    const csv = new File([new TextEncoder().encode('Exercise,Sets\nSquat,4')], 'notes.csv', {
+      type: 'text/csv',
+    });
+    expect((await checkFile(csv, KNOWLEDGE_RULES)).ok).toBe(true);
+
+    // Both OOXML formats are ZIP containers; the client gate reads the ZIP
+    // magic and the server repeats the check with the entry name.
+    const docx = makeFile('sop.docx', ZIP_MAGIC, {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    });
+    expect((await checkFile(docx, KNOWLEDGE_RULES)).ok).toBe(true);
+
+    const xlsx = makeFile('programming.xlsx', ZIP_MAGIC, {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    expect((await checkFile(xlsx, KNOWLEDGE_RULES)).ok).toBe(true);
+
+    const accept = acceptAttribute(KNOWLEDGE_RULES);
+    for (const ext of ['.csv', '.docx', '.xlsx']) expect(accept).toContain(ext);
   });
 });
 
