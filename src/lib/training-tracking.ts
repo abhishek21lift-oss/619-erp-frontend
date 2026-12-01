@@ -143,7 +143,7 @@ export function kindFields(kind: TrackingKind): KindFields {
   }
 }
 
-export type DistanceUnit = 'm' | 'km' | 'mile';
+type DistanceUnit = 'm' | 'km' | 'mile';
 
 /** Time/distance targets kept in workout_exercises.config (migration 136). */
 export interface TimedTargets {
@@ -178,7 +178,7 @@ export function formatDuration(seconds: number | null | undefined): string {
   return rest === 0 ? `${min} min` : `${min} min ${rest}s`;
 }
 
-export function formatDistance(distance: number | null | undefined, unit: string | null | undefined = 'm'): string {
+function formatDistance(distance: number | null | undefined, unit: string | null | undefined = 'm'): string {
   if (distance == null || !Number.isFinite(distance)) return '';
   return `${distance} ${unit || 'm'}`;
 }

@@ -22,14 +22,14 @@ export type DeviceAuthEnrollment = {
   label: string;
 };
 
-export type DeviceAuthErrorCode =
+type DeviceAuthErrorCode =
   | 'DEVICE_AUTH_UNAVAILABLE'
   | 'DEVICE_AUTH_CANCELLED'
   | 'DEVICE_AUTH_INVALIDATED'
   | 'DEVICE_AUTH_FAILED'
   | 'DEVICE_AUTH_TIMEOUT';
 
-export class DeviceAuthError extends Error {
+class DeviceAuthError extends Error {
   code: DeviceAuthErrorCode;
 
   constructor(code: DeviceAuthErrorCode, message: string) {

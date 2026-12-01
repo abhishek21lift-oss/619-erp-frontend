@@ -41,7 +41,7 @@ import { textField, integerField } from '../primitives';
 import { TRACKING_MODES } from '@/lib/training-tracking';
 
 export const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'] as const;
-export type Difficulty = (typeof DIFFICULTIES)[number];
+type Difficulty = (typeof DIFFICULTIES)[number];
 
 export const DIFFICULTY_OPTIONS = [
   { value: 'beginner', label: 'Beginner' },
@@ -56,9 +56,6 @@ export const MOVEMENT_PATTERNS = [
 ] as const;
 
 export const PLANES = ['Sagittal', 'Frontal', 'Transverse'] as const;
-
-export const MECHANICS = ['compound', 'isolation'] as const;
-export const FORCES = ['push', 'pull', 'static'] as const;
 
 /** A free-text coaching note. Long, but not unbounded. */
 const note = (label: string, maxLength = 2000) => textField({ label, maxLength });

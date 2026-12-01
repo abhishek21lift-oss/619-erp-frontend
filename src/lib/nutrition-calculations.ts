@@ -8,7 +8,6 @@ export type ProteinAssessment = 'Very Low' | 'Low' | 'Adequate' | 'High';
 export type NutritionReadiness = 'Excellent' | 'Good' | 'Average' | 'Needs Improvement' | 'High Risk' | 'Insufficient data';
 export type FoodsToAvoidReason = 'medical' | 'religious' | 'personal_preference' | 'taste' | 'digestive_issue';
 export type MealRegularity = 'daily' | 'sometimes' | 'never';
-export type MealTimingConsistency = 'consistent' | 'somewhat_consistent' | 'inconsistent';
 export type EatingOutFrequency = 'rarely' | 'weekly' | 'frequently' | 'daily';
 export type WeekendEatingHabits = 'similar_to_weekday' | 'somewhat_different' | 'very_different_indulgent';
 export type CravingFrequency = 'rare' | 'sometimes' | 'daily';

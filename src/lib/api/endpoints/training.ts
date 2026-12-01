@@ -388,7 +388,7 @@ export const diet = {
 // the builder should render. Generation never writes; the trainer saves
 // through the plan endpoints.
 
-export interface TrainingMaxSuggestion {
+interface TrainingMaxSuggestion {
   suggested_kg: number | null;
   /** Always false: a max is raised by a trainer, never by the engine. */
   applied: false;

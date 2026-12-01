@@ -27,7 +27,7 @@ import { textField, dateField, enumField } from '../primitives';
 
 /** The statuses the route accepts; it defaults to 'present' when absent. */
 export const ATTENDANCE_STATUSES = ['present', 'late', 'absent'] as const;
-export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
+type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
 
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 

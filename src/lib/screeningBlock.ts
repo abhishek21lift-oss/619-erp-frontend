@@ -6,7 +6,7 @@
 
 import { ApiError } from '@/lib/http';
 
-export type ScreeningBlockCode = 'PARQ_BLOCKED' | 'CONSENT_REVOKED' | 'PHYSICIAN_ADVISED_AGAINST';
+type ScreeningBlockCode = 'PARQ_BLOCKED' | 'CONSENT_REVOKED' | 'PHYSICIAN_ADVISED_AGAINST';
 
 export interface ScreeningBlock {
   code: ScreeningBlockCode;

@@ -28,7 +28,7 @@ import { api } from '@/lib/api';
 import { STATED_RANGE } from '@/lib/forms/schemas/aiGenerator';
 
 /** The workout form's fields, each '' when the record does not hold one. */
-export type AiWorkoutFacts = {
+type AiWorkoutFacts = {
   age: string;
   gender: string;
   weight_kg: string;
@@ -40,7 +40,7 @@ export type AiWorkoutFacts = {
 };
 
 /** The diet form's fields, same rule. */
-export type AiDietFacts = {
+type AiDietFacts = {
   age: string;
   gender: string;
   weight_kg: string;
@@ -145,7 +145,7 @@ export function ageFromDob(dob: unknown, now = new Date()): string {
   return within(age, STATED_RANGE.age);
 }
 
-export function mapGender(v: unknown): string { return GENDER[token(v)] ?? ''; }
+function mapGender(v: unknown): string { return GENDER[token(v)] ?? ''; }
 export function mapExperience(v: unknown): string { return EXPERIENCE[token(v)] ?? ''; }
 export function mapWorkoutGoal(v: unknown): string { return WORKOUT_GOAL[token(v)] ?? ''; }
 export function mapDietGoal(v: unknown): string { return DIET_GOAL[token(v)] ?? ''; }

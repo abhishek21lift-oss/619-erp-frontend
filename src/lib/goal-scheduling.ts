@@ -1,6 +1,6 @@
 // Pure scheduling recommendation engine for SMART goals (frontend twin of backend).
-export interface ScheduleSession { name: string; focus: string; }
-export interface ScheduleDay { dayIndex: number; dayName: string; type: 'training' | 'rest'; session: string | null; focus: string; optional: boolean; }
+interface ScheduleSession { name: string; focus: string; }
+interface ScheduleDay { dayIndex: number; dayName: string; type: 'training' | 'rest'; session: string | null; focus: string; optional: boolean; }
 export interface TrainingSchedule { trainingDays: number; split: string; label: string; notes: string; calendar: ScheduleDay[]; }
 
 const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];

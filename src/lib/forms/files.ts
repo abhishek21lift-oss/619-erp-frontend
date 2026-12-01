@@ -33,7 +33,7 @@
  */
 
 /** The formats the product accepts, with the bytes that identify each. */
-export interface FileSignature {
+interface FileSignature {
   mime: string;
   extensions: readonly string[];
   /** Byte sequences at `offset`; any one matching identifies the format. */
@@ -149,22 +149,20 @@ const MOV: FileSignature = {
   label: 'MOV video',
 };
 
-export const SIGNATURES = { PNG, JPEG, WEBP, GIF, PDF, TEXT, CSV, DOCX, XLSX, MP4, MOV } as const;
-
 /** Photos: what an avatar, logo or progress picture may be. */
 export const IMAGE_FORMATS = [PNG, JPEG, WEBP] as const;
 
 /** Photos plus GIF, for galleries where an animation is legitimate. */
-export const IMAGE_FORMATS_WITH_GIF = [PNG, JPEG, WEBP, GIF] as const;
+const IMAGE_FORMATS_WITH_GIF = [PNG, JPEG, WEBP, GIF] as const;
 
 /** Documents a member or trainer may attach. */
-export const DOCUMENT_FORMATS = [PDF, PNG, JPEG] as const;
+const DOCUMENT_FORMATS = [PDF, PNG, JPEG] as const;
 
 /** What the AI knowledge base ingests. */
-export const KNOWLEDGE_FORMATS = [PDF, TEXT, CSV, DOCX, XLSX] as const;
+const KNOWLEDGE_FORMATS = [PDF, TEXT, CSV, DOCX, XLSX] as const;
 
 /** A lift clip a member sends for form review. */
-export const VIDEO_FORMATS = [MP4, MOV] as const;
+const VIDEO_FORMATS = [MP4, MOV] as const;
 
 export const MB = 1024 * 1024;
 
@@ -178,7 +176,7 @@ export interface FileRules {
   minDimension?: number;
 }
 
-export type FileRejectionCode =
+type FileRejectionCode =
   | 'empty'
   | 'tooLarge'
   | 'extension'
@@ -186,13 +184,13 @@ export type FileRejectionCode =
   | 'corrupt'
   | 'dimensions';
 
-export interface FileRejection {
+interface FileRejection {
   ok: false;
   code: FileRejectionCode;
   message: string;
 }
 
-export interface FileAcceptance {
+interface FileAcceptance {
   ok: true;
   /** The format the BYTES say it is, which may differ from `file.type`. */
   format: FileSignature;

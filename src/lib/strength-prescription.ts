@@ -26,7 +26,7 @@ const RM_RANGES: Record<ExperienceLevel, { min: number; max: number }> = {
   advanced: { min: 6, max: 8 },
 };
 
-export function rmRangeForExperience(level: ExperienceLevel): { min: number; max: number } {
+function rmRangeForExperience(level: ExperienceLevel): { min: number; max: number } {
   return RM_RANGES[level] || RM_RANGES.beginner;
 }
 
@@ -97,20 +97,4 @@ export function prescribeStrengthLoad(params: {
     intensityPct1RM,
     notes: notes.join(' '),
   };
-}
-
-export function warmupSetsFor(prescription: RmPrescription): Array<{ sets: number; reps: string; loadPct: number }> {
-  // Simple warm-up ramp: 2 sets at 50% and 70% of working load.
-  return [
-    { sets: 1, reps: '5', loadPct: 50 },
-    { sets: 1, reps: '3', loadPct: 70 },
-  ];
-}
-
-// Experience from training age (years)
-export function experienceFromTrainingAge(years: number | null): ExperienceLevel {
-  if (years == null || !Number.isFinite(years) || years < 0) return 'beginner';
-  if (years < 1) return 'beginner';
-  if (years < 3) return 'intermediate';
-  return 'advanced';
 }

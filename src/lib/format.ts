@@ -72,20 +72,6 @@ export function fmtDayMonth(value?: string | Date | null): string {
 }
 
 /**
- * Convert a DD-MM-YYYY string into the YYYY-MM-DD shape the backend
- * expects. Pass-through if it's already YYYY-MM-DD or empty.
- */
-export function toApiDate(value?: string | null): string | null {
-  if (!value) return null;
-  const raw = String(value).trim();
-  if (!raw) return null;
-  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
-  const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(raw);
-  if (m) return `${m[3]}-${m[2]}-${m[1]}`;
-  return raw;
-}
-
-/**
  * The value an <input type="date"> needs is YYYY-MM-DD. Accepts any of
  * the formats fmtDate accepts and returns the input-friendly version.
  */
@@ -140,44 +126,4 @@ export function fmtTime12(value?: string | null): string | null {
 export function fmtMoney(n: number | string | null | undefined): string {
   return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
 }
-
-/**
- * Today's date as DD-MM-YYYY (handy for top-of-page subtitles).
- */
-export function todayDDMM(): string {
-  return toDDMMYYYY(new Date());
-}
-
-/**
- * Simple date-only formatter — strips the time portion off ISO/Date inputs.
- *
- * Use when you want a plain YYYY-MM-DD string with no localization
- * (e.g. for backend payloads, log lines, or filenames).
- *
- *   formatDate("2026-05-06T00:00:00.000Z") → "2026-05-06"
- *   formatDate(new Date())                 → "2026-05-06"
- *
- * For UI rendering prefer `fmtDate` (DD-MM-YYYY) or `formatDateLocal`
- * (browser locale).
- */
-export function formatDate(value?: string | Date | null): string {
-  if (!value) return '';
-  const d = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toISOString().split('T')[0];
-}
-
-/**
- * Localized date formatter — uses the browser's default locale.
- *
- *   formatDateLocal("2026-05-06T00:00:00.000Z") → "5/6/2026" (en-US)
- *                                                or "06/05/2026" (en-IN)
- */
-export function formatDateLocal(value?: string | Date | null): string {
-  if (!value) return '';
-  const d = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString();
-}
-
 

@@ -22,7 +22,7 @@ export type FitnessCategory =
 export type BpCategory = 'Normal' | 'Elevated' | 'Hypertension Stage 1' | 'Hypertension Stage 2' | 'Hypertensive Crisis' | 'Hypotension';
 export type RhrCategory = 'Low' | 'Normal' | 'High Normal' | 'High';
 export type Spo2Category = 'Normal' | 'Mild Hypoxia' | 'Moderate Hypoxia' | 'Severe Hypoxia';
-export type VitalsSafetyLevel = 'safe' | 'caution' | 'stop';
+type VitalsSafetyLevel = 'safe' | 'caution' | 'stop';
 export type Gender = 'Male' | 'Female' | 'Other';
 
 /** A pg numeric arrives as a string; an absent metric as null. Both collapse
@@ -307,7 +307,6 @@ export function calcHarvardPei(durationSec: number | null, pulse1: number | null
   if (!durationSec || !pulse1 || !pulse2 || !pulse3) return null;
   return round((durationSec * 100) / (2 * (pulse1 + pulse2 + pulse3)), 1);
 }
-
 
 // 'Male' / 'Female' in any case, or null. Norm tables are split by sex, and
 // anything else — null, 'Other', a lowercase 'male' from an older caller —
@@ -766,7 +765,6 @@ export function scoreTestBattery(score1: number | null, score2: number | null): 
   if (!scores.length) return null;
   return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
 }
-export const scoreEnduranceBattery = scoreTestBattery;
 
 // ── 100-point framework: seven steps, fixed maxima ──
 // Backend twin: scoreBpPoints / scoreAnthropometricPoints / ... in
@@ -979,7 +977,7 @@ export function computeTotalScore(steps: Partial<Record<string, StepPoints | und
 // assessment. Counts a valid numeric score as available — including a
 // legitimate 0 — and treats null/undefined as missing. Nulls are never
 // converted to zero here or anywhere downstream.
-export const SCORED_CATEGORY_KEYS = [
+const SCORED_CATEGORY_KEYS = [
   'bpPoints',
   'anthropometricPoints',
   'bodyCompositionScore',

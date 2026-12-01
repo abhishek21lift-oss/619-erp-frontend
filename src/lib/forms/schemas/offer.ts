@@ -36,7 +36,7 @@ import { refineDateOrder } from '../domain';
 
 /** The three shapes a studio offer can take. */
 export const OFFER_TYPES = ['percent', 'flat', 'free'] as const;
-export type OfferType = (typeof OFFER_TYPES)[number];
+type OfferType = (typeof OFFER_TYPES)[number];
 
 export const OFFER_TYPE_OPTIONS = [
   { value: 'percent', label: 'Percentage %' },
@@ -107,8 +107,6 @@ export const offerFormSchema = shape
       validUntil: v.validUntil,
     };
   });
-
-export type OfferFormInput = z.input<typeof offerFormSchema>;
 export type OfferFormValues = z.output<typeof offerFormSchema>;
 
 /**

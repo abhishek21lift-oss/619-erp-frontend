@@ -35,7 +35,7 @@ export const PACKAGE_GOAL_TYPES = [
   'fat_loss', 'muscle_gain', 'strength', 'powerlifting',
   'endurance', 'general_fitness', 'recovery',
 ] as const;
-export type PackageGoalType = (typeof PACKAGE_GOAL_TYPES)[number];
+type PackageGoalType = (typeof PACKAGE_GOAL_TYPES)[number];
 
 export const PACKAGE_GOAL_OPTIONS = [
   { value: '', label: '— Select goal type —' },

@@ -61,7 +61,7 @@ export function initPwa(): void {
 }
 
 /** Running as an installed app (home screen, standalone) or inside the APK. */
-export function isInstalledApp(): boolean {
+function isInstalledApp(): boolean {
   if (typeof window === 'undefined') return false;
   const w = window as Window & { Capacitor?: unknown; navigator: Navigator & { standalone?: boolean } };
   return Boolean(
@@ -72,7 +72,7 @@ export function isInstalledApp(): boolean {
 }
 
 /** iPhone/iPad, any browser: installing is a manual Share → Add to Home Screen. */
-export function isIos(): boolean {
+function isIos(): boolean {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent;
   return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -95,7 +95,7 @@ export function installMode(): InstallMode {
   return phone ? 'menu' : null;
 }
 
-export function canPromptInstall(): boolean { return deferred !== null; }
+function canPromptInstall(): boolean { return deferred !== null; }
 
 /** Show the browser's own install dialog. Resolves true if the person accepted. */
 export async function promptInstall(): Promise<boolean> {

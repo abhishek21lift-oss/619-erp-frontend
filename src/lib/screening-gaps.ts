@@ -8,8 +8,8 @@
 
 import { stepHref, type JourneyStepKey } from '@/lib/journey';
 
-export type ScreeningMissing = 'informed_consent' | 'parq';
-export type ScreeningBlock = 'PARQ_BLOCKED' | 'CONSENT_REVOKED' | 'PHYSICIAN_ADVISED_AGAINST';
+type ScreeningMissing = 'informed_consent' | 'parq';
+type ScreeningBlock = 'PARQ_BLOCKED' | 'CONSENT_REVOKED' | 'PHYSICIAN_ADVISED_AGAINST';
 
 export interface ScreeningGap {
   client_id: string;

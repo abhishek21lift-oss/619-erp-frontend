@@ -21,7 +21,7 @@
  * that takes you where the workout is actually created.
  */
 
-export type AiActionKind = 'ask' | 'route' | 'execute';
+type AiActionKind = 'ask' | 'route' | 'execute';
 
 export interface AiAction {
   id: string;

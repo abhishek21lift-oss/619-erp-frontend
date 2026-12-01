@@ -60,10 +60,6 @@ import {
 export const weightKgField = (opts: Partial<FieldOptions> = {}) =>
   decimalField({ label: 'Weight', min: 20, max: 350, unit: 'kg', ...opts } as NumericFieldOptions);
 
-/** Height in centimetres. 50–250 — birth length to above the tallest human. */
-export const heightCmField = (opts: Partial<FieldOptions> = {}) =>
-  decimalField({ label: 'Height', min: 50, max: 250, unit: 'cm', ...opts } as NumericFieldOptions);
-
 /**
  * Age in years. 5–120.
  *
@@ -75,14 +71,6 @@ export const heightCmField = (opts: Partial<FieldOptions> = {}) =>
  */
 export const ageField = (opts: Partial<FieldOptions> = {}) =>
   integerField({ label: 'Age', min: 5, max: 120, unit: 'years', ...opts } as NumericFieldOptions);
-
-/** Body-fat percentage. 3–70 — below 3 is not survivable, above 70 unrecorded. */
-export const bodyFatPctField = (opts: Partial<FieldOptions> = {}) =>
-  decimalField({ label: 'Body fat', min: 3, max: 70, unit: '%', ...opts } as NumericFieldOptions);
-
-/** A body-part circumference in centimetres. */
-export const circumferenceCmField = (opts: Partial<FieldOptions> = {}) =>
-  decimalField({ label: 'Measurement', min: 10, max: 300, unit: 'cm', ...opts } as NumericFieldOptions);
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Training
@@ -101,41 +89,9 @@ export const trainingFrequencyField = (opts: Partial<FieldOptions> = {}) =>
 export const programmeWeeksField = (opts: Partial<NumericFieldOptions> = {}) =>
   integerField({ label: 'Duration', min: 1, max: 104, unit: 'weeks', ...opts });
 
-/** Repetitions in a set. 1–100. */
-export const repsField = (opts: Partial<FieldOptions> = {}) =>
-  integerField({ label: 'Reps', min: 1, max: 100, ...opts } as NumericFieldOptions);
-
-/** Sets in an exercise. 1–20. */
-export const setsField = (opts: Partial<FieldOptions> = {}) =>
-  integerField({ label: 'Sets', min: 1, max: 20, ...opts } as NumericFieldOptions);
-
-/**
- * A lifted load in kilograms. 0–500.
- *
- * Zero is allowed and meaningful: bodyweight and assisted movements are logged
- * with no external load, and rejecting 0 would push trainers to type 1 —
- * turning a true reading into a false one to satisfy a validator.
- */
-export const loadKgField = (opts: Partial<FieldOptions> = {}) =>
-  decimalField({ label: 'Weight', min: 0, max: 500, unit: 'kg', ...opts } as NumericFieldOptions);
-
 /** Daily calorie target. 500–10000. */
 export const caloriesField = (opts: Partial<FieldOptions> = {}) =>
   integerField({ label: 'Calories', min: 500, max: 10_000, unit: 'kcal', ...opts } as NumericFieldOptions);
-
-/** A macronutrient in grams. 0–2000. */
-export const macroGramsField = (opts: Partial<FieldOptions> = {}) =>
-  decimalField({ label: 'Amount', min: 0, max: 2000, unit: 'g', ...opts } as NumericFieldOptions);
-
-/**
- * An assessment score, 0–100.
- *
- * Every scoring library in the app emits on this scale, so a stored score
- * outside it did not come from scoring and must not be compared against one
- * that did.
- */
-export const assessmentScoreField = (opts: Partial<FieldOptions> = {}) =>
-  decimalField({ label: 'Score', min: 0, max: 100, ...opts } as NumericFieldOptions);
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Money
@@ -220,10 +176,6 @@ export function normalizeUtrInput(raw: string): string {
 export const commissionPctField = (opts: Partial<FieldOptions> = {}) =>
   percentField({ label: 'Commission', min: 0, max: 100, ...opts } as NumericFieldOptions);
 
-/** Bonus days granted on a membership. 0–365. */
-export const bonusDaysField = (opts: Partial<FieldOptions> = {}) =>
-  integerField({ label: 'Bonus days', min: 0, max: 365, unit: 'days', ...opts } as NumericFieldOptions);
-
 /* ──────────────────────────────────────────────────────────────────────────
  * Dates
  * ────────────────────────────────────────────────────────────────────────── */
@@ -236,18 +188,6 @@ export function todayISO(): string {
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
-
-/** A date of birth: a real past date within 120 years. */
-export const dobField = (opts: Partial<FieldOptions> = {}) => {
-  const today = new Date();
-  const floor = new Date(today.getFullYear() - 120, today.getMonth(), today.getDate());
-  return dateField({
-    label: 'Date of birth',
-    min: `${floor.getFullYear()}-${String(floor.getMonth() + 1).padStart(2, '0')}-${String(floor.getDate()).padStart(2, '0')}`,
-    max: todayISO(),
-    ...opts,
-  });
-};
 
 /**
  * A cross-field rule: `end` must not precede `start`.

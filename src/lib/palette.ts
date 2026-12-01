@@ -136,7 +136,7 @@ export const amber = {
 } as const;
 
 /** Orange — a warm highlight. Never a warning, never a second CTA. */
-export const orange = {
+const orange = {
   50:  '#FFF1E8',
   100: '#FFE1CE',
   200: '#FFC7A5',

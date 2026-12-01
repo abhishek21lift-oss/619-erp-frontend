@@ -59,7 +59,7 @@ export function calcRequiredWeeklyRate(startingWeight: number | null, targetWeig
 }
 
 // Conservative, general Phase-1 benchmarks — not clinical guidance.
-export function calcSafeWeeklyRate(startingWeight: number | null, direction: GoalDirection | null): number | null {
+function calcSafeWeeklyRate(startingWeight: number | null, direction: GoalDirection | null): number | null {
   if (direction === 'loss') {
     if (startingWeight == null) return null;
     return round(startingWeight * 0.0075);

@@ -12,22 +12,22 @@ import type { SequencedExercise } from './exercise-sequencing';
  * produces the RM fields; a powerlifting block adds the load its percentage
  * resolved to, and says which basis produced it.
  */
-export type GeneratedPrescription = ReturnType<typeof prescribeStrengthLoad> & {
+type GeneratedPrescription = ReturnType<typeof prescribeStrengthLoad> & {
   target_weight?: number | null;
   basis?: 'training_max' | 'rpe' | string;
 };
 
-export interface GeneratedExercise extends SequencedExercise {
+interface GeneratedExercise extends SequencedExercise {
   primaryMuscle?: string;
   difficulty?: string;
   equipment?: string;
   prescription: GeneratedPrescription;
 }
 
-export type PeriodizationPhase =
+type PeriodizationPhase =
   | 'base' | 'strength' | 'intensification' | 'peaking' | 'taper';
 
-export interface GeneratedConditioningFitt {
+interface GeneratedConditioningFitt {
   frequencyPerWeek: number;
   timeMinutes: number;
   intensity: string;
@@ -38,7 +38,7 @@ export interface GeneratedConditioningFitt {
   defaults?: Array<'intensity' | 'frequency' | 'programme'>;
 }
 
-export interface GeneratedTargetHeartRate {
+interface GeneratedTargetHeartRate {
   method: string;
   minBpm: number;
   maxBpm: number;
@@ -46,7 +46,7 @@ export interface GeneratedTargetHeartRate {
   basisLabel: string;
 }
 
-export interface GeneratedConditioning {
+interface GeneratedConditioning {
   modality: string;
   minutes: number;
   intensity: string;
@@ -81,7 +81,7 @@ export interface GeneratedSession {
 }
 
 /** One week of a powerlifting block, with the sessions that week holds. */
-export interface PeriodizationWeek {
+interface PeriodizationWeek {
   week: number;
   phase: PeriodizationPhase;
   label: string;
@@ -92,7 +92,7 @@ export interface PeriodizationWeek {
 }
 
 /** The whole block the powerlifting generator returns, not just one week. */
-export interface PeriodizationBlock {
+interface PeriodizationBlock {
   model: 'powerlifting_block';
   block_weeks: number;
   phases: Array<{

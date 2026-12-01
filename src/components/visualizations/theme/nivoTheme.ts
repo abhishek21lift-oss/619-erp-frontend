@@ -10,8 +10,8 @@ import { grid } from './chartStyle';
  * so it re-colours the instant the app's [data-theme] attribute flips — no
  * useTheme() re-render, no light/dark branch to keep in sync, because the
  * browser re-evaluates the var() at paint time exactly like it does for every
- * other themed surface in the app (see src/components/ui/chart.tsx, which
- * uses the same trick). This is what every chart gets by default.
+ * other themed surface in the app (the premium chart components use the same
+ * trick). This is what every chart gets by default.
  *
  * `dark` is the always-dark "premium" surface — literal navy, not CSS vars —
  * for a chart card that opts into ChartShell's `surface="dark"` and should

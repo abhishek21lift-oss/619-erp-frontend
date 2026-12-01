@@ -14,7 +14,6 @@ import { readCachedUser, writeCachedUser, clearCachedUser } from './session-cach
 import { signInPathFor } from './public-paths';
 import { portalForPage, portalForRole, type PagePortal } from './portals';
 import type { Role } from './roles';
-export type { Role } from './roles';
 
 interface Ctx {
   user: User | null;
@@ -133,7 +132,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch { if (portal === 'unified') clearCachedUser(); else clearCachedUser(portal); }
     }
     if (cachedUser) setUser(cachedUser);
-
 
     // Silently validate the session cookie with the server.
     // Rules:

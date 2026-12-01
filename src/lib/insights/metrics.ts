@@ -1,3 +1,5 @@
+
+
 /**
  * Canonical Insights metric definitions — frontend mirror of
  * backend src/modules/insights/metric-definitions.js.
@@ -15,14 +17,12 @@
  * - Totals come from unbounded SQL aggregates; LIMITed row lists are top-N.
  */
 
-export const CHECKED_IN_STATUSES = ['present', 'late'] as const;
-
-export interface CanonicalWindow {
+interface CanonicalWindow {
   from: string;
   to: string;
 }
 
-export interface RevenueMetric {
+interface RevenueMetric {
   metric?: string;
   from?: string;
   to?: string;
@@ -31,7 +31,7 @@ export interface RevenueMetric {
   total_incentives: number;
 }
 
-export interface DuesSummaryMetric {
+interface DuesSummaryMetric {
   metric?: string;
   total_outstanding: number;
   debtor_count: number;
@@ -39,7 +39,7 @@ export interface DuesSummaryMetric {
   medium_risk_count: number;
 }
 
-export interface AttendancePoint {
+interface AttendancePoint {
   date: string;
   present: number;
   absent: number;
@@ -84,7 +84,7 @@ export interface RenewalMetric {
   active_share_pct: number | null;
 }
 
-export interface UtilisationMetric {
+interface UtilisationMetric {
   metric?: string;
   this_month_total: number;
   this_month_completed: number;
@@ -92,7 +92,7 @@ export interface UtilisationMetric {
   utilisation_pct: number | null;
 }
 
-export interface TrainerMetricRow {
+interface TrainerMetricRow {
   id: string;
   name: string;
   specialization?: string | null;
@@ -102,41 +102,13 @@ export interface TrainerMetricRow {
   total_revenue: number;
 }
 
-export interface InsightsOverview {
-  metric_engine: string;
-  window: CanonicalWindow;
-  revenue: RevenueMetric;
-  dues: DuesSummaryMetric;
-  attendance: AttendanceMetric;
-  renewals: RenewalMetric;
-  utilisation: UtilisationMetric;
-  monthly: Array<{
-    month_num: number;
-    month_name: string;
-    payment_count: number;
-    revenue: number;
-    incentives: number;
-  }>;
-  trainers: TrainerMetricRow[];
-}
-
-export interface BusinessInsight {
-  id: string;
-  urgency: 'critical' | 'warning' | 'info';
-  count: number;
-  title: string;
-  detail: string;
-  href: string;
-  action?: { label: string; href: string };
-}
-
 /** Render a nullable percent honestly: null → em dash, never 0%. */
 export function fmtRate(v: number | null | undefined, digits = 1): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return '—';
   return `${v.toFixed(digits).replace(/\.0$/, '')}%`;
 }
 
-export const num = (v: string | number | null | undefined): number => {
+const num = (v: string | number | null | undefined): number => {
   const n = Number(v ?? 0);
   return Number.isFinite(n) ? n : 0;
 };
