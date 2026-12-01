@@ -43,7 +43,7 @@ import { textField, enumField, decimalField, integerField } from '../primitives'
 export const MEAL_TYPES = [
   'breakfast', 'lunch', 'snacks', 'dinner', 'pre_workout', 'post_workout',
 ] as const;
-export type MealType = (typeof MEAL_TYPES)[number];
+type MealType = (typeof MEAL_TYPES)[number];
 
 export const MEAL_TYPE_OPTIONS = [
   { value: 'breakfast', label: 'Breakfast' },

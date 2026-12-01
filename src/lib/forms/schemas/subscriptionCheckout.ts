@@ -34,8 +34,6 @@ export const submitUtrSchema = z.object({
   utr: utrField({ label: 'UPI reference number', required: true }),
   note: textField({ label: 'Note', maxLength: 500 }),
 });
-
-export type SubmitUtrValues = z.output<typeof submitUtrSchema>;
 export type SubmitUtrState = { utr: string; note: string };
 
 export function blankSubmitUtr(): SubmitUtrState {

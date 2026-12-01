@@ -50,24 +50,24 @@ export interface CoachInsight {
    Structural rather than importing the dashboard's own types: this module is
    the thing under test, and it should not need a page to compile. */
 
-export interface CoachDash {
+interface CoachDash {
   active_pt_clients: number;
   expired_clients: number;
   clients_with_balance: number;
   total_outstanding: number;
 }
 
-export interface CoachRenewal {
+interface CoachRenewal {
   id: string; name: string; mobile: string | null;
   days_left: number; balance_amount: number;
 }
 
-export interface CoachDue {
+interface CoachDue {
   id: string; name: string; mobile: string | null;
   balance_amount: number; due_status: 'overdue' | 'due';
 }
 
-export interface CoachUnscheduled {
+interface CoachUnscheduled {
   client_id: string; client_name: string | null; plan_name: string;
   client_mobile?: string | null;
   /** 'HH:MM' saved as the client's usual training time, or null if unset. */

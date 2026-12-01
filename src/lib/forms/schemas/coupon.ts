@@ -46,8 +46,8 @@ import { z } from 'zod';
 import { codeField, enumField, integerField, moneyField, percentField, textField, dateField } from '../primitives';
 import { todayISO } from '../domain';
 
-export const COUPON_TYPES = ['percent', 'fixed'] as const;
-export type CouponType = (typeof COUPON_TYPES)[number];
+const COUPON_TYPES = ['percent', 'fixed'] as const;
+type CouponType = (typeof COUPON_TYPES)[number];
 
 export const COUPON_TYPE_OPTIONS = [
   { value: 'percent', label: 'Percentage off' },

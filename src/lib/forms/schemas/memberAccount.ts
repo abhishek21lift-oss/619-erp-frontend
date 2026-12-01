@@ -69,8 +69,6 @@ export const memberPasswordSchema = z
       ctx.addIssue({ code: 'custom', path: ['password'], message: 'Choose a password different from your current one.' });
     }
   });
-
-export type MemberPasswordValues = z.output<typeof memberPasswordSchema>;
 export type MemberPasswordState = { current: string; password: string; confirm: string };
 
 export function blankMemberPassword(): MemberPasswordState {

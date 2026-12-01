@@ -74,11 +74,10 @@ function CenterLabelLayer(centerValue: React.ReactNode, centerLabel: string | un
 }
 
 /**
- * Shared render internals for PremiumDonutChart and PremiumPieChart — the
- * only difference between the two is `innerRadius` and whether a centre
- * label layer is added, so this is where <ResponsivePie> lives, once. Every
- * layout constant below is a theme token (shape.ts / spacing.ts), not a
- * number chosen for this component alone.
+ * Shared render internals for the donut chart — it owns the one
+ * <ResponsivePie> and the centre-label layer, so every layout constant below
+ * is a theme token (shape.ts / spacing.ts), not a number chosen for this
+ * component alone.
  */
 export function PieBase({
   data,

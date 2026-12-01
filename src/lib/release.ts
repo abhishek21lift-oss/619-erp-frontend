@@ -22,7 +22,7 @@
  * Stated so a mismatch is a refusal with two numbers in it, rather than a
  * field that silently arrives undefined and renders as an empty card.
  */
-export const MIN_BACKEND_CONTRACT = 1;
+const MIN_BACKEND_CONTRACT = 1;
 
 function normalizeSha(raw: string | undefined): string {
   const sha = String(raw ?? '').trim();
@@ -54,5 +54,3 @@ export function releaseInfo(): ReleaseInfo {
     env: process.env.NODE_ENV ?? 'development',
   };
 }
-
-export { normalizeSha };

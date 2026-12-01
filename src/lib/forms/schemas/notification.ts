@@ -39,7 +39,7 @@ import { textField, enumField } from '../primitives';
 
 /** Exactly the values `routes/communication.js` branches on. */
 export const NOTIFICATION_AUDIENCES = ['all', 'expiring', 'dues', 'pt', 'expired'] as const;
-export type NotificationAudience = (typeof NOTIFICATION_AUDIENCES)[number];
+type NotificationAudience = (typeof NOTIFICATION_AUDIENCES)[number];
 
 const AUDIENCE_LABELS: Record<NotificationAudience, string> = {
   all: 'All Active Members',
@@ -86,7 +86,7 @@ export function audienceLabel(raw: string | null | undefined): string {
 export const NOTIFICATION_TYPES = [
   'announcement', 'birthday', 'expiry', 'dues', 'anniversary', 'custom',
 ] as const;
-export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 const TYPE_LABELS: Record<NotificationType, string> = {
   announcement: 'General 📢',

@@ -60,7 +60,7 @@ export const TRIGGER_CONTEXT: Record<string, readonly string[]> = {
   payment_due: ['amount', 'amount_value'],
 };
 
-export const TRIGGER_EVENT_VALUES = Object.keys(TRIGGER_CONTEXT) as [string, ...string[]];
+const TRIGGER_EVENT_VALUES = Object.keys(TRIGGER_CONTEXT) as [string, ...string[]];
 
 /** Every placeholder that will resolve for `event`, in the order to show them. */
 export function variablesFor(event: string): readonly string[] {

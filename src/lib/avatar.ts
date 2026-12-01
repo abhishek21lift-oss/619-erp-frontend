@@ -1,4 +1,4 @@
-export const AVATAR_GRADIENTS = [
+const AVATAR_GRADIENTS = [
   ['#A33757', '#A33757'],
   ['#10B981', '#A33757'],
   ['#F59E0B', '#A33757'],

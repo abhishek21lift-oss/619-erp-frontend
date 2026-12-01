@@ -659,7 +659,6 @@ export async function http<T = unknown>(
   return promise;
 }
 
-export const request = http;
 export default http;
 
 // ──────────────────────────────────────────────────────────────────────

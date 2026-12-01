@@ -98,9 +98,6 @@ export const aiDietInputSchema = z.object({
   }),
 });
 
-export type AiWorkoutInput = z.output<typeof aiWorkoutInputSchema>;
-export type AiDietInput = z.output<typeof aiDietInputSchema>;
-
 /**
  * A validated number, or `undefined` to leave the field out of the payload.
  *

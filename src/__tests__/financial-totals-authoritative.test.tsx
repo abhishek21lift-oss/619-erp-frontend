@@ -86,23 +86,7 @@ vi.mock('@/components/Guard', () => ({
 vi.mock('@/components/ui/PullToRefresh', () => ({
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-// Recharts' ResponsiveContainer measures itself through ResizeObserver, which
-// the jsdom setup stubs by invoking the callback synchronously — that throws
-// during the passive-effect commit and surfaces as an unhandled error even
-// though every assertion passes. These tests read KPI numbers, not chart
-// geometry, so the charts are stubbed out entirely.
-vi.mock('@/components/ui/chart', () => ({
-  PremiumBarChart: () => <div data-testid="chart" />,
-  PremiumAreaChart: () => <div data-testid="chart" />,
-  ChartContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  ChartTooltip: () => null,
-  ChartTooltipContent: () => null,
-  ChartLegend: () => null,
-  ChartLegendContent: () => null,
-  CHART_COLORS: [],
-  useChartConfig: () => ({}),
-}));
-// Dues and payments now render the visualizations-system charts, which measure
+// Dues and payments render the visualizations-system charts, which measure
 // the viewport; these cases read KPI arithmetic, not chart geometry.
 vi.mock('@/components/visualizations', () => ({
   PremiumBarChart: () => <div data-testid="chart" />,

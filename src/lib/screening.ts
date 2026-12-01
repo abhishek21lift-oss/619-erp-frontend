@@ -7,8 +7,8 @@
 // client had revoked. Reading the server's own answer means the profile and
 // the gate cannot disagree, and the profile can show WHY a client is blocked.
 
-export type ConsentScreeningStatus = 'completed' | 'revoked' | 'expired' | 'in_progress' | 'none';
-export type ParqScreeningStatus = 'submitted' | 'reviewed' | 'in_progress' | 'none';
+type ConsentScreeningStatus = 'completed' | 'revoked' | 'expired' | 'in_progress' | 'none';
+type ParqScreeningStatus = 'submitted' | 'reviewed' | 'in_progress' | 'none';
 
 export interface ScreeningSummary {
   consent: { status: ConsentScreeningStatus };

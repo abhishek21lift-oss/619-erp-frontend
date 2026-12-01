@@ -1,11 +1,13 @@
+
+
 /**
  * The brand ramp — the Rosé palette chosen in the design review.
  *
- * The constants keep their historical `BLUE` names because every call site
- * imports them, and renaming is separate work. The mark itself was recoloured
- * to the same ramp (public/mypt-logo*.png), so these tokens and the artwork
- * still agree — that was the whole point of sampling the logo in the first
- * place, and it stays true after the palette change.
+ * The ramp keeps its historical `BLUE` names; renaming is separate work. The
+ * mark itself was recoloured to the same ramp (public/mypt-logo*.png), so
+ * these tokens and the artwork still agree — that was the whole point of
+ * sampling the logo in the first place, and it stays true after the palette
+ * change.
  *
  *   action fill   #A33757   white label 6.48:1
  *   hover / deep  #852E4E   white label 8.41:1
@@ -19,12 +21,9 @@
  * All clear 4.5:1, which the eyebrow needs at its size and weight.
  */
 
-/** The mark's accent. Use for a flat fill or a single-colour icon. */
-export const BRAND_BLUE = '#A33757';
-
 /** Gradient stops for a solid brand surface — icon tiles, primary buttons. */
-export const BRAND_BLUE_FROM = '#A33757';
-export const BRAND_BLUE_TO = '#852E4E';
+const BRAND_BLUE_FROM = '#A33757';
+const BRAND_BLUE_TO = '#852E4E';
 
 /**
  * The shadow end of the hero banner — the deepest step of the ramp, where
@@ -32,18 +31,17 @@ export const BRAND_BLUE_TO = '#852E4E';
  * to bright at the top-right, same direction as the reference that set the
  * angle.
  */
-export const BRAND_BLUE_DEEP = '#4C1D3D';
+const BRAND_BLUE_DEEP = '#4C1D3D';
 
 /** The same ramp at surface lightness, for a soft wash. */
 export const BRAND_TINT_FROM = '#FFF7F3';
-export const BRAND_TINT_TO = '#FFF7F3';
+const BRAND_TINT_TO = '#FFF7F3';
 
 /** Dark enough for small text on BRAND_TINT_*. */
 export const BRAND_BLUE_LABEL = '#852E4E';
 
 /** Ready-made gradients, so the angle does not drift between call sites. */
 export const BRAND_GRADIENT = `linear-gradient(135deg, ${BRAND_BLUE_FROM}, ${BRAND_BLUE_TO})`;
-export const BRAND_TINT_GRADIENT = `linear-gradient(135deg, ${BRAND_TINT_FROM} 0%, ${BRAND_TINT_TO} 100%)`;
 
 /**
  * The hero banner: a filled brand block, not a wash.
@@ -74,6 +72,3 @@ export const ON_BRAND_TEXT = '#FFFFFF';
  * itself pure white — so it is free to sit below text contrast thresholds.
  */
 export const ON_BRAND_BORDER = 'rgba(255,255,255,0.45)';
-
-/** Glow under a brand-filled tile, matched to BRAND_BLUE_FROM. */
-export const BRAND_GLOW = '0 8px 24px rgba(163,55,87,0.30)';

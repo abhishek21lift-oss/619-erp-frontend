@@ -3,14 +3,14 @@
 // `workout_gate_status` fields. This is a live UX preview only; the backend
 // independently recomputes and owns the source of truth.
 
-export type ParqAnswerValue = 'yes' | 'no';
+type ParqAnswerValue = 'yes' | 'no';
 
 export interface ParqAnswerLike {
   question_id: number;
   answer: ParqAnswerValue | '';
 }
 
-export type ParqRiskLevel = 'low' | 'medium' | 'high';
+type ParqRiskLevel = 'low' | 'medium' | 'high';
 
 export const n = (v: string): number | null => {
   const t = v.trim();
@@ -18,21 +18,6 @@ export const n = (v: string): number | null => {
   const f = parseFloat(t);
   return Number.isFinite(f) ? f : null;
 };
-
-export function calcBMI(heightCm: number | null, weightKg: number | null): number | null {
-  if (!heightCm || !weightKg || heightCm <= 0 || weightKg <= 0) return null;
-  const heightM = heightCm / 100;
-  const bmi = weightKg / (heightM * heightM);
-  return Math.round(bmi * 10) / 10;
-}
-
-export function classifyBMI(bmi: number | null): string | null {
-  if (bmi == null) return null;
-  if (bmi < 18.5) return 'Underweight';
-  if (bmi < 25) return 'Normal';
-  if (bmi < 30) return 'Overweight';
-  return 'Obese';
-}
 
 export interface ParqRiskResult {
   yesCount: number;
@@ -50,7 +35,7 @@ const RISK_MESSAGES: Record<ParqRiskLevel, string> = {
 // (1), chest pain on exertion (3) or at rest (4), dizziness or loss of
 // consciousness (5). PAR-Q+ and ACSM pre-participation screening require
 // medical clearance for any one of them.
-export const PARQ_RED_FLAG_QUESTIONS: ReadonlySet<string> = new Set(['1', '3', '4', '5']);
+const PARQ_RED_FLAG_QUESTIONS: ReadonlySet<string> = new Set(['1', '3', '4', '5']);
 
 /**
  * Live preview only — mirrors computeParqAnalysis() in the backend's

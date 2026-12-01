@@ -20,9 +20,7 @@ export const PAYMENT_REVIEW_REASONS = [
   'DUPLICATE_UTR', 'WRONG_UTR', 'PAYMENT_NOT_RECEIVED',
   'AMOUNT_MISMATCH', 'FAKE_SCREENSHOT', 'OTHER',
 ] as const satisfies readonly UpiRejectReason[];
-
-export type PaymentReviewKind = (typeof PAYMENT_REVIEW_ACTIONS)[number];
-export type PaymentReviewReason = (typeof PAYMENT_REVIEW_REASONS)[number];
+type PaymentReviewReason = (typeof PAYMENT_REVIEW_REASONS)[number];
 
 const reason = enumField(PAYMENT_REVIEW_REASONS, { label: 'Reason', required: true })
   .transform((value) => value as PaymentReviewReason);
@@ -35,5 +33,3 @@ export const paymentReviewSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('reject'), ...rejectionFields }),
   z.object({ kind: z.literal('correct'), ...rejectionFields }),
 ]);
-
-export type PaymentReviewValues = z.output<typeof paymentReviewSchema>;

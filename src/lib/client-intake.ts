@@ -35,5 +35,3 @@ export const CLIENT_SOURCES = [
   'Walk-in', 'Instagram', 'WhatsApp', 'Referral',
   'Existing Member', 'Google', 'Website', 'Other',
 ] as const;
-
-export type ClientSource = (typeof CLIENT_SOURCES)[number];

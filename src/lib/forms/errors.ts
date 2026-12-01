@@ -58,7 +58,7 @@ export interface FormErrors {
   kind: FormErrorKind;
 }
 
-export type FormErrorKind =
+type FormErrorKind =
   | 'validation'
   | 'auth'
   | 'permission'

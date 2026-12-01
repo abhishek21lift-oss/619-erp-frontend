@@ -188,7 +188,7 @@ export const K11_FITT_REFERENCE = {
 export const CARDIO_FREQUENCY_LIMITS = { min: 1, max: 14 } as const;
 export const CARDIO_MAIN_WORK_LIMITS = { min: 5, max: 180 } as const;
 /** Matches the backend's plan-config validator and the generator route schema. */
-export const CARDIO_MODALITY_MAX_LENGTH = 80;
+const CARDIO_MODALITY_MAX_LENGTH = 80;
 
 export interface K11ProgressionPhase {
   key: CardioProgressionPhase;
@@ -279,21 +279,12 @@ export function isCardioIntensity(value: unknown): value is CardioIntensity {
   return typeof value === 'string' && K11_INTENSITY_BANDS.some((band) => band.key === value);
 }
 
-export function isCardioCalculationMethod(value: unknown): value is CardioCalculationMethod {
+function isCardioCalculationMethod(value: unknown): value is CardioCalculationMethod {
   return value === 'mhr' || value === 'karvonen';
 }
 
-export function isCardioProgramType(value: unknown): value is CardioProgramType {
+function isCardioProgramType(value: unknown): value is CardioProgramType {
   return typeof value === 'string' && CARDIO_PROGRAM_TYPES.some((type) => type.key === value);
-}
-
-export function isProgressionPhase(value: unknown): value is CardioProgressionPhase {
-  return typeof value === 'string' && K11_PROGRESSION_PHASES.some((phase) => phase.key === value);
-}
-
-export function isCardioModalityCategory(value: unknown): value is CardioModalityCategory {
-  return typeof value === 'string'
-    && CARDIO_MODALITY_CATEGORIES.some((category) => category.key === value);
 }
 
 /** 0.6 -> "60%" (whole percentages only; the reference has no finer step). */
@@ -319,11 +310,6 @@ export function validateAge(age: unknown): string | null {
 
 export function validateRestingHeartRate(restingHeartRate: unknown): string | null {
   if (!isPositiveFinite(restingHeartRate)) return 'Resting heart rate must be a positive number.';
-  return null;
-}
-
-export function validateMaxHeartRate(maxHeartRate: unknown): string | null {
-  if (!isPositiveFinite(maxHeartRate)) return 'Max heart rate must be a positive number.';
   return null;
 }
 
@@ -377,7 +363,7 @@ export function calcTargetHeartRate(input: KarvonenInput): number | null {
   return Math.round(hrr * intensityFraction + restingHeartRate);
 }
 
-export function calcTargetHeartRateRange(
+function calcTargetHeartRateRange(
   maxHeartRate: number,
   restingHeartRate: number,
   minFraction: number,
@@ -396,7 +382,7 @@ export function calcMhrTargetHeartRate(maxHeartRate: number, fraction: number): 
   return Math.round(maxHeartRate * fraction);
 }
 
-export function calcMhrTargetHeartRateRange(
+function calcMhrTargetHeartRateRange(
   maxHeartRate: number,
   minFraction: number,
   maxFraction: number,
@@ -518,7 +504,7 @@ export function calcTargetRangeForBand(input: {
   };
 }
 
-export const CARDIO_MODALITY_CATEGORY: Record<string, CardioModalityCategory> = {
+const CARDIO_MODALITY_CATEGORY: Record<string, CardioModalityCategory> = {
   running: 'weight-bearing-high-impact',
   jogging: 'weight-bearing-high-impact',
   sprinting: 'weight-bearing-high-impact',

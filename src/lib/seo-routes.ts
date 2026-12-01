@@ -28,7 +28,3 @@ export type PublicSeoRoute = (typeof PUBLIC_SEO_ROUTES)[number];
 export function canonicalUrl(route: PublicSeoRoute): string {
   return `${SITE_URL}${route}`;
 }
-
-export function isPublicSeoRoute(pathname: string): boolean {
-  return (PUBLIC_SEO_ROUTES as readonly string[]).includes(pathname);
-}

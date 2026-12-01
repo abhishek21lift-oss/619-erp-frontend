@@ -112,7 +112,7 @@ function friendly(code: string, status: number, fallback: string): string {
 }
 
 /** Metadata the service sends before the first word of the answer. */
-export interface ClientAiStart {
+interface ClientAiStart {
   clientId: string;
   clientName: string;
   toolsUsed: string[];

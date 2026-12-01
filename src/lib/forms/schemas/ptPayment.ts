@@ -44,13 +44,6 @@ import { textField, enumField, dateField } from '../primitives';
 export const PT_PAYMENT_METHODS = ['CASH', 'UPI', 'CARD', 'BANK_TRANSFER'] as const;
 export type PtPaymentMethod = (typeof PT_PAYMENT_METHODS)[number];
 
-export const PT_PAYMENT_METHOD_OPTIONS = [
-  { value: 'CASH', label: 'Cash' },
-  { value: 'UPI', label: 'UPI' },
-  { value: 'CARD', label: 'Card' },
-  { value: 'BANK_TRANSFER', label: 'Bank' },
-] as const;
-
 /**
  * The earliest date a payment may be recorded against.
  *
