@@ -8,7 +8,7 @@
 
 export type CheckinOutcome = 'success' | 'duplicate' | 'rejected';
 
-export type ScanUser = {
+type ScanUser = {
   id: string;
   name: string;
   status: string;

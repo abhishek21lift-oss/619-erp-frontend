@@ -34,17 +34,17 @@ export const SIT_AND_REACH_ZERO_POINT_INCHES = 15;
  * Hamstrings reference band from the supplied K11 protocol. `> 80` is ABOVE
  * the reference range — a classification, not a finding.
  */
-export const HAMSTRINGS_REFERENCE = {
+const HAMSTRINGS_REFERENCE = {
   min_deg: 70,
   max_deg: 80,
   note: 'Reference range from the supplied K11 protocol',
 } as const;
 
 export const TIGHTNESS = ['Normal', 'Mild', 'Moderate', 'Marked'] as const;
-export type Tightness = (typeof TIGHTNESS)[number];
+type Tightness = (typeof TIGHTNESS)[number];
 
 export const HIP_TIGHTNESS = ['Normal', 'Possible restriction', 'Requires reassessment'] as const;
-export type HipTightness = (typeof HIP_TIGHTNESS)[number];
+type HipTightness = (typeof HIP_TIGHTNESS)[number];
 
 export const THIGH_POSITIONS = ['below', 'at', 'above'] as const;
 export type ThighPosition = (typeof THIGH_POSITIONS)[number];
@@ -53,16 +53,16 @@ export type ThighPosition = (typeof THIGH_POSITIONS)[number];
 export const SHOULDER_REACH_RESULTS = ['overlap', 'touch', 'gap'] as const;
 export type ShoulderReachResult = (typeof SHOULDER_REACH_RESULTS)[number];
 
-export type HamstringsValidity = 'valid' | 'invalid_repeat';
-export type QuadricepsInterpretation = 'Normal' | 'Possible tightness';
-export type HamstringsInterpretation = 'Below reference range' | 'Within reference range' | 'Above reference range';
-export type HipFlexorsInterpretation = 'Clear' | 'Possible hip flexor restriction';
-export type ShoulderReachInterpretation = 'Clear' | 'Possible restriction';
-export type OverallStatus = 'all_tests_recorded' | 'follow_up_recommended' | 'completed_with_override' | 'incomplete';
+type HamstringsValidity = 'valid' | 'invalid_repeat';
+type QuadricepsInterpretation = 'Normal' | 'Possible tightness';
+type HamstringsInterpretation = 'Below reference range' | 'Within reference range' | 'Above reference range';
+type HipFlexorsInterpretation = 'Clear' | 'Possible hip flexor restriction';
+type ShoulderReachInterpretation = 'Clear' | 'Possible restriction';
+type OverallStatus = 'all_tests_recorded' | 'follow_up_recommended' | 'completed_with_override' | 'incomplete';
 
 export type FlexibilityTestKey = 'quadriceps' | 'hamstrings' | 'hip_flexors' | 'sit_and_reach' | 'shoulder_reach';
 
-export const FLEXIBILITY_TEST_KEYS: FlexibilityTestKey[] = ['quadriceps', 'hamstrings', 'hip_flexors', 'sit_and_reach', 'shoulder_reach'];
+const FLEXIBILITY_TEST_KEYS: FlexibilityTestKey[] = ['quadriceps', 'hamstrings', 'hip_flexors', 'sit_and_reach', 'shoulder_reach'];
 
 /* ── Recorded (stored) shapes ─────────────────────────────────────────────── */
 
@@ -107,7 +107,7 @@ export interface ShoulderReachSide {
   notes: string;
 }
 
-export interface SitAndReachAttempt {
+interface SitAndReachAttempt {
   inches: number | null;
   valid: boolean;
 }
@@ -119,23 +119,23 @@ interface TestFlags {
 }
 
 /** A test recorded as "could not be performed": no measurements are derived. */
-export interface UnableTest {
+interface UnableTest {
   completed: false;
   unable_to_complete: true;
   unable_reason: string | null;
 }
 
 /** A test that was attempted: measurements present, whatever they say. */
-export interface AbleTest {
+interface AbleTest {
   completed: boolean;
   unable_to_complete: false;
   unable_reason: null;
 }
 
-export interface RecordedQuadriceps extends TestFlags { sides: Side<QuadricepsSide> }
-export interface RecordedHamstrings extends TestFlags { sides: Side<HamstringsSide> }
-export interface RecordedHipFlexors extends TestFlags { sides: Side<HipFlexorsSide> }
-export interface RecordedShoulderReach extends TestFlags { sides: Side<ShoulderReachSide> }
+interface RecordedQuadriceps extends TestFlags { sides: Side<QuadricepsSide> }
+interface RecordedHamstrings extends TestFlags { sides: Side<HamstringsSide> }
+interface RecordedHipFlexors extends TestFlags { sides: Side<HipFlexorsSide> }
+interface RecordedShoulderReach extends TestFlags { sides: Side<ShoulderReachSide> }
 export interface RecordedSitAndReach extends TestFlags {
   attempts: SitAndReachAttempt[];
   knee_bending: boolean;
@@ -150,14 +150,6 @@ export interface RecordedTests {
   sit_and_reach: RecordedSitAndReach;
   /** Absent from a `k11-2026.01` four-test row. */
   shoulder_reach?: RecordedShoulderReach;
-}
-
-export interface FlexibilityOverride {
-  used: boolean;
-  reason: string | null;
-  /** Server-stamped; never sent by the client. */
-  by?: string | null;
-  at?: string | null;
 }
 
 /**
@@ -188,7 +180,7 @@ export interface AbleQuadriceps extends AbleTest {
   sides_interpretation: Side<QuadricepsInterpretation | null>;
   overall_interpretation: QuadricepsInterpretation | null;
 }
-export type DerivedQuadriceps = AbleQuadriceps | UnableTest;
+type DerivedQuadriceps = AbleQuadriceps | UnableTest;
 
 export interface AbleHamstrings extends AbleTest {
   sides: Side<HamstringsSide>;
@@ -196,19 +188,19 @@ export interface AbleHamstrings extends AbleTest {
   sides_interpretation: Side<HamstringsInterpretation | null>;
   sides_validity: Side<HamstringsValidity>;
 }
-export type DerivedHamstrings = AbleHamstrings | UnableTest;
+type DerivedHamstrings = AbleHamstrings | UnableTest;
 
 export interface AbleHipFlexors extends AbleTest {
   sides: Side<HipFlexorsSide>;
   sides_interpretation: Side<HipFlexorsInterpretation | null>;
 }
-export type DerivedHipFlexors = AbleHipFlexors | UnableTest;
+type DerivedHipFlexors = AbleHipFlexors | UnableTest;
 
 export interface AbleShoulderReach extends AbleTest {
   sides: Side<ShoulderReachSide>;
   sides_interpretation: Side<ShoulderReachInterpretation | null>;
 }
-export type DerivedShoulderReach = AbleShoulderReach | UnableTest;
+type DerivedShoulderReach = AbleShoulderReach | UnableTest;
 
 export interface AbleSitAndReach extends AbleTest {
   attempts: SitAndReachAttempt[];
@@ -222,7 +214,7 @@ export interface AbleSitAndReach extends AbleTest {
   norm: { table_version: string | null; category: string | null; message: string };
   notes: string;
 }
-export type DerivedSitAndReach = AbleSitAndReach | UnableTest;
+type DerivedSitAndReach = AbleSitAndReach | UnableTest;
 
 export interface FlexibilityDerived {
   tests: {
@@ -573,7 +565,7 @@ export function formTest(state: FlexibilityFormState, key: FlexibilityTestKey): 
 }
 
 /** Has the trainer entered anything for the shoulder reach test yet? */
-export function shoulderReachStarted(state: FlexibilityFormState): boolean {
+function shoulderReachStarted(state: FlexibilityFormState): boolean {
   const s = state.shoulderReach;
   return s.completed || s.unable
     || s.reach.left !== '' || s.reach.right !== ''

@@ -72,7 +72,7 @@ function sameValues(a: unknown, b: unknown): boolean {
 }
 
 /** §10's states, as one value a UI can switch on. */
-export type SubmitState =
+type SubmitState =
   | 'idle'
   | 'dirty'
   | 'validating'
@@ -127,14 +127,6 @@ export interface UseAppFormOptions<
    * stay open and are edited repeatedly, such as an inline settings panel.
    */
   keepValuesOnSuccess?: boolean;
-}
-
-export interface AppFormErrorsApi {
-  errors: FormErrors;
-  /** Clear one field's server error — call when that field changes. */
-  clearFieldError: (field: string) => void;
-  /** Clear everything. */
-  clearErrors: () => void;
 }
 
 /**
@@ -390,8 +382,3 @@ export function useAppForm<
     ],
   );
 }
-
-export type AppForm<
-  TSchema extends FormSchema,
-  TValues extends Record<string, unknown>,
-> = ReturnType<typeof useAppForm<TSchema, TValues>>;

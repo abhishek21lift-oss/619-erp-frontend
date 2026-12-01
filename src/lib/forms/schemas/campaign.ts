@@ -41,7 +41,7 @@ import { refineDateOrder } from '../domain';
 /* ── Status ──────────────────────────────────────────────────────────────── */
 
 export const CAMPAIGN_STATUSES = ['draft', 'scheduled', 'active', 'paused', 'completed'] as const;
-export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
+type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
 
 const STATUS_META: Record<CampaignStatus, { label: string; color: string }> = {
   draft:     { label: 'Draft',     color: 'var(--text-muted)' },
@@ -81,7 +81,7 @@ export function isCampaignActive(raw: string | null | undefined): boolean {
 /* ── Channel ─────────────────────────────────────────────────────────────── */
 
 export const CAMPAIGN_CHANNELS = ['whatsapp', 'sms', 'email', 'in_app', 'all'] as const;
-export type CampaignChannel = (typeof CAMPAIGN_CHANNELS)[number];
+type CampaignChannel = (typeof CAMPAIGN_CHANNELS)[number];
 
 const CHANNEL_LABELS: Record<CampaignChannel, string> = {
   whatsapp: 'WhatsApp',

@@ -17,11 +17,10 @@
 
 import type { Attendance, Client } from '@/lib/api';
 
-export type DayStatus = 'present' | 'late' | 'absent';
-export const STATUSES: readonly DayStatus[] = ['present', 'late', 'absent'];
+type DayStatus = 'present' | 'late' | 'absent';
 
 /** 'YYYY-MM-DD' for a Date in the viewer's own calendar (the studio's, on its devices). */
-export function ymd(d: Date): string {
+function ymd(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
@@ -144,7 +143,7 @@ export function dailySeries(records: Attendance[], from: string, to: string, ros
   return out;
 }
 
-export const HOUR_BUCKETS = [
+const HOUR_BUCKETS = [
   { label: '5–8 AM', from: 5, to: 8 },
   { label: '8–11 AM', from: 8, to: 11 },
   { label: '11 AM–2 PM', from: 11, to: 14 },

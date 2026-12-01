@@ -17,7 +17,7 @@
 
 import { apiBase, tenantAuthHeaders } from '@/lib/http';
 
-export interface AiStreamEvent {
+interface AiStreamEvent {
   type: 'start' | 'chunk' | 'sources' | 'tools' | 'grounding' | 'done' | 'error';
   content?: string;
   message?: string;

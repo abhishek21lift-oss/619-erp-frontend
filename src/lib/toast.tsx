@@ -24,7 +24,7 @@ import { cn } from '@/components/ui/cn';
 
 type ToastType = 'success' | 'error' | 'info' | 'warning';
 
-export interface ToastAction {
+interface ToastAction {
   /** Label shown on the trailing button. */
   label: string;
   /** Click handler. The toast auto-dismisses after the action runs. */

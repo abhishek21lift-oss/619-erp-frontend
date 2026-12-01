@@ -1,8 +1,8 @@
 // Deterministic workout sequencing engine.
 // Backend twin: 619-erp-backend/src/modules/pt-os/exercise-sequencing.js
 
-export type Mechanic = 'compound' | 'isolation' | string;
-export type MovementPattern = string;
+type Mechanic = 'compound' | 'isolation' | string;
+type MovementPattern = string;
 
 // ── Module 4 metadata ──────────────────────────────────────────────────────
 //
@@ -11,10 +11,10 @@ export type MovementPattern = string;
 // did rather than invent a classification — a guessed "unsupported" is a
 // safety claim nobody reviewed.
 
-export type JointAction = 'compound' | 'isolation';
+type JointAction = 'compound' | 'isolation';
 /** `unknown` is a real value: the trainer has not classified the movement. */
-export type StructuralStatus = 'supported' | 'unsupported' | 'unknown';
-export type ExerciseTool =
+type StructuralStatus = 'supported' | 'unsupported' | 'unknown';
+type ExerciseTool =
   | 'barbell'
   | 'dumbbell'
   | 'cable'
@@ -24,7 +24,7 @@ export type ExerciseTool =
   | 'smith-machine'
   | 'band'
   | 'other';
-export type ForceLine = 'vertical' | 'horizontal' | 'diagonal' | 'rotational' | 'mixed' | 'unknown';
+type ForceLine = 'vertical' | 'horizontal' | 'diagonal' | 'rotational' | 'mixed' | 'unknown';
 
 export interface SeqExercise {
   id: string;
@@ -77,7 +77,7 @@ export function isIsolationExercise(ex: SeqExercise): boolean {
   return ((ex.jointAction ?? ex.mechanic) || '').toLowerCase() === 'isolation';
 }
 
-export function isCardioExercise(ex: SeqExercise): boolean {
+function isCardioExercise(ex: SeqExercise): boolean {
   const cat = (ex.category || '').toLowerCase();
   return cat.includes('cardio') || (ex.movementPattern || '').toLowerCase() === 'locomotion';
 }
@@ -144,11 +144,4 @@ export function sequenceWorkout(exercises: SeqExercise[]): SequencedExercise[] {
       reason,
     };
   });
-}
-
-export function reorderExercises(exercises: SeqExercise[], fromIndex: number, toIndex: number): SeqExercise[] {
-  const arr = [...exercises];
-  const [moved] = arr.splice(fromIndex, 1);
-  arr.splice(toIndex, 0, moved);
-  return arr;
 }

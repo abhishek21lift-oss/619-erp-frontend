@@ -102,11 +102,11 @@ export function rangeForPreset(
   }
 }
 
-export function sessionDay(session: WorkoutSession): string {
+function sessionDay(session: WorkoutSession): string {
   return String(session.session_date).slice(0, 10);
 }
 
-export function within(date: string, range: DateRange): boolean {
+function within(date: string, range: DateRange): boolean {
   return date >= range.from && date <= range.to;
 }
 

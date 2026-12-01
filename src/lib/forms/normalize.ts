@@ -79,16 +79,6 @@ export function toTextOrNull(raw: unknown): string | null {
 }
 
 /**
- * Like `toTextOrNull` but preserves an empty string as `''`.
- *
- * For the handful of fields where clearing the box is a meaningful edit that
- * must reach the server as "set this to empty" rather than "leave it alone".
- */
-export function toTextOrEmpty(raw: unknown): string {
-  return toTextOrNull(raw) ?? '';
-}
-
-/**
  * An email, normalized for storage and comparison.
  *
  * Lowercased and trimmed. The local part of an address is technically

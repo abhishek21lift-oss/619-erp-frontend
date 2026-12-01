@@ -75,8 +75,7 @@ export const PROFILE_LIMITS = {
   freeText: 2000,
 } as const;
 
-export const PROFILE_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
-export type ProfileDay = (typeof PROFILE_DAYS)[number];
+const PROFILE_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -374,14 +373,14 @@ export function workingHoursIssues(hours: WorkingHours): ProfileIssue[] {
  * explanation. The inputs now carry `maxLength` so the browser stops the paste,
  * and this is the backstop for anything that gets past it.
  */
-export const profileTextSchema = z.object({
+const profileTextSchema = z.object({
   designation: z.string().max(PROFILE_LIMITS.designation, `Keep the designation under ${PROFILE_LIMITS.designation} characters.`),
   bio: z.string().max(PROFILE_LIMITS.freeText, `Keep the bio under ${PROFILE_LIMITS.freeText} characters.`),
   philosophy: z.string().max(PROFILE_LIMITS.philosophy, `Keep this under ${PROFILE_LIMITS.philosophy} characters.`),
   trainingStyle: z.string().max(PROFILE_LIMITS.trainingStyle, `Keep this under ${PROFILE_LIMITS.trainingStyle} characters.`),
 });
 
-export type ProfileTextValues = z.infer<typeof profileTextSchema>;
+type ProfileTextValues = z.infer<typeof profileTextSchema>;
 
 /* ── The whole professional section ──────────────────────────────────────── */
 
@@ -442,19 +441,6 @@ export function profileIssues(draft: ProfileDraft, now: Date = new Date()): Prof
   out.push(...educationIssues(draft.education, now));
   out.push(...achievementIssues(draft.achievements, now));
   return out;
-}
-
-/**
- * Which tab holds a given problem, so a save that fails can open the tab the
- * offending row is on. An error on a panel the user cannot see is the same as
- * no error at all.
- */
-export function issueTab(path: string): 'overview' | 'professional' | 'education' | 'achievements' {
-  const head = path.split('.')[0];
-  if (head === 'education') return 'education';
-  if (head === 'achievements') return 'achievements';
-  if (head === 'previousGyms' || head === 'workingHours' || head === 'designation') return 'professional';
-  return 'overview';
 }
 
 /** The mirrored constants, exported so a parity test can compare them. */

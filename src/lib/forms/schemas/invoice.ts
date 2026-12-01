@@ -32,7 +32,7 @@ import { todayISO } from '../domain';
 export const INVOICE_PAYMENT_METHODS = [
   'upi', 'credit-card', 'cash', 'razorpay', 'stripe', 'bank-transfer',
 ] as const;
-export type InvoicePaymentMethod = (typeof INVOICE_PAYMENT_METHODS)[number];
+type InvoicePaymentMethod = (typeof INVOICE_PAYMENT_METHODS)[number];
 
 export const INVOICE_PAYMENT_METHOD_OPTIONS = [
   { value: 'upi', label: 'UPI' },

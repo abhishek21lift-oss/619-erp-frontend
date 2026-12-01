@@ -46,8 +46,8 @@ export const SESSION_DURATION_OPTIONS = SESSION_DURATIONS.map((d) => ({
 }));
 
 /** The three session types the dialog offers as chips. */
-export const SESSION_TYPES = ['1-on-1', 'Group', 'Assessment'] as const;
-export type SessionType = (typeof SESSION_TYPES)[number];
+const SESSION_TYPES = ['1-on-1', 'Group', 'Assessment'] as const;
+type SessionType = (typeof SESSION_TYPES)[number];
 
 /**
  * How long a note may be.

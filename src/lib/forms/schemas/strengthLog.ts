@@ -41,8 +41,6 @@ export const strengthLogSchema = z.object({
   sets: integerField({ label: 'Sets', required: true, min: 1, max: 50 }),
   reps: integerField({ label: 'Reps', required: true, min: 1, max: 100 }),
 });
-
-export type StrengthLogValues = z.output<typeof strengthLogSchema>;
 export type StrengthLogState = { weight_kg: string; sets: string; reps: string };
 
 /**

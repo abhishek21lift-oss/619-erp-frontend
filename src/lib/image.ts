@@ -19,7 +19,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /** Draws the cropped region of `imageSrc` onto an offscreen canvas and returns it. */
-export async function getCroppedImageCanvas(
+async function getCroppedImageCanvas(
   imageSrc: string,
   crop: CropPixels,
   shape: 'round' | 'rect' = 'round',
@@ -57,7 +57,7 @@ export async function getCroppedImageCanvas(
  * file, which then shows four black corners in any square or rounded-square
  * frame. If a round crop is ever genuinely wanted, it needs a PNG path.
  */
-export function compressCanvas(sourceCanvas: HTMLCanvasElement, maxDim = 800, quality = 0.8): string {
+function compressCanvas(sourceCanvas: HTMLCanvasElement, maxDim = 800, quality = 0.8): string {
   const { width, height } = sourceCanvas;
   const scale = Math.min(1, maxDim / Math.max(width, height));
   const outW = Math.max(1, Math.round(width * scale));
