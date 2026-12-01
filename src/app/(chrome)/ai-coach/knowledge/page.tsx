@@ -90,7 +90,7 @@ export default function AiKnowledgeBasePage() {
    *
    * This input had NO check at all. The label said "up to 15 MB" and nothing
    * enforced it, `accept` was a picker filter that a drop or a paste walks
-   * past, and the file went to an endpoint that then runs a PDF text extractor
+   * past, and the file went to an endpoint that then ran a text extractor
    * over whatever arrived.
    */
   const pickFile = async (picked: File | null) => {
@@ -108,7 +108,7 @@ export default function AiKnowledgeBasePage() {
   };
 
   const handleUpload = async () => {
-    if (!file) { toast.error('Choose a PDF or text file to upload.'); return; }
+    if (!file) { toast.error('Choose a PDF, text, CSV, Word or Excel file to upload.'); return; }
     setUploading(true);
     try {
       await api.ai.knowledge.upload(file, title.trim() || file.name, category);
@@ -270,7 +270,7 @@ export default function AiKnowledgeBasePage() {
 
               <div>
                 <label htmlFor="kb-file" style={{ display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 6 }}>
-                  File (PDF or .txt, up to {formatBytes(KNOWLEDGE_RULES.maxBytes)})
+                  File (PDF, .txt, .csv, .docx or .xlsx, up to {formatBytes(KNOWLEDGE_RULES.maxBytes)})
                 </label>
                 {/* `accept` is generated from the same rules the check uses, so
                     the picker's filter and the validation cannot disagree — and
