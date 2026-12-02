@@ -17,7 +17,7 @@ import { errorMessage } from '@/lib/forms/errors';
 export interface ExerciseFilters {
   q: string;
   muscle: string;
-  body_region: string;
+  body_group: string;
   equipment: string;
   category: string;
   difficulty: string;
@@ -35,7 +35,7 @@ export interface ExerciseFilters {
 }
 
 export const EMPTY_FILTERS: ExerciseFilters = {
-  q: '', muscle: '', body_region: '', equipment: '', category: '',
+  q: '', muscle: '', body_group: '', equipment: '', category: '',
   difficulty: '', mechanic: '', force: '', pattern: '',
   family: '', training_type: '', verification_status: '',
   favorites_only: false, custom_only: false, include_archived: false,
@@ -48,7 +48,7 @@ export const PAGE_SIZE = 48;
 export function activeFilterCount(f: ExerciseFilters): number {
   let n = 0;
   if (f.muscle) n++;
-  if (f.body_region) n++;
+  if (f.body_group) n++;
   if (f.equipment) n++;
   if (f.category) n++;
   if (f.difficulty) n++;
@@ -68,7 +68,7 @@ function toParams(f: ExerciseFilters, offset: number): Record<string, string | n
   const p: Record<string, string | number> = { limit: PAGE_SIZE, offset, sort: f.sort };
   if (f.q.trim())        p.q = f.q.trim();
   if (f.muscle)          p.muscle = f.muscle;
-  if (f.body_region)     p.body_region = f.body_region;
+  if (f.body_group)     p.body_group = f.body_group;
   if (f.equipment)       p.equipment = f.equipment;
   if (f.category)        p.category = f.category;
   if (f.difficulty)      p.difficulty = f.difficulty;

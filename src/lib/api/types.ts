@@ -1291,7 +1291,7 @@ export interface NutritionLog {
 
 export type ExerciseDifficulty = 'beginner' | 'intermediate' | 'advanced';
 export type ExerciseVisibility = 'public' | 'organization' | 'private';
-export type MuscleRole = 'primary' | 'secondary' | 'stabilizer';
+export type MuscleRole = 'primary' | 'secondary' | 'stabilizer' | 'stretched';
 
 export interface ExerciseMuscleLink {
   slug: string;
@@ -1313,6 +1313,8 @@ export interface LibraryExercise {
   name: string;
   description?: string | null;
   muscle_group: string;
+  /** Editorial body group (migration 299); falls back to muscle_group. */
+  body_group?: string | null;
   body_part: string | null;
   target_muscle: string | null;
   secondary_muscles: string | null;
@@ -1413,6 +1415,7 @@ export interface ExerciseMeta {
   families: ExerciseFacet[];
   training_types: ExerciseFacet[];
   verification_statuses: ExerciseFacet[];
+  body_groups: ExerciseFacet[];
   mechanics: ExerciseFacet[];
   forces: ExerciseFacet[];
   total: number;

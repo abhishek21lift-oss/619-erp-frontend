@@ -450,14 +450,30 @@ function DetailHero({ exercise: ex }: { exercise: LibraryExercise }) {
 }
 
 function MuscleMap({ exercise: ex }: { exercise: LibraryExercise }) {
+  const stretched = (ex.muscles || []).filter((m) => m.role === 'stretched');
   const primary = (ex.muscles || []).filter((m) => m.role === 'primary');
   const secondary = (ex.muscles || []).filter((m) => m.role === 'secondary');
   const stabilizers = (ex.muscles || []).filter((m) => m.role === 'stabilizer');
-  if (!primary.length && !secondary.length && !stabilizers.length) return null;
+  if (!stretched.length && !primary.length && !secondary.length && !stabilizers.length) return null;
 
   return (
     <Section title="Muscles worked" icon={Layers} tone="region">
       <div className="space-y-3">
+        {stretched.length > 0 && (
+          <div>
+            <p className="mb-1.5 text-[11px] font-[650] text-[var(--text-muted)]">Stretched</p>
+            <div className="flex flex-wrap gap-1.5">
+              {stretched.map((m) => (
+                <span
+                  key={m.slug}
+                  className="rounded-full border border-dashed border-[var(--rg-from)] bg-[var(--rg-wash)] px-3 py-1 text-[12px] font-[700] text-[var(--rg-ink)] dark:text-[var(--rg-ink-d)]"
+                >
+                  {m.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
         {primary.length > 0 && (
           <div>
             <p className="mb-1.5 text-[11px] font-[650] text-[var(--text-muted)]">Primary</p>

@@ -220,7 +220,7 @@ export function ExercisePickerPanel({
       const res = await api.exercises.list({
         limit: PAGE_SIZE,
         ...(search.trim() ? { q: search.trim() } : {}),
-        ...(region ? { body_region: region } : {}),
+        ...(region ? { body_group: region } : {}),
         ...(equipment ? { equipment } : {}),
         ...(favoritesOnly ? { favorites_only: 'true' } : {}),
       });
@@ -391,7 +391,9 @@ export function ExercisePickerPanel({
   }, [active]);
 
   const regions = useMemo(
-    () => Object.keys(meta?.muscles_by_region || {}),
+    () => meta?.body_groups?.length
+      ? meta.body_groups.map((g) => g.slug)
+      : Object.keys(meta?.muscles_by_region || {}),
     [meta]
   );
 
