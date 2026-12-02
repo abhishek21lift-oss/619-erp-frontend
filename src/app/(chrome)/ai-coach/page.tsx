@@ -18,6 +18,7 @@ import {
   ChevronRight, TriangleAlert,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
+import { PageHero } from '@/components/ui';
 import ChatMarkdown from '@/components/fitness/ChatMarkdown';
 import { api } from '@/lib/api';
 import { streamAiChat } from '@/lib/ai-stream';
@@ -392,6 +393,10 @@ export default function AiCoachPage() {
 
         {/* ── Chat column ────────────────────────────────────────── */}
         <div className="flex min-w-0 flex-1 flex-col">
+
+          <div className="px-3 pt-3 sm:px-5">
+            <PageHero compact title="AI Coach" icon={<Sparkles size={18} />} />
+          </div>
 
           {/* Header */}
           <header

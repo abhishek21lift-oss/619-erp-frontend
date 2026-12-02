@@ -13,7 +13,9 @@
 // `?new=<id>`, which the add-exercises screen attaches to the day.
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { Dumbbell } from 'lucide-react';
 import Guard from '@/components/Guard';
+import { PageHero } from '@/components/ui';
 import { ExerciseEditor } from '@/components/pt-os/exercise-library/ExerciseEditor';
 import { api } from '@/lib/api';
 import type { ExerciseMeta, LibraryExercise } from '@/lib/api';
@@ -21,10 +23,13 @@ import type { ExerciseMeta, LibraryExercise } from '@/lib/api';
 export default function NewExercisePage() {
   return (
     <Guard>
-      {/* useSearchParams needs a boundary when this page is prerendered. */}
-      <Suspense fallback={null}>
-        <NewExerciseContent />
-      </Suspense>
+      <div className="mx-auto w-full max-w-3xl">
+        <PageHero compact title="New exercise" icon={<Dumbbell size={18} />} />
+        {/* useSearchParams needs a boundary when this page is prerendered. */}
+        <Suspense fallback={null}>
+          <NewExerciseContent />
+        </Suspense>
+      </div>
     </Guard>
   );
 }

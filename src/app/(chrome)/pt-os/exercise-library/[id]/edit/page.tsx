@@ -5,14 +5,22 @@
 import { use, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Guard from '@/components/Guard';
+import { PageHero } from '@/components/ui';
 import { ExerciseEditor } from '@/components/pt-os/exercise-library/ExerciseEditor';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import type { ExerciseMeta, LibraryExercise } from '@/lib/api';
-import { SearchX } from 'lucide-react';
+import { Dumbbell, SearchX } from 'lucide-react';
 
 export default function EditExercisePage({ params }: { params: Promise<{ id: string }> }) {
-  return <Guard><EditExerciseContent params={params} /></Guard>;
+  return (
+    <Guard>
+      <div className="mx-auto w-full max-w-3xl">
+        <PageHero compact title="Edit exercise" icon={<Dumbbell size={18} />} />
+        <EditExerciseContent params={params} />
+      </div>
+    </Guard>
+  );
 }
 
 function EditExerciseContent({ params }: { params: Promise<{ id: string }> }) {

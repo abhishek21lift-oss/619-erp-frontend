@@ -33,6 +33,7 @@ import {
   ScanLine, Users, ChevronDown, Info, VolumeX, Volume2, BarChart3, QrCode, DoorOpen, CalendarCheck,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
+import { PageHero } from '@/components/ui';
 import ClientAvatar from '@/components/pt-os/ClientAvatar';
 import { palette, rgba } from '@/lib/palette';
 import { triggerHaptic } from '@/components/common/PullToRefresh/utils';
@@ -591,6 +592,8 @@ function CheckinScanner() {
 
   return (
     <div className="pt-1">
+      <PageHero compact title="Check-In" icon={<QrCode size={18} />} />
+
       {/* ── Header: what the desk gets asked ── */}
       <m.section
         initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE }}
