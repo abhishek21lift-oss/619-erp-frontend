@@ -533,26 +533,29 @@ function HeroHeader({ coach, studioName, founderNumber, roster }: {
       <span aria-hidden className="hero-hair-b" />
       <span aria-hidden className="hero-bevel" />
 
-      <div className="relative z-10 p-4 sm:p-6 lg:p-7">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+      <div className="relative z-10 p-3 sm:p-6 lg:p-7">
+        <div className="flex flex-col gap-3 sm:gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <p className="font-display text-[11px] font-[700] uppercase tracking-[0.18em]"
               style={{ color: heroGold }}>
               {studioName}
+              {/* The date rides the overline on a phone: a separate line cost
+                  24px of a hero that has to leave the first session visible. */}
+              <span className="sm:hidden"> · {now.toLocaleDateString('en-IN', { weekday: 'short' })} {fmtDate(now)}</span>
             </p>
-            <div className="mt-1 flex flex-wrap items-center gap-2">
+            <div className="mt-0.5 flex flex-wrap items-center gap-2">
               <h1 className="font-display text-[34px] font-[700] leading-[1.02] sm:text-[44px] lg:text-[52px]"
                 style={{ color: cream }}>
                 {greeting()}, {coach}
               </h1>
               {founderNumber != null && <FounderBadge number={founderNumber} size="sm" />}
             </div>
-            <p className="mt-1.5 text-[12px] font-[500]" style={{ color: quiet }}>{dateStr}</p>
+            <p className="mt-1.5 hidden text-[12px] font-[500] sm:block" style={{ color: quiet }}>{dateStr}</p>
 
             {/* The day in three facts, all from the roster. No money here:
                 collected today is not in this payload. */}
             {settled && total > 0 && (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="mt-1.5 flex flex-wrap items-center gap-2 sm:mt-3">
                 {[
                   `${done} of ${total} done`,
                   t12 ? `Next ${t12}` : 'Any time',
@@ -571,7 +574,7 @@ function HeroHeader({ coach, studioName, founderNumber, roster }: {
         </div>
 
         {/* The next session, on the same glass the old hero dock used. */}
-        <div className="mt-4 rounded-[16px] p-3 sm:p-3.5"
+        <div className="mt-2 rounded-[16px] p-2 sm:mt-4 sm:p-3.5"
           style={{
             background: 'rgba(255,255,255,0.10)',
             backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
@@ -586,7 +589,7 @@ function HeroHeader({ coach, studioName, founderNumber, roster }: {
               </div>
             </div>
           ) : next ? (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <span className="flex w-[52px] shrink-0 flex-col items-center leading-none">
                   {t12 ? (
@@ -608,19 +611,22 @@ function HeroHeader({ coach, studioName, founderNumber, roster }: {
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[11px] font-[820]"
                   style={{ background: 'rgba(255,255,255,0.16)', color: cream }} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-[750]" style={{ color: cream }}>
-                    {next.row.name ?? 'Client'}
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="truncate text-[14px] font-[750]" style={{ color: cream }}>
+                      {next.row.name ?? 'Client'}
+                    </span>
+                    {stateLabel && (
+                      <span className="shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-[750] uppercase tracking-[0.1em]"
+                        style={{ background: 'rgba(255,255,255,0.12)', color: heroGold }}>
+                        {stateLabel}
+                      </span>
+                    )}
                   </span>
                   <span className="block truncate text-[11.5px]" style={{ color: quiet }}>{next.row.sub}</span>
-                  {stateLabel && (
-                    <span className="mt-0.5 block text-[10.5px] font-[750] uppercase tracking-[0.12em]" style={{ color: heroGold }}>
-                      {stateLabel}
-                    </span>
-                  )}
                 </span>
               </div>
               <Link href={next.row.href}
-                className="inline-flex h-11 w-full shrink-0 items-center justify-center rounded-[10px] px-4 text-[13px] font-[750] text-white transition-transform active:scale-[0.98] sm:w-auto"
+                className="inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] px-4 text-[13px] font-[750] text-white transition-transform active:scale-[0.98]"
                 style={{ background: 'var(--brand)' }}>
                 {next.cta}
               </Link>
@@ -1207,7 +1213,7 @@ function MonthlyTarget() {
         <span className="hidden sm:block"><TargetRing pct={pct} colour={tone.ring} size={160} /></span>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[10.5px] font-[800] uppercase tracking-[0.18em]"
+          <p className="hidden text-[10.5px] font-[800] uppercase tracking-[0.18em] sm:block"
             style={{ color: 'rgba(255,247,243,0.72)' }}>
             {month}
           </p>
