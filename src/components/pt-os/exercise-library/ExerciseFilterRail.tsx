@@ -80,15 +80,15 @@ export function ExerciseFilterRail({
         />
         </div>
 
-        <Section title="Muscle group" defaultOpen>
+        <Section title="Body group" defaultOpen>
           <ChipGrid
-            options={regionFacets(meta)}
+            options={bodyGroupFacets(meta)}
             regionOf={(o) => o.slug}
-            value={filters.body_region}
+            value={filters.body_group}
             onSelect={(v) => {
-              onChange('body_region', v);
-              // A region and a specific muscle inside a different region cannot
-              // both be true; clearing avoids an empty result the user did not ask for.
+              onChange('body_group', v);
+              // A broad group and a muscle from another group cannot both be
+              // true; clearing avoids an empty result the user did not ask for.
               if (v && filters.muscle) onChange('muscle', '');
             }}
           />
@@ -97,7 +97,7 @@ export function ExerciseFilterRail({
         <Section title="Muscle" defaultOpen={false}>
           <div className="flex flex-col gap-2">
             <ChipGrid
-              options={muscleFacets(meta, filters.body_region)}
+              options={muscleFacets(meta)}
               regionOf={(o) => o.body_region}
               value={filters.muscle}
               onSelect={(v) => onChange('muscle', v)}
@@ -192,9 +192,12 @@ export function ExerciseFilterRail({
   );
 }
 
-/** Collapses the muscle facets up into their body region, counts summed. */
-export function regionFacets(meta: ExerciseMeta | null): ExerciseFacet[] {
+/** The nine supplied body groups, already counted by the server. */
+export function bodyGroupFacets(meta: ExerciseMeta | null): ExerciseFacet[] {
   if (!meta) return [];
+  if (meta.body_groups?.length) return meta.body_groups;
+  // Older API builds only sent the muscle regions. Keep the rail usable during
+  // a rolling deploy instead of rendering "No options".
   return Object.entries(meta.muscles_by_region || {}).map(([region, muscles]) => ({
     slug: region,
     name: region,
@@ -202,10 +205,8 @@ export function regionFacets(meta: ExerciseMeta | null): ExerciseFacet[] {
   }));
 }
 
-function muscleFacets(meta: ExerciseMeta | null, region: string): ExerciseFacet[] {
-  if (!meta) return [];
-  if (region) return meta.muscles_by_region?.[region] || [];
-  return meta.muscles || [];
+function muscleFacets(meta: ExerciseMeta | null): ExerciseFacet[] {
+  return meta?.muscles || [];
 }
 
 function Section({

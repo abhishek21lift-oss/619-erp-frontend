@@ -15,7 +15,7 @@ import { useSeededSearch } from '@/lib/use-seeded-search';
 import type { ExerciseFacet, ExerciseMeta, LibraryExercise } from '@/lib/api';
 
 import { ExerciseCard } from '@/components/pt-os/exercise-library/ExerciseCard';
-import { ExerciseFilterRail, regionFacets } from '@/components/pt-os/exercise-library/ExerciseFilterRail';
+import { ExerciseFilterRail, bodyGroupFacets } from '@/components/pt-os/exercise-library/ExerciseFilterRail';
 import { ExerciseDetailDrawer } from '@/components/pt-os/exercise-library/ExerciseDetailDrawer';
 import { ExerciseCommandPalette } from '@/components/pt-os/exercise-library/ExerciseCommandPalette';
 import { PAGE_SIZE, useExerciseLibrary } from '@/components/pt-os/exercise-library/useExerciseLibrary';
@@ -169,7 +169,7 @@ function ExerciseLibrary() {
   ]), []);
 
   const regions = useMemo(() => {
-    const facets = regionFacets(meta);
+    const facets = bodyGroupFacets(meta);
     const order = (r: string) => {
       const i = REGION_ORDER.indexOf(r);
       return i === -1 ? REGION_ORDER.length : i;
@@ -201,15 +201,15 @@ function ExerciseLibrary() {
         </PageActions>
       )}
 
-      {/* ── Browse by muscle ───────────────────────────────────── */}
+      {/* ── Browse by body group ────────────────────────────────── */}
       {regions.length > 0 && (
-        <section aria-label="Browse by muscle group">
+        <section aria-label="Browse by body group">
           <div className="mb-2 flex items-baseline justify-between px-0.5">
-            <h2 className="text-[17px] font-[750] tracking-[-0.015em] text-[var(--text-primary)]">Browse by muscle</h2>
-            {filters.body_region && (
+            <h2 className="text-[17px] font-[750] tracking-[-0.015em] text-[var(--text-primary)]">Browse by body group</h2>
+            {filters.body_group && (
               <button
                 type="button"
-                onClick={() => setFilter('body_region', '')}
+                onClick={() => setFilter('body_group', '')}
                 className="text-[12.5px] font-[650] text-[var(--brand)] hover:underline"
               >
                 Show all
@@ -218,18 +218,18 @@ function ExerciseLibrary() {
           </div>
           {/* A row that scrolls sideways on a phone and wraps into a grid from
               md up — eight tiles fit a laptop without scrolling. */}
-          <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 sm:scroll-px-6 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0 xl:grid-cols-8 [&::-webkit-scrollbar]:hidden">
+          <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 sm:scroll-px-6 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0 xl:grid-cols-9 [&::-webkit-scrollbar]:hidden">
             {regions.map((r) => (
               <RegionTile
                 key={r.slug}
                 region={r.slug}
                 count={r.count ?? 0}
-                active={filters.body_region === r.slug}
+                active={filters.body_group === r.slug}
                 onSelect={() => {
-                  const next = filters.body_region === r.slug ? '' : r.slug;
-                  setFilter('body_region', next);
-                  // Same rule as the filter rail: a region and a muscle from a
-                  // different region cannot both be true.
+                  const next = filters.body_group === r.slug ? '' : r.slug;
+                  setFilter('body_group', next);
+                  // Same rule as the filter rail: a group and a muscle from a
+                  // different group cannot both be true.
                   if (next && filters.muscle) setFilter('muscle', '');
                 }}
               />
@@ -619,7 +619,7 @@ function describeActiveFilters(
   const name = (list: ExerciseFacet[] | undefined, slug: string) =>
     list?.find((o) => o.slug === slug)?.name ?? slug;
   const out: { key: ChipKey; label: string; region?: string }[] = [];
-  if (f.body_region) out.push({ key: 'body_region', label: f.body_region, region: f.body_region });
+  if (f.body_group) out.push({ key: 'body_group', label: f.body_group, region: f.body_group });
   if (f.muscle) {
     const m = meta?.muscles.find((o) => o.slug === f.muscle);
     out.push({ key: 'muscle', label: m?.name ?? f.muscle, region: m?.body_region });
