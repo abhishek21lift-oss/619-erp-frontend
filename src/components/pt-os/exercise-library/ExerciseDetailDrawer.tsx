@@ -392,6 +392,9 @@ function DetailHero({ exercise: ex }: { exercise: LibraryExercise }) {
   const tone = regionTone(region);
   const Icon = tone.icon;
   const facts = [
+    ex.family || null,
+    ex.training_type || null,
+    ex.laterality === 'unilateral' ? 'Unilateral' : null,
     ex.mechanic ? (ex.mechanic === 'compound' ? 'Compound' : 'Isolation') : null,
     ex.force ? ex.force.charAt(0).toUpperCase() + ex.force.slice(1) : null,
     ex.category_name || null,
@@ -419,6 +422,11 @@ function DetailHero({ exercise: ex }: { exercise: LibraryExercise }) {
             {ex.primary_muscle || ex.target_muscle}
             {ex.equipment_name ? ` · ${ex.equipment_name}` : ''}
           </p>
+          {!!ex.equipment_alternatives?.length && (
+            <p className="mt-0.5 text-[11.5px] font-[550] text-white/70">
+              Also with: {ex.equipment_alternatives.join(', ')}
+            </p>
+          )}
         </div>
       </div>
 
@@ -435,6 +443,7 @@ function DetailHero({ exercise: ex }: { exercise: LibraryExercise }) {
         {ex.is_custom && <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11.5px] font-[650]">Custom</span>}
         {ex.version ? <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11.5px] font-[650]">v{ex.version}</span> : null}
         {ex.archived_at && <Badge tone="warning">Archived</Badge>}
+        {ex.verification_status === 'needs_review' && <Badge tone="warning">Needs review</Badge>}
       </div>
     </div>
   );
@@ -443,7 +452,8 @@ function DetailHero({ exercise: ex }: { exercise: LibraryExercise }) {
 function MuscleMap({ exercise: ex }: { exercise: LibraryExercise }) {
   const primary = (ex.muscles || []).filter((m) => m.role === 'primary');
   const secondary = (ex.muscles || []).filter((m) => m.role === 'secondary');
-  if (!primary.length && !secondary.length) return null;
+  const stabilizers = (ex.muscles || []).filter((m) => m.role === 'stabilizer');
+  if (!primary.length && !secondary.length && !stabilizers.length) return null;
 
   return (
     <Section title="Muscles worked" icon={Layers} tone="region">
@@ -472,6 +482,21 @@ function MuscleMap({ exercise: ex }: { exercise: LibraryExercise }) {
                 <span
                   key={m.slug}
                   className="rounded-full bg-[var(--rg-wash)] px-3 py-1 text-[12px] font-[650] text-[var(--rg-ink)] dark:text-[var(--rg-ink-d)]"
+                >
+                  {m.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+        {stabilizers.length > 0 && (
+          <div>
+            <p className="mb-1.5 text-[11px] font-[650] text-[var(--text-muted)]">Stabilizers</p>
+            <div className="flex flex-wrap gap-1.5">
+              {stabilizers.map((m) => (
+                <span
+                  key={m.slug}
+                  className="rounded-full bg-slate-100 px-3 py-1 text-[12px] font-[650] text-[var(--text-muted)] dark:bg-white/10"
                 >
                   {m.name}
                 </span>

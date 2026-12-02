@@ -131,6 +131,30 @@ export function ExerciseFilterRail({
           />
         </Section>
 
+        <Section title="Family">
+          <ChipGrid
+            options={meta?.families || []}
+            value={filters.family}
+            onSelect={(v) => onChange('family', v)}
+          />
+        </Section>
+
+        <Section title="Training type">
+          <ChipGrid
+            options={meta?.training_types || []}
+            value={filters.training_type}
+            onSelect={(v) => onChange('training_type', v)}
+          />
+        </Section>
+
+        <Section title="Review status">
+          <ChipGrid
+            options={meta?.verification_statuses || []}
+            value={filters.verification_status}
+            onSelect={(v) => onChange('verification_status', v)}
+          />
+        </Section>
+
         <Section title="Difficulty" defaultOpen>
           <ChipGrid
             options={meta?.difficulties || []}

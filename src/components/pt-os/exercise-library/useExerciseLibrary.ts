@@ -24,6 +24,9 @@ export interface ExerciseFilters {
   mechanic: string;
   force: string;
   pattern: string;
+  family: string;
+  training_type: string;
+  verification_status: string;
   favorites_only: boolean;
   custom_only: boolean;
   include_archived: boolean;
@@ -34,6 +37,7 @@ export interface ExerciseFilters {
 export const EMPTY_FILTERS: ExerciseFilters = {
   q: '', muscle: '', body_region: '', equipment: '', category: '',
   difficulty: '', mechanic: '', force: '', pattern: '',
+  family: '', training_type: '', verification_status: '',
   favorites_only: false, custom_only: false, include_archived: false,
   include_secondary: false, sort: 'name',
 };
@@ -51,6 +55,9 @@ export function activeFilterCount(f: ExerciseFilters): number {
   if (f.mechanic) n++;
   if (f.force) n++;
   if (f.pattern) n++;
+  if (f.family) n++;
+  if (f.training_type) n++;
+  if (f.verification_status) n++;
   if (f.favorites_only) n++;
   if (f.custom_only) n++;
   if (f.include_archived) n++;
@@ -68,6 +75,9 @@ function toParams(f: ExerciseFilters, offset: number): Record<string, string | n
   if (f.mechanic)        p.mechanic = f.mechanic;
   if (f.force)           p.force = f.force;
   if (f.pattern)         p.pattern = f.pattern;
+  if (f.family)          p.family = f.family;
+  if (f.training_type)   p.training_type = f.training_type;
+  if (f.verification_status) p.verification_status = f.verification_status;
   if (f.favorites_only)  p.favorites_only = 'true';
   if (f.custom_only)     p.custom_only = 'true';
   if (f.include_archived) p.include_archived = 'true';

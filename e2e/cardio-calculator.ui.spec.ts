@@ -25,7 +25,10 @@ let token: string;
 let planId: string;
 
 async function createCardioPlan(): Promise<PlanDetail> {
-  const library = await apiGet<{ exercises: Exercise[] }>('/api/exercises?limit=200', token);
+  // Search, not page 1: the API caps `limit` at 200 and the library is past
+  // that, so an alphabetically late exercise falls off a bare limit=200.
+  const library = await apiGet<{ exercises: Exercise[] }>(
+    `/api/exercises?limit=200&q=${encodeURIComponent('Treadmill Running')}`, token);
   const treadmill = library.exercises.find((exercise) => exercise.name === 'Treadmill Running');
   if (!treadmill) throw new Error('E2E library is missing Treadmill Running');
 
