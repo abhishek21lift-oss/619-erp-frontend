@@ -19,7 +19,7 @@
 // exactly like one still to run. A re-sorted queue looks like a queue.
 
 import { describe, expect, it } from 'vitest';
-import { buildTodayQueue, programmeNote, TODAY_VISIBLE } from '@/components/dashboards/PtOsDashboard';
+import { buildTodayQueue, heroNext, programmeNote, TODAY_VISIBLE } from '@/components/dashboards/PtOsDashboard';
 import type { TodayClient } from '@/lib/api';
 
 const row = (over: Partial<TodayClient> & { client_id: string }): TodayClient => ({
@@ -307,5 +307,25 @@ describe('programme notes (training audit T-6, T-9)', () => {
   it('rides on the queue row', () => {
     const [r] = buildTodayQueue([row({ client_id: 'x', plan_exercise_total: 0 })]);
     expect(r.note).toBe('Programme has no exercises yet');
+  });
+});
+
+describe('the hero next-session rule', () => {
+  it('resumes a running session', () => {
+    const next = heroNext([row({ client_id: 'a', session_status: 'in_progress' })]);
+    expect(next?.cta).toBe('Resume');
+    expect(next?.row.name).toBe('Client a');
+  });
+
+  it('starts the next booked session', () => {
+    const next = heroNext([row({ client_id: 'a', source: 'booked', start_time: '07:30' })]);
+    expect(next?.cta).toBe('Start session');
+  });
+
+  it('is null when the day is done', () => {
+    expect(heroNext([
+      row({ client_id: 'a', session_status: 'completed' }),
+      row({ client_id: 'b', is_rest_day: true }),
+    ])).toBeNull();
   });
 });

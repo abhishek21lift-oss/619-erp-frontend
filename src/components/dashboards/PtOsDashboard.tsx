@@ -42,7 +42,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useAsync } from '@/lib/use-async';
+import { useAsync, type AsyncState } from '@/lib/use-async';
 import { DashboardError } from '@/components/dashboards/primitives';
 import NextBestActionCard from '@/components/dashboards/cockpit/NextBestActionCard';
 import RosterSignalsCard from '@/components/pt-os/RosterSignalsCard';
@@ -470,8 +470,9 @@ function HeroStat({ icon, label, value, accent, trend }: {
   );
 }
 
-function HeroHeader({ d, coach, studioName, founderNumber, loading: _loading, onRefresh: _onRefresh }: {
+function HeroHeader({ d, coach, studioName, founderNumber, roster: _roster, loading: _loading, onRefresh: _onRefresh }: {
   d: DashData; coach: string; studioName: string; founderNumber: number | null;
+  roster: AsyncState<TodayRoster>;
   loading: boolean; onRefresh: () => void;
 }) {
   const now = new Date();
@@ -1901,33 +1902,28 @@ export function buildTodayQueue(roster: TodayClient[]): TodayRow[] {
     }));
 }
 
+/** The one row the hero dock offers next, with the verb the day has earned. */
+export function heroNext(clients: TodayClient[]): { row: TodayRow; cta: 'Resume' | 'Start session' } | null {
+  const row = buildTodayQueue(clients)[0];
+  return row ? { row, cta: row.live ? 'Resume' : 'Start session' } : null;
+}
+
 // programmeNote lives in lib/today-notes so /pt-os/today can use it without
 // importing the dashboard; re-exported here for callers that already do.
 export { programmeNote } from '@/lib/today-notes';
 
-function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed }: {
+function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }: {
   pendingReviews: WorkoutPendingReview[];
   /** False until the review read has answered — the card must not call the
    *  day done while it is still checking. */
   reviewsSettled: boolean;
   /** True when the review read failed and there is no earlier answer to use. */
   reviewsFailed: boolean;
+  /** The dashboard parent's one roster read; this card no longer fetches. */
+  roster: AsyncState<TodayRoster>;
 }) {
   const router = useRouter();
   const reduce = useReducedMotion();
-
-  // The SAME endpoint /pt-os/today renders, and the same order.
-  //
-  // This card used to merge three lists off the ops summary and sort them
-  // itself. Two independent orderings of the same day is how the card and the
-  // page it links to end up disagreeing about who is next — so the server
-  // orders once, and both screens render what they are given. This card is
-  // simply the first two rows of that list.
-  const roster = useAsync<TodayRoster>(
-    (signal) => http<{ data: TodayRoster }>('/api/pt-os/workout-log/today', { signal })
-      .then((r) => r.data),
-    [],
-  );
 
   const clients = useMemo(() => roster.data?.clients ?? [], [roster.data?.clients]);
   const done = clients.filter((c) => c.session_status === 'completed').length;
@@ -2561,6 +2557,13 @@ export default function PtOsDashboard() {
     (signal) => http<{ data: WorkoutPendingReview[] }>('/api/pt-os/workout-log/pending-review', { signal }),
     [],
   );
+  // One read, two consumers: the hero dock and Today's Sessions. The server
+  // orders the day; both screens render the same first row from it.
+  const roster = useAsync<TodayRoster>(
+    (signal) => http<{ data: TodayRoster }>('/api/pt-os/workout-log/today', { signal })
+      .then((r) => r.data),
+    [],
+  );
 
   // The Consent Signed KPI was the only consumer of /api/pt-os/informed-consent
   // here, so the request went with the card rather than being left to load a
@@ -2587,8 +2590,8 @@ export default function PtOsDashboard() {
   const founderNumber = useFounder();
 
   const refreshAll = useCallback(async () => {
-    await Promise.all([dash.refetch(), ops.refetch(), reviews.refetch()]);
-  }, [dash.refetch, ops.refetch, reviews.refetch]);
+    await Promise.all([dash.refetch(), ops.refetch(), reviews.refetch(), roster.refetch()]);
+  }, [dash.refetch, ops.refetch, reviews.refetch, roster.refetch]);
 
   /**
    * Keep the numbers current without a reload.
@@ -2691,7 +2694,7 @@ export default function PtOsDashboard() {
         {d && (
           <>
             {/* 1 — Hero header */}
-            <HeroHeader d={d} coach={coach} studioName={studioName} founderNumber={founderNumber} loading={dash.loading} onRefresh={dash.refetch} />
+            <HeroHeader d={d} coach={coach} studioName={studioName} founderNumber={founderNumber} roster={roster} loading={dash.loading} onRefresh={dash.refetch} />
 
             {/* 1.5 — First run. A studio with no active or expired clients
                 is not a dashboard of zeros; it is a setup screen. This sits
@@ -2723,6 +2726,7 @@ export default function PtOsDashboard() {
                   pendingReviews={pendingReviews}
                   reviewsSettled={reviews.hasResolved}
                   reviewsFailed={!!reviews.error && !reviews.data}
+                  roster={roster}
                 />
               </div>
             )}
