@@ -534,8 +534,8 @@ function HeroHeader({ coach, studioName, founderNumber, roster }: {
       <span aria-hidden className="hero-hair-b" />
       <span aria-hidden className="hero-bevel" />
 
-      <div className="relative z-10 p-3 sm:p-6 lg:p-7">
-        <div className="flex flex-col gap-3 sm:gap-5 lg:flex-row lg:items-start lg:justify-between">
+      <div className="relative z-10 p-3 sm:p-4 lg:p-5">
+        <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <p className="font-display text-[11px] font-[700] uppercase tracking-[0.18em]"
               style={{ color: heroGold }}>
@@ -545,7 +545,7 @@ function HeroHeader({ coach, studioName, founderNumber, roster }: {
               <span className="sm:hidden"> · {now.toLocaleDateString('en-IN', { weekday: 'short' })} {fmtDate(now)}</span>
             </p>
             <div className="mt-0.5 flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-[34px] font-[700] leading-[1.02] sm:text-[44px] lg:text-[52px]"
+              <h1 className="font-display text-[28px] font-[700] leading-[1.02] sm:text-[34px] lg:text-[38px]"
                 style={{ color: cream }}>
                 {greeting()}, {coach}
               </h1>
@@ -574,7 +574,7 @@ function HeroHeader({ coach, studioName, founderNumber, roster }: {
         </div>
 
         {/* The next session, on the same glass the old hero dock used. */}
-        <div className="mt-2 rounded-[16px] p-2 sm:mt-4 sm:p-3.5"
+        <div className="mt-2 rounded-[16px] p-2 sm:mt-3 sm:p-3"
           style={{
             background: 'rgba(255,255,255,0.10)',
             backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
@@ -1154,7 +1154,7 @@ function MonthlyTarget() {
   if (t.loading) {
     return (
       <div className="flex items-center gap-4">
-        <Skel w="w-[96px] sm:w-[160px]" h="h-[96px] sm:h-[160px]" r="rounded-full" style={{ background: 'rgba(255,255,255,0.16)' }} />
+        <Skel w="w-[84px] sm:w-[120px]" h="h-[84px] sm:h-[120px]" r="rounded-full" style={{ background: 'rgba(255,255,255,0.16)' }} />
         <div className="flex-1 space-y-2.5">
           <Skel w="w-32" h="h-3" style={{ background: 'rgba(255,255,255,0.16)' }} />
           <Skel w="w-40" h="h-6" style={{ background: 'rgba(255,255,255,0.16)' }} />
@@ -1209,8 +1209,8 @@ function MonthlyTarget() {
       <div className="flex items-center gap-3 sm:gap-4">
         {/* One ring, two sizes: CSS picks, so there is no hydration flash and
             no matchMedia effect. */}
-        <span className="sm:hidden"><TargetRing pct={pct} colour={tone.ring} size={96} /></span>
-        <span className="hidden sm:block"><TargetRing pct={pct} colour={tone.ring} size={160} /></span>
+        <span className="sm:hidden"><TargetRing pct={pct} colour={tone.ring} size={84} /></span>
+        <span className="hidden sm:block"><TargetRing pct={pct} colour={tone.ring} size={120} /></span>
 
         <div className="min-w-0 flex-1">
           <p className="sr-only text-[10.5px] font-[800] uppercase tracking-[0.18em] sm:not-sr-only"
@@ -1221,7 +1221,7 @@ function MonthlyTarget() {
           {/* The headline is what came IN, not the percentage — a trainer
               scanning this wants the money, and the ring already carries the
               ratio. Counted up, like every other money figure here. */}
-          <p className="font-display mt-1.5 tabular-nums text-[28px] font-[700] leading-none sm:text-[34px]"
+          <p className="font-display mt-1 tabular-nums text-[24px] font-[700] leading-none sm:text-[28px]"
             style={{ color: palette.indigo[50], letterSpacing: '-0.03em' }}>
             <CountUp value={Number(data.achieved)} format={fmtCompact} reduce={!!reduce} />
           </p>
@@ -1233,7 +1233,7 @@ function MonthlyTarget() {
           {/* The ring already says how the month is going; the chip says the
               figure that follows. White on the tone ring failed contrast, so
               this is a translucent pill with cream text instead. */}
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-[6px] text-[12px] font-[850] tabular-nums"
+          <span className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-[5px] text-[11.5px] font-[850] tabular-nums"
             style={{ background: 'rgba(255,255,255,0.12)', color: palette.indigo[50] }}>
             {beat ? <PartyPopper size={12} /> : <TrendingUp size={12} />}
             {beat ? `${fmtCompact(surplus)} over` : `${fmtCompact(balance)} to go`}
