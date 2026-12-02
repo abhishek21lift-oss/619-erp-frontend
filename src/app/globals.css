@@ -588,6 +588,12 @@ body {
   box-shadow: 0 0 0 4px var(--brand-soft);
 }
 
+/* The rose focus ring is 2.68:1 on the plum hero; cream clears 3:1. */
+.hero-focus:focus-visible {
+  outline-color: var(--indigo-50);
+  box-shadow: 0 0 0 4px rgba(255,247,243,0.28);
+}
+
 /* Premium scrollbar */
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }

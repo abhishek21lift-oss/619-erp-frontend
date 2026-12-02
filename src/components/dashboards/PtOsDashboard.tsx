@@ -274,8 +274,9 @@ function Glass({ children, className = '', style, onClick }: {
     <div className={`rounded-[18px] ${className}`}
       onClick={onClick}
       style={{
-        // shortcut: the dashboard body stays a light island in dark mode
-        // because C.ink/C.muted are fixed dark values. Convert to --bg-card
+        // shortcut: the dashboard body stays a light island in dark mode.
+        // Descendants must use the fixed C.ink/C.muted values, not theme
+        // text tokens (cream on white is invisible). Convert to --bg-card
         // with a full theme-aware pass before giving this screen a dark card
         // treatment.
         background: palette.gray[0],
@@ -290,7 +291,7 @@ function Glass({ children, className = '', style, onClick }: {
 
 function SectionLabel({ children, icon }: { children: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <p className="font-display mb-2 flex items-center gap-2 px-1 text-[18px] font-[700] tracking-[-0.01em]"
+    <h2 className="font-display mb-2 flex items-center gap-2 px-1 text-[18px] font-[700] tracking-[-0.01em]"
       style={{ color: 'var(--text-primary)' }}>
       {icon && (
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px]"
@@ -299,7 +300,7 @@ function SectionLabel({ children, icon }: { children: React.ReactNode; icon?: Re
         </span>
       )}
       {children}
-    </p>
+    </h2>
   );
 }
 
@@ -383,8 +384,8 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
               <Link href={s.href}
                 className="flex h-full items-start gap-2.5 rounded-[14px] px-3 py-2.5 transition-colors hover:border-[var(--border-strong)]"
                 style={{
-                  background: s.done ? 'var(--success-soft)' : 'var(--bg-subtle)',
-                  border: '1px solid var(--border)',
+                  background: s.done ? 'rgba(16,185,129,0.10)' : 'rgba(15,23,42,0.04)',
+                  border: '1px solid rgba(15,23,42,0.10)',
                 }}>
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px]"
                   style={{
@@ -429,7 +430,7 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
         {!added && (
           <Link href="/pt-os/clients"
             className="inline-flex h-[44px] items-center gap-1.5 rounded-full px-4 text-[13px] font-[700]"
-            style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}>
+            style={{ background: 'rgba(15,23,42,0.05)', color: C.ink, border: '1px solid rgba(15,23,42,0.10)' }}>
             Open Clients <ChevronRight size={14} />
           </Link>
         )}
@@ -556,11 +557,10 @@ function HeroHeader({ coach, studioName, founderNumber, roster }: {
                 collected today is not in this payload. */}
             {settled && total > 0 && (
               <div className="mt-1.5 flex flex-wrap items-center gap-2 sm:mt-3">
-                {[
-                  `${done} of ${total} done`,
-                  t12 ? `Next ${t12}` : 'Any time',
-                  `${total - done} to go`,
-                ].map((chip) => (
+                {(next
+                  ? [`${done} of ${total} done`, t12 ? `Next ${t12}` : 'Any time', `${total - done} to go`]
+                  : [`${done} of ${total} done`]
+                ).map((chip) => (
                   <span key={chip} className="inline-flex h-7 items-center rounded-full px-3 text-[11.5px] font-[650]"
                     style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.16)', color: 'rgba(255,247,243,0.9)' }}>
                     {chip}
@@ -597,7 +597,7 @@ function HeroHeader({ coach, studioName, founderNumber, roster }: {
                       <span className="text-[15px] font-[800] tabular-nums" style={{ color: cream }}>
                         {t12.replace(/\s?[AP]M$/i, '')}
                       </span>
-                      <span className="mt-1 text-[10px] font-[750] uppercase tracking-[0.06em]" style={{ color: quiet }}>
+                      <span className="mt-1 text-[11px] font-[750] uppercase tracking-[0.06em]" style={{ color: quiet }}>
                         {/[AP]M$/i.exec(t12)?.[0] ?? ''}
                       </span>
                     </>
@@ -616,7 +616,7 @@ function HeroHeader({ coach, studioName, founderNumber, roster }: {
                       {next.row.name ?? 'Client'}
                     </span>
                     {stateLabel && (
-                      <span className="shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-[750] uppercase tracking-[0.1em]"
+                      <span className="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-[750] uppercase tracking-[0.1em]"
                         style={{ background: 'rgba(255,255,255,0.12)', color: heroGold }}>
                         {stateLabel}
                       </span>
@@ -626,7 +626,7 @@ function HeroHeader({ coach, studioName, founderNumber, roster }: {
                 </span>
               </div>
               <Link href={next.row.href}
-                className="inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] px-4 text-[13px] font-[750] text-white transition-transform active:scale-[0.98]"
+                className="hero-focus inline-flex h-11 shrink-0 items-center justify-center rounded-[10px] px-4 text-[13px] font-[750] text-white transition-transform active:scale-[0.98]"
                 style={{ background: 'var(--brand)' }}>
                 {next.cta}
               </Link>
@@ -637,7 +637,7 @@ function HeroHeader({ coach, studioName, founderNumber, roster }: {
                 {failed ? "Today's list didn't load." : 'Nothing left today.'}
               </p>
               <Link href="/pt-os/today"
-                className="inline-flex h-11 items-center gap-1 rounded-[10px] px-3 text-[12.5px] font-[750] transition-transform active:scale-[0.98]"
+                className="hero-focus inline-flex h-11 items-center gap-1 rounded-[10px] px-3 text-[12.5px] font-[750] transition-transform active:scale-[0.98]"
                 style={{ background: 'rgba(255,255,255,0.12)', color: cream }}>
                 Open today <ChevronRight size={14} />
               </Link>
@@ -1191,7 +1191,7 @@ function MonthlyTarget() {
         </div>
         {data.can_set && (
           <Link href="/insights/revenue"
-            className="mt-3 inline-flex h-11 items-center gap-1 rounded-[10px] px-4 text-[12.5px] font-[750] text-white transition-transform active:scale-[0.98]"
+            className="hero-focus mt-3 inline-flex h-11 items-center gap-1 rounded-[10px] px-4 text-[12.5px] font-[750] text-white transition-transform active:scale-[0.98]"
             style={{ background: 'var(--brand)' }}>
             Set target <ChevronRight size={14} />
           </Link>
@@ -1213,7 +1213,7 @@ function MonthlyTarget() {
         <span className="hidden sm:block"><TargetRing pct={pct} colour={tone.ring} size={160} /></span>
 
         <div className="min-w-0 flex-1">
-          <p className="hidden text-[10.5px] font-[800] uppercase tracking-[0.18em] sm:block"
+          <p className="sr-only text-[10.5px] font-[800] uppercase tracking-[0.18em] sm:not-sr-only"
             style={{ color: 'rgba(255,247,243,0.72)' }}>
             {month}
           </p>
@@ -1736,7 +1736,7 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
                   {/* h-11 = 44px: the minimum a thumb can hit reliably. */}
                   {confirming ? (
                     <div role="group" aria-label="Confirm contact" className="rounded-[12px] p-2"
-                      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+                      style={{ background: 'rgba(15,23,42,0.04)', border: '1px solid rgba(15,23,42,0.10)' }}>
                       <p className="text-[11.5px] font-[650]" style={{ color: C.ink }}>
                         Did you contact {next?.name}?
                       </p>
@@ -1748,7 +1748,7 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
                         </button>
                         <button type="button" onClick={() => setConfirming(false)}
                           className="flex min-h-[44px] flex-1 items-center justify-center rounded-[10px] text-[12.5px] font-[750] transition active:scale-[0.98]"
-                          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
+                          style={{ background: 'rgba(15,23,42,0.05)', border: '1px solid rgba(15,23,42,0.10)', color: C.muted }}>
                           Not yet
                         </button>
                       </div>
@@ -1960,6 +1960,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
   const done = clients.filter((c) => c.session_status === 'completed').length;
   const queue = useMemo(() => buildTodayQueue(clients), [clients]);
   const loading = roster.loading;
+  const failed = !!roster.error && !roster.data;
 
   const shown = queue.slice(0, TODAY_VISIBLE);
   const hidden = queue.length - shown.length;
@@ -2019,7 +2020,29 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
         )}
 
         {!loading && queue.length === 0 && reviewsSettled && reviewCount === 0 && (
-          done > 0 ? (
+          failed ? (
+            /* The hero dock reads the same failed fetch. Saying "Nothing on
+               today" here would contradict it and state, as fact, something
+               this read did not check. */
+            <div className="flex flex-col items-center rounded-[20px] px-4 py-4 text-center"
+              style={{ background: 'rgba(15,23,42,0.025)' }}>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full"
+                style={{ background: 'rgba(180,83,9,0.12)', color: palette.amber[700] }}>
+                <AlertTriangle size={18} />
+              </span>
+              <p className="mt-2 text-[14px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>
+                Today&apos;s list didn&apos;t load.
+              </p>
+              <p className="mt-0.5 max-w-[34ch] text-[11.5px] leading-[1.5]" style={{ color: C.muted }}>
+                Check the connection, then open Today for the full list.
+              </p>
+              <Link href="/pt-os/today"
+                className="mt-3 inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-[750] text-white transition-transform active:scale-95"
+                style={{ background: gradient(rowTones.next.from, rowTones.next.to), boxShadow: `0 8px 18px -8px ${rowTones.next.glow}` }}>
+                Open today <ChevronRight size={13} />
+              </Link>
+            </div>
+          ) : done > 0 ? (
             /* A finished day is one line, not a 150px empty state. The tall
                centred block was the same shape as "nothing on today", which
                made a completed day look like a screen waiting for input. */
@@ -2153,7 +2176,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                       <span className="mb-0.5 inline-flex items-center rounded-full px-1.5 py-[1px] text-[10px] font-[820] uppercase tracking-[0.08em]"
                         style={r.live || nextUp
                           ? { background: tone.ink, color: palette.gray[0] }
-                          : { background: 'var(--bg-subtle)', color: 'var(--text-secondary)', boxShadow: 'inset 0 0 0 1px var(--border)' }}>
+                          : { background: 'rgba(15,23,42,0.06)', color: C.muted, boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.10)' }}>
                         {stateLabel}
                       </span>
                     )}
@@ -2175,8 +2198,8 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                       invisible. */}
                   <span className="inline-flex h-[34px] shrink-0 items-center gap-0.5 rounded-full px-3 text-[12px] font-[800] transition-transform group-hover:translate-x-0.5 sm:px-3.5"
                     style={{
-                      background: quietAction ? 'var(--bg-subtle)' : toneKey === 'waiting' ? C.ink : tone.ink,
-                      color: quietAction ? 'var(--text-primary)' : palette.gray[0],
+                      background: quietAction ? 'rgba(15,23,42,0.06)' : toneKey === 'waiting' ? C.ink : tone.ink,
+                      color: quietAction ? C.ink : palette.gray[0],
                       boxShadow: quietAction || toneKey === 'waiting' ? 'none' : `0 6px 14px -6px ${tone.glow}`,
                     }}>
                     {r.live ? 'Resume' : booked ? 'Start' : 'Open'} <ChevronRight size={13} />
@@ -2238,7 +2261,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
               </span>
             </span>
             <span className="inline-flex h-[32px] shrink-0 items-center gap-0.5 rounded-full px-3 text-[11.5px] font-[800]"
-              style={{ background: 'var(--bg-card)', color: palette.amber[700], boxShadow: 'inset 0 0 0 1px var(--border)' }}>
+              style={{ background: 'rgba(180,83,9,0.10)', color: palette.amber[700], boxShadow: 'inset 0 0 0 1px rgba(180,83,9,0.22)' }}>
               Review <ChevronRight size={12} />
             </span>
           </button>
@@ -2822,7 +2845,6 @@ export default function PtOsDashboard() {
                     same list twice, one of them worse. Renewals is full width
                     now that it is alone. */}
                 <div>
-                  <SectionLabel icon={<CalendarClock size={10} />}>Renewals</SectionLabel>
                   <RenewalsDue ops={o} loading={ops.loading} />
                 </div>
 

@@ -14,7 +14,7 @@
 // them, and the card would tell a trainer somebody is mid-set when the gym is
 // empty. The badge and the button label both follow from the same flag.
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 
 const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, back: vi.fn() }) }));
@@ -48,6 +48,12 @@ const client = (over: Record<string, unknown>) => ({
 let roster: ReturnType<typeof client>[] = [];
 let pending: Array<Record<string, unknown>> = [];
 let pendingFails = false;
+let rosterFails = false;
+const baseTarget = {
+  period: '2026-08-01', target_amount: 25000, achieved: 11111,
+  balance: 13889, surplus: 0, pct: 44.4, locked: false, can_set: true,
+};
+let target = baseTarget;
 
 vi.mock('@/lib/http', () => ({
   default: (url: string) => {
@@ -57,8 +63,11 @@ vi.mock('@/lib/http', () => ({
         : Promise.resolve({ data: pending });
     }
     if (url.startsWith('/api/pt-os/workout-log/today')) {
-      return Promise.resolve({ data: { date: '2026-08-22', day_of_week: 'Saturday', clients: roster } });
+      return rosterFails
+        ? Promise.reject(new Error('roster unavailable'))
+        : Promise.resolve({ data: { date: '2026-08-22', day_of_week: 'Saturday', clients: roster } });
     }
+    if (url.startsWith('/api/reports/revenue-target')) return Promise.resolve({ data: target });
     if (url.startsWith('/api/pt-os/dashboard/ops')) return Promise.resolve({ data: {} });
     if (url.startsWith('/api/pt-os/dashboard')) {
       return Promise.resolve({ data: { active_pt_clients: 1, expired_clients: 0, trainers: [], revenueTrend: [] } });
@@ -74,11 +83,22 @@ const rowFor = async (name: string) => {
   // 10s rather than the 1s default: the FIRST dashboard render in this file
   // pays for loading every chart and motion module, and on a busy machine
   // that alone passes a second. What is asserted is the label, not the speed.
-  const label = await screen.findByText(name, {}, { timeout: 10000 });
-  return label.closest('button')!;
+  //
+  // The hero dock mirrors the first row, so the name is on the page twice;
+  // pick the card's copy, which is the one inside a button.
+  const labels = await screen.findAllByText(name, {}, { timeout: 10000 });
+  const label = labels.find((el) => el.closest('button'));
+  return label!.closest('button')!;
 };
 
-beforeEach(() => { push.mockReset(); roster = []; pending = []; pendingFails = false; });
+beforeEach(() => {
+  push.mockReset();
+  roster = [];
+  pending = [];
+  pendingFails = false;
+  rosterFails = false;
+  target = baseTarget;
+});
 
 describe('when somebody is mid-session', () => {
   beforeEach(() => {
@@ -160,7 +180,7 @@ describe('the sequence moves up as sessions finish', () => {
 
     // The roster fetch resolves through the dashboard shell; under a parallel
     // test run the default 1 s findBy timeout is a load test, not a UI test.
-    await screen.findByText('Stuti Yadav', {}, { timeout: 10000 });
+    await screen.findAllByText('Stuti Yadav', {}, { timeout: 10000 });
     expect(screen.queryByText('Finished Person')).toBeNull();
     expect((await rowFor('Stuti Yadav')).textContent).toMatch(/on the floor/i);
     expect((await rowFor('Vipul Bhatia')).textContent).toMatch(/next/i);
@@ -215,5 +235,63 @@ describe('when a submitted workout is waiting on review', () => {
 
     await screen.findByText(/nothing on today/i, {}, { timeout: 10000 });
     expect(screen.getByText(/review queue did not come back/i)).toBeTruthy();
+  });
+});
+
+describe('the hero dock and the states around it', () => {
+  it('names a failed roster read in the hero and in the card', async () => {
+    rosterFails = true;
+    render(<PtOsDashboard />);
+
+    const hero = (await screen.findByRole('heading', { level: 1 }, { timeout: 10000 }))
+      .closest('div.relative')!;
+    await within(hero).findByText("Today's list didn't load.");
+    const link = within(hero).getByRole('link', { name: /open today/i });
+    expect(link.getAttribute('href')).toBe('/pt-os/today');
+
+    // The card reads the same failed fetch; it must not call the day empty.
+    await waitFor(() =>
+      expect(screen.getAllByText("Today's list didn't load.")).toHaveLength(2));
+  });
+
+  it('says nothing is left when the roster is empty', async () => {
+    render(<PtOsDashboard />);
+    await screen.findByText('Nothing left today.', {}, { timeout: 10000 });
+  });
+
+  it('explains the missing target and offers no set link when can_set is false', async () => {
+    target = { ...target, target_amount: null, balance: null, surplus: null, pct: null, can_set: false };
+    render(<PtOsDashboard />);
+    await screen.findByText(/An admin can set this month's target/i, {}, { timeout: 10000 });
+    expect(document.querySelector('a[href="/insights/revenue"]')).toBeNull();
+  });
+
+  it('keeps the white card on fixed inks, not dark-mode text tokens', async () => {
+    roster = [client({ client_name: 'Stuti Yadav' })];
+    render(<PtOsDashboard />);
+
+    // The chip and the pill live inside the opaque white Glass island; a
+    // theme text token is cream in dark mode and vanishes on white.
+    const chips = await screen.findAllByText(/programme day/i, {}, { timeout: 10000 });
+    expect(chips.length).toBeGreaterThan(1);
+    for (const chip of chips) expect(chip.style.color).not.toMatch(/var\(--text-/);
+
+    const open = await screen.findByText('Open', {}, { timeout: 10000 });
+    expect(open.style.color).not.toMatch(/var\(--text-/);
+  });
+
+  it('gives dashboard sections a real heading level', async () => {
+    render(<PtOsDashboard />);
+    const metrics = await screen.findByText('Key Metrics', {}, { timeout: 10000 });
+    expect(metrics.tagName).toBe('H2');
+    expect(screen.queryByText('Renewals')).toBeNull();
+  });
+
+  it('does not claim a next session on a completed day', async () => {
+    roster = [client({ client_name: 'Finished Person', session_status: 'completed' })];
+    render(<PtOsDashboard />);
+    await screen.findByText(/all done for today/i, {}, { timeout: 10000 });
+    expect(screen.queryByText('Any time')).toBeNull();
+    expect(screen.queryByText('0 to go')).toBeNull();
   });
 });
