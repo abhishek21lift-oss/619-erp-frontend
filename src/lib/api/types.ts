@@ -1291,7 +1291,7 @@ export interface NutritionLog {
 
 export type ExerciseDifficulty = 'beginner' | 'intermediate' | 'advanced';
 export type ExerciseVisibility = 'public' | 'organization' | 'private';
-export type MuscleRole = 'primary' | 'secondary';
+export type MuscleRole = 'primary' | 'secondary' | 'stabilizer';
 
 export interface ExerciseMuscleLink {
   slug: string;
@@ -1342,6 +1342,12 @@ export interface LibraryExercise {
   category_slug?: string | null;
   movement_pattern?: string | null;
   plane_of_motion?: string | null;
+  /** Leg master taxonomy (migration 297); null on legacy rows. */
+  family?: string | null;
+  training_type?: string | null;
+  laterality?: 'bilateral' | 'unilateral' | null;
+  verification_status?: 'verified' | 'needs_review' | 'duplicate_review' | null;
+  equipment_alternatives?: string[];
 
   coaching_cues?: string[];
   common_mistakes?: string[];
@@ -1404,6 +1410,8 @@ export interface ExerciseMeta {
   categories: ExerciseFacet[];
   difficulties: ExerciseFacet[];
   movement_patterns: ExerciseFacet[];
+  families: ExerciseFacet[];
+  training_types: ExerciseFacet[];
   mechanics: ExerciseFacet[];
   forces: ExerciseFacet[];
   total: number;
