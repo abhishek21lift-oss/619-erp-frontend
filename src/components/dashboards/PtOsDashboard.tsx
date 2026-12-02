@@ -23,7 +23,7 @@ import ClientAvatar from '@/components/pt-os/ClientAvatar';
 import { PullToRefresh } from '@/components/ui';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { cn } from '@/components/ui/cn';
-import { heroBackground, heroCrest, heroShadow } from '@/components/ui/heroTheme';
+import { heroBackground, heroGold, heroShadow } from '@/components/ui/heroTheme';
 import { palette, identity, rgba } from '@/lib/palette';
 import {
   buildCoachInsights, reachable, whatsappLink, telLink,
@@ -33,7 +33,7 @@ import {
   Users, Wallet,
   ChevronRight, Sparkles, ArrowUpRight, ArrowDownRight, Activity,
   UserPlus, CalendarPlus,
-  ShieldCheck, Target, Gauge, Crown,
+  ShieldCheck, Target, Gauge,
   CalendarClock, CheckCircle2,
   FileSignature, HeartPulse, Apple, PersonStanding, MessageCircle, Phone,
   AlertTriangle, Clock, IndianRupee,
@@ -301,8 +301,8 @@ function SectionLabel({ children, icon }: { children: React.ReactNode; icon?: Re
   );
 }
 
-function Skel({ w = 'w-full', h = 'h-4', r = 'rounded-xl' }: { w?: string; h?: string; r?: string }) {
-  return <div className={`${w} ${h} ${r} animate-pulse`} style={{ background: 'rgba(163,55,87,0.08)' }} />;
+function Skel({ w = 'w-full', h = 'h-4', r = 'rounded-xl', style }: { w?: string; h?: string; r?: string; style?: React.CSSProperties }) {
+  return <div className={`${w} ${h} ${r} animate-pulse`} style={{ background: 'rgba(163,55,87,0.08)', ...style }} />;
 }
 
 /**
@@ -470,28 +470,44 @@ function HeroStat({ icon, label, value, accent, trend }: {
   );
 }
 
-function HeroHeader({ d, coach, studioName, founderNumber, roster: _roster, loading: _loading, onRefresh: _onRefresh }: {
-  d: DashData; coach: string; studioName: string; founderNumber: number | null;
+function HeroHeader({ coach, studioName, founderNumber, roster }: {
+  coach: string; studioName: string; founderNumber: number | null;
   roster: AsyncState<TodayRoster>;
-  loading: boolean; onRefresh: () => void;
 }) {
+  const reduce = useReducedMotion();
   const now = new Date();
   // One date format on the screen: the weekday for orientation, then the
   // app's DD-MM-YYYY. The long "Sunday, 22 November 2026" was the only date
   // on the dashboard written a different way from every card below it.
   const dateStr = `${now.toLocaleDateString('en-IN', { weekday: 'long' })} · ${fmtDate(now)}`;
 
+  // Every figure and the dock come from the one roster read above this
+  // component, so the hero cannot disagree with Today's Sessions below it.
+  const clients = roster.data?.clients ?? [];
+  const done = clients.filter((c) => c.session_status === 'completed').length;
+  const next = heroNext(clients);
+  const total = done + buildTodayQueue(clients).length;
+  // A failed read with no earlier answer must not render as "0 of 0 done".
+  const failed = !!roster.error && !roster.data;
+  const settled = roster.hasResolved && !failed;
+  const t12 = next?.row.time ? fmtTime12(next.row.time) : null;
+  const stateLabel = next
+    ? next.row.live ? 'On the floor'
+      : next.row.source === 'booked' ? 'Next up'
+        : next.row.source === 'programme' ? 'Programme day' : 'Training day'
+    : null;
+
+  const cream = palette.indigo[50];
+  const quiet = 'rgba(255,247,243,0.72)';
+
   return (
     <m.div
-      initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}
+      initial={reduce ? false : { opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-      className="relative isolate overflow-hidden rounded-[24px] sm:rounded-[30px]"
+      className="relative isolate overflow-hidden rounded-[20px] sm:rounded-[24px]"
       style={{
-        // Rosé, not the old amber spotlight: gold is a secondary highlight on
-        // this screen, and the hero is the primary surface. The gold crest
-        // below is the one warm object the composition keeps.
         background: heroBackground(rgba(palette.indigo[500], 0.55)),
-        boxShadow: heroShadow(rgba(palette.indigo[500], 0.30)),
+        boxShadow: heroShadow(rgba(palette.indigo[500], 0.35)),
       }}
     >
       {/* Decorative layers. All non-interactive, all behind the content; the
@@ -502,76 +518,125 @@ function HeroHeader({ d, coach, studioName, founderNumber, roster: _roster, load
         <span className="hero-spec" />
         <span className="hero-vignette" />
         <span className="hero-grain" />
-        {/* Sheen sweep */}
-        <m.div
-          aria-hidden className="absolute top-0 bottom-0 w-1/3"
-          style={{ background: 'linear-gradient(105deg, transparent, rgba(255,255,255,0.09), transparent)', transform: 'skewX(-18deg)' }}
-          initial={{ x: '-170%' }} animate={{ x: '280%' }}
-          transition={{ duration: 4, repeat: Infinity, repeatDelay: 3.5, ease: 'easeInOut' }}
-        />
+        {!reduce && (
+          <m.div
+            aria-hidden className="absolute top-0 bottom-0 w-1/3"
+            style={{ background: 'linear-gradient(105deg, transparent, rgba(255,255,255,0.09), transparent)', transform: 'skewX(-18deg)' }}
+            initial={{ x: '-170%' }} animate={{ x: '280%' }}
+            transition={{ duration: 4, repeat: Infinity, repeatDelay: 3.5, ease: 'easeInOut' }}
+          />
+        )}
       </div>
       <span aria-hidden className="hero-hair-t" />
       <span aria-hidden className="hero-hair-b" />
       <span aria-hidden className="hero-bevel" />
 
-      {/* ── Two passes of trimming, measured off the CSS, not eyeballed ─────
-          It started at ~224px on a phone and ~248px from sm up. The first pass
-          took 10% out of the padding and the vertical gaps in proportion,
-          leaving ~202/~226.
+      <div className="relative z-10 p-4 sm:p-6 lg:p-7">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <p className="font-display text-[11px] font-[700] uppercase tracking-[0.18em]"
+              style={{ color: heroGold }}>
+              {studioName}
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <h1 className="font-display text-[34px] font-[700] leading-[1.02] sm:text-[44px] lg:text-[52px]"
+                style={{ color: cream }}>
+                {greeting()}, {coach}
+              </h1>
+              {founderNumber != null && <FounderBadge number={founderNumber} size="sm" />}
+            </div>
+            <p className="mt-1.5 text-[12px] font-[500]" style={{ color: quiet }}>{dateStr}</p>
 
-          A further 20% is ~41px and ~45px, and that is more than the remaining
-          gaps hold — they total about 30. So the second pass could not come
-          from air alone, and the choice was to squash the crest and the
-          wordmark or to drop something.
+            {/* The day in three facts, all from the roster. No money here:
+                collected today is not in this payload. */}
+            {settled && total > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {[
+                  `${done} of ${total} done`,
+                  t12 ? `Next ${t12}` : 'Any time',
+                  `${total - done} to go`,
+                ].map((chip) => (
+                  <span key={chip} className="inline-flex h-7 items-center rounded-full px-3 text-[11.5px] font-[650]"
+                    style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.16)', color: 'rgba(255,247,243,0.9)' }}>
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
 
-          The flourish divider went: 19px of pure decoration, and the only
-          thing in the stack carrying no information. Everything that says
-          something — the crest, the greeting, the wordmark, the founder badge,
-          the date — is still here, and the wordmark's type size is untouched.
-
-          The rest: py 12→8 / 14→8, crest 36→32, and one step off each
-          remaining gap. 41px and 45px, or 20.3% and 19.9%. */}
-      <div className="relative z-10 flex flex-col items-center justify-center py-2 px-6 text-center">
-        {/* Crest */}
-        <div className="hero-coin mb-1.5 flex h-8 w-8 items-center justify-center rounded-full"
-          style={{ background: heroCrest }}>
-          <Crown size={15} style={{ color: palette.amber[900] }} />
+          <div className="shrink-0 lg:w-[300px]"><MonthlyTarget /></div>
         </div>
 
-        {/* Greeting eyebrow */}
-        <p className="mb-0.5 text-[9.5px] sm:text-[10.5px] font-[700] uppercase tracking-[0.28em]"
-          style={{ color: rgba(palette.gray[0], 0.62) }}>
-          {greeting()} · {coach}
-        </p>
-
-        <h1
-          className="text-[32px] sm:text-[44px] font-[900] tracking-[0.14em] leading-[0.98] uppercase"
+        {/* The next session, on the same glass the old hero dock used. */}
+        <div className="mt-4 rounded-[16px] p-3 sm:p-3.5"
           style={{
-            // Solid ink. The gradient wordmark was the one gradient text on
-            // the screen, and DESIGN.md rules it out: the brand reads through
-            // the Rosé light behind it, not through a second colour ramp.
-            color: palette.gray[0],
-            textShadow: `0 1px 0 rgba(0,0,0,0.40), 0 3px 20px ${rgba(palette.indigo[500], 0.45)}`,
-          }}
-        >
-          {studioName}
-        </h1>
-
-        {/* Under the wordmark rather than beside it: the hero name is a
-            fluid-size headline, and an inline badge would ride its baseline
-            differently at every breakpoint. */}
-        {founderNumber != null && (
-          <div className="mt-2 flex justify-center">
-            <FounderBadge number={founderNumber} size="lg" />
-          </div>
-        )}
-
-        <p className="mt-2 text-[10.5px] sm:text-[12px] font-[600] uppercase tracking-[0.22em]"
-          style={{ color: 'rgba(255,255,255,0.46)' }}>
-          {dateStr}
-        </p>
+            background: 'rgba(255,255,255,0.10)',
+            backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
+            border: '1px solid rgba(255,255,255,0.16)',
+          }}>
+          {!roster.hasResolved ? (
+            <div className="flex items-center gap-3">
+              <Skel w="w-10" h="h-10" r="rounded-full" style={{ background: 'rgba(255,255,255,0.16)' }} />
+              <div className="flex-1 space-y-2">
+                <Skel w="w-40" h="h-3.5" style={{ background: 'rgba(255,255,255,0.16)' }} />
+                <Skel w="w-24" h="h-3" style={{ background: 'rgba(255,255,255,0.16)' }} />
+              </div>
+            </div>
+          ) : next ? (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <span className="flex w-[52px] shrink-0 flex-col items-center leading-none">
+                  {t12 ? (
+                    <>
+                      <span className="text-[15px] font-[800] tabular-nums" style={{ color: cream }}>
+                        {t12.replace(/\s?[AP]M$/i, '')}
+                      </span>
+                      <span className="mt-1 text-[10px] font-[750] uppercase tracking-[0.06em]" style={{ color: quiet }}>
+                        {/[AP]M$/i.exec(t12)?.[0] ?? ''}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-center text-[10.5px] font-[700] leading-[1.2]" style={{ color: quiet }}>Any<br />time</span>
+                  )}
+                </span>
+                <ClientAvatar
+                  name={next.row.name}
+                  photoUrl={next.row.photo}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[11px] font-[820]"
+                  style={{ background: 'rgba(255,255,255,0.16)', color: cream }} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-[750]" style={{ color: cream }}>
+                    {next.row.name ?? 'Client'}
+                  </span>
+                  <span className="block truncate text-[11.5px]" style={{ color: quiet }}>{next.row.sub}</span>
+                  {stateLabel && (
+                    <span className="mt-0.5 block text-[10.5px] font-[750] uppercase tracking-[0.12em]" style={{ color: heroGold }}>
+                      {stateLabel}
+                    </span>
+                  )}
+                </span>
+              </div>
+              <Link href={next.row.href}
+                className="inline-flex h-11 w-full shrink-0 items-center justify-center rounded-[10px] px-4 text-[13px] font-[750] text-white transition-transform active:scale-[0.98] sm:w-auto"
+                style={{ background: 'var(--brand)' }}>
+                {next.cta}
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[13px] font-[650]" style={{ color: cream }}>
+                {failed ? "Today's list didn't load." : 'Nothing left today.'}
+              </p>
+              <Link href="/pt-os/today"
+                className="inline-flex h-11 items-center gap-1 rounded-[10px] px-3 text-[12.5px] font-[750] transition-transform active:scale-[0.98]"
+                style={{ background: 'rgba(255,255,255,0.12)', color: cream }}>
+                Open today <ChevronRight size={14} />
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
-
     </m.div>
   );
 }
@@ -1036,8 +1101,9 @@ function TargetRing({ pct, colour, size = 132 }: { pct: number; colour: string; 
       </svg>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="tabular-nums font-[900] leading-none text-white"
+        <span className="tabular-nums font-[900] leading-none"
           style={{
+            color: palette.indigo[50],
             letterSpacing: '-0.04em',
             textShadow: `0 2px 18px ${colour}80`,
             // Steps down so 2000% fits the same ring 40% sits in, rather than
@@ -1047,7 +1113,7 @@ function TargetRing({ pct, colour, size = 132 }: { pct: number; colour: string; 
           {Math.round(pct)}%
         </span>
         <span className="mt-1 text-[10.5px] font-[800] uppercase tracking-[0.12em]"
-          style={{ color: 'rgba(255,255,255,0.55)' }}>
+          style={{ color: 'rgba(255,247,243,0.72)' }}>
           of target
         </span>
       </div>
@@ -1056,7 +1122,6 @@ function TargetRing({ pct, colour, size = 132 }: { pct: number; colour: string; 
 }
 
 function MonthlyTarget() {
-  const router = useRouter();
   const reduce = useReducedMotion();
   const t = useAsync<RevenueTargetData>(
     (signal) => http<{ data: RevenueTargetData }>('/api/reports/revenue-target', { signal })
@@ -1080,45 +1145,50 @@ function MonthlyTarget() {
 
   if (t.loading) {
     return (
-      <Glass className="p-4 sm:p-5">
-        <div className="flex items-center gap-4">
-          <Skel w="w-[132px]" h="h-[132px]" r="rounded-full" />
-          <div className="flex-1 space-y-2.5">
-            <Skel w="w-32" h="h-3" /><Skel w="w-40" h="h-6" /><Skel w="w-28" h="h-3" />
-          </div>
+      <div className="flex items-center gap-4">
+        <Skel w="w-[96px] sm:w-[160px]" h="h-[96px] sm:h-[160px]" r="rounded-full" style={{ background: 'rgba(255,255,255,0.16)' }} />
+        <div className="flex-1 space-y-2.5">
+          <Skel w="w-32" h="h-3" style={{ background: 'rgba(255,255,255,0.16)' }} />
+          <Skel w="w-40" h="h-6" style={{ background: 'rgba(255,255,255,0.16)' }} />
+          <Skel w="w-28" h="h-3" style={{ background: 'rgba(255,255,255,0.16)' }} />
         </div>
-      </Glass>
+      </div>
     );
   }
 
   // A failed read is not rendered as a zeroed target. "₹0 of ₹0, behind pace"
-  // is a claim about the studio's month, and this card would be making it up.
+  // is a claim about the studio's month, and this panel would be making it up.
   if (t.error || !data) return null;
 
-  // No target set yet. Still worth a card — it is the prompt to set one, and
+  // No target set yet. Still worth showing — it is the prompt to set one, and
   // for a trainer (can_set false) it explains the blank rather than hiding it.
   if (data.target_amount === null) {
     return (
-      <Glass className="p-4 sm:p-5" onClick={data.can_set ? () => router.push('/insights/revenue') : undefined}
-        style={data.can_set ? { cursor: 'pointer' } : undefined}>
+      <div>
         <div className="flex items-center gap-3.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]"
-            style={{ background: rgba(C.primary, 0.1), color: C.primary }}>
+            style={{ background: 'rgba(255,255,255,0.12)', color: palette.indigo[50] }}>
             <Target size={18} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[13.5px] font-[780]" style={{ color: C.ink }}>
+            <p className="text-[13.5px] font-[780]" style={{ color: palette.indigo[50] }}>
               No target for {month}
             </p>
-            <p className="mt-0.5 text-[11px] leading-[1.5]" style={{ color: C.muted }}>
+            <p className="mt-0.5 text-[11px] leading-[1.5]" style={{ color: 'rgba(255,247,243,0.72)' }}>
               {data.can_set
                 ? `${fmtINR(data.achieved)} collected so far. Set a target to track the month against it.`
                 : `${fmtINR(data.achieved)} collected so far. An admin can set this month's target.`}
             </p>
           </div>
-          {data.can_set && <ChevronRight size={16} style={{ color: C.muted }} />}
         </div>
-      </Glass>
+        {data.can_set && (
+          <Link href="/insights/revenue"
+            className="mt-3 inline-flex h-11 items-center gap-1 rounded-[10px] px-4 text-[12.5px] font-[750] text-white transition-transform active:scale-[0.98]"
+            style={{ background: 'var(--brand)' }}>
+            Set target <ChevronRight size={14} />
+          </Link>
+        )}
+      </div>
     );
   }
 
@@ -1127,89 +1197,42 @@ function MonthlyTarget() {
   const beat = pct >= 100;
 
   return (
-    // Glass, not a bare <div onClick>: it carries this file's a11y exemption
-    // (the card's function is reachable from a real control inside it), and a
-    // raw div here would add two jsx-a11y warnings to a CI ceiling that is
-    // frozen at the current count.
-    <Glass
-      className="relative cursor-pointer overflow-hidden p-5 sm:p-6"
-      onClick={() => router.push('/insights/revenue')}
-      style={{
-        // The dashboard's own hero surface, borrowed deliberately. The month
-        // is the headline of this screen and it was dressed as a form field;
-        // this is the one card that earns the navy.
-        // gray[900] → gray[800] → gray[900], straight off the ramp. The mid
-        // stop started as a hand-picked navy that was in no family at all;
-        // the palette test caught it, which is what that test is for.
-        background:
-          `radial-gradient(125% 145% at 12% -10%, ${rgba(tone.ring, 0.42)} 0%, transparent 52%),`
-          + `linear-gradient(152deg, ${palette.gray[900]} 0%, ${palette.gray[800]} 46%, ${palette.gray[900]} 100%)`,
-        border: '1px solid rgba(255,255,255,0.10)',
-        boxShadow:
-          `0 20px 48px -16px rgba(15,23,42,0.62), 0 6px 20px ${rgba(tone.ring, 0.22)},`
-          + 'inset 0 1px 0 rgba(255,255,255,0.08)',
-      }}
-    >
-      {/* Decorative layers, the same three the hero header uses: a corner
-          bloom in the month's own colour, a cool counterweight, and the fine
-          grid that keeps a large dark panel from reading as a flat slab.
-          All non-interactive and all behind the content. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full opacity-40"
-          style={{ background: `radial-gradient(circle, ${tone.ring} 0%, transparent 70%)`, filter: 'blur(46px)' }} />
-        <div className="absolute -bottom-24 -left-10 h-52 w-52 rounded-full opacity-20"
-          style={{ background: `radial-gradient(circle, ${palette.indigo[300]} 0%, transparent 70%)`, filter: 'blur(52px)' }} />
-        <svg className="absolute inset-0 h-full w-full opacity-[0.05]" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="mt-grid" width="30" height="30" patternUnits="userSpaceOnUse">
-              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="white" strokeWidth="0.6" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#mt-grid)" />
-        </svg>
-      </div>
-
-      <div className="relative flex items-center gap-4 sm:gap-6">
-        <TargetRing pct={pct} colour={tone.ring} />
+    <Link href="/insights/revenue" className="block transition-transform active:scale-[0.99]">
+      <div className="flex items-center gap-3 sm:gap-4">
+        {/* One ring, two sizes: CSS picks, so there is no hydration flash and
+            no matchMedia effect. */}
+        <span className="sm:hidden"><TargetRing pct={pct} colour={tone.ring} size={96} /></span>
+        <span className="hidden sm:block"><TargetRing pct={pct} colour={tone.ring} size={160} /></span>
 
         <div className="min-w-0 flex-1">
-          {/* Four lines, down from six.
-              The "Locked" chip and the status chip both went: the ring's
-              colour already says how the month is going, and whether the
-              target can still be edited is a fact about a form on another
-              screen, not about the month. What is left is the month, what
-              came in, what it was measured against, and the one figure that
-              follows — over, or still to go. */}
           <p className="text-[10.5px] font-[800] uppercase tracking-[0.18em]"
-            style={{ color: 'rgba(255,255,255,0.44)' }}>
+            style={{ color: 'rgba(255,247,243,0.72)' }}>
             {month}
           </p>
 
           {/* The headline is what came IN, not the percentage — a trainer
               scanning this wants the money, and the ring already carries the
               ratio. Counted up, like every other money figure here. */}
-          <p className="mt-1.5 tabular-nums text-[34px] font-[900] leading-none text-white sm:text-[40px]"
-            style={{ letterSpacing: '-0.04em', textShadow: '0 2px 24px rgba(0,0,0,0.45)' }}>
+          <p className="font-display mt-1.5 tabular-nums text-[28px] font-[700] leading-none sm:text-[34px]"
+            style={{ color: palette.indigo[50], letterSpacing: '-0.03em' }}>
             <CountUp value={Number(data.achieved)} format={fmtCompact} reduce={!!reduce} />
           </p>
-          <p className="mt-2 text-[11.5px]" style={{ color: 'rgba(255,255,255,0.52)' }}>
-            of <span className="font-[800] text-white">{fmtCompact(data.target_amount)}</span>
+          <p className="mt-2 text-[11.5px]" style={{ color: 'rgba(255,247,243,0.72)' }}>
+            of <span className="font-[800]" style={{ color: palette.indigo[50] }}>{fmtCompact(data.target_amount)}</span>
             {' · '}{daysLeft} day{daysLeft === 1 ? '' : 's'} left
           </p>
 
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-[6px] text-[12px] font-[850] tabular-nums text-white"
-            style={{
-              background: `linear-gradient(135deg, ${tone.ring}, ${tone.ring}c0)`,
-              boxShadow: `0 6px 18px ${rgba(tone.ring, 0.5)}, inset 0 1px 0 rgba(255,255,255,0.3)`,
-            }}>
+          {/* The ring already says how the month is going; the chip says the
+              figure that follows. White on the tone ring failed contrast, so
+              this is a translucent pill with cream text instead. */}
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-[6px] text-[12px] font-[850] tabular-nums"
+            style={{ background: 'rgba(255,255,255,0.12)', color: palette.indigo[50] }}>
             {beat ? <PartyPopper size={12} /> : <TrendingUp size={12} />}
             {beat ? `${fmtCompact(surplus)} over` : `${fmtCompact(balance)} to go`}
           </span>
         </div>
-
-        <ChevronRight size={17} className="hidden shrink-0 sm:block" style={{ color: 'rgba(255,255,255,0.4)' }} />
       </div>
-    </Glass>
+    </Link>
   );
 }
 
@@ -2694,7 +2717,7 @@ export default function PtOsDashboard() {
         {d && (
           <>
             {/* 1 — Hero header */}
-            <HeroHeader d={d} coach={coach} studioName={studioName} founderNumber={founderNumber} roster={roster} loading={dash.loading} onRefresh={dash.refetch} />
+            <HeroHeader coach={coach} studioName={studioName} founderNumber={founderNumber} roster={roster} />
 
             {/* 1.5 — First run. A studio with no active or expired clients
                 is not a dashboard of zeros; it is a setup screen. This sits
@@ -2757,37 +2780,30 @@ export default function PtOsDashboard() {
 
             {!noClientsYet && (
               <>
-                {/* 4 — This Month, then Key Metrics. One block: the target
-                    frames the revenue figure, and the three tiles answer what
-                    the month has actually done. */}
-                <div>
-                  <SectionLabel icon={<Target size={10} />}>This Month</SectionLabel>
-                  <MonthlyTarget />
-
-                  <div className="mt-3">
-                    <SectionLabel icon={<Gauge size={10} />}>Key Metrics</SectionLabel>
-                    {/* Two up on a phone for Revenue and Active Share, with
-                        Active Clients spanning the row above them; three across
-                        from lg. The old grid-cols-2 lg:grid-cols-3 left the
-                        third card orphaned on its own mobile row. */}
-                    <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
-                      {/* No sparkline and no percentage. The only series this
-                          endpoint carries is revenue, and revenue is not a
-                          client count — putting it here is what made this card
-                          claim revenue's growth as its own. A number with
-                          nothing under it is the honest render. */}
-                      <StatCard icon={<Users size={17} />} label="Active Clients" value={d.active_pt_clients.toLocaleString()}
-                        sub={`${d.expired_clients} expired`} delay={0} href="/pt-os/clients?status=active"
-                        className="col-span-2 aspect-auto lg:col-span-1 lg:aspect-[6/5]" />
-                      <StatCard icon={<Wallet size={17} />} label="PT Revenue" value={fmtCompact(d.total_monthly_pt_revenue)}
-                        sub="this month" delay={0.05} href="/insights/revenue" trend={revTrend} pct={revMoM} format={fmtINR} />
-                      {/* The Commission card (coach payouts) went with the
-                          multi-coach model; a studio is one trainer, so there
-                          is no one to pay. */}
-                      <StatCard icon={<Gauge size={17} />} label="Active Share" value={activeSharePct !== null ? `${activeSharePct.toFixed(0)}%` : '—'}
-                        sub={`${d.active_pt_clients} of ${d.active_pt_clients + d.expired_clients} still active · true renewal on Insights`} delay={0.15} href="/insights/renewal" />
-                    </div>
-                  </div>
+                {/* 4 — Key Metrics. The month's target ring now lives in the
+                    hero, so this block is only the three tiles that answer
+                    what the month has actually done. */}
+                <SectionLabel icon={<Gauge size={10} />}>Key Metrics</SectionLabel>
+                {/* Two up on a phone for Revenue and Active Share, with
+                    Active Clients spanning the row above them; three across
+                    from lg. The old grid-cols-2 lg:grid-cols-3 left the
+                    third card orphaned on its own mobile row. */}
+                <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
+                  {/* No sparkline and no percentage. The only series this
+                      endpoint carries is revenue, and revenue is not a
+                      client count — putting it here is what made this card
+                      claim revenue's growth as its own. A number with
+                      nothing under it is the honest render. */}
+                  <StatCard icon={<Users size={17} />} label="Active Clients" value={d.active_pt_clients.toLocaleString()}
+                    sub={`${d.expired_clients} expired`} delay={0} href="/pt-os/clients?status=active"
+                    className="col-span-2 aspect-auto lg:col-span-1 lg:aspect-[6/5]" />
+                  <StatCard icon={<Wallet size={17} />} label="PT Revenue" value={fmtCompact(d.total_monthly_pt_revenue)}
+                    sub="this month" delay={0.05} href="/insights/revenue" trend={revTrend} pct={revMoM} format={fmtINR} />
+                  {/* The Commission card (coach payouts) went with the
+                      multi-coach model; a studio is one trainer, so there
+                      is no one to pay. */}
+                  <StatCard icon={<Gauge size={17} />} label="Active Share" value={activeSharePct !== null ? `${activeSharePct.toFixed(0)}%` : '—'}
+                    sub={`${d.active_pt_clients} of ${d.active_pt_clients + d.expired_clients} still active · true renewal on Insights`} delay={0.15} href="/insights/renewal" />
                 </div>
 
                 {/* 5 — Renewals due.
