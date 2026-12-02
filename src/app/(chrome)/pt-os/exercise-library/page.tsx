@@ -628,6 +628,9 @@ function describeActiveFilters(
   if (f.category)   out.push({ key: 'category',   label: name(meta?.categories, f.category) });
   if (f.family)     out.push({ key: 'family',     label: f.family });
   if (f.training_type) out.push({ key: 'training_type', label: f.training_type });
+  if (f.verification_status) {
+    out.push({ key: 'verification_status', label: name(meta?.verification_statuses, f.verification_status) });
+  }
   if (f.difficulty) {
     const d = name(meta?.difficulties, f.difficulty);
     out.push({ key: 'difficulty', label: d.charAt(0).toUpperCase() + d.slice(1) });

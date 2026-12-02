@@ -1412,6 +1412,7 @@ export interface ExerciseMeta {
   movement_patterns: ExerciseFacet[];
   families: ExerciseFacet[];
   training_types: ExerciseFacet[];
+  verification_statuses: ExerciseFacet[];
   mechanics: ExerciseFacet[];
   forces: ExerciseFacet[];
   total: number;

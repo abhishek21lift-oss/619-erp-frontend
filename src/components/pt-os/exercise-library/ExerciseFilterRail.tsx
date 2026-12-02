@@ -147,6 +147,14 @@ export function ExerciseFilterRail({
           />
         </Section>
 
+        <Section title="Review status">
+          <ChipGrid
+            options={meta?.verification_statuses || []}
+            value={filters.verification_status}
+            onSelect={(v) => onChange('verification_status', v)}
+          />
+        </Section>
+
         <Section title="Difficulty" defaultOpen>
           <ChipGrid
             options={meta?.difficulties || []}
