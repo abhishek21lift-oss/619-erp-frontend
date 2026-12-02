@@ -320,13 +320,13 @@ function ExerciseLibrary() {
 
         {railOpen && (
           <div data-no-pull-refresh className="fixed inset-0 z-50 lg:hidden">
-            <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[3px] animate-in fade-in duration-200" onClick={() => setRailOpen(false)} aria-hidden />
+            <div className="absolute inset-0 bg-[var(--bg-overlay)] backdrop-blur-[3px] animate-in fade-in duration-200" onClick={() => setRailOpen(false)} aria-hidden />
             <div
-              className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t border-slate-200 bg-white px-4 pt-2 shadow-[0_-20px_60px_-20px_rgba(15,23,42,0.4)] animate-in slide-in-from-bottom duration-300 dark:border-white/10 dark:bg-[#0f172a]"
+              className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-[28px] border-t border-[var(--border)] bg-[var(--bg-card)] px-4 pt-2 shadow-2xl animate-in slide-in-from-bottom duration-300"
               style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}
             >
               {/* The sheet's grabber: says "this slides", the iOS way. */}
-              <div aria-hidden className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-300 dark:bg-white/20" />
+              <div aria-hidden className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--border-2)]" />
               <ExerciseFilterRail
                 meta={meta}
                 filters={filters}

@@ -3,11 +3,11 @@
 import { useState, useEffect } from 'react';
 import { m } from 'framer-motion';
 import {
-  Search, Clock, CheckCircle2, XCircle,
+  Clock, CheckCircle2, XCircle,
   RefreshCw, Calendar, Dumbbell,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
-import { PageActions, Button, PageContainer, PageHero } from '@/components/ui';
+import { PageActions, Button, PageContainer, PageHero, SearchField, EmptyState, cardSurface } from '@/components/ui';
 import { api } from '@/lib/api';
 
 type Session = {
@@ -24,16 +24,16 @@ type Session = {
   session_type?: string;
 };
 
-const STATUS_STYLES: Record<string, { label: string; color: string; bg: string; dot: string }> = {
-  scheduled: { label: 'Scheduled', color: '#A33757', bg: 'rgba(163,55,87,0.08)', dot: '#A33757' },
-  completed: { label: 'Completed', color: '#10B981', bg: 'rgba(16,185,129,0.08)', dot: '#10B981' },
-  cancelled: { label: 'Cancelled', color: '#EF4444', bg: 'rgba(239,68,68,0.08)', dot: '#EF4444' },
+const STATUS_STYLES: Record<string, { label: string; color: string; ink: string; bg: string }> = {
+  scheduled: { label: 'Scheduled', color: 'var(--brand)', ink: 'var(--brand)', bg: 'var(--brand-glow-2)' },
+  completed: { label: 'Completed', color: 'var(--success-text)', ink: 'var(--success-text)', bg: 'var(--success-bg)' },
+  cancelled: { label: 'Cancelled', color: 'var(--danger-text)', ink: 'var(--danger-text)', bg: 'var(--danger-bg)' },
   // no_show with an underscore — that is the only spelling the pt_sessions
   // status CHECK constraint permits, so it is what actually comes back from
   // the API. Keyed as 'no-show' here, this entry never matched: the lookup
   // fell through to the 'scheduled' default and no-shows rendered as a blue
   // "Scheduled" badge.
-  no_show: { label: 'No Show', color: '#F59E0B', bg: 'rgba(245,158,11,0.08)', dot: '#F59E0B' },
+  no_show: { label: 'No Show', color: 'var(--warning-text)', ink: 'var(--warning-text)', bg: 'var(--warning-bg)' },
 };
 
 const STATUS_ICONS: Record<string, React.ElementType> = {
@@ -140,21 +140,22 @@ export default function PTSessionsPage() {
         {/* Filters */}
         <div className="mb-5 flex flex-col gap-3">
           <div className="relative w-full">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8]" strokeWidth={1.5} />
-            <input aria-label="Search by client name or mobile"
-              type="text" value={search} onChange={e => setSearch(e.target.value)}
-              className="w-full h-11 rounded-xl border border-[#cbd5e1] bg-white pl-9 pr-4 text-[13px] text-[#0F172A] placeholder-[#94A3B8] outline-none transition-all duration-200 focus:border-[#A33757]/30 focus:shadow-[0_0_0_3px_rgba(163,55,87,0.06)]"
+            <SearchField
+              label="Search by client name or mobile"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
             />
           </div>
           <div className="flex items-center gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
             {['all', 'scheduled', 'completed', 'cancelled', 'no_show'].map(st => {
-              const cfg = STATUS_STYLES[st] || { label: st, color: '#64748B', bg: 'rgba(100,116,139,0.08)', dot: '#64748B' };
+              const cfg = STATUS_STYLES[st] || { label: st, color: 'var(--text-muted)', ink: 'var(--text-muted)', bg: 'var(--bg-subtle)' };
+              const active = statusFilter === st;
               return (
                 <button key={st} onClick={() => setStatusFilter(st)}
                   className="shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold transition-all duration-150"
                   style={{
-                    background: statusFilter === st ? cfg.color : 'rgba(0,0,0,0.04)',
-                    color: statusFilter === st ? '#fff' : '#64748B',
+                    background: active ? cfg.ink : 'var(--bg-subtle)',
+                    color: active ? '#fff' : 'var(--text-muted)',
                     minHeight: 36,
                   }}
                 >
@@ -168,25 +169,20 @@ export default function PTSessionsPage() {
         {/* Session List */}
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <div className="h-8 w-8 rounded-full border-[3px] border-[#A33757]/20 border-t-[#A33757] animate-spin" />
+            <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[var(--brand-glow)] border-t-[var(--brand)]" />
           </div>
         ) : error ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-[#FEF2F2] text-[#EF4444]">
-              <XCircle className="h-6 w-6" />
-            </div>
-            <p className="text-sm font-medium text-[#EF4444]">{error}</p>
-            <button onClick={loadSessions} className="mt-3 text-[13px] font-medium text-[#852E4E] hover:underline">
-              Try again
-            </button>
-          </div>
+          <EmptyState
+            icon={<XCircle className="h-6 w-6" />}
+            title={error}
+            action={<Button variant="secondary" size="sm" onClick={loadSessions}>Try again</Button>}
+          />
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="mb-3 grid h-14 w-14 place-items-center rounded-full bg-[rgba(163,55,87,0.06)] text-[#852E4E]">
-              <Calendar className="h-7 w-7" strokeWidth={1.5} />
-            </div>
-            <p className="text-sm font-medium text-[#64748B]">No sessions found</p>
-          </div>
+          <EmptyState
+            icon={<Calendar className="h-7 w-7" strokeWidth={1.5} />}
+            title="No sessions found"
+            description="Try a different search or status."
+          />
         ) : (
           <div className="space-y-2">
             {filtered.map((s, i) => {
@@ -198,8 +194,8 @@ export default function PTSessionsPage() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.03, duration: 0.2 }}
-                  className="group flex items-center gap-3 rounded-[16px] border border-[rgba(0,0,0,0.04)] bg-white px-4 py-3.5 transition-all duration-200 active:scale-[0.985] hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] hover:-translate-y-0.5"
-                  style={{ minHeight: 72 }}
+                  className="group flex items-center gap-3 rounded-[16px] px-4 py-3.5 transition-all duration-200 active:scale-[0.985] hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]"
+                  style={{ ...cardSurface, minHeight: 72 }}
                 >
                   {/* Status icon */}
                   <div
@@ -211,10 +207,10 @@ export default function PTSessionsPage() {
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">
-                    <p className="truncate text-[14px] font-semibold text-[#0F172A]">
+                    <p className="truncate text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>
                       {s.client_name || 'Unknown Client'}
                     </p>
-                    <div className="mt-0.5 flex items-center gap-3 text-[12px] text-[#64748B]">
+                    <div className="mt-0.5 flex items-center gap-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                       <span className="flex items-center gap-1">
                         <Calendar size={11} strokeWidth={1.5} />
                         {fmtDate(s.session_date)}

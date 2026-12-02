@@ -19,7 +19,7 @@ function MeasurementsRedirect() {
 
   return (
     <div className="flex min-h-[60vh] items-center justify-center">
-      <Loader2 size={28} className="animate-spin" style={{ color: '#F59E0B' }} />
+      <Loader2 size={28} className="animate-spin" style={{ color: 'var(--brand)' }} />
     </div>
   );
 }

@@ -125,9 +125,9 @@ function Inner() {
             <button key={tab.href} onClick={() => router.push(tab.href)}
               aria-current={active ? 'page' : undefined}
               style={{ minHeight: 44, padding: '8px 18px', borderRadius: 10, border: 'none', cursor: 'pointer', fontWeight: active ? 700 : 500, fontSize: 13, whiteSpace: 'nowrap', transition: 'all 180ms ease',
-                background: active ? 'linear-gradient(135deg,var(--indigo-500),var(--indigo-600))' : 'transparent',
+                background: active ? 'var(--gradient-brand)' : 'transparent',
                 color: active ? 'white' : 'var(--text-secondary)',
-                boxShadow: active ? '0 2px 8px rgba(163,55,87,0.35)' : 'none',
+                boxShadow: active ? 'var(--shadow-brand)' : 'none',
               }}>
               {tab.label}
             </button>
@@ -144,7 +144,7 @@ function Inner() {
           <span style={{ fontSize: 13, color: 'var(--red-700)' }}>{error}</span>
           <button type="button" onClick={() => setRetryKey((k) => k + 1)}
             className="inline-flex h-11 items-center gap-1.5 rounded-[10px] px-4 text-[12px] font-[700]"
-            style={{ border: '1px solid var(--red-200)', background: '#fff', color: 'var(--red-700)', cursor: 'pointer' }}>
+            style={{ border: '1px solid var(--danger-border)', background: 'var(--bg-card)', color: 'var(--danger-text)', cursor: 'pointer' }}>
             <RefreshCw size={13} /> Retry
           </button>
         </div>

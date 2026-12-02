@@ -8,10 +8,10 @@ import Guard from '@/components/Guard';
 import { api } from '@/lib/api';
 import type { Payment } from '@/lib/api';
 import type { PaymentStats } from '@/lib/api/endpoints/money';
-import { Button, KpiCard, PageContainer, PageHero, PullToRefresh } from '@/components/ui';
+import { Button, KpiCard, PageContainer, PageHero, PullToRefresh, SearchField } from '@/components/ui';
 import { ChartDataTable, PremiumDonutChart } from '@/components/visualizations';
 import {
-  Banknote, Search, ArrowUpDown, User, Wallet,
+  Banknote, ArrowUpDown, User, Wallet,
   Smartphone, CreditCard, Receipt, CalendarDays, Inbox,
   Layers, IndianRupee, List, TrendingUp,
 } from 'lucide-react';
@@ -53,6 +53,15 @@ const METHOD_COLORS: Record<string, string> = {
   Cash: '#10b981',
   Card: mint[500],
   Bank: '#f59e0b',
+};
+
+// Chips use the studio tokens; the chart keeps METHOD_COLORS for its palette.
+const METHOD_TONES: Record<string, { ink: string; bg: string }> = {
+  UPI: { ink: 'var(--text-brand)', bg: 'var(--brand-soft)' },
+  Cash: { ink: 'var(--success-text)', bg: 'var(--success-bg)' },
+  Card: { ink: 'var(--success-accent-text)', bg: 'var(--success-accent-soft)' },
+  Bank: { ink: 'var(--warning-text)', bg: 'var(--warning-bg)' },
+  other: { ink: 'var(--text-muted)', bg: 'var(--bg-subtle)' },
 };
 
 const PAGE_SIZE = 25;
@@ -197,9 +206,9 @@ function Inner() {
           role="alert"
           className="mb-4 rounded-2xl border px-4 py-3 text-[13px] font-semibold"
           style={{
-            background: 'rgba(239,68,68,0.08)',
-            borderColor: 'rgba(239,68,68,0.25)',
-            color: '#dc2626',
+            background: 'var(--danger-bg)',
+            borderColor: 'var(--danger-border)',
+            color: 'var(--danger-text)',
           }}
         >
           Collected payments could not be loaded, so the figures below are not a reading.
@@ -226,7 +235,7 @@ function Inner() {
             <button key={p.id} type="button" role="tab" aria-selected={period === p.id}
               onClick={() => { setPeriod(p.id); setPage(0); }}
               className="h-[36px] cursor-pointer truncate rounded-full px-3 text-[12.5px] font-[700] transition-colors"
-              style={{ background: period === p.id ? '#fff' : 'transparent', color: period === p.id ? '#0F172A' : 'rgba(255,255,255,0.82)' }}>
+              style={{ background: period === p.id ? '#fff' : 'transparent', color: period === p.id ? 'var(--indigo-900)' : 'rgba(255,255,255,0.82)' }}>
               {p.label}
             </button>
           ))}
@@ -294,32 +303,28 @@ function Inner() {
       <div>
         {/* Search & Filters */}
         <div className="mb-5 flex flex-col gap-3">
-          <div className="relative w-full">
-            <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-disabled)', pointerEvents: 'none' }} />
-            <input aria-label="Search by client, receipt, notes"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="w-full h-11 rounded-xl outline-none transition-all focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(163,55,87,0.10)]"
-              style={{ padding: '10px 14px 10px 36px', border: '1.5px solid var(--border)', fontSize: 14, background: 'var(--bg-card)', color: 'var(--text-primary)' }}
-            />
-          </div>
+          <SearchField
+            label="Search by client, receipt, notes"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
           <div className="flex items-center gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
             {['all', ...methods].map(m => {
               const isActive = methodFilter === m;
-              const color = METHOD_COLORS[m] || '#A33757';
+              const tone = METHOD_TONES[m] || METHOD_TONES.other;
               return (
                 <button key={m} onClick={() => { setMethodFilter(m); setPage(0); }}
                   className="shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold whitespace-nowrap transition-all duration-150"
                   style={{
-                    background: isActive ? color : '#F1F5F9',
-                    color: isActive ? '#fff' : '#64748B',
+                    background: isActive ? tone.ink : 'var(--bg-subtle)',
+                    color: isActive ? '#fff' : 'var(--text-muted)',
                     minHeight: 36,
                   }}>
                   {m === 'all' ? 'All Methods' : m}
                 </button>
               );
             })}
-            <span className="ml-auto shrink-0 text-[12px] text-[#94a3b8]">
+            <span className="ml-auto shrink-0 text-[12px]" style={{ color: 'var(--text-muted)' }}>
               {filtered.length > 0 && `${filtered.length} record${filtered.length !== 1 ? 's' : ''}`}
             </span>
           </div>
@@ -330,20 +335,20 @@ function Inner() {
           {loading ? (
             <div className="space-y-3">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="h-[88px] rounded-[16px] bg-white border border-zinc-100 animate-pulse" />
+                <div key={i} className="h-[88px] rounded-[16px] animate-pulse" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }} />
               ))}
             </div>
           ) : paged.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-zinc-100">
-                <Inbox size={24} color="#94a3b8" />
+              <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full" style={{ background: 'var(--bg-subtle)' }}>
+                <Inbox size={24} style={{ color: 'var(--text-muted)' }} />
               </div>
-              <p className="text-[14px] font-semibold text-[#0F172A] mb-1">No payments found</p>
-              <p className="text-[13px] text-[#64748b]">{search ? 'Try a different search term.' : 'Record your first payment to get started.'}</p>
+              <p className="mb-1 text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>No payments found</p>
+              <p className="text-[13px]" style={{ color: 'var(--text-muted)' }}>{search ? 'Try a different search term.' : 'Record your first payment to get started.'}</p>
               {!search && (
                 <button onClick={() => router.push('/finance/record-payment')}
                   className="mt-4 flex items-center gap-2 rounded-[12px] px-4 py-2.5 text-[13px] font-semibold text-white"
-                  style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)' }}>
+                  style={{ background: 'var(--gradient-brand)' }}>
                   <Banknote size={14} /> Record Payment
                 </button>
               )}
@@ -353,31 +358,31 @@ function Inner() {
               {paged.map((p) => (
                 <m.div key={p.id}
                   initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-                  className="rounded-[16px] bg-white border border-zinc-100 p-4 shadow-xs active:scale-[0.985] transition-all"
-                  style={{ boxShadow: 'var(--shadow-xs)' }}>
+                  className="rounded-[16px] p-4 shadow-xs active:scale-[0.985] transition-all"
+                  style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-xs)' }}>
                   <div className="flex items-center justify-between mb-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="h-9 w-9 shrink-0 rounded-full flex items-center justify-center"
-                        style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)' }}>
+                        style={{ background: 'var(--gradient-brand)' }}>
                         <User size={14} color="white" />
                       </div>
-                      <span className="font-semibold text-[14px] text-[#0F172A] truncate">{p.client_name || '—'}</span>
+                      <span className="truncate text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>{p.client_name || '—'}</span>
                     </div>
-                    <span className="shrink-0 text-[18px] font-[800] tabular-nums ml-2" style={{ color: '#A33757', letterSpacing: '-0.02em' }}>{fmtINR(p.amount)}</span>
+                    <span className="ml-2 shrink-0 text-[18px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>{fmtINR(p.amount)}</span>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-[11px] font-[600]"
-                      style={{ background: `${METHOD_COLORS[p.method] || '#94a3b8'}15`, color: METHOD_COLORS[p.method] || '#94a3b8' }}>
+                      style={{ background: (METHOD_TONES[p.method] || METHOD_TONES.other).bg, color: (METHOD_TONES[p.method] || METHOD_TONES.other).ink }}>
                       {METHOD_ICONS[p.method] || null}
                       {p.method || 'Other'}
                     </span>
-                    {p.receipt_no && <span className="text-[10px] text-zinc-400 font-mono">{p.receipt_no}</span>}
-                    <div className="ml-auto flex items-center gap-1 text-[11px] text-zinc-400">
-                      <CalendarDays size={11} color="#94a3b8" />
+                    {p.receipt_no && <span className="font-mono text-[10px]" style={{ color: 'var(--text-disabled)' }}>{p.receipt_no}</span>}
+                    <div className="ml-auto flex items-center gap-1 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+                      <CalendarDays size={11} style={{ color: 'var(--text-muted)' }} />
                       {p.date || '—'}
                     </div>
                   </div>
-                  {p.notes && <p className="mt-1.5 text-[11px] text-zinc-400 truncate">{p.notes}</p>}
+                  {p.notes && <p className="mt-1.5 truncate text-[11px]" style={{ color: 'var(--text-disabled)' }}>{p.notes}</p>}
                 </m.div>
               ))}
             </div>
@@ -390,7 +395,7 @@ function Inner() {
                 style={{ border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)' }}>
                 Previous
               </button>
-              <span className="text-[12px] text-[#64748b]">{page + 1} / {pageCount}</span>
+              <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{page + 1} / {pageCount}</span>
               <button disabled={page >= pageCount - 1} onClick={() => setPage(p => Math.min(pageCount - 1, p + 1))}
                 className="rounded-[10px] px-4 py-2 text-[13px] font-[600] transition-all disabled:opacity-40"
                 style={{ border: '1px solid var(--border)', background: 'var(--bg-card)', color: 'var(--text-primary)' }}>
@@ -451,7 +456,7 @@ function Inner() {
                     <td colSpan={6} style={{ padding: 64, textAlign: 'center' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
                         <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--bg-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <Inbox size={24} color="#94a3b8" />
+                          <Inbox size={24} style={{ color: 'var(--text-muted)' }} />
                         </div>
                         <div>
                           <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>Fresh Start</div>
@@ -472,17 +477,17 @@ function Inner() {
                       onMouseLeave={(e) => (e.currentTarget.style.background = '')}>
                       <td style={{ padding: '14px 20px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'linear-gradient(135deg, #A33757, #852E4E)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--gradient-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             <User size={14} color="white" />
                           </div>
                           <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: 14 }}>{p.client_name || '—'}</span>
                         </div>
                       </td>
-                      <td style={{ padding: '14px 20px', fontWeight: 800, fontSize: 15, color: '#A33757', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em' }}>
+                      <td style={{ padding: '14px 20px', fontWeight: 800, fontSize: 15, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em' }}>
                         {fmtINR(p.amount)}
                       </td>
                       <td style={{ padding: '14px 20px' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 600, background: `${METHOD_COLORS[p.method] || '#94a3b8'}15`, color: METHOD_COLORS[p.method] || '#94a3b8' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 600, background: (METHOD_TONES[p.method] || METHOD_TONES.other).bg, color: (METHOD_TONES[p.method] || METHOD_TONES.other).ink }}>
                           {METHOD_ICONS[p.method] || null}
                           {p.method || 'Other'}
                         </span>
@@ -492,7 +497,7 @@ function Inner() {
                       </td>
                       <td style={{ padding: '14px 20px', fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                          <CalendarDays size={13} color="#94a3b8" />
+                          <CalendarDays size={13} style={{ color: 'var(--text-muted)' }} />
                           {p.date || '—'}
                         </span>
                       </td>
@@ -509,7 +514,7 @@ function Inner() {
           {pageCount > 1 && (
             <div style={{ padding: '14px 20px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'center', gap: 6, background: 'var(--bg-subtle)' }}>
               <button disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}
-                style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid var(--border)', background: page === 0 ? '#F8FAFC' : 'white', color: page === 0 ? '#cbd5e1' : '#0F172A', cursor: page === 0 ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600 }}>
+                style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid var(--border)', background: page === 0 ? 'var(--bg-subtle)' : 'var(--bg-card)', color: page === 0 ? 'var(--text-disabled)' : 'var(--text-primary)', cursor: page === 0 ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600 }}>
                 Previous
               </button>
               {Array.from({ length: Math.min(pageCount, 7) }).map((_, i) => {
@@ -518,13 +523,13 @@ function Inner() {
                 if (pIdx >= pageCount) return null;
                 return (
                   <button key={pIdx} onClick={() => setPage(pIdx)}
-                    style={{ width: 34, height: 34, borderRadius: 8, border: pIdx === page ? 'none' : '1px solid #e2e8f0', background: pIdx === page ? 'linear-gradient(135deg,#A33757,#852E4E)' : 'white', color: pIdx === page ? 'white' : '#0F172A', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
+                    style={{ width: 34, height: 34, borderRadius: 8, border: pIdx === page ? 'none' : '1px solid var(--border)', background: pIdx === page ? 'var(--gradient-brand)' : 'var(--bg-card)', color: pIdx === page ? 'white' : 'var(--text-primary)', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
                     {pIdx + 1}
                   </button>
                 );
               })}
               <button disabled={page >= pageCount - 1} onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
-                style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid var(--border)', background: page >= pageCount - 1 ? '#F8FAFC' : 'white', color: page >= pageCount - 1 ? '#cbd5e1' : '#0F172A', cursor: page >= pageCount - 1 ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600 }}>
+                style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid var(--border)', background: page >= pageCount - 1 ? 'var(--bg-subtle)' : 'var(--bg-card)', color: page >= pageCount - 1 ? 'var(--text-disabled)' : 'var(--text-primary)', cursor: page >= pageCount - 1 ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600 }}>
                 Next
               </button>
             </div>

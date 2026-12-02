@@ -56,13 +56,13 @@ interface InvoiceStats {
   overdue: number;
 }
 
-const PAYMENT_ICONS: Record<PaymentMethod, { label: string; color: string }> = {
-  'upi': { label: 'UPI', color: '#A33757' },
-  'credit-card': { label: 'Card', color: '#A33757' },
-  'cash': { label: 'Cash', color: '#10b981' },
-  'razorpay': { label: 'Razorpay', color: '#A33757' },
-  'stripe': { label: 'Stripe', color: '#A33757' },
-  'bank-transfer': { label: 'Bank Transfer', color: '#f59e0b' },
+const PAYMENT_ICONS: Record<PaymentMethod, { label: string }> = {
+  'upi': { label: 'UPI' },
+  'credit-card': { label: 'Card' },
+  'cash': { label: 'Cash' },
+  'razorpay': { label: 'Razorpay' },
+  'stripe': { label: 'Stripe' },
+  'bank-transfer': { label: 'Bank Transfer' },
 };
 
 function fmtCurrency(n: number): string {
@@ -182,7 +182,7 @@ function SkeletonCard() {
         padding: '16px 20px',
         background: 'var(--bg-card)',
         border: '1px solid var(--border)',
-        boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
+        boxShadow: 'var(--shadow-card)',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1, minWidth: 0 }}>
@@ -375,7 +375,7 @@ export default function InvoicesPage() {
             borderRadius: '16px',
             background: 'var(--bg-card)',
             border: '1px solid var(--border)',
-            boxShadow: '0 1px 6px rgba(0,0,0,0.04)',
+            boxShadow: 'var(--shadow-xs)',
           }}>
             {/* Seven stored statuses do not fit on a phone at 390px. Scrolling
                 one row beats wrapping into four lines of pills. */}
@@ -400,8 +400,8 @@ export default function InvoicesPage() {
                     border: 'none',
                     cursor: 'pointer',
                     transition: 'all 0.2s ease',
-                    background: statusTab === tab.id ? 'linear-gradient(135deg, rgba(163,55,87,0.12), rgba(163,55,87,0.08))' : 'transparent',
-                    color: statusTab === tab.id ? '#A33757' : 'rgba(100,116,139,0.8)',
+                    background: statusTab === tab.id ? 'var(--brand-soft)' : 'transparent',
+                    color: statusTab === tab.id ? 'var(--text-brand)' : 'var(--text-muted)',
                   }}
                 >
                   {tab.label}
@@ -419,10 +419,10 @@ export default function InvoicesPage() {
                 padding: '10px 14px',
                 borderRadius: '13px',
                 background: 'var(--bg-subtle)',
-                border: '1.5px solid #e2e8f0',
-                boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
+                border: '1.5px solid var(--border)',
+                boxShadow: 'var(--shadow-xs)',
               }}>
-                <Search size={13} style={{ color: 'rgba(148,163,184,0.8)' }} />
+                <Search size={13} style={{ color: 'var(--text-muted)' }} />
                 <input aria-label="Search invoices"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -432,7 +432,7 @@ export default function InvoicesPage() {
                     fontSize: '13px',
                     fontWeight: 500,
                     border: 'none',
-                    color: 'rgba(30,41,59,0.9)',
+                    color: 'var(--text-primary)',
                   }}
                 />
                 {search && (
@@ -443,7 +443,7 @@ export default function InvoicesPage() {
                     className="flex h-[44px] w-[28px] shrink-0 items-center justify-center"
                     style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0 }}
                   >
-                    <X size={12} style={{ color: 'rgba(148,163,184,0.8)' }} />
+                    <X size={12} style={{ color: 'var(--text-muted)' }} />
                   </button>
                 )}
               </div>
@@ -481,22 +481,22 @@ export default function InvoicesPage() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderRadius: '24px',
-                background: 'rgba(220,38,38,0.08)',
+                background: 'var(--danger-bg)',
                 marginBottom: '20px',
               }}>
-                <AlertTriangle size={36} style={{ color: '#dc2626' }} />
+                <AlertTriangle size={36} style={{ color: 'var(--danger-text)' }} />
               </div>
               <p style={{
                 fontSize: '20px',
                 fontWeight: 780,
                 letterSpacing: '-0.03em',
-                color: 'rgba(30,41,59,0.9)',
+                color: 'var(--text-primary)',
               }}>Failed to load invoices</p>
               <p style={{
                 marginTop: '8px',
                 maxWidth: '320px',
                 fontSize: '14px',
-                color: 'rgba(148,163,184,0.8)',
+                color: 'var(--text-muted)',
               }}>{error}</p>
               <div style={{ marginTop: '24px' }}>
                 <Button variant="primary" iconLeft={<RefreshCw size={16} />} onClick={fetchInvoices}>Retry</Button>
@@ -527,16 +527,16 @@ export default function InvoicesPage() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderRadius: '24px',
-                    background: 'rgba(163,55,87,0.08)',
+                    background: 'var(--brand-soft)',
                     marginBottom: '20px',
                   }}>
-                    <FileText size={36} style={{ color: '#A33757' }} />
+                    <FileText size={36} style={{ color: 'var(--text-brand)' }} />
                   </div>
                   <p style={{
                     fontSize: '20px',
                     fontWeight: 780,
                     letterSpacing: '-0.03em',
-                    color: 'rgba(30,41,59,0.9)',
+                    color: 'var(--text-primary)',
                   }}>{search ? 'No invoices found' : 'No invoices yet'}</p>
                   {/* The first-run line ("Create your first invoice to start
                       tracking payments") only said what the button under it
@@ -547,7 +547,7 @@ export default function InvoicesPage() {
                       marginTop: '8px',
                       maxWidth: '320px',
                       fontSize: '14px',
-                      color: 'rgba(148,163,184,0.8)',
+                      color: 'var(--text-muted)',
                     }}>
                       Try adjusting your search terms.
                     </p>
@@ -754,12 +754,12 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
   // mapping: a `sent` or `partial` invoice read `cfg.bg` from undefined and
   // crashed the card.
   const statusCfg: Record<InvoiceStatus, { color: string; bg: string; dot: string }> = {
-    draft: { color: 'var(--text-muted)', bg: 'rgba(100,116,139,0.08)', dot: '#94a3b8' },
-    sent: { color: '#6B2440', bg: 'rgba(163,55,87,0.08)', dot: '#A33757' },
-    partial: { color: '#d97706', bg: 'rgba(217,119,6,0.08)', dot: '#f59e0b' },
-    paid: { color: '#059669', bg: 'rgba(5,150,105,0.08)', dot: '#10b981' },
-    overdue: { color: '#dc2626', bg: 'rgba(220,38,38,0.08)', dot: '#ef4444' },
-    cancelled: { color: 'rgba(148,163,184,0.6)', bg: 'rgba(148,163,184,0.12)', dot: '#cbd5e1' },
+    draft: { color: 'var(--text-muted)', bg: 'var(--bg-subtle)', dot: 'var(--text-disabled)' },
+    sent: { color: 'var(--text-brand)', bg: 'var(--brand-soft)', dot: 'var(--brand)' },
+    partial: { color: 'var(--warning-text)', bg: 'var(--warning-bg)', dot: 'var(--warning)' },
+    paid: { color: 'var(--success-text)', bg: 'var(--success-bg)', dot: 'var(--success)' },
+    overdue: { color: 'var(--danger-text)', bg: 'var(--danger-bg)', dot: 'var(--danger)' },
+    cancelled: { color: 'var(--text-disabled)', bg: 'var(--bg-subtle)', dot: 'var(--border-2)' },
   };
 
   const cfg = statusCfg[invoice.status];
@@ -780,18 +780,18 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
         padding: '16px 20px',
         background: 'var(--bg-card)',
         border: '1px solid var(--border)',
-        boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
+        boxShadow: 'var(--shadow-card)',
         position: 'relative',
         transition: 'all 0.2s ease',
       }}
       onMouseEnter={(e) => {
         const el = e.currentTarget as HTMLDivElement;
-        el.style.boxShadow = '0 8px 28px rgba(0,0,0,0.08)';
+        el.style.boxShadow = 'var(--shadow-card-hover)';
         el.style.transform = 'translateY(-1px)';
       }}
       onMouseLeave={(e) => {
         const el = e.currentTarget as HTMLDivElement;
-        el.style.boxShadow = '0 2px 12px rgba(0,0,0,0.04)';
+        el.style.boxShadow = 'var(--shadow-card)';
         el.style.transform = 'translateY(0)';
       }}
     >
@@ -812,7 +812,7 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
               borderRadius: '9999px',
               background: cfg.bg,
               color: cfg.color,
-              border: `1px solid ${cfg.color}20`,
+              border: '1px solid var(--border)',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
@@ -835,8 +835,8 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
                 borderRadius: '9999px',
                 fontSize: '10px',
                 fontWeight: 660,
-                background: 'rgba(163,55,87,0.08)',
-                color: '#A33757',
+                background: 'var(--brand-soft)',
+                color: 'var(--text-brand)',
               }}>
                 <CreditCard size={9} /> {PAYMENT_ICONS[invoice.paymentMethod].label}
               </span>
@@ -846,7 +846,7 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
             <p style={{
               marginTop: '2px',
               fontSize: '12.5px',
-              color: '#64748b',
+              color: 'var(--text-muted)',
             }}>{invoice.description}</p>
           )}
         </div>
@@ -868,7 +868,7 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
           }}>{fmtCurrency(invoice.amount)}</p>
           <p style={{
             fontSize: '11px',
-            color: '#64748b',
+            color: 'var(--text-muted)',
           }}>{invoice.date}</p>
         </div>
 
@@ -891,7 +891,7 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
               background: 'var(--bg-subtle)',
             }}
           >
-            <Eye size={14} style={{ color: 'rgba(100,116,139,0.7)' }} />
+            <Eye size={14} style={{ color: 'var(--text-muted)' }} />
           </m.button>
           <m.button
             whileHover={{ scale: 1.05 }}
@@ -911,7 +911,7 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
               background: 'var(--bg-subtle)',
             }}
           >
-            <Download size={14} style={{ color: 'rgba(100,116,139,0.7)' }} />
+            <Download size={14} style={{ color: 'var(--text-muted)' }} />
           </m.button>
           <div style={{ position: 'relative' }}>
             <m.button
@@ -932,7 +932,7 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
                 background: 'var(--bg-subtle)',
               }}
             >
-              <MoreHorizontal size={14} style={{ color: 'rgba(100,116,139,0.7)' }} />
+              <MoreHorizontal size={14} style={{ color: 'var(--text-muted)' }} />
             </m.button>
             <AnimatePresence>
               {menuOpen && (
@@ -952,16 +952,16 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
                     padding: '4px',
                     background: 'var(--bg-card)',
                     border: '1px solid var(--border)',
-                    boxShadow: '0 12px 32px rgba(15,23,42,0.14)',
+                    boxShadow: 'var(--shadow-card-hover)',
                   }}
                 >
                   {[
-                    { icon: <Eye size={13} />, label: 'View Details', action: 'view', color: 'rgba(15,23,42,0.9)' },
-                    { icon: <Download size={13} />, label: 'Download PDF', action: 'download', color: 'rgba(15,23,42,0.9)' },
+                    { icon: <Eye size={13} />, label: 'View Details', action: 'view', color: 'var(--text-primary)' },
+                    { icon: <Download size={13} />, label: 'Download PDF', action: 'download', color: 'var(--text-primary)' },
                     // Paid and cancelled invoices cannot be marked paid again;
                     // the item used to be a dead label that did nothing.
                     ...(canMarkPaid
-                      ? [{ icon: <CheckCircle2 size={13} />, label: 'Mark as Paid', action: 'mark-paid', color: '#059669' }]
+                      ? [{ icon: <CheckCircle2 size={13} />, label: 'Mark as Paid', action: 'mark-paid', color: 'var(--success-text)' }]
                       : []),
                   ].map((item) => (
                     <button
@@ -987,7 +987,7 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
                         fontWeight: 580,
                         border: 'none',
                         cursor: 'pointer',
-                        background: hoveredItem === item.action ? 'rgba(241,245,249,0.8)' : 'transparent',
+                        background: hoveredItem === item.action ? 'var(--bg-hover)' : 'transparent',
                         color: item.color,
                         transition: 'background 0.15s ease',
                       }}
@@ -1024,15 +1024,15 @@ function InvoiceDetail({ invoice, onDownload, onMarkPaid }: { invoice: Invoice; 
           <div key={field.label} style={{
             padding: '16px',
             borderRadius: '14px',
-            background: 'rgba(241,245,249,0.6)',
-            border: '1px solid rgba(226,232,240,0.5)',
+            background: 'var(--bg-subtle)',
+            border: '1px solid var(--border)',
           }}>
             <p style={{
               fontSize: '11px',
               fontWeight: 700,
               textTransform: 'uppercase',
               letterSpacing: '0.05em',
-              color: 'rgba(148,163,184,0.8)',
+              color: 'var(--text-muted)',
             }}>{field.label}</p>
             <p style={{
               marginTop: '6px',
@@ -1051,7 +1051,7 @@ function InvoiceDetail({ invoice, onDownload, onMarkPaid }: { invoice: Invoice; 
           fontWeight: 700,
           textTransform: 'uppercase',
           letterSpacing: '0.05em',
-          color: 'rgba(148,163,184,0.8)',
+          color: 'var(--text-muted)',
         }}>Invoice Timeline</p>
         <div style={{ position: 'relative' }}>
           {invoice.timeline.map((item, i) => (
@@ -1083,17 +1083,17 @@ function InvoiceDetail({ invoice, onDownload, onMarkPaid }: { invoice: Invoice; 
                   alignItems: 'center',
                   justifyContent: 'center',
                   borderRadius: '50%',
-                  background: item.done ? '#10b981' : 'transparent',
-                  border: item.done ? 'none' : '2px solid rgb(203,213,225)',
+                  background: item.done ? 'var(--success)' : 'transparent',
+                  border: item.done ? 'none' : '2px solid var(--border-2)',
                 }}>
-                  {item.done && <CheckCircle2 size={12} style={{ color: '#fff' }} />}
+                  {item.done && <CheckCircle2 size={12} style={{ color: 'var(--bg-card)' }} />}
                 </div>
                 {i < invoice.timeline.length - 1 && (
                   <div style={{
                     marginTop: '4px',
                     width: '1px',
                     flex: 1,
-                    background: item.done ? 'rgb(167,243,208)' : 'rgb(226,232,240)',
+                    background: item.done ? 'var(--success-border)' : 'var(--border)',
                   }} />
                 )}
               </div>
@@ -1101,12 +1101,12 @@ function InvoiceDetail({ invoice, onDownload, onMarkPaid }: { invoice: Invoice; 
                 <p style={{
                   fontSize: '13.5px',
                   fontWeight: 640,
-                  color: item.done ? '#0f172a' : 'rgba(148,163,184,0.8)',
+                  color: item.done ? 'var(--text-primary)' : 'var(--text-disabled)',
                 }}>{item.action}</p>
                 <p style={{
                   marginTop: '2px',
                   fontSize: '12px',
-                  color: 'rgba(148,163,184,0.8)',
+                  color: 'var(--text-muted)',
                 }}>{item.date}</p>
               </div>
             </m.div>

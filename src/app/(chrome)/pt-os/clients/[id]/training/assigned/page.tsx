@@ -23,10 +23,10 @@ import { useToast } from '@/lib/toast';
 import { errorMessage } from '@/lib/forms/errors';
 
 const STATUS_TONE: Record<WorkoutAssignment['status'], { label: string; color: string; bg: string }> = {
-  active:    { label: 'Active',    color: '#059669', bg: 'rgba(5,150,105,0.12)' },
-  completed: { label: 'Completed', color: '#852E4E', bg: 'rgba(163,55,87,0.12)' },
-  paused:    { label: 'Paused',    color: '#d97706', bg: 'rgba(217,119,6,0.12)' },
-  cancelled: { label: 'Cancelled', color: '#64748b', bg: 'rgba(100,116,139,0.12)' },
+  active:    { label: 'Active',    color: 'var(--success-text)', bg: 'var(--success-bg)' },
+  completed: { label: 'Completed', color: 'var(--text-brand)', bg: 'var(--brand-soft)' },
+  paused:    { label: 'Paused',    color: 'var(--warning-text)', bg: 'var(--warning-bg)' },
+  cancelled: { label: 'Cancelled', color: 'var(--text-muted)', bg: 'var(--bg-subtle)' },
 };
 
 const fmtDate = (d?: string | null) => {
