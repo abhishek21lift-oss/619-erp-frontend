@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import { PortalAuthProvider } from '@/lib/auth-context';
 import { ToastProvider } from '@/lib/toast';
@@ -23,6 +23,15 @@ const inter = Inter({
 const jetBrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
+
+// Variable font: no `weight` so every weight the display scale uses (600–800)
+// resolves from the same file. Next's font guide recommends this for variable
+// fonts; listing weights would pin the axes.
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  variable: '--font-bricolage',
   display: 'swap',
 });
 
@@ -161,7 +170,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // hydrates, so the client element legitimately has an attribute the server
     // markup did not. This suppresses the warning for THIS element's attributes
     // only — it does not silence mismatches anywhere else in the tree.
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetBrainsMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetBrainsMono.variable} ${bricolage.variable}`}>
       <head>
         {/*
           Theme must be resolved BEFORE first paint. ThemeProvider applies the
