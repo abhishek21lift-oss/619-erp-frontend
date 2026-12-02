@@ -4,43 +4,48 @@
  *
  * ── Why this is its own file ───────────────────────────────────────────────
  *
- * The hero runs a dark surface the rest of the app does not: #0B132B and its
- * neighbours are not in the eight families. They are legal here and nowhere
- * else, because a card or a chart reaching for the hero navy would be a
- * second, drifting surface. `token-files.ts` exempts this path from the
- * palette scan and `palette.test.ts` confines the export to the three heroes.
+ * The hero runs a dark surface the rest of the app does not: the plum ink
+ * ramp (#4C1D3D → #2B1220) is the studio's stage, not a card colour. It is
+ * legal here and nowhere else, because a card or a chart reaching for the
+ * hero plum would be a second, drifting surface. `token-files.ts` exempts
+ * this path from the palette scan and `palette.test.ts` confines the export
+ * to the three heroes.
  *
  * ── How the depth is built ─────────────────────────────────────────────────
  *
  * One light source, not a stack of soft gradients — the first attempt at this
  * painted three big radials and read as fog. The slab is lit at the top and
- * falls to near-black at its bottom edge, which makes it sit like a solid.
+ * falls to plum ink at its bottom edge, which makes it sit like a solid.
  * On top of that: a 1px gradient bevel, film grain, a specular streak and a
  * vignette (all in globals.css as `.hero-*`, because they are identical on
- * every hero and carry no brand colour), then two rim lights — sky at the
+ * every hero and carry no brand colour), then two rim lights — gold at the
  * bottom-left, cream at the bottom-right — which are what bring the colour.
  *
  * The crest's gold coin is the one warm object in the composition.
  */
 
-/** Lit at the top, near-black at the bottom edge. */
-export const heroBase = 'linear-gradient(172deg, #101B33 0%, #0B132B 32%, #04060D 100%)';
+/** Lit at the top, plum ink at the bottom edge. */
+export const heroBase = 'linear-gradient(172deg, #4C1D3D 0%, #2B1220 42%, #2B1220 100%)';
 
-/** The amber spotlight behind the crest, when the hero has no section tint. */
+/** The rose spotlight behind the crest, warming to a trace of gold. */
 export const heroSpotlight =
-  'radial-gradient(52% 70% at 50% 2%, rgba(232,140,18,0.58) 0%, rgba(217,119,6,0.18) 42%, transparent 70%)';
+  'radial-gradient(52% 70% at 50% 2%, rgba(163,55,87,0.55) 0%, rgba(227,185,74,0.12) 42%, transparent 70%)';
 
-/** Cool rim at the bottom-left. */
+/** Gold rim at the bottom-left. */
 export const heroRimCool =
-  'radial-gradient(52% 44% at 4% 106%, rgba(91,192,222,0.48) 0%, transparent 64%)';
+  'radial-gradient(52% 44% at 4% 106%, rgba(227,185,74,0.22) 0%, transparent 64%)';
 
-/** Warm rim at the bottom-right. */
+/** Cream rim at the bottom-right. */
 export const heroRimWarm =
-  'radial-gradient(26% 30% at 98% 98%, rgba(244,214,176,0.16) 0%, transparent 62%)';
+  'radial-gradient(26% 30% at 98% 98%, rgba(255,187,148,0.16) 0%, transparent 62%)';
 
 /** The gold coin the dashboard crest sits on. */
 export const heroCrest =
   'radial-gradient(circle at 34% 24%, #FFF6E4 0%, #F4D6B0 24%, #D9AE79 50%, #8A5A2B 76%, #2E1C0C 100%)';
+
+/** The one decorative gold. Same value as the founder badge's 400 gold step;
+ *  declared here because that gold is confined to its badge by palette.test.ts. */
+export const heroGold = '#E3B94A';
 
 /**
  * The full hero's background. `spot` replaces the amber spotlight with a
