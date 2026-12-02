@@ -271,14 +271,16 @@ function Glass({ children, className = '', style, onClick }: {
   onClick?: () => void;
 }) {
   return (
-    <div className={`rounded-[20px] sm:rounded-[24px] ${className}`}
+    <div className={`rounded-[18px] ${className}`}
       onClick={onClick}
       style={{
-        background: 'rgba(255,255,255,0.76)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255,255,255,0.92)',
-        boxShadow: '0 4px 24px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.65)',
+        // shortcut: the dashboard body stays a light island in dark mode
+        // because C.ink/C.muted are fixed dark values. Convert to --bg-card
+        // with a full theme-aware pass before giving this screen a dark card
+        // treatment.
+        background: palette.gray[0],
+        border: '1px solid rgba(163,55,87,0.12)',
+        boxShadow: '0 1px 2px rgba(43,18,32,0.04), 0 10px 28px -18px rgba(43,18,32,0.16)',
         ...style,
       }}>
       {children}
@@ -288,11 +290,11 @@ function Glass({ children, className = '', style, onClick }: {
 
 function SectionLabel({ children, icon }: { children: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <p className="mb-2 flex items-center gap-1.5 px-1 text-[12px] font-[750] uppercase tracking-[0.1em]"
-      style={{ color: 'var(--text-muted)' }}>
+    <p className="font-display mb-2 flex items-center gap-2 px-1 text-[18px] font-[700] tracking-[-0.01em]"
+      style={{ color: 'var(--text-primary)' }}>
       {icon && (
-        <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px]"
-          style={{ background: 'rgba(100,116,139,0.14)' }} aria-hidden>
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px]"
+          style={{ background: 'rgba(163,55,87,0.10)', color: 'var(--text-brand)' }} aria-hidden>
           {icon}
         </span>
       )}
