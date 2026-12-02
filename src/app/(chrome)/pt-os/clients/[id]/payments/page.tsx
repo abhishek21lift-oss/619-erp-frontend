@@ -10,7 +10,7 @@ import {
   Smartphone, Search, RefreshCw,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
-import { Button, PageActions, PageContainer, PageHero } from '@/components/ui';
+import { Button, KpiCard, PageActions, PageContainer, PageHero } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
@@ -71,13 +71,13 @@ function StatusBadge({ status, days_left }: { status: string; days_left: number 
   // on the navy hero the tint needs more presence to still read as a pill
   // rather than plain coloured text. This component has one caller.
   const styles: Record<string, { label: string; bg: string; fg: string }> = {
-    active: { label: 'Active', bg: '#10b98133', fg: '#10b981' },
-    expired: { label: 'Expired', bg: '#f43f5e33', fg: '#ef4444' },
-    frozen: { label: 'Frozen', bg: '#3b82f633', fg: '#A33757' },
+    active: { label: 'Active', bg: 'var(--success-bg)', fg: 'var(--success-text)' },
+    expired: { label: 'Expired', bg: 'var(--danger-bg)', fg: 'var(--danger-text)' },
+    frozen: { label: 'Frozen', bg: 'var(--brand-soft)', fg: 'var(--text-brand)' },
   };
-  let s = styles[status] || { label: status, bg: '#6b728033', fg: '#64748b' };
+  let s = styles[status] || { label: status, bg: 'var(--bg-subtle)', fg: 'var(--text-muted)' };
   if (status === 'active' && days_left !== null && days_left <= 7)
-    s = { label: 'Expiring', bg: '#dc262633', fg: '#dc2626' };
+    s = { label: 'Expiring', bg: 'var(--danger-bg)', fg: 'var(--danger-text)' };
   return (
     <span className="text-[11px] font-bold uppercase tracking-[0.06em] px-2.5 py-1 rounded-[8px]"
       style={{ background: s.bg, color: s.fg }}>
@@ -88,12 +88,12 @@ function StatusBadge({ status, days_left }: { status: string; days_left: number 
 
 function PaymentStatusBadge({ status }: { status: string }) {
   const colors: Record<string, { label: string; bg: string; fg: string }> = {
-    completed: { label: 'Completed', bg: '#10b98112', fg: '#10b981' },
-    pending: { label: 'Pending', bg: '#f59e0b12', fg: '#f59e0b' },
-    failed: { label: 'Failed', bg: '#ef444412', fg: '#ef4444' },
-    refunded: { label: 'Refunded', bg: '#6366f112', fg: '#A33757' },
+    completed: { label: 'Completed', bg: 'var(--success-bg)', fg: 'var(--success-text)' },
+    pending: { label: 'Pending', bg: 'var(--warning-bg)', fg: 'var(--warning-text)' },
+    failed: { label: 'Failed', bg: 'var(--danger-bg)', fg: 'var(--danger-text)' },
+    refunded: { label: 'Refunded', bg: 'var(--brand-soft)', fg: 'var(--text-brand)' },
   };
-  const c = colors[status] || { label: status, bg: '#6b728012', fg: '#64748b' };
+  const c = colors[status] || { label: status, bg: 'var(--bg-subtle)', fg: 'var(--text-muted)' };
   return (
     <span className="text-[10px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 rounded-[6px]"
       style={{ background: c.bg, color: c.fg }}>
@@ -103,26 +103,13 @@ function PaymentStatusBadge({ status }: { status: string }) {
 }
 
 const paymentMethods = [
-  { value: 'CASH', label: 'Cash', icon: Banknote, color: '#10b981' },
-  { value: 'UPI', label: 'UPI', icon: Smartphone, color: '#852E4E' },
-  { value: 'CARD', label: 'Card', icon: CreditCard, color: '#852E4E' },
-  { value: 'BANK_TRANSFER', label: 'Bank Transfer', icon: Landmark, color: '#f59e0b' },
-  { value: 'CHEQUE', label: 'Cheque', icon: Receipt, color: '#852E4E' },
+  { value: 'CASH', label: 'Cash', icon: Banknote, color: 'var(--success-text)' },
+  { value: 'UPI', label: 'UPI', icon: Smartphone, color: 'var(--text-brand)' },
+  { value: 'CARD', label: 'Card', icon: CreditCard, color: 'var(--text-brand)' },
+  { value: 'BANK_TRANSFER', label: 'Bank Transfer', icon: Landmark, color: 'var(--warning-text)' },
+  { value: 'CHEQUE', label: 'Cheque', icon: Receipt, color: 'var(--text-brand)' },
 ];
 
-const GradientCard = ({ children, from, to, className = '' }: { children: React.ReactNode; from: string; to: string; className?: string }) => (
-  <m.div
-    initial={{ opacity: 0, y: 12 }}
-    animate={{ opacity: 1, y: 0 }}
-    className={`rounded-[16px] p-5 relative overflow-hidden ${className}`}
-    style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}
-  >
-    <div className="absolute inset-0 opacity-10" style={{
-      backgroundImage: 'radial-gradient(circle at 20% 50%, rgba(255,255,255,0.8) 0%, transparent 60%)',
-    }} />
-    {children}
-  </m.div>
-);
 
 function Skeleton() {
   return (
@@ -212,8 +199,8 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
           <Skeleton />
         ) : error ? (
           <div className="flex flex-col items-center justify-center min-h-[60vh] p-8">
-            <div className="flex h-14 w-14 items-center justify-center rounded-[16px] mb-4" style={{ background: 'rgba(239,68,68,0.10)' }}>
-              <RefreshCw size={22} style={{ color: '#ef4444' }} />
+            <div className="flex h-14 w-14 items-center justify-center rounded-[16px] mb-4" style={{ background: 'var(--danger-bg)' }}>
+              <RefreshCw size={22} style={{ color: 'var(--danger-text)' }} />
             </div>
             <p className="text-[14px]" style={{ color: 'var(--text-muted)' }}>{error}</p>
             <Button variant="primary" iconLeft={<RefreshCw size={13} />} onClick={fetchAll} className="mt-4">Retry</Button>
@@ -250,67 +237,32 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
 
             {/* ── Summary Cards ── */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <GradientCard from="#F59E0B" to="#D97706">
-                <div className="relative z-10">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: 'rgba(255,255,255,0.15)' }}>
-                      <Wallet size={15} style={{ color: 'rgba(255,255,255,0.9)' }} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] font-[600] uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.65)' }}>Term Fee</p>
-                  <p className="text-[22px] font-[800] tracking-[-0.02em] mt-0.5" style={{ color: '#fff' }}>{fmtINR(currentTermFee)}</p>
-                </div>
-              </GradientCard>
-
-              <GradientCard from="#10b981" to="#065f46">
-                <div className="relative z-10">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: 'rgba(255,255,255,0.15)' }}>
-                      <CheckCircle size={15} style={{ color: 'rgba(255,255,255,0.9)' }} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] font-[600] uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.65)' }}>Paid This Term</p>
-                  <p className="text-[22px] font-[800] tracking-[-0.02em] mt-0.5" style={{ color: '#fff' }}>{fmtINR(currentTermPaid)}</p>
-                  <p className="text-[10px] mt-1" style={{ color: 'rgba(255,255,255,0.5)' }}>
-                    {fmtINR(lifetimePaid)} lifetime
-                  </p>
-                </div>
-              </GradientCard>
-
-              <GradientCard
-                from={currentTermBalance > 0 ? '#f59e0b' : '#10b981'}
-                to={currentTermBalance > 0 ? '#92400e' : '#065f46'}
-              >
-                <div className="relative z-10">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: 'rgba(255,255,255,0.15)' }}>
-                      {currentTermBalance > 0
-                        ? <AlertTriangle size={15} style={{ color: 'rgba(255,255,255,0.9)' }} />
-                        : <CheckCircle size={15} style={{ color: 'rgba(255,255,255,0.9)' }} />}
-                    </div>
-                  </div>
-                  <p className="text-[11px] font-[600] uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.65)' }}>Balance</p>
-                  <p className="text-[22px] font-[800] tracking-[-0.02em] mt-0.5" style={{ color: '#fff' }}>{fmtINR(currentTermBalance)}</p>
-                  {currentTermBalance > 0 && client.due_status && (
-                    <span className="inline-flex items-center gap-1 mt-1.5 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-[4px]"
-                      style={{ background: 'rgba(255,255,255,0.15)', color: 'rgba(255,255,255,0.8)' }}>
-                      <Clock size={10} /> {client.due_status}
-                    </span>
-                  )}
-                </div>
-              </GradientCard>
-
-              <GradientCard from="#A33757" to="#A33757">
-                <div className="relative z-10">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: 'rgba(255,255,255,0.15)' }}>
-                      <Award size={15} style={{ color: 'rgba(255,255,255,0.9)' }} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] font-[600] uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.65)' }}>Commission</p>
-                  <p className="text-[22px] font-[800] tracking-[-0.02em] mt-0.5" style={{ color: '#fff' }}>{fmtINR(client.trainer_commission)}</p>
-                </div>
-              </GradientCard>
+              <KpiCard
+                label="Term Fee"
+                value={fmtINR(currentTermFee)}
+                icon={<Wallet size={16} />}
+                accent="blue"
+              />
+              <KpiCard
+                label="Paid This Term"
+                value={fmtINR(currentTermPaid)}
+                hint={`${fmtINR(lifetimePaid)} lifetime`}
+                icon={<CheckCircle size={16} />}
+                accent="emerald"
+              />
+              <KpiCard
+                label="Balance"
+                value={fmtINR(currentTermBalance)}
+                hint={currentTermBalance > 0 ? client.due_status : undefined}
+                icon={currentTermBalance > 0 ? <AlertTriangle size={16} /> : <CheckCircle size={16} />}
+                accent={currentTermBalance > 0 ? 'amber' : 'emerald'}
+              />
+              <KpiCard
+                label="Commission"
+                value={fmtINR(client.trainer_commission)}
+                icon={<Award size={16} />}
+                accent="rose"
+              />
             </div>
 
             {/* ── Payment Progress Bar ── */}
@@ -319,11 +271,11 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
               className="rounded-[14px] p-5"
-              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 14, boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}
+              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 14, boxShadow: 'var(--shadow-xs)' }}
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <TrendingUp size={14} style={{ color: '#10b981' }} />
+                  <TrendingUp size={14} style={{ color: 'var(--success-text)' }} />
                   <span className="text-[13px] font-[600]" style={{ color: 'var(--text-primary)' }}>Payment Progress</span>
                 </div>
                 <span className="text-[12px] font-[700] tabular-nums" style={{ color: 'var(--text-muted)' }}>
@@ -338,10 +290,10 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
                   className="h-full rounded-full"
                   style={{
                     background: progressPct >= 100
-                      ? 'linear-gradient(90deg, #10b981, #34d399)'
+                      ? 'var(--success)'
                       : progressPct >= 50
-                      ? 'linear-gradient(90deg, #f59e0b, #10b981)'
-                      : 'linear-gradient(90deg, #ef4444, #f59e0b)',
+                      ? 'var(--warning)'
+                      : 'var(--danger)',
                   }}
                 />
               </div>
@@ -350,7 +302,7 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
                   {progressPct < 100 ? `${progressPct.toFixed(0)}% paid` : 'Fully paid'}
                 </span>
                 <span className="text-[10px] font-[600]" style={{
-                  color: currentTermBalance > 0 ? '#f59e0b' : '#10b981',
+                  color: currentTermBalance > 0 ? 'var(--warning-text)' : 'var(--success-text)',
                 }}>
                   {currentTermBalance > 0 ? `${fmtINR(currentTermBalance)} remaining` : 'No balance'}
                 </span>
@@ -366,17 +318,17 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
               style={{
                 background: 'var(--bg-card)',
                 border: '1px solid var(--border)',
-                boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
+                boxShadow: 'var(--shadow-xs)',
               }}
             >
               {/* Header + filters */}
-              <div className="flex flex-wrap items-center gap-3 p-4 border-b" style={{ borderColor: '#f1f5f9' }}>
+              <div className="flex flex-wrap items-center gap-3 p-4 border-b" style={{ borderColor: 'var(--border)' }}>
                 <div className="flex items-center gap-2.5">
                   <Wallet size={14} style={{ color: 'var(--text-muted)' }} />
                   <h3 className="text-[14px] font-[700]" style={{ color: 'var(--text-primary)' }}>Payment History</h3>
                   <span className="text-[11px] px-2 py-0.5 rounded-[6px] font-[600]" style={{
-                    background: 'rgba(163,55,87,0.10)',
-                    color: '#852E4E',
+                    background: 'var(--brand-soft)',
+                    color: 'var(--text-brand)',
                   }}>
                     {payments.length} total
                   </span>
@@ -391,11 +343,11 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
                     className="w-48 pl-8 pr-3 py-1.5 rounded-[8px] text-[12px] outline-none transition-all"
                     style={{
                       background: 'var(--bg-card)',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--border)',
                       color: 'var(--text-primary)',
                     }}
-                    onFocus={(e) => { e.currentTarget.style.borderColor = '#A33757'; e.currentTarget.style.boxShadow = '0 0 0 2px rgba(163,55,87,0.15)'; }}
-                    onBlur={(e) => { e.currentTarget.style.borderColor = '#cbd5e1'; e.currentTarget.style.boxShadow = ''; }}
+                    onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 2px var(--brand-glow-2)'; }}
+                    onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = ''; }}
                   />
                 </div>
                 <select aria-label="Filter by status"
@@ -404,7 +356,7 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
                   className="px-2.5 py-1.5 rounded-[8px] text-[12px] font-medium outline-none cursor-pointer"
                   style={{
                     background: 'var(--bg-card)',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid var(--border)',
                     color: 'var(--text-secondary)',
                   }}
                 >
@@ -459,7 +411,7 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
                           </td>
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-1.5">
-                              {MethodIcon && <MethodIcon size={12} style={{ color: methodIcon?.color || '#64748b' }} />}
+                              {MethodIcon && <MethodIcon size={12} style={{ color: methodIcon?.color || 'var(--text-muted)' }} />}
                               <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                                 {p.payment_method?.replace(/_/g, ' ') || '—'}
                               </span>
@@ -476,7 +428,7 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
                             </span>
                           </td>
                           <td className="py-3.5 px-4">
-                            <span className="text-[12px] tabular-nums" style={{ color: Number(p.incentive_amt) > 0 ? '#f59e0b' : '#94a3b8' }}>
+                            <span className="text-[12px] tabular-nums" style={{ color: Number(p.incentive_amt) > 0 ? 'var(--warning-text)' : 'var(--text-disabled)' }}>
                               {Number(p.incentive_amt) > 0 ? fmtINR(p.incentive_amt) : '—'}
                             </span>
                           </td>
@@ -519,7 +471,7 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
               </div>
 
               {filteredPayments.length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t" style={{ borderColor: '#f1f5f9' }}>
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t" style={{ borderColor: 'var(--border)' }}>
                   <span className="text-[11px]" style={{ color: 'var(--text-disabled)' }}>
                     Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filteredPayments.length)} of {filteredPayments.length} payments
                   </span>
@@ -542,7 +494,7 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
                       >Next →</button>
                     </div>
                   )}
-                  <div className="flex items-center gap-2 text-[11px] font-[600]" style={{ color: '#10b981' }}>
+                  <div className="flex items-center gap-2 text-[11px] font-[600]" style={{ color: 'var(--success-text)' }}>
                     <TrendingDown size={12} />
                     Total: {fmtINR(filteredPayments.reduce((s, p) => s + Number(p.amount), 0))}
                   </div>
@@ -702,8 +654,8 @@ function RecordPaymentSheet({
             <div className="mb-3">
               <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-[600]"
                 style={{
-                  background: currentTermBalance > 0 ? 'rgba(245,158,11,0.12)' : 'rgba(16,185,129,0.12)',
-                  color: currentTermBalance > 0 ? '#f59e0b' : '#10b981',
+                  background: currentTermBalance > 0 ? 'var(--warning-bg)' : 'var(--success-bg)',
+                  color: currentTermBalance > 0 ? 'var(--warning-text)' : 'var(--success-text)',
                 }}>
                 <Wallet size={12} />
                 {currentTermBalance > 0 ? `Balance due: ${fmtINR(currentTermBalance)}` : 'Fully paid'}
@@ -746,10 +698,10 @@ function RecordPaymentSheet({
                           <legend className="sr-only">Payment method</legend>
                           <div className="flex gap-2">
                             {[
-                              { value: 'CASH', label: 'Cash', icon: Banknote, color: '#10b981' },
-                              { value: 'UPI', label: 'UPI', icon: Smartphone, color: '#852E4E' },
-                              { value: 'CARD', label: 'Card', icon: CreditCard, color: '#852E4E' },
-                              { value: 'BANK_TRANSFER', label: 'Bank', icon: Landmark, color: '#f59e0b' },
+                              { value: 'CASH', label: 'Cash', icon: Banknote, color: 'var(--success-text)' },
+                              { value: 'UPI', label: 'UPI', icon: Smartphone, color: 'var(--text-brand)' },
+                              { value: 'CARD', label: 'Card', icon: CreditCard, color: 'var(--text-brand)' },
+                              { value: 'BANK_TRANSFER', label: 'Bank', icon: Landmark, color: 'var(--warning-text)' },
                             ].map((pill) => {
                               const Icon = pill.icon;
                               const sel = methodField.state.value === pill.value;
@@ -789,8 +741,8 @@ function RecordPaymentSheet({
                           onBlur={field.handleBlur}
                           className="h-[54px] sm:h-[58px] rounded-[16px] font-[500] transition-all active:scale-90 select-none"
                           style={{
-                            background: key === '⌫' ? 'rgba(239,68,68,0.08)' : 'var(--bg-subtle)',
-                            color: key === '⌫' ? '#ef4444' : 'var(--text-primary)',
+                            background: key === '⌫' ? 'var(--danger-bg)' : 'var(--bg-subtle)',
+                            color: key === '⌫' ? 'var(--danger-text)' : 'var(--text-primary)',
                             fontSize: key === '⌫' ? '18px' : '22px',
                           }}
                         >
@@ -875,7 +827,7 @@ function RecordPaymentSheet({
                   <div className="rounded-[14px] p-4 space-y-2.5 mt-4" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
                     <div className="flex justify-between text-[12px]">
                       <span style={{ color: 'var(--text-muted)' }}>Already paid this term</span>
-                      <span className="font-[600] tabular-nums" style={{ color: '#10b981' }}>{fmtINR(currentTermPaid)}</span>
+                      <span className="font-[600] tabular-nums" style={{ color: 'var(--success-text)' }}>{fmtINR(currentTermPaid)}</span>
                     </div>
                     <div className="flex justify-between text-[12px]">
                       <span style={{ color: 'var(--text-muted)' }}>This payment</span>
@@ -887,7 +839,7 @@ function RecordPaymentSheet({
                     <div className="flex justify-between">
                       <span className="text-[13px] font-[700]" style={{ color: 'var(--text-primary)' }}>New balance</span>
                       <span className="text-[15px] font-[800] tabular-nums" style={{
-                        color: balanceInr > 0 ? '#f59e0b' : '#10b981',
+                        color: balanceInr > 0 ? 'var(--warning-text)' : 'var(--success-text)',
                       }}>
                         {fmtINR(balanceInr)}
                       </span>
@@ -898,7 +850,7 @@ function RecordPaymentSheet({
                         is allowed — an advance is real — but it should never
                         be invisible. */}
                     {overpaymentInr > 0 && (
-                      <p className="flex items-start gap-1.5 text-[11.5px] font-[600]" style={{ color: '#f59e0b' }}>
+                      <p className="flex items-start gap-1.5 text-[11.5px] font-[600]" style={{ color: 'var(--warning-text)' }}>
                         <AlertTriangle size={12} className="mt-px shrink-0" />
                         {fmtINR(overpaymentInr)} more than the outstanding balance. It will be recorded as paid in advance.
                       </p>
@@ -930,9 +882,9 @@ function RecordPaymentSheet({
                     disabled={isSubmitting}
                     className="w-full py-4 rounded-[18px] text-[16px] font-[800] tracking-[-0.01em] transition-all select-none"
                     style={{
-                      background: ready ? 'linear-gradient(135deg, #10b981, #059669)' : 'var(--bg-subtle)',
+                      background: ready ? 'var(--gradient-brand)' : 'var(--bg-subtle)',
                       color: ready ? '#ffffff' : 'var(--text-disabled)',
-                      boxShadow: ready ? '0 8px 24px rgba(16,185,129,0.4)' : 'none',
+                      boxShadow: ready ? 'var(--shadow-brand)' : 'none',
                       cursor: isSubmitting ? 'not-allowed' : 'pointer',
                     }}
                   >

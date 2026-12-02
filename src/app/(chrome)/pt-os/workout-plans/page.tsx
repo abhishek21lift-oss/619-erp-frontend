@@ -25,7 +25,7 @@ interface ClientOption { id: string; name: string; }
 
 /** The one accent this page uses. Six rotating card gradients were six
  *  different meanings for a colour that never meant anything. */
-const ACCENT = '#A33757';
+const ACCENT = 'var(--text-brand)';
 
 /**
  * Which week of a programme a client is actually in.
@@ -388,8 +388,8 @@ function Inner() {
                   aria-label={v === 'grid' ? 'Grid view' : 'List view'}
                   className="flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                   style={{
-                    background: view === v ? '#FFFFFF' : 'transparent',
-                    color: view === v ? '#047857' : 'rgba(255,255,255,0.72)',
+                    background: view === v ? 'var(--bg-card)' : 'transparent',
+                    color: view === v ? 'var(--text-brand)' : 'rgba(255,255,255,0.72)',
                   }}>
                   {v === 'grid' ? <LayoutGrid size={16} /> : <List size={16} />}
                 </button>
@@ -454,7 +454,7 @@ function Inner() {
                 // Same treatment on all four, never a per-metric colour — the
                 // row stays context, it just answers "is this interactive"
                 // now, which a flat hairline card did not.
-                className="rounded-[14px] px-3.5 py-3 transition-shadow hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)]"
+                className="rounded-[14px] px-3.5 py-3 transition-shadow hover:shadow-[var(--shadow-card-hover)]"
                 style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
                 <div className="flex items-center gap-1.5">
                   <span style={{ color: 'var(--text-disabled)' }}>{s.icon}</span>
@@ -515,7 +515,7 @@ function Inner() {
                   fontSize: 12.5, fontWeight: 700,
                   background: active ? 'var(--bg-card)' : 'transparent',
                   color: active ? ACCENT : 'var(--text-muted)',
-                  boxShadow: active ? '0 1px 3px rgba(15,23,42,0.10)' : 'none',
+                  boxShadow: active ? 'var(--shadow-xs)' : 'none',
                 }}>
                 <span className="truncate">{tab.label}</span>
                 {tab.count !== undefined && (
@@ -564,7 +564,7 @@ function Inner() {
                 <div className="flex flex-col items-center px-5 py-14 text-center">
                   <span
                     className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-[15px] text-white"
-                    style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', boxShadow: '0 6px 16px -4px rgba(163,55,87,0.40)' }}
+                    style={{ background: 'var(--gradient-brand)', boxShadow: 'var(--shadow-brand)' }}
                   >
                     <Dumbbell size={22} />
                   </span>
@@ -578,7 +578,7 @@ function Inner() {
                     type="button"
                     onClick={openCreate}
                     className="mt-4 inline-flex items-center gap-1.5 rounded-[11px] px-4 text-[13px] font-[700] text-white transition-transform active:scale-[0.98]"
-                    style={{ background: 'linear-gradient(135deg, #A33757, #FB9590)', minHeight: 44, boxShadow: '0 3px 12px -2px rgba(163,55,87,0.40)' }}
+                    style={{ background: 'var(--gradient-brand)', minHeight: 44, boxShadow: 'var(--shadow-brand)' }}
                   >
                     <Plus size={15} /> New Plan
                   </button>
@@ -654,7 +654,7 @@ function Inner() {
                   {(['All', ...bodyParts.slice(0, 12)]).map((bp) => (
                     <button key={bp}
                       onClick={() => setActiveBodyPart(bp)}
-                      style={{ flexShrink: 0, whiteSpace: 'nowrap', padding: '5px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', textTransform: 'capitalize', transition: 'all 0.18s', background: activeBodyPart === bp ? 'rgba(163,55,87,0.1)' : 'transparent', color: activeBodyPart === bp ? '#852E4E' : 'var(--text-muted)', borderColor: activeBodyPart === bp ? 'rgba(163,55,87,0.3)' : 'var(--border)' }}>
+                      style={{ flexShrink: 0, whiteSpace: 'nowrap', padding: '5px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', textTransform: 'capitalize', transition: 'all 0.18s', background: activeBodyPart === bp ? 'var(--brand-soft)' : 'transparent', color: activeBodyPart === bp ? 'var(--text-brand)' : 'var(--text-muted)', borderColor: activeBodyPart === bp ? 'var(--border-2)' : 'var(--border)' }}>
                       {bp}
                     </button>
                   ))}
@@ -711,7 +711,7 @@ function Inner() {
               <div className="mx-auto max-w-[640px] px-1 py-6 text-center sm:py-8">
                 <span
                   className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-[18px] text-white"
-                  style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', boxShadow: '0 6px 18px -4px rgba(163,55,87,0.45)' }}
+                  style={{ background: 'var(--gradient-brand)', boxShadow: 'var(--shadow-brand)' }}
                 >
                   <Sparkles size={24} />
                 </span>
@@ -720,7 +720,7 @@ function Inner() {
                 </h2>
                 <button onClick={() => setAiPanelOpen(true)}
                   className="mt-5 inline-flex items-center gap-2 rounded-[12px] px-5 text-[13.5px] font-[700] text-white transition-transform active:scale-[0.98]"
-                  style={{ background: 'linear-gradient(135deg, #A33757, #FB9590)', minHeight: 44, boxShadow: '0 4px 16px -3px rgba(163,55,87,0.45)' }}>
+                  style={{ background: 'var(--gradient-brand)', minHeight: 44, boxShadow: 'var(--shadow-brand)' }}>
                   <Sparkles size={15} /> Open AI Coach
                 </button>
 
@@ -731,7 +731,7 @@ function Inner() {
                     { title: 'Progression notes', desc: 'How to load the programme week over week.' },
                   ].map((f) => (
                     <div key={f.title}
-                      className="rounded-[14px] p-3.5 transition-shadow hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)]"
+                      className="rounded-[14px] p-3.5 transition-shadow hover:shadow-[var(--shadow-card-hover)]"
                       style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
                       <h4 className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{f.title}</h4>
                       <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>{f.desc}</p>
@@ -839,9 +839,9 @@ function AssignClientModal({
           />
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '10px 12px', borderRadius: 10, background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)' }}>
-          <ShieldAlert size={14} color="#d97706" style={{ marginTop: 1, flexShrink: 0 }} />
-          <p style={{ margin: 0, fontSize: 11.5, color: '#92400e', lineHeight: 1.5 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '10px 12px', borderRadius: 10, background: 'var(--warning-bg)', border: '1px solid var(--warning-border)' }}>
+          <ShieldAlert size={14} style={{ color: 'var(--warning-text)', marginTop: 1, flexShrink: 0 }} />
+          <p style={{ margin: 0, fontSize: 11.5, color: 'var(--warning-text)', lineHeight: 1.5 }}>
             A medical stop blocks assignment: a high-risk PAR-Q without valid clearance, revoked consent, or a physician&apos;s advice against exercise. An expired or frozen term blocks it too, and a client who has never enrolled needs completed screening first. Otherwise, missing or out-of-date screening is a warning — the plan is assigned and the outstanding item is shown afterwards.
           </p>
         </div>
@@ -863,8 +863,8 @@ function AssignClientModal({
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
                   padding: '10px 12px', borderRadius: 10,
-                  border: `1px solid ${on ? 'var(--brand, #A33757)' : 'var(--border)'}`,
-                  background: on ? 'rgba(163,55,87,0.07)' : 'var(--bg-card)',
+                  border: `1px solid ${on ? 'var(--brand)' : 'var(--border)'}`,
+                  background: on ? 'var(--brand-soft)' : 'var(--bg-card)',
                   cursor: assigning ? 'not-allowed' : 'pointer', textAlign: 'left',
                 }}
               >
@@ -875,8 +875,8 @@ function AssignClientModal({
                   aria-hidden
                   style={{
                     display: 'grid', placeItems: 'center', width: 20, height: 20, borderRadius: 6,
-                    border: `1px solid ${on ? 'var(--brand, #A33757)' : 'var(--border)'}`,
-                    background: on ? 'var(--brand, #A33757)' : 'transparent',
+                    border: `1px solid ${on ? 'var(--brand)' : 'var(--border)'}`,
+                    background: on ? 'var(--brand)' : 'transparent',
                     color: '#fff', flexShrink: 0,
                   }}
                 >

@@ -13,7 +13,7 @@ import Guard from '@/components/Guard';
 import {
   Button, Dialog, DialogContent, DialogHeader, DialogTitle,
   PullToRefresh, FormField, SelectInput, EmptyState, TextInput,
-  PageActions, PageContainer, PageHero,
+  KpiCard, PageActions, PageContainer, PageHero,
 } from '@/components/ui';
 import {
   PremiumAreaChart, PremiumBarChart, PremiumDonutChart, PremiumLineChart,
@@ -58,15 +58,15 @@ const itemVariants = {
 };
 
 function statusStyle(status: string) {
-  if (status === 'completed') return { label: 'Completed', bg: 'rgba(16,185,129,0.12)', color: '#059669' };
+  if (status === 'completed') return { label: 'Completed', bg: 'var(--success-bg)', color: 'var(--success-text)' };
   // Retired after submission: the row stays for the audit trail, but the
   // workout no longer counts as work.
-  if (status === 'voided') return { label: 'Voided', bg: 'rgba(148,163,184,0.16)', color: '#475569' };
+  if (status === 'voided') return { label: 'Voided', bg: 'var(--bg-subtle)', color: 'var(--text-secondary)' };
   // An empty log left open on an earlier day, closed by the server's sweep
   // (migration 220). Still listed — it can be opened and finished — but it
   // was never a workout, so it reads as one that did not happen.
-  if (status === 'abandoned') return { label: 'Not logged', bg: 'rgba(100,116,139,0.12)', color: '#475569' };
-  return { label: 'In Progress', bg: 'rgba(245,158,11,0.12)', color: '#d97706' };
+  if (status === 'abandoned') return { label: 'Not logged', bg: 'var(--bg-subtle)', color: 'var(--text-secondary)' };
+  return { label: 'In Progress', bg: 'var(--warning-bg)', color: 'var(--warning-text)' };
 }
 
 /** 12,345 -> 12.3k. Chart axes need a short number, not a full one. */
@@ -74,48 +74,6 @@ function compact(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}m`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
   return String(Math.round(n));
-}
-
-/**
- * One KPI tile: the house "colourful card" recipe (white surface, a hairline of
- * the card's own accent, a gradient icon tile, a tight numeral). The accent is
- * decoration keyed to what the number measures; no status colour is borrowed
- * for a state it does not mean.
- */
-function KpiAccentTile({ label, value, suffix, icon, from, to }: {
-  label: string; value: number | null; suffix?: string; icon: React.ReactNode;
-  from: string; to: string;
-}) {
-  return (
-    <div
-      className="relative overflow-hidden rounded-[20px] p-4"
-      style={{
-        background: 'var(--bg-card)',
-        border: '1px solid var(--border)',
-        boxShadow: `0 1px 2px rgba(15,23,42,0.04), 0 12px 26px -18px ${to}80`,
-      }}
-    >
-      <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[3px]"
-        style={{ background: `linear-gradient(90deg,${from},${to})` }} />
-      <div
-        className="mb-3 flex h-10 w-10 items-center justify-center rounded-[12px] text-white"
-        style={{
-          background: `linear-gradient(140deg,${from},${to})`,
-          boxShadow: `0 8px 18px -8px ${to}, inset 0 1px 0 rgba(255,255,255,0.34)`,
-        }}
-      >
-        {icon}
-      </div>
-      <p className="truncate text-[24px] font-[820] leading-none tracking-[-0.03em] sm:text-[26px]"
-        style={{ color: 'var(--text-primary)' }}>
-        {value == null ? '—' : <AnimatedCounter value={value} suffix={suffix} />}
-      </p>
-      <p className="mt-1.5 truncate text-[10px] font-[700] uppercase tracking-[0.06em] sm:text-[10.5px]"
-        style={{ color: 'var(--text-secondary)' }}>
-        {label}
-      </p>
-    </div>
-  );
 }
 
 export default function WorkoutLogPage({ params }: { params: Promise<{ id: string }> }) {
@@ -367,12 +325,12 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
   const calendarList = selectedDay ? (sessionsByDay.get(selectedDay) ?? []) : filtered;
 
   if (loading) {
-    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#A33757' }} /></div>;
+    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: 'var(--brand)' }} /></div>;
   }
   if (loadError) {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
-        <AlertCircle size={32} style={{ color: '#ef4444', margin: '0 auto 12px' }} />
+        <AlertCircle size={32} style={{ color: 'var(--danger-text)', margin: '0 auto 12px' }} />
         <p className="text-[14px] font-[600] text-slate-600">{loadError}</p>
         <Button variant="outline" className="mt-4" onClick={loadData}>Retry</Button>
       </div>
@@ -381,14 +339,14 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
 
   const primaryKpis: Array<{
     label: string; value: number | null; suffix?: string; icon: React.ReactNode;
-    from: string; to: string;
+    accent: 'rose' | 'emerald' | 'orange' | 'amber' | 'cyan' | 'purple';
   }> = [
-    { label: 'Sessions', value: analytics.total, icon: <Dumbbell size={18} />, from: '#A33757', to: '#852E4E' },
-    { label: 'Completion', value: analytics.completion_pct, suffix: '%', icon: <Percent size={18} />, from: '#10B981', to: '#059669' },
-    { label: 'Total Volume', value: analytics.total_volume, suffix: ' kg', icon: <Flame size={18} />, from: '#FF853D', to: '#E56A24' },
-    { label: 'Avg Duration', value: analytics.avg_duration, suffix: ' min', icon: <Timer size={18} />, from: '#F59E0B', to: '#D97706' },
-    { label: 'Week Streak', value: analytics.week_streak, suffix: analytics.week_streak === 1 ? ' wk' : ' wks', icon: <TrendingUp size={18} />, from: '#20BFA4', to: '#159B85' },
-    { label: 'PRs', value: statsError ? null : analytics.pr_count, icon: <Trophy size={18} />, from: '#6B2440', to: '#4C1D3D' },
+    { label: 'Sessions', value: analytics.total, icon: <Dumbbell size={16} />, accent: 'rose' },
+    { label: 'Completion', value: analytics.completion_pct, suffix: '%', icon: <Percent size={16} />, accent: 'emerald' },
+    { label: 'Total Volume', value: analytics.total_volume, suffix: ' kg', icon: <Flame size={16} />, accent: 'orange' },
+    { label: 'Avg Duration', value: analytics.avg_duration, suffix: ' min', icon: <Timer size={16} />, accent: 'amber' },
+    { label: 'Week Streak', value: analytics.week_streak, suffix: analytics.week_streak === 1 ? ' wk' : ' wks', icon: <TrendingUp size={16} />, accent: 'cyan' },
+    { label: 'PRs', value: statsError ? null : analytics.pr_count, icon: <Trophy size={16} />, accent: 'purple' },
   ];
 
   const secondaryKpis = [
@@ -430,17 +388,22 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
           className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {primaryKpis.map((s) => (
             <m.div key={s.label} variants={itemVariants}>
-              <KpiAccentTile {...s} />
+              <KpiCard
+                label={s.label}
+                value={s.value == null ? '—' : <AnimatedCounter value={s.value} suffix={s.suffix} />}
+                icon={s.icon}
+                accent={s.accent}
+              />
             </m.div>
           ))}
         </m.div>
 
         {/* ── Range filter ── */}
-        <div className="rounded-[22px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 12px 28px -20px rgba(163,55,87,0.35)' }}>
+        <div className="rounded-[22px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-[10px] text-white"
-                style={{ background: 'linear-gradient(140deg,#A33757,#852E4E)', boxShadow: '0 6px 14px -6px #852E4E' }}>
+                style={{ background: 'var(--brand)' }}>
                 <CalendarDays size={15} />
               </span>
               <h2 className="text-[13.5px] font-[780]" style={{ color: 'var(--text-primary)' }}>Analytics range</h2>
@@ -457,7 +420,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
                     aria-pressed={active}
                     className="min-h-10 min-w-0 rounded-[11px] px-1 py-1.5 text-[10.5px] font-[750] transition sm:px-2.5 sm:text-[11.5px]"
                     style={active
-                      ? { background: 'linear-gradient(135deg,#A33757,#852E4E)', color: '#fff', boxShadow: '0 4px 12px -4px rgba(163,55,87,0.6)' }
+                      ? { background: 'var(--gradient-brand)', color: '#fff', boxShadow: 'var(--shadow-brand)' }
                       : { color: 'var(--text-muted)' }}
                   >
                     {p.label}
@@ -494,14 +457,15 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
         {/* ── Analytics ── */}
         {rangeLoading ? (
           <div className="flex min-h-[240px] items-center justify-center rounded-[22px]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-            <Loader2 size={24} className="animate-spin" style={{ color: '#A33757' }} />
+            <Loader2 size={24} className="animate-spin" style={{ color: 'var(--brand)' }} />
           </div>
         ) : rangeError ? (
-          <div role="alert" className="flex items-start gap-2 rounded-[20px] border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <div role="alert" className="flex items-start gap-2 rounded-[20px] p-4 text-sm"
+            style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)' }}>
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <div className="flex-1">
               <p className="font-semibold">Could not load this range</p>
-              <p className="mt-1 text-red-600">{rangeError}</p>
+              <p className="mt-1">{rangeError}</p>
             </div>
             <Button variant="outline" onClick={loadRange}>Retry</Button>
           </div>
@@ -592,12 +556,10 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
           <button onClick={() => router.push(`/pt-os/workout-plans/${activeAssignment.workout_plan_id}`)}
             className="relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-[20px] px-5 py-4 text-left transition hover:-translate-y-0.5"
             style={{
-              background: 'linear-gradient(135deg,#6B2440 0%,#A33757 55%,#852E4E 100%)',
+              background: 'var(--gradient-brand)',
               border: '1px solid rgba(255,255,255,0.12)',
-              boxShadow: '0 14px 32px -20px rgba(107,36,64,0.85), inset 0 1px 0 rgba(255,255,255,0.14)',
+              boxShadow: 'var(--shadow-brand)',
             }}>
-            <span aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full"
-              style={{ background: 'radial-gradient(circle, rgba(255,187,148,0.38), transparent 70%)', filter: 'blur(18px)' }} />
             <div className="relative flex min-w-0 items-center gap-3">
               <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[12px]"
                 style={{ background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.22)' }}>
@@ -611,17 +573,17 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
             <div className="relative hidden w-28 flex-shrink-0 sm:block">
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
                 <div className="h-full rounded-full"
-                  style={{ width: `${Math.min(100, activeAssignment.progress_pct)}%`, background: 'linear-gradient(90deg,#FFBB94,#FFFFFF)' }} />
+                  style={{ width: `${Math.min(100, activeAssignment.progress_pct)}%`, background: '#fff' }} />
               </div>
             </div>
           </button>
         )}
 
         {/* ── Exercise progress ── */}
-        <div className="rounded-[22px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 12px 28px -20px rgba(245,158,11,0.5)' }}>
+        <div className="rounded-[22px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
           <div className="mb-3 flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-[10px] text-white"
-              style={{ background: 'linear-gradient(140deg,#F59E0B,#D97706)', boxShadow: '0 6px 14px -6px #D97706' }}>
+              style={{ background: 'var(--brand)' }}>
               <TrendingUp size={15} />
             </span>
             <h3 className="text-[13.5px] font-[780]" style={{ color: 'var(--text-primary)' }}>Exercise Progress</h3>
@@ -633,7 +595,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
                 <button key={ex} onClick={() => { setChartExercise(ex); setChartTouched(true); setChartSearch(''); }}
                   className="rounded-full px-3 py-1.5 text-[11.5px] font-[700] transition"
                   style={active
-                    ? { background: 'linear-gradient(135deg,#A33757,#852E4E)', color: '#fff', boxShadow: '0 4px 12px -4px rgba(163,55,87,0.6)' }
+                    ? { background: 'var(--gradient-brand)', color: '#fff', boxShadow: 'var(--shadow-brand)' }
                     : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                   {ex}
                 </button>
@@ -690,15 +652,15 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
             Trainer-written workouts go straight into history; a member's own
             submitted workout waits here until the trainer has seen it. */}
         {pending.length > 0 && (
-          <div className="rounded-[22px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 12px 28px -20px rgba(245,158,11,0.45)' }}>
+          <div className="rounded-[22px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
             <div className="mb-3 flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-[10px] text-white"
-                style={{ background: 'linear-gradient(140deg,#D97706,#92400E)', boxShadow: '0 6px 14px -6px #92400E' }}>
+                style={{ background: 'var(--brand)' }}>
                 <ClipboardCheck size={15} />
               </span>
               <h3 className="text-[13.5px] font-[780]" style={{ color: 'var(--text-primary)' }}>Pending review</h3>
               <span className="rounded-full px-2 py-0.5 text-[10px] font-[800] tabular-nums"
-                style={{ background: 'rgba(245,158,11,0.14)', color: '#b45309' }}>
+                style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
                 {pending.length}
               </span>
             </div>
@@ -721,7 +683,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
                       </span>
                     </span>
                     <span className="rounded-[10px] px-3 py-1.5 text-[11.5px] font-[750]"
-                      style={{ background: 'rgba(245,158,11,0.14)', color: '#b45309' }}>
+                      style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
                       Review
                     </span>
                   </button>
@@ -732,11 +694,11 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
         )}
 
         {/* ── History ── */}
-        <div className="rounded-[22px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 12px 28px -20px rgba(255,133,61,0.45)' }}>
+        <div className="rounded-[22px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-[10px] text-white"
-                style={{ background: 'linear-gradient(140deg,#FF853D,#B8521A)', boxShadow: '0 6px 14px -6px #B8521A' }}>
+                style={{ background: 'var(--brand)' }}>
                 <History size={15} />
               </span>
               <h3 className="text-[13.5px] font-[780]" style={{ color: 'var(--text-primary)' }}>Session History</h3>
@@ -751,7 +713,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
                   aria-label={`${v} view`} aria-pressed={view === v}
                   className="flex h-10 w-10 items-center justify-center rounded-[10px] transition"
                   style={view === v
-                    ? { background: 'linear-gradient(135deg,#A33757,#852E4E)', color: '#fff', boxShadow: '0 4px 12px -4px rgba(163,55,87,0.6)' }
+                    ? { background: 'var(--gradient-brand)', color: '#fff', boxShadow: 'var(--shadow-brand)' }
                     : { color: 'var(--text-muted)' }}>
                   <Icon size={14} />
                 </button>
@@ -766,7 +728,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
                 <input aria-label="Search by date, exercise, notes"
                   type="text" value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full rounded-[11px] py-2.5 pl-8 pr-3 text-[12.5px] outline-none transition-colors focus:border-[#A33757]"
+                  className="w-full rounded-[11px] py-2.5 pl-8 pr-3 text-[12.5px] outline-none transition-colors focus:border-[var(--brand)]"
                   style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
                 />
               </div>
@@ -807,7 +769,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
             {planDays.map((day) => (
               <button key={day} onClick={() => createSession({ workout_day: day })} disabled={creating}
                 className="rounded-[12px] px-3 py-2.5 text-[12.5px] font-[700] transition hover:-translate-y-0.5"
-                style={{ background: 'rgba(163,55,87,0.1)', color: '#852E4E', border: '1px solid rgba(163,55,87,0.25)' }}>
+                style={{ background: 'var(--brand-soft)', color: 'var(--text-brand)', border: '1px solid var(--border-2)' }}>
                 {day}
               </button>
             ))}
@@ -842,11 +804,11 @@ function CalendarHeatmapPanel({ days, range }: { days: HeatmapDay[]; range: Date
   const scale = maxVolume > 0 ? maxVolume : maxSessions;
   const tones = [
     'var(--bg-subtle)',
-    'rgba(163,55,87,0.14)',
-    'rgba(163,55,87,0.28)',
-    'rgba(163,55,87,0.48)',
-    'rgba(163,55,87,0.72)',
-    '#A33757',
+    'color-mix(in srgb, var(--brand) 14%, transparent)',
+    'color-mix(in srgb, var(--brand) 28%, transparent)',
+    'color-mix(in srgb, var(--brand) 48%, transparent)',
+    'color-mix(in srgb, var(--brand) 72%, transparent)',
+    'var(--brand)',
   ];
   const toneFor = (day: HeatmapDay) => {
     if (day.sessions === 0) return 0;
@@ -858,13 +820,13 @@ function CalendarHeatmapPanel({ days, range }: { days: HeatmapDay[]; range: Date
   return (
     <section
       className="rounded-[22px] p-4 sm:p-5"
-      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 12px 28px -20px rgba(32,191,164,0.45)' }}
+      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}
       aria-label="Training calendar heatmap"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-[10px] text-white"
-            style={{ background: 'linear-gradient(140deg,#20BFA4,#159B85)', boxShadow: '0 6px 14px -6px #159B85' }}>
+            style={{ background: 'var(--brand)' }}>
             <CalendarIcon size={15} />
           </span>
           <h3 className="text-[13.5px] font-[780]" style={{ color: 'var(--text-primary)' }}>Training Calendar</h3>
@@ -898,7 +860,7 @@ function CalendarHeatmapPanel({ days, range }: { days: HeatmapDay[]; range: Date
                     style={{
                       background: day.in_range ? tones[tone] : 'transparent',
                       border: day.date === today && day.in_range
-                        ? '1.5px solid #A33757'
+                        ? '1.5px solid var(--brand)'
                         : '1px solid var(--border)',
                       opacity: day.in_range ? 1 : 0.35,
                     }}
@@ -925,10 +887,10 @@ function SessionList({ sessions, clientId, router }: { sessions: WorkoutSession[
       {sessions.map((s) => {
         const style = statusStyle(s.status);
         const tile = s.status === 'completed'
-          ? { from: '#10B981', to: '#059669' }
+          ? 'var(--success)'
           : s.status === 'abandoned'
-            ? { from: '#94A3B8', to: '#64748B' }
-            : { from: '#F59E0B', to: '#D97706' };
+            ? 'var(--text-disabled)'
+            : 'var(--warning)';
         const [dayPart, monthPart] = fmtDayMonth(s.session_date).split(' ');
         const facts = [
           [s.program_name, s.workout_day].filter(Boolean).join(' · ') || 'Freestyle session',
@@ -938,10 +900,10 @@ function SessionList({ sessions, clientId, router }: { sessions: WorkoutSession[
         ].filter(Boolean).join(' · ');
         return (
           <button key={s.id} onClick={() => router.push(`/pt-os/clients/${clientId}/workout-log/${s.id}`)}
-            className="group flex w-full items-center gap-3 rounded-[16px] p-3 text-left transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-12px_rgba(15,23,42,0.28)]"
+            className="group flex w-full items-center gap-3 rounded-[16px] p-3 text-left transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]"
             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
             <span className="flex h-11 w-11 flex-shrink-0 flex-col items-center justify-center rounded-[12px] text-white"
-              style={{ background: `linear-gradient(140deg,${tile.from},${tile.to})`, boxShadow: `0 6px 14px -8px ${tile.to}` }}>
+              style={{ background: tile }}>
               <span className="text-[15px] font-[820] leading-none">{dayPart}</span>
               <span className="mt-0.5 text-[9px] font-[750] uppercase tracking-[0.08em] opacity-85">{monthPart ?? ''}</span>
             </span>
@@ -972,11 +934,11 @@ function SessionTimeline({ sessions, clientId, router }: { sessions: WorkoutSess
         return (
           <div key={s.id} className="relative">
             <span className="absolute -left-6 top-1 flex h-4.5 w-4.5 items-center justify-center rounded-full"
-              style={{ background: s.status === 'completed' ? '#10b981' : s.status === 'abandoned' ? '#94A3B8' : '#F59E0B', width: 18, height: 18 }}>
+              style={{ background: s.status === 'completed' ? 'var(--success)' : s.status === 'abandoned' ? 'var(--text-disabled)' : 'var(--warning)', width: 18, height: 18 }}>
               {s.status === 'completed' ? <CheckCircle2 size={11} color="#fff" /> : <Clock size={10} color="#fff" />}
             </span>
             <button onClick={() => router.push(`/pt-os/clients/${clientId}/workout-log/${s.id}`)}
-              className="flex w-full flex-col items-start rounded-[14px] px-3.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-14px_rgba(15,23,42,0.3)]"
+              className="flex w-full flex-col items-start rounded-[14px] px-3.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]"
               style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
               <p className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{fmtDate(s.session_date)}</p>
               <p className="mt-0.5 truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
@@ -1045,15 +1007,15 @@ function CalendarView({
               className="flex h-11 flex-col items-center justify-center rounded-[11px] text-[11.5px] font-[650] transition"
               style={{
                 background: isSelected
-                  ? 'linear-gradient(135deg,#A33757,#852E4E)'
-                  : has ? 'rgba(163,55,87,0.10)' : 'transparent',
-                color: isSelected ? '#fff' : has ? '#852E4E' : 'var(--text-secondary)',
-                border: isToday && !isSelected ? '1.5px solid #A33757' : '1px solid transparent',
-                boxShadow: isSelected ? '0 6px 14px -8px rgba(163,55,87,0.85)' : undefined,
+                  ? 'var(--gradient-brand)'
+                  : has ? 'var(--brand-soft)' : 'transparent',
+                color: isSelected ? '#fff' : has ? 'var(--text-brand)' : 'var(--text-secondary)',
+                border: isToday && !isSelected ? '1.5px solid var(--brand)' : '1px solid transparent',
+                boxShadow: isSelected ? 'var(--shadow-brand)' : undefined,
               }}
             >
               {Number(key.slice(-2))}
-              {has && <span className="mt-0.5 h-1 w-1 rounded-full" style={{ background: isSelected ? '#fff' : '#A33757' }} />}
+              {has && <span className="mt-0.5 h-1 w-1 rounded-full" style={{ background: isSelected ? '#fff' : 'var(--brand)' }} />}
             </button>
           );
         })}

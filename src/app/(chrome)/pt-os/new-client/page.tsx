@@ -115,7 +115,7 @@ function Section({ kicker, title, subtitle, last, children }: SectionProps) {
   return (
     <div className={last ? '' : 'pb-10 mb-10 border-b'} style={last ? undefined : { borderColor: 'var(--border)' }}>
       {kicker && (
-        <p className="mb-1.5 text-[11px] font-[700] uppercase tracking-wider" style={{ color: '#F59E0B' }}>{kicker}</p>
+        <p className="mb-1.5 text-[11px] font-[700] uppercase tracking-wider" style={{ color: 'var(--brand)' }}>{kicker}</p>
       )}
       <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-slate-900 leading-none">{title}</h2>
       {subtitle && <p className="text-[13px] text-slate-400 mt-1.5 mb-7">{subtitle}</p>}
@@ -312,15 +312,14 @@ function NewClientForm() {
       <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex min-h-[80vh] items-center justify-center px-5">
         <div className="w-full max-w-md text-center">
           <div className="relative inline-flex items-center justify-center mb-8">
-            <div className="absolute inset-0 rounded-full blur-2xl opacity-30" style={{ background: 'radial-gradient(circle, #F59E0B 0%, transparent 70%)', transform: 'scale(2.5)' }} />
             <m.div
               initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }}
               transition={{ delay: 0.1, type: 'spring', stiffness: 220, damping: 18 }}
               className="relative flex h-28 w-28 items-center justify-center rounded-[32px]"
-              style={{ background: 'linear-gradient(135deg,#0f172a 0%,#1e293b 100%)', boxShadow: '0 24px 64px rgba(15,23,42,0.35)' }}
+              style={{ background: 'var(--gradient-brand)', boxShadow: 'var(--shadow-brand-lg)' }}
             >
               <m.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.3, type: 'spring', stiffness: 300 }}>
-                <CheckCircle2 size={52} color="#F59E0B" strokeWidth={1.5} />
+                <CheckCircle2 size={52} color="#fff" strokeWidth={1.5} />
               </m.div>
             </m.div>
           </div>
@@ -342,7 +341,7 @@ function NewClientForm() {
               </div>
             )}
             <Button
-              style={{ background: 'linear-gradient(135deg, #F59E0B, #D97706)', color: '#fff' }}
+              style={{ background: 'var(--gradient-brand)', color: '#fff' }}
               onClick={() => router.push(`/pt-os/welcome-tour?client_id=${createdId}`)}
             >
               <Sparkles size={17} className="mr-2" />
@@ -389,7 +388,7 @@ function NewClientForm() {
           aria-label="Form completion">
           <m.div
             className="h-full rounded-full"
-            style={{ background: 'linear-gradient(90deg,#FBBF24,#F59E0B)' }}
+            style={{ background: 'var(--gradient-brand)' }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.4, ease: EASE }}
           />
@@ -404,12 +403,12 @@ function NewClientForm() {
             className="mb-5 flex items-center gap-3 rounded-[14px] px-4 py-3"
             style={{ background: 'rgba(133,46,78,0.07)', border: '1px solid rgba(133,46,78,0.18)' }}
           >
-            <FileSpreadsheet size={15} style={{ color: '#852E4E', flexShrink: 0 }} />
-            <span className="text-[12.5px] font-[640] flex-1" style={{ color: '#065f46' }}>
+            <FileSpreadsheet size={15} style={{ color: 'var(--success-text)', flexShrink: 0 }} />
+            <span className="text-[12.5px] font-[640] flex-1" style={{ color: 'var(--success-text)' }}>
               {sheetRowCount} records imported — enter mobile number to auto-fill fields
             </span>
             <button onClick={() => setSheetRowCount(null)} className="opacity-60 hover:opacity-100 transition-opacity">
-              <X size={13} style={{ color: '#065f46' }} />
+              <X size={13} style={{ color: 'var(--success-text)' }} />
             </button>
           </m.div>
         )}
@@ -452,7 +451,7 @@ function NewClientForm() {
               */}
               <div role="group" aria-labelledby="gender-label" aria-describedby={errors.gender ? 'gender-error' : undefined}>
                 <p id="gender-label" className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-                  Gender <span style={{ color: '#F59E0B' }}>*</span>
+                  Gender <span style={{ color: 'var(--brand)' }}>*</span>
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {GENDERS.map((g) => (
@@ -462,10 +461,10 @@ function NewClientForm() {
                       onClick={() => { set('gender', g); setErrors((e) => { const n = { ...e }; delete n.gender; return n; }); }}
                       className="rounded-[11px] px-4 py-2.5 text-[13px] font-[660] transition-all duration-200"
                       style={{
-                        background: form.gender === g ? '#0f172a' : '#f8fafc',
-                        color: form.gender === g ? '#fff' : '#64748b',
-                        border: form.gender === g ? '1.5px solid #0f172a' : '1.5px solid #e2e8f0',
-                        boxShadow: form.gender === g ? '0 2px 12px rgba(15,23,42,0.18)' : 'none',
+                        background: form.gender === g ? 'var(--brand)' : 'var(--bg-subtle)',
+                        color: form.gender === g ? '#fff' : 'var(--text-secondary)',
+                        border: form.gender === g ? '1.5px solid var(--brand)' : '1.5px solid var(--border)',
+                        boxShadow: form.gender === g ? 'var(--shadow-brand)' : 'none',
                         transform: form.gender === g ? 'scale(1.03)' : 'scale(1)',
                       }}
                     >
@@ -499,8 +498,8 @@ function NewClientForm() {
                       className="mt-1.5 flex items-center gap-2 rounded-[10px] px-3 py-2"
                       style={{ background: 'rgba(133,46,78,0.08)', border: '1px solid rgba(133,46,78,0.18)' }}
                     >
-                      <CheckCircle2 size={12} style={{ color: '#852E4E', flexShrink: 0 }} />
-                      <span className="text-[11.5px] font-[640]" style={{ color: '#065f46' }}>{autofillNote}</span>
+                      <CheckCircle2 size={12} style={{ color: 'var(--success-text)', flexShrink: 0 }} />
+                      <span className="text-[11.5px] font-[640]" style={{ color: 'var(--success-text)' }}>{autofillNote}</span>
                     </m.div>
                   )}
                 </AnimatePresence>
@@ -518,7 +517,7 @@ function NewClientForm() {
                   <input
                     type="checkbox" checked={form.whatsappSameAsMobile}
                     onChange={(e) => handleWhatsappToggle(e.target.checked)}
-                    className="h-4 w-4 rounded accent-[#F59E0B]"
+                    className="h-4 w-4 rounded accent-[var(--brand)]"
                   />
                   <span className="text-[12.5px] font-[560]" style={{ color: 'var(--text-secondary)' }}>Same as Mobile</span>
                 </label>
@@ -595,12 +594,12 @@ function NewClientForm() {
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setCropModalOpen(true); }}
                     className="flex w-full cursor-pointer flex-col items-center justify-center rounded-[18px] border-2 border-dashed p-6 text-center transition-all"
                     style={{
-                      borderColor: photoDragOver ? 'rgba(245,158,11,0.6)' : 'rgba(15,23,42,0.12)',
-                      background: photoDragOver ? 'rgba(245,158,11,0.05)' : 'var(--bg-card)',
+                      borderColor: photoDragOver ? 'var(--brand)' : 'var(--border)',
+                      background: photoDragOver ? 'var(--brand-soft)' : 'var(--bg-card)',
                     }}
                   >
                     <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-[14px]" style={{ background: 'var(--bg-subtle)' }}>
-                      <Camera size={20} style={{ color: photoDragOver ? '#F59E0B' : '#94a3b8' }} />
+                      <Camera size={20} style={{ color: photoDragOver ? 'var(--brand)' : 'var(--text-muted)' }} />
                     </div>
                     <p className="text-[13px] font-[640] text-slate-500">
                       {photoDragOver ? 'Drop here' : 'Drag & drop, browse, or use your camera'}
@@ -617,7 +616,7 @@ function NewClientForm() {
       </div>
 
       {/* ── STICKY FOOTER ── */}
-      <div className="page-action-bar" style={{ background: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(20px)', borderTop: '1px solid rgba(15,23,42,0.08)' }}>
+      <div className="page-action-bar" style={{ background: 'var(--bg-card)', borderTop: '1px solid var(--border)' }}>
         <div className="mx-auto max-w-3xl px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
           <Button variant="outline" onClick={handleCancel}>Cancel</Button>
           <div className="flex items-center gap-3">
@@ -626,7 +625,7 @@ function NewClientForm() {
               iconLeft={!saving ? <Check size={14} /> : undefined}
               loading={saving} disabled={saving}
               onClick={handleSubmit}
-              style={{ background: 'linear-gradient(135deg, #F59E0B, #D97706)', color: '#fff' }}
+              style={{ background: 'var(--gradient-brand)', color: '#fff' }}
             >
               {saving ? 'Creating...' : 'Create Client'}
             </Button>

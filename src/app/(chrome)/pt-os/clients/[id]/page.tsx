@@ -766,7 +766,7 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
               <m.section
                 initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="relative isolate mb-5 overflow-hidden rounded-[32px] p-5 text-white sm:p-7"
+                className="relative isolate mb-5 overflow-hidden rounded-[20px] p-5 text-white sm:rounded-[24px] sm:p-7"
                 style={{
                   background: `${auroraHero.crown}, ${auroraHero.base}`,
                   boxShadow: auroraHero.shadow,
@@ -797,7 +797,7 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
                   />
 
                   <div className="min-w-0 flex-1 pt-1">
-                    <h1 className="line-clamp-2 break-words text-[22px] font-[800] leading-[1.1] tracking-[-0.03em] sm:line-clamp-none sm:truncate sm:text-[34px]">
+                    <h1 className="font-display line-clamp-2 break-words text-[22px] font-[800] leading-[1.1] tracking-[-0.03em] sm:line-clamp-none sm:truncate sm:text-[34px]">
                       {client.name}
                     </h1>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">

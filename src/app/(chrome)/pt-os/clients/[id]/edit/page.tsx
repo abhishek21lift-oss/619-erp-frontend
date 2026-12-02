@@ -18,8 +18,8 @@ import { readImageAsDataUrl, AVATAR_RULES } from '@/lib/forms/files';
 import { errorMessage } from '@/lib/forms/errors';
 import { clientUpdateSchema } from '@/lib/forms/schemas/client';
 
-function SectionCard({ title, icon, children, accent = '#F59E0B' }: {
-  title: string; icon: React.ReactNode; children: React.ReactNode; accent?: string;
+function SectionCard({ title, icon, children }: {
+  title: string; icon: React.ReactNode; children: React.ReactNode;
 }) {
   return (
     <m.div
@@ -30,8 +30,8 @@ function SectionCard({ title, icon, children, accent = '#F59E0B' }: {
     >
       <div className="flex items-center gap-3 mb-5">
         <div className="flex h-9 w-9 items-center justify-center rounded-[10px]"
-          style={{ background: `${accent}14` }}>
-          <span style={{ color: accent }}>{icon}</span>
+          style={{ background: 'var(--brand-soft)' }}>
+          <span style={{ color: 'var(--text-brand)' }}>{icon}</span>
         </div>
         <h2 className="text-[15px] font-[720]" style={{ color: 'var(--text-primary)' }}>{title}</h2>
       </div>
@@ -315,13 +315,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
               reached from, so editing feels like the same object. */}
           <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
             className="relative overflow-hidden rounded-[22px] p-5"
-            style={{
-              background: [
-                'radial-gradient(circle 180px at calc(100% - 48px) 24px, rgba(163,55,87,0.40), transparent 70%)',
-                'linear-gradient(135deg, #6B2440 0%, #4C1D3D 55%, #4C1D3D 100%)',
-              ].join(', '),
-              boxShadow: '0 20px 48px rgba(107,36,64,0.35)',
-            }}>
+            style={{ background: 'var(--gradient-brand)', boxShadow: 'var(--shadow-brand)' }}>
             <div className="flex items-center gap-4">
               {/* ── The photo option that did not exist ──
                   Tap the avatar to set or replace it. It saves immediately
@@ -359,7 +353,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                 className="hidden" onChange={pickPhoto} />
 
               <div className="min-w-0">
-                <h1 className="truncate text-[22px] font-[880] leading-tight tracking-[-0.03em] text-white">
+                <h1 className="font-display truncate text-[22px] font-[880] leading-tight tracking-[-0.03em] text-white">
                   {form.name || 'Client'}
                 </h1>
               </div>
@@ -434,11 +428,11 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
               client's name. A confirm dialog alone is a reflex to dismiss;
               typing the name makes you look at who you are about to remove. */}
           <div className="mt-6 rounded-[16px] p-5"
-            style={{ background: 'rgba(220,38,38,0.04)', border: '1px solid rgba(220,38,38,0.25)' }}>
+            style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)' }}>
             <div className="flex items-start gap-2.5">
-              <AlertTriangle size={16} className="mt-0.5 shrink-0" style={{ color: '#dc2626' }} />
+              <AlertTriangle size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--danger-text)' }} />
               <div className="min-w-0 flex-1">
-                <p className="text-[12.5px] font-[780]" style={{ color: '#b91c1c' }}>Delete this client</p>
+                <p className="text-[12.5px] font-[780]" style={{ color: 'var(--danger-text)' }}>Delete this client</p>
                 <p className="mt-0.5 max-w-[60ch] text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                   Removes {form.name || 'this client'} along with their assessments, payments and
                   workout history. This cannot be undone.
@@ -447,7 +441,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                 {!deleteOpen ? (
                   <button type="button" onClick={() => setDeleteOpen(true)}
                     className="mt-3 flex h-[44px] items-center gap-2 rounded-[12px] px-4 text-[12.5px] font-[720]"
-                    style={{ background: 'var(--bg-card)', border: '1px solid rgba(220,38,38,0.35)', color: '#b91c1c' }}>
+                    style={{ background: 'var(--bg-card)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)' }}>
                     <Trash2 size={14} /> Delete client
                   </button>
                 ) : (
@@ -457,14 +451,14 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                         value={confirmText}
                         onChange={(e) => setConfirmText(e.target.value)}
                         className="max-w-[320px]"
-                        style={{ background: 'var(--bg-card)', border: '1px solid rgba(220,38,38,0.3)' }}
+                        style={{ background: 'var(--bg-card)', border: '1px solid var(--danger-border)' }}
                       />
                     </FormField>
                     <div className="flex flex-wrap gap-2">
                       <button type="button" onClick={handleDelete}
                         disabled={deleting || confirmText.trim() !== (form.name ?? '').trim() || !form.name}
                         className="flex h-[44px] items-center gap-2 rounded-[12px] px-4 text-[12.5px] font-[720] text-white disabled:opacity-45"
-                        style={{ background: '#dc2626' }}>
+                        style={{ background: 'var(--danger)' }}>
                         <Trash2 size={14} /> {deleting ? 'Deleting…' : 'Delete permanently'}
                       </button>
                       <button type="button"

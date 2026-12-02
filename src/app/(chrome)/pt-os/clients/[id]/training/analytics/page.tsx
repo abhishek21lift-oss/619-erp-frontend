@@ -307,7 +307,7 @@ export default function TrainingAnalyticsPage({ params }: { params: Promise<{ id
 
             {/* ── Best set ── */}
             {best && (
-              <Panel title="Best set" icon={<Trophy size={14} />} tone="#d97706">
+              <Panel title="Best set" icon={<Trophy size={14} />} tone="var(--warning-text)">
                 <div className="flex items-baseline gap-2">
                   <span className="text-[24px] font-[860]" style={{ color: 'var(--text-primary)' }}>
                     {best.best_weight} kg
@@ -343,7 +343,7 @@ function Stat({ label, value, tone }: { label: string; value: string; tone: stri
     <m.div
       initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
       className="rounded-[18px] p-4"
-      style={{ background: 'var(--bg-card)', border: `1px solid ${tone}28` }}
+      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
     >
       <p className="text-[19px] font-[860]" style={{ color: 'var(--text-primary)' }}>{value}</p>
       <p className="mt-0.5 text-[11px] font-[650]" style={{ color: 'var(--text-muted)' }}>{label}</p>
@@ -362,7 +362,7 @@ function Panel({
       <div className="mb-3 flex items-center gap-2">
         <div
           className="flex h-7 w-7 items-center justify-center rounded-[8px]"
-          style={{ background: `${tone}20`, color: tone }}
+          style={{ background: `color-mix(in srgb, ${tone} 14%, transparent)`, color: tone }}
         >
           {icon}
         </div>
