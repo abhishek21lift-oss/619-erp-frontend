@@ -583,13 +583,14 @@ describe('the training/payments/session-balance/photo pages', () => {
     expect(payments).toContain('Profile');
   });
 
-  it('the local StatusBadge tint is strong enough to read as a pill on navy', () => {
-    // It sat at ~9% alpha (hex suffix 18) on a white card; on the hero that
-    // is indistinguishable from the background, leaving only the coloured
-    // text. Bumped to ~20% (suffix 33) since this component has one caller.
+  it('the local StatusBadge paints from the semantic status tokens', () => {
+    // It used to hardcode a green hex with an alpha suffix, tuned by hand for
+    // the hero. The badge now takes the shared success pair, which carries the
+    // same tint in both themes and is the same pair `.badge-success` uses.
     const payments = src('app', 'pt-os', 'clients', '[id]', 'payments', 'page.tsx');
     expect(payments).not.toContain("bg: '#10b98118'");
-    expect(payments).toContain("bg: '#10b98133'");
+    expect(payments).toContain("bg: 'var(--success-bg)'");
+    expect(payments).toContain("fg: 'var(--success-text)'");
   });
 
   it('session balance and progress photos both use the shared hero', () => {
