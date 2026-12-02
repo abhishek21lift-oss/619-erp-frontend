@@ -7,7 +7,8 @@ import {
   RefreshCw, Calendar, Dumbbell,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
-import { PageActions, Button, PageContainer, PageHero, SearchField, EmptyState, cardSurface } from '@/components/ui';
+import { PageActions, Button, PageContainer, PageHero, SearchField, EmptyState } from '@/components/ui';
+import { cardSurface } from '@/components/ui/Card';
 import { api } from '@/lib/api';
 
 type Session = {
