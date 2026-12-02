@@ -323,6 +323,7 @@
 
   /* ── Typography ──────────────────────────────────────────── */
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), 'Fira Code', monospace;
 }
 
@@ -493,6 +494,42 @@
   --aurora-ink:    var(--indigo-300);
 }
 
+/* ── Pulse — studio app only ─────────────────────────────────────────────
+   Scoped to the AppShell root. Auth, the member portal, the platform
+   console and public pages keep the tokens above. Built from existing
+   palette steps and alpha: no new family, no new hex. */
+[data-app="studio"] {
+  --bg-canvas: var(--indigo-50);
+  --gradient-aurora-soft: none;
+  --topbar-wash: none;
+  --bg-subtle: rgba(163,55,87,0.045);
+  --bg-hover: rgba(163,55,87,0.07);
+  --border: rgba(163,55,87,0.12);
+  --border-2: rgba(163,55,87,0.18);
+  --text-primary: var(--indigo-900);
+  --text-secondary: var(--indigo-800);
+  --text-muted: var(--gray-600);
+  --radius-xl: 18px;
+  --shadow-card:       0 1px 2px rgba(43,18,32,0.04), 0 4px 16px rgba(43,18,32,0.05);
+  --shadow-card-hover: 0 2px 8px rgba(43,18,32,0.06), 0 12px 32px rgba(43,18,32,0.08);
+}
+
+.dark [data-app="studio"],
+[data-theme="dark"] [data-app="studio"] {
+  --bg-canvas: var(--gray-950);
+  --bg-base: var(--indigo-900);
+  --bg-card: var(--indigo-900);
+  --bg-elevated: var(--indigo-900);
+  --bg-subtle: rgba(255,247,243,0.06);
+  --bg-hover: rgba(255,247,243,0.09);
+  --border: rgba(255,247,243,0.10);
+  --border-2: rgba(255,247,243,0.16);
+  --text-primary: var(--indigo-50);
+  --text-secondary: rgba(255,247,243,0.82);
+  --text-muted: rgba(255,247,243,0.64);
+  --text-brand: var(--indigo-400);
+}
+
 /* ════════════════════════════════════════════════════════════════════
    BASE STYLES
    ════════════════════════════════════════════════════════════════════ */
@@ -537,12 +574,24 @@ body {
   max-width: 100vw;
   overscroll-behavior-y: contain;
 }
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
 :focus { outline: none; }
 :focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
   border-radius: 4px;
   box-shadow: 0 0 0 4px var(--brand-soft);
+}
+
+/* The rose focus ring is 2.68:1 on the plum hero; cream clears 3:1. */
+.hero-focus:focus-visible {
+  outline-color: var(--indigo-50);
+  box-shadow: 0 0 0 4px rgba(255,247,243,0.28);
 }
 
 /* Premium scrollbar */

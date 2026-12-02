@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 // the Next compiler. Only the layout's `metadata` export is read here.
 vi.mock('next/font/google', () => {
   const font = () => ({ className: '', variable: '' });
-  return { Inter: font, JetBrains_Mono: font };
+  return { Inter: font, JetBrains_Mono: font, Bricolage_Grotesque: font };
 });
 import fs from 'node:fs';
 import path from 'node:path';

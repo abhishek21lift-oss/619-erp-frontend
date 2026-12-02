@@ -42,15 +42,15 @@ describe('the session hero sits inside the shell like the rest', () => {
 
   it('is rounded on all four corners, not just the bottom', () => {
     expect(page).not.toContain('rounded-b-[28px]');
-    expect(page).toContain('rounded-[24px] sm:rounded-[30px]');
+    expect(page).toContain('rounded-[20px] sm:rounded-[24px]');
   });
 
   it('uses the same radii the dashboard hero does', () => {
     // Read off the dashboard rather than hard-coded twice, so a change there
     // fails here instead of letting the two drift apart silently.
-    const radii = 'rounded-[24px] sm:rounded-[30px]';
-    expect(dashboard).toContain(radii);
-    expect(page).toContain(radii);
+    const radii = dashboard.match(/rounded-\[\d+px\] sm:rounded-\[\d+px\]/)?.[0];
+    expect(radii).toBeTruthy();
+    expect(page).toContain(radii!);
   });
 
   it('keeps the dashboard\'s extra 4px above the hero', () => {

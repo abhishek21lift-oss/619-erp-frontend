@@ -538,7 +538,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
           the status now lives here where it belongs, next to the session it
           describes. Leaving this screen is "Save & Exit" at the foot, which is
           the deliberate action a half-logged workout deserves. */}
-      <div className="relative overflow-hidden rounded-[24px] sm:rounded-[30px]"
+      <div className="relative overflow-hidden rounded-[20px] sm:rounded-[24px]"
         style={{
           background: 'linear-gradient(150deg, #6B2440 0%, #6B2440 45%, #0F172A 100%)',
           boxShadow: '0 16px 40px -20px rgba(15,23,42,0.8)',

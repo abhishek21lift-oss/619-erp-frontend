@@ -278,6 +278,7 @@ function AppShellContent({ children }: AppShellProps) {
       {/* The Aurora field is painted on the shell itself, so it costs no extra
           layer and nothing can sit between it and the content. */}
       <div
+        data-app="studio"
         className="flex min-h-dvh bg-[var(--bg-canvas)]"
         style={{ backgroundImage: 'var(--gradient-aurora-soft)' }}
       >

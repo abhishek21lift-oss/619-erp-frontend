@@ -47,6 +47,37 @@ function tokens(scope: string): Record<string, string> {
 const LIGHT = tokens(block(/^:root\s*\{/m));
 const DARK = tokens(block(/\.dark\s*[,{]/));
 
+const STUDIO = tokens(block(/\[data-app="studio"\]\s*\{/m));
+const STUDIO_DARK = tokens(block(/\.dark \[data-app="studio"\][^{]*\{/m));
+const studioLight = { ...LIGHT, ...STUDIO };
+const studioDark = { ...LIGHT, ...STUDIO, ...STUDIO_DARK };
+
+describe('the studio scope', () => {
+  const text = ['text-primary', 'text-secondary', 'text-muted'] as const;
+  const surfaces = ['bg-canvas', 'bg-base', 'bg-subtle'] as const;
+
+  it.each([['light', studioLight], ['dark', studioDark]] as const)(
+    '%s studio text clears AA on every studio surface',
+    (_name, theme) => {
+      const failures = text
+        .flatMap((t) => surfaces.map((s) => [t, s, contrast(t, s, theme)] as const))
+        .filter(([, , ratio]) => ratio < AA)
+        .map(([t, s, ratio]) => `${t} on ${s}: ${ratio.toFixed(2)}`);
+      expect(failures).toEqual([]);
+    },
+  );
+
+  it('hero cream and gold clear AA on the hero plum', () => {
+    const hero = { ...studioLight, 'hero-base': '#2B1220', 'hero-cream': '#FFF7F3', 'hero-gold': '#E3B94A' };
+    expect(contrast('hero-cream', 'hero-base', hero)).toBeGreaterThanOrEqual(AA);
+    expect(contrast('hero-gold', 'hero-base', hero)).toBeGreaterThanOrEqual(AA);
+  });
+
+  it('dark brand text clears AA on the studio card', () => {
+    expect(contrast('text-brand', 'bg-card', studioDark)).toBeGreaterThanOrEqual(AA);
+  });
+});
+
 /** Follow var() indirection to a literal colour. */
 function resolve(value: string | undefined, theme: Record<string, string>, depth = 0): string | undefined {
   if (!value || depth > 10) return undefined;

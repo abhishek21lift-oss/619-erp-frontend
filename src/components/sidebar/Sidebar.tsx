@@ -54,7 +54,7 @@ const BRAND = '#FFBB94';
 
 export const SIDEBAR_GROUNDS = {
   /** Top of the gradient. */
-  dark: '#0F172A',
+  dark: '#4C1D3D',
   /** Bottom — the worst case for a light foreground, and where sub-items sit. */
   plum: '#2B1220',
 } as const;
@@ -928,7 +928,7 @@ export default function Sidebar({
         ],
       )}
       style={{
-        background: 'linear-gradient(180deg, rgba(245,158,11,0.07) 0%, rgba(245,158,11,0.02) 18%, transparent 38%), linear-gradient(160deg, #0F172A 0%, #0F172A 30%, #2B1220 65%, #2B1220 100%)',
+        background: 'linear-gradient(180deg, rgba(245,158,11,0.07) 0%, rgba(245,158,11,0.02) 18%, transparent 38%), linear-gradient(160deg, #4C1D3D 0%, #4C1D3D 30%, #2B1220 65%, #2B1220 100%)',
         paddingTop: isMobile ? 'calc(12px + env(safe-area-inset-top, 0px))' : 'env(safe-area-inset-top, 0px)',
         paddingBottom: isMobile ? 'env(safe-area-inset-bottom, 0px)' : undefined,
         willChange: isMobile ? 'transform' : undefined,

@@ -1,9 +1,10 @@
 // The cockpit's section order, and what survives when the roster sweep fails.
 //
-// Order is the design: the day's schedule, then the one thing to do, then the
-// client signals, then the month (target, KPIs, renewals, money), then the
-// secondary board behind one disclosure. A reorder here is a product decision,
-// so it is pinned in one place rather than inferred from source.
+// Order is the design: the month's target in the hero, then the day's schedule,
+// then the one thing to do, then the client signals, then the month's KPIs,
+// renewals and money, then the secondary board behind one disclosure. A reorder
+// here is a product decision, so it is pinned in one place rather than inferred
+// from source.
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 
@@ -31,6 +32,14 @@ const opsData = {
 
 vi.mock('@/lib/http', () => ({
   default: (url: string) => {
+    if (url.startsWith('/api/reports/revenue-target')) {
+      return Promise.resolve({
+        data: {
+          period: '2026-08-01', target_amount: 100000, achieved: 40000,
+          balance: 60000, surplus: 0, pct: 40, locked: false, can_set: true,
+        },
+      });
+    }
     if (url.startsWith('/api/pt-os/dashboard/ops')) return Promise.resolve({ data: opsData });
     if (url.startsWith('/api/pt-os/dashboard')) return Promise.resolve({ data: dashData });
     return Promise.resolve({ data: [] });
@@ -46,7 +55,8 @@ async function assertOrder(labels: (string | RegExp)[]) {
   // assertion race the rest; `findByText` waits for every label before the
   // order check, so a slow worker cannot turn a layout pass into a failure.
   const nodes = [];
-  for (const l of labels) nodes.push(await screen.findByText(l, undefined, { timeout: 10_000 }));
+  // Some labels render twice (mobile/desktop variants), so take the first node.
+  for (const l of labels) nodes.push((await screen.findAllByText(l, undefined, { timeout: 10_000 }))[0]);
   for (let i = 0; i < nodes.length - 1; i++) {
     const rel = nodes[i].compareDocumentPosition(nodes[i + 1]);
     expect(
@@ -62,16 +72,16 @@ describe('cockpit section order', () => {
     signalsMock.mockResolvedValue({ data: SWEEP });
   });
 
-  it('orders the day first, then the month, then the secondary board', async () => {
+  it('orders the target first, then the day, then the month, then the secondary board', async () => {
     render(<PtOsDashboard />);
     await screen.findByText('Active Clients', undefined, { timeout: 3000 });
     await assertOrder([
+      'of target',
       /Today.s Sessions/i,
       'Do this next',
       'Client signals',
-      'This Month',
       'Key Metrics',
-      'Renewals',
+      'Renewals Due',
       'Money',
       'More today',
       'AI Coach',
