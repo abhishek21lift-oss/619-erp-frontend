@@ -5,14 +5,14 @@ import { m } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Guard from '@/components/Guard';
 import ClientAvatar from '@/components/pt-os/ClientAvatar';
-import { Button, KpiCard, PageActions, PageContainer, PageHero, PullToRefresh } from '@/components/ui';
+import { Button, EmptyState, KpiCard, PageActions, PageContainer, PageHero, PullToRefresh, SearchField } from '@/components/ui';
 import { ChartDataTable, PremiumDonutChart, semantic } from '@/components/visualizations';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import type { DuesItem, DuesSummary } from '@/lib/api';
 import { whatsAppHref } from '@/lib/phone';
 import {
-  Search, AlertTriangle, CheckCircle2,
+  AlertTriangle, CheckCircle2,
   MessageCircle, ChevronRight,
 } from 'lucide-react';
 
@@ -25,17 +25,6 @@ function fmtDate(d?: string) {
   if (!d) return '—';
   const dt = new Date(d);
   return isNaN(dt.getTime()) ? '—' : dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-function nameGradient(name: string): string {
-  const palettes = [
-    'linear-gradient(135deg,#ef4444,#dc2626)',
-    'linear-gradient(135deg,#A33757,#852E4E)',
-    'linear-gradient(135deg,#A33757,#852E4E)',
-    'linear-gradient(135deg,#f59e0b,#d97706)',
-  ];
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = ((h << 5) - h + name.charCodeAt(i)) | 0;
-  return palettes[Math.abs(h) % palettes.length];
 }
 function whatsappHref(phone?: string, name?: string, studio?: string) {
   // '#' preserved as the unreachable value because this file's callers render
@@ -54,9 +43,9 @@ const RISK_HIGH = 10000;
 const RISK_MEDIUM = 3000;
 
 function riskLevel(amount: number): { label: string; color: string; bg: string } {
-  if (amount >= RISK_HIGH)   return { label: 'High Risk', color: '#ef4444', bg: '#fef2f2' };
-  if (amount >= RISK_MEDIUM) return { label: 'Medium',    color: '#f59e0b', bg: '#fffbeb' };
-  return                       { label: 'Low',       color: '#10b981', bg: '#ecfdf5' };
+  if (amount >= RISK_HIGH)   return { label: 'High Risk', color: 'var(--danger-text)', bg: 'var(--danger-bg)' };
+  if (amount >= RISK_MEDIUM) return { label: 'Medium',    color: 'var(--warning-text)', bg: 'var(--warning-bg)' };
+  return                       { label: 'Low',       color: 'var(--success-text)', bg: 'var(--success-bg)' };
 }
 
 function Inner() {
@@ -213,14 +202,12 @@ function Inner() {
         className="mb-4"
       />
 
-      {error && summary && <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 14, padding: '12px 16px', fontSize: 14, color: '#dc2626', marginBottom: 16 }}>{error}</div>}
+      {error && summary && <div style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', borderRadius: 14, padding: '12px 16px', fontSize: 14, color: 'var(--danger-text)', marginBottom: 16 }}>{error}</div>}
 
       {/* ── Search ── */}
       <div style={{ background: 'var(--bg-card)', borderRadius: 18, border: '1px solid var(--border)', padding: '14px 18px', marginBottom: 16, boxShadow: 'var(--shadow-xs)' }}>
-        <div style={{ position: 'relative', maxWidth: 340 }}>
-          <Search size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-disabled)' }} />
-          <input aria-label="Search member, ID or mobile" type="search" onChange={(e) => handleSearch(e.target.value)}
-            style={{ width: '100%', minHeight: 44, padding: '9px 12px 9px 34px', borderRadius: 12, border: '1.5px solid var(--border)', fontSize: 13, color: 'var(--text-primary)', background: 'var(--bg-card)', boxSizing: 'border-box' }} />
+        <div style={{ maxWidth: 340 }}>
+          <SearchField label="Search member, ID or mobile" onChange={(e) => handleSearch(e.target.value)} />
         </div>
       </div>
 
@@ -238,15 +225,12 @@ function Inner() {
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div style={{ padding: '72px 32px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-            <div style={{ width: 80, height: 80, borderRadius: '50%', background: 'linear-gradient(135deg,#d1fae5,#a7f3d0)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid #6ee7b7' }}>
-              <CheckCircle2 size={36} color="#10b981" />
-            </div>
-            <div>
-              <p style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 6px' }}>All Clear!</p>
-              <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: 0 }}>{search ? 'No members match your search.' : 'Every member is up to date — no pending dues.'}</p>
-            </div>
-          </div>
+          <EmptyState
+            icon={<CheckCircle2 size={24} />}
+            title="All clear"
+            description={search ? 'No members match your search.' : 'Every member is up to date — no pending dues.'}
+            className="py-16"
+          />
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -266,7 +250,7 @@ function Inner() {
                       <td style={{ padding: '14px 16px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                           <ClientAvatar name={d.name} photoUrl={d.photo_url}
-                            style={{ width: 36, height: 36, borderRadius: '50%', background: nameGradient(d.name || '?'), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, color: 'white', flexShrink: 0 }} />
+                            style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--gradient-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, color: 'white', flexShrink: 0 }} />
                           <div>
                             <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: 14 }}>{d.name}</div>
                             <div style={{ fontSize: 11, fontFamily: 'monospace', color: 'var(--text-disabled)' }}>{d.client_id || '—'}</div>
@@ -275,7 +259,7 @@ function Inner() {
                       </td>
                       <td style={{ padding: '14px 16px', fontSize: 13, color: 'var(--text-muted)', fontFamily: 'monospace' }}>{d.mobile || '—'}</td>
                       <td style={{ padding: '14px 16px' }}>
-                        <span style={{ fontSize: 16, fontWeight: 800, background: 'linear-gradient(135deg,#ef4444,#dc2626)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', letterSpacing: '-0.02em' }}>{fmt(amt)}</span>
+                        <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--danger-text)', letterSpacing: '-0.02em' }}>{fmt(amt)}</span>
                       </td>
                       <td style={{ padding: '14px 16px', fontSize: 13, color: 'var(--text-muted)' }}>{fmtDate(d.pt_end_date)}</td>
                       <td style={{ padding: '14px 16px' }}>
@@ -284,9 +268,9 @@ function Inner() {
                       <td style={{ padding: '14px 16px' }}>
                         <span style={{
                           fontSize: 11, fontWeight: 600, borderRadius: 20, padding: '3px 10px',
-                          background: d.status === 'active' ? '#ecfdf5' : '#fef2f2',
-                          color: d.status === 'active' ? '#10b981' : '#dc2626',
-                          border: `1px solid ${d.status === 'active' ? '#6ee7b7' : '#fecaca'}`,
+                          background: d.status === 'active' ? 'var(--success-bg)' : 'var(--danger-bg)',
+                          color: d.status === 'active' ? 'var(--success-text)' : 'var(--danger-text)',
+                          border: `1px solid ${d.status === 'active' ? 'var(--success-border)' : 'var(--danger-border)'}`,
                         }}>{d.status || 'lapsed'}</span>
                       </td>
                       <td style={{ padding: '14px 16px' }}>
@@ -294,7 +278,7 @@ function Inner() {
                           {d.mobile && (
                             <a href={whatsappHref(d.mobile, d.name, user?.organization_name || 'MY PT STUDIO')} target="_blank" rel="noopener noreferrer"
                               aria-label={`Send WhatsApp reminder to ${d.name}`}
-                              style={{ width: 44, height: 44, borderRadius: 12, border: '1.5px solid #a7f3d0', background: '#ecfdf5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981', textDecoration: 'none' }}
+                              style={{ width: 44, height: 44, borderRadius: 12, border: '1.5px solid var(--success-border)', background: 'var(--success-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--success-text)', textDecoration: 'none' }}
                               title="Send WhatsApp reminder">
                               <MessageCircle size={13} />
                             </a>
