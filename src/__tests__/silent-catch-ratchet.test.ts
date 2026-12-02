@@ -88,13 +88,13 @@ const KNOWN = [
   // correct under the endpoint's own row cap and is documented at each site.
   // They are the fallback, not the failure — the OUTER catch is what used to
   // render a failure as zero, and that is gone from all three.
-  'app/(chrome)/finance/collected-payments/page.tsx:116',
-  'app/(chrome)/finance/dues/page.tsx:97',
+  'app/(chrome)/finance/collected-payments/page.tsx:125',
+  'app/(chrome)/finance/dues/page.tsx:86',
   'components/payments/UpiPayScreen.tsx:210',
   // The client-profile assignment read used to swallow with `.catch(() => {})`
   // and render "no programme assigned"; it now sets an error state, so its
   // entry is gone.
-  'app/(chrome)/pt-os/clients/[id]/workout-log/page.tsx:181',
+  'app/(chrome)/pt-os/clients/[id]/workout-log/page.tsx:139',
   // The wake lock is best-effort: an old browser, a denied request or a low
   // battery simply behaves as before. Neither catch feeds a displayed number.
   'components/member/GuidedWorkout.tsx:415',
