@@ -78,9 +78,9 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const TIME_SLOTS = Array.from({ length: 14 }, (_, i) => `${String(6 + i).padStart(2, '0')}:00`);
 
 const TYPE_COLORS: Record<SessionType, string> = {
-  '1-on-1': '#A33757',
-  'Group': '#f59e0b',
-  'Assessment': '#10b981',
+  '1-on-1': 'var(--text-brand)',
+  'Group': 'var(--warning-text)',
+  'Assessment': 'var(--success-text)',
 };
 
 /* ────────────────────────────────────────────────────────────────────
@@ -154,7 +154,7 @@ function todayStr() {
 function SessionsSkeleton() {
   return (
     <div className="rounded-[20px] p-5 animate-pulse"
-      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 20px rgba(15,23,42,0.07)' }}>
+      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
       <div className="h-3 w-32 rounded mb-4" style={{ background: 'var(--bg-subtle)' }} />
       {[1, 2, 3].map((i) => (
         <div key={i} className="flex items-center gap-3 mb-3">
@@ -369,7 +369,7 @@ function SchedulePageContent() {
           {/* View Toggles */}
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <div className="inline-flex overflow-hidden rounded-[12px] p-0.5"
-              style={{ background: 'var(--bg-card)', border: '1px solid rgba(15,23,42,0.08)', boxShadow: '0 1px 4px rgba(15,23,42,0.04)' }}>
+              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-xs)' }}>
               {([
                 { id: 'calendar' as ViewMode, label: 'Calendar', icon: <Calendar size={12} /> },
                 { id: 'timeline' as ViewMode, label: 'Timeline', icon: <Clock size={12} /> },
@@ -381,9 +381,9 @@ function SchedulePageContent() {
                   onClick={() => setView(v.id)}
                   className="flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[11px] font-[660] transition-all"
                   style={{
-                    background: view === v.id ? 'linear-gradient(135deg,#F59E0B,#D97706)' : 'transparent',
+                    background: view === v.id ? 'var(--gradient-brand)' : 'transparent',
                     color: view === v.id ? '#fff' : 'var(--text-disabled)',
-                    boxShadow: view === v.id ? '0 2px 8px rgba(220,38,38,0.2)' : 'none',
+                    boxShadow: view === v.id ? 'var(--shadow-brand)' : 'none',
                   }}
                 >
                   {v.icon} {v.label}
@@ -393,7 +393,7 @@ function SchedulePageContent() {
 
             {/* Search */}
             <div className="relative flex flex-1 min-w-[180px] max-w-[260px] items-center gap-2 rounded-[12px] px-3 py-1.5"
-              style={{ background: 'var(--bg-card)', border: '1px solid rgba(15,23,42,0.08)', boxShadow: '0 1px 4px rgba(15,23,42,0.04)' }}>
+              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-xs)' }}>
               <Search size={12} style={{ color: 'var(--text-disabled)' }} />
               <input aria-label="Search sessions" value={search} onChange={(e) => setSearch(e.target.value)}
                 className="flex-1 bg-transparent text-[12px] font-[500] outline-none" style={{ color: 'var(--text-primary)' }} />
@@ -421,10 +421,10 @@ function SchedulePageContent() {
           <SessionsSkeleton />
         ) : sessionsError ? (
           <div className="rounded-[20px] p-8 text-center"
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 20px rgba(15,23,42,0.07)' }}>
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
             <div className="flex justify-center mb-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-[16px]" style={{ background: 'rgba(220,38,38,0.10)' }}>
-                <RefreshCw size={22} style={{ color: '#F59E0B' }} />
+              <div className="flex h-14 w-14 items-center justify-center rounded-[16px]" style={{ background: 'var(--brand-soft)' }}>
+                <RefreshCw size={22} style={{ color: 'var(--brand)' }} />
               </div>
             </div>
             <h3 className="text-[16px] font-[760]" style={{ color: 'var(--text-primary)' }}>Failed to load sessions</h3>
@@ -439,7 +439,7 @@ function SchedulePageContent() {
             {view === 'calendar' && (
               <m.div key="calendar" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
                 {/* Calendar Grid */}
-                <div className="rounded-[20px] p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 20px rgba(15,23,42,0.07)' }}>
+                <div className="rounded-[20px] p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
                   <div className="grid grid-cols-7 gap-1 mb-2">
                     {WEEKDAYS.map((d) => (
                       <div key={d} className="text-center text-[11px] font-[700] uppercase tracking-wider py-2" style={{ color: 'var(--text-disabled)' }}>{d}</div>
@@ -463,8 +463,8 @@ function SchedulePageContent() {
                             'relative rounded-[12px] p-1 text-left transition-all',
                           )}
                           style={{
-                            background: isSelected ? 'linear-gradient(135deg,#F59E0B,#D97706)' : isToday ? 'rgba(220,38,38,0.06)' : 'transparent',
-                            border: isToday && !isSelected ? '1.5px solid rgba(220,38,38,0.20)' : '1.5px solid transparent',
+                            background: isSelected ? 'var(--gradient-brand)' : isToday ? 'var(--brand-soft)' : 'transparent',
+                            border: isToday && !isSelected ? '1.5px solid var(--border-2)' : '1.5px solid transparent',
                             minHeight: 54,
                           }}
                         >
@@ -480,7 +480,7 @@ function SchedulePageContent() {
                               {daySessions.slice(0, 3).map((s) => (
                                 <div key={s.id}
                                   className="h-1 w-1.5 rounded-full"
-                                  style={{ background: s.status === 'scheduled' ? '#F59E0B' : s.status === 'completed' ? '#10b981' : '#94a3b8' }}
+                                  style={{ background: s.status === 'scheduled' ? 'var(--brand)' : s.status === 'completed' ? 'var(--success)' : 'var(--text-disabled)' }}
                                 />
                               ))}
                               {daySessions.length > 3 && (
@@ -496,14 +496,14 @@ function SchedulePageContent() {
 
                 {/* Sessions for selected date */}
                 <div>
-                  <div className="rounded-[20px] p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 20px rgba(15,23,42,0.07)' }}>
+                  <div className="rounded-[20px] p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
                     <p className="text-[12px] font-[700] uppercase tracking-wider mb-4" style={{ color: 'var(--text-disabled)' }}>
                       Sessions · {selectedDate}
                     </p>
                     {sessionsForDate.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-10 text-center">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-[14px] mb-3" style={{ background: 'rgba(220,38,38,0.08)' }}>
-                          <Calendar size={20} style={{ color: '#F59E0B' }} />
+                        <div className="flex h-12 w-12 items-center justify-center rounded-[14px] mb-3" style={{ background: 'var(--brand-soft)' }}>
+                          <Calendar size={20} style={{ color: 'var(--brand)' }} />
                         </div>
                         <p className="text-[13px] font-[600]" style={{ color: 'var(--text-disabled)' }}>No sessions scheduled</p>
                       </div>
@@ -516,7 +516,7 @@ function SchedulePageContent() {
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: idx * 0.04 }}
                             className="flex items-center gap-3 rounded-[14px] p-3.5 transition-all cursor-pointer hover:bg-black/[0.02]"
-                            style={{ background: 'var(--bg-subtle)', border: '1px solid rgba(15,23,42,0.06)' }}
+                            style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
                             onClick={() => setShowSessionPanel(session.id)}
                           >
                             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-[11px] font-[700] text-white"
@@ -546,7 +546,7 @@ function SchedulePageContent() {
             {/* ── TIMELINE VIEW ── */}
             {view === 'timeline' && (
               <m.div key="timeline" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <div className="rounded-[20px] p-6" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 20px rgba(15,23,42,0.07)' }}>
+                <div className="rounded-[20px] p-6" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
                   <p className="text-[12px] font-[700] uppercase tracking-wider mb-5" style={{ color: 'var(--text-disabled)' }}>
                     Timeline · {selectedDate}
                   </p>
@@ -554,8 +554,8 @@ function SchedulePageContent() {
                     <div className="absolute left-[15px] top-0 bottom-0 w-0.5" style={{ background: 'var(--bg-subtle)' }} />
                     {sessionsForDate.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-16 text-center">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-[14px] mb-3" style={{ background: 'rgba(220,38,38,0.08)' }}>
-                          <Clock size={20} style={{ color: '#F59E0B' }} />
+                        <div className="flex h-12 w-12 items-center justify-center rounded-[14px] mb-3" style={{ background: 'var(--brand-soft)' }}>
+                          <Clock size={20} style={{ color: 'var(--brand)' }} />
                         </div>
                         <p className="text-[13px] font-[600]" style={{ color: 'var(--text-disabled)' }}>No sessions on this day</p>
                       </div>
@@ -573,10 +573,10 @@ function SchedulePageContent() {
                             <div className="flex flex-col items-center shrink-0 w-[60px]">
                               <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 z-10"
                                 style={{
-                                  background: session.status === 'completed' ? '#10b981' : session.status === 'cancelled' ? '#94a3b8' : '#fff',
-                                  borderColor: session.status === 'completed' ? '#10b981' : session.status === 'cancelled' ? '#94a3b8' : '#F59E0B',
+                                  background: session.status === 'completed' ? 'var(--success)' : session.status === 'cancelled' ? 'var(--text-disabled)' : 'var(--bg-card)',
+                                  borderColor: session.status === 'completed' ? 'var(--success)' : session.status === 'cancelled' ? 'var(--text-disabled)' : 'var(--brand)',
                                 }}>
-                                {session.status === 'completed' ? <CheckCircle2 size={12} color="white" /> : <span className="text-[10px] font-[800]" style={{ color: '#F59E0B' }}>{session.time.split(':')[0]}</span>}
+                                {session.status === 'completed' ? <CheckCircle2 size={12} color="white" /> : <span className="text-[10px] font-[800]" style={{ color: 'var(--brand)' }}>{session.time.split(':')[0]}</span>}
                               </div>
                               <span className="mt-1 text-[10px] font-[600]" style={{ color: 'var(--text-disabled)' }}>{session.time}</span>
                             </div>
@@ -607,17 +607,17 @@ function SchedulePageContent() {
             {/* ── WEEKLY VIEW ── */}
             {view === 'weekly' && (
               <m.div key="weekly" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <div className="rounded-[20px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 20px rgba(15,23,42,0.07)' }}>
+                <div className="rounded-[20px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
                   <div className="grid grid-cols-7 border-b" style={{ borderColor: 'rgba(0,0,0,0.07)' }}>
                     {WEEKDAYS.map((day, i) => {
                       const dateStr = weekDates[i];
                       const isToday = dateStr === today;
                       return (
                         <div key={day} className={cn('p-3 text-center border-r', i === 6 && 'border-r-0')}
-                          style={{ borderColor: 'rgba(0,0,0,0.07)', background: isToday ? 'rgba(220,38,38,0.04)' : 'transparent' }}>
+                          style={{ borderColor: 'var(--border)', background: isToday ? 'var(--brand-soft)' : 'transparent' }}>
                           <p className="text-[10px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>{day}</p>
-                          <p className={cn('text-[16px] font-[800] mt-0.5', isToday && 'text-[#F59E0B]')}
-                            style={{ color: isToday ? '#F59E0B' : 'var(--text-primary)' }}>
+                          <p className={cn('text-[16px] font-[800] mt-0.5', isToday && 'text-[var(--brand)]')}
+                            style={{ color: isToday ? 'var(--brand)' : 'var(--text-primary)' }}>
                             {dateStr.split('-')[2]}
                           </p>
                         </div>
@@ -638,8 +638,8 @@ function SchedulePageContent() {
                                 <div key={s.id}
                                   className="rounded-[8px] p-2 cursor-pointer transition-all hover:opacity-80"
                                   style={{
-                                    background: s.status === 'scheduled' ? 'rgba(220,38,38,0.10)' : s.status === 'completed' ? 'rgba(16,185,129,0.10)' : 'rgba(148,163,184,0.10)',
-                                    border: '1px solid rgba(15,23,42,0.06)',
+                                    background: s.status === 'scheduled' ? 'var(--brand-soft)' : s.status === 'completed' ? 'var(--success-bg)' : 'var(--bg-subtle)',
+                                    border: '1px solid var(--border)',
                                   }}
                                   {...activatable(() => setShowSessionPanel(s.id), {
                                     label: `Open session with ${s.client} at ${s.time}`,
@@ -700,7 +700,7 @@ function SchedulePageContent() {
                     emptyMessage="No sessions found"
                   />
                   <div>
-                    <div className="rounded-[20px] p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 20px rgba(15,23,42,0.07)' }}>
+                    <div className="rounded-[20px] p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
                       <p className="text-[12px] font-[700] uppercase tracking-wider mb-3" style={{ color: 'var(--text-disabled)' }}>Trainer Availability</p>
                       <div className="space-y-3">
                         {trainerList.map((trainer, i) => {
@@ -715,11 +715,11 @@ function SchedulePageContent() {
                                 <p className="text-[11.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>{trainer.name}</p>
                               </div>
                               {busySessions.length > 0 ? (
-                                <span className="text-[10px] font-[600] rounded-full px-2 py-0.5" style={{ background: 'rgba(245,158,11,0.10)', color: '#d97706' }}>
+                                <span className="text-[10px] font-[600] rounded-full px-2 py-0.5" style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
                                   {busySessions.length} booked
                                 </span>
                               ) : (
-                                <span className="text-[10px] font-[600] rounded-full px-2 py-0.5" style={{ background: 'rgba(16,185,129,0.10)', color: '#059669' }}>
+                                <span className="text-[10px] font-[600] rounded-full px-2 py-0.5" style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>
                                   Available
                                 </span>
                               )}
@@ -886,7 +886,7 @@ function CreateSessionModal({
       {conflict && (
         <m.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
           className="mb-4 flex items-center gap-2.5 rounded-[12px] p-3.5 text-[12.5px] font-[600]"
-          style={{ background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.25)', color: '#d97706' }}>
+          style={{ background: 'var(--warning-bg)', border: '1px solid var(--warning-border)', color: 'var(--warning-text)' }}>
           <AlertTriangle size={14} /> Booking conflict detected! This time slot overlaps with an existing session.
         </m.div>
       )}
@@ -910,7 +910,7 @@ function CreateSessionModal({
                 value={clientSearch}
                 onChange={(e) => setClientSearch(e.target.value)}
                 className="mb-2 h-[44px] w-full rounded-[10px] px-3 text-[12.5px] outline-none"
-                style={{ background: '#f8fafc', border: '1.5px solid rgba(15,23,42,0.09)', color: 'var(--text-primary)' }}
+                style={{ background: 'var(--bg-subtle)', border: '1.5px solid var(--border)', color: 'var(--text-primary)' }}
               />
             )}
 
@@ -921,7 +921,7 @@ function CreateSessionModal({
                 ))}
               </div>
             ) : resolvedClients.length === 0 ? (
-              <p className="rounded-[10px] px-3 py-3 text-[12px]" style={{ background: '#f8fafc', color: 'var(--text-disabled)' }}>
+              <p className="rounded-[10px] px-3 py-3 text-[12px]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-disabled)' }}>
                 {clientSearch.trim() ? `No client matches "${clientSearch.trim()}".` : 'No clients yet.'}
               </p>
             ) : (
@@ -938,9 +938,9 @@ function CreateSessionModal({
                     <button key={c.id} type="button" onClick={() => { form.setFieldValue('client', c.name); form.setFieldValue('client_id', c.id); }}
                       className="flex flex-col items-start gap-1 rounded-[10px] px-3 py-2.5 text-left text-[12px] font-[600] transition-all"
                       style={{
-                        background: selected ? 'rgba(163,55,87,0.08)' : '#f8fafc',
-                        border: selected ? '1.5px solid rgba(163,55,87,0.45)' : '1.5px solid rgba(15,23,42,0.09)',
-                        color: selected ? '#852E4E' : 'var(--text-muted)',
+                        background: selected ? 'var(--brand-soft)' : 'var(--bg-subtle)',
+                        border: selected ? '1.5px solid var(--border-2)' : '1.5px solid var(--border)',
+                        color: selected ? 'var(--text-brand)' : 'var(--text-muted)',
                       }}
                     >
                       <span className="w-full truncate">{c.name}</span>
@@ -960,7 +960,7 @@ function CreateSessionModal({
           <div>
             <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Trainer</p>
             <div className="flex items-center gap-2 rounded-[10px] px-3 py-2.5 text-[12px] font-[600]"
-              style={{ background: '#f8fafc', border: '1.5px solid rgba(15,23,42,0.09)', color: 'rgb(71,85,105)' }}>
+              style={{ background: 'var(--bg-subtle)', border: '1.5px solid var(--border)', color: 'var(--text-secondary)' }}>
               <User size={13} style={{ color: 'var(--text-disabled)' }} />
               {defaultTrainer || 'No trainer on this studio'}
             </div>
@@ -997,9 +997,9 @@ function CreateSessionModal({
                 <button key={t} type="button" onClick={() => form.setFieldValue('type', t)}
                   className="rounded-[10px] px-3 py-2.5 text-[12px] font-[600] transition-all"
                   style={{
-                    background: values.type === t ? 'rgba(220,38,38,0.10)' : '#f8fafc',
-                    border: values.type === t ? '1.5px solid rgba(220,38,38,0.30)' : '1.5px solid rgba(15,23,42,0.09)',
-                    color: values.type === t ? '#F59E0B' : 'var(--text-muted)',
+                    background: values.type === t ? 'var(--brand-soft)' : 'var(--bg-subtle)',
+                    border: values.type === t ? '1.5px solid var(--border-2)' : '1.5px solid var(--border)',
+                    color: values.type === t ? 'var(--text-brand)' : 'var(--text-muted)',
                   }}
                 >
                   {t}
@@ -1023,9 +1023,9 @@ function CreateSessionModal({
           <button type="button" onClick={() => form.setFieldValue('recurring', !values.recurring)}
             className="flex items-center gap-2.5 rounded-[10px] px-3.5 py-2.5 text-[12px] font-[600] transition-all"
             style={{
-              background: values.recurring ? 'rgba(220,38,38,0.08)' : '#f8fafc',
-              border: values.recurring ? '1.5px solid rgba(220,38,38,0.25)' : '1.5px solid rgba(15,23,42,0.09)',
-              color: values.recurring ? '#F59E0B' : 'var(--text-muted)',
+              background: values.recurring ? 'var(--brand-soft)' : 'var(--bg-subtle)',
+              border: values.recurring ? '1.5px solid var(--border-2)' : '1.5px solid var(--border)',
+              color: values.recurring ? 'var(--text-brand)' : 'var(--text-muted)',
             }}>
             <Repeat size={13} />
             {values.recurring ? 'Recurring weekly' : 'Make this a recurring session'}
@@ -1110,7 +1110,7 @@ function SessionDetailPanel({
 
         {/* Notes */}
         {session.notes && (
-          <div className="rounded-[12px] p-3.5" style={{ background: 'var(--bg-subtle)', border: '1px solid rgba(15,23,42,0.06)' }}>
+          <div className="rounded-[12px] p-3.5" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
             <p className="text-[10px] font-[700] uppercase tracking-wider mb-1.5" style={{ color: 'var(--text-disabled)' }}>Session Notes</p>
             <p className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>{session.notes}</p>
           </div>
@@ -1130,11 +1130,11 @@ function SessionDetailPanel({
                   session.status === status && 'ring-2',
                 )}
                 style={{
-                  background: status === 'completed' ? 'rgba(16,185,129,0.10)' : status === 'cancelled' ? 'rgba(239,68,68,0.10)' : 'rgba(163,55,87,0.10)',
-                  color: status === 'completed' ? '#059669' : status === 'cancelled' ? '#ef4444' : '#852E4E',
-                  borderColor: status === 'completed' ? '#10b981' : status === 'cancelled' ? '#ef4444' : '#852E4E',
+                  background: status === 'completed' ? 'var(--success-bg)' : status === 'cancelled' ? 'var(--danger-bg)' : 'var(--brand-soft)',
+                  color: status === 'completed' ? 'var(--success-text)' : status === 'cancelled' ? 'var(--danger-text)' : 'var(--text-brand)',
+                  borderColor: status === 'completed' ? 'var(--success)' : status === 'cancelled' ? 'var(--danger)' : 'var(--brand)',
                   border: '1.5px solid transparent',
-                  ...(session.status === status ? { borderColor: status === 'completed' ? '#10b981' : status === 'cancelled' ? '#ef4444' : '#A33757' } : {}),
+                  ...(session.status === status ? { borderColor: status === 'completed' ? 'var(--success)' : status === 'cancelled' ? 'var(--danger)' : 'var(--brand)' } : {}),
                 }}
               >
                 {status === 'completed' ? 'Complete' : status === 'cancelled' ? 'Cancel' : 'Schedule'}

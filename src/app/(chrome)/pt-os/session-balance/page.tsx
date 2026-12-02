@@ -98,10 +98,10 @@ function SessionBalanceInner() {
         {(balances.data as any[] || []).length > 0 && (
           <m.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
             className="rounded-[16px] p-4 flex items-start gap-3"
-            style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}>
-            <AlertTriangle size={20} style={{ color: '#ef4444', flexShrink: 0 }} />
+            style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)' }}>
+            <AlertTriangle size={20} style={{ color: 'var(--danger-text)', flexShrink: 0 }} />
             <div>
-              <p className="text-[13px] font-[700]" style={{ color: '#ef4444' }}>Low Session Balance Alert</p>
+              <p className="text-[13px] font-[700]" style={{ color: 'var(--danger-text)' }}>Low Session Balance Alert</p>
               <p className="text-[12px] mt-1" style={{ color: 'var(--text-muted)' }}>
                 {(balances.data as any[]).length} client(s) have 3 or fewer sessions remaining.
               </p>
@@ -147,14 +147,14 @@ function SessionBalanceInner() {
               <FormErrorBanner errors={f.errors} onRetry={() => void f.submit()} />
               <Button type="submit" disabled={isSubmitting}
                 className="!w-full !rounded-[14px] !py-3 !font-[700]"
-                style={{ background: isSubmitting ? '#e2e8f0' : 'linear-gradient(135deg, #1E293B, #475569)', color: '#fff' }}>
+                style={{ background: isSubmitting ? 'var(--bg-subtle)' : 'var(--gradient-brand)', color: '#fff' }}>
                 {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />} Create Balance
               </Button>
             </form>
             </FormSection>
           </div>
 
-          <div className="rounded-[20px] p-6" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 12px rgba(0,0,0,0.04)' }}>
+          <div className="rounded-[20px] p-6" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-[18px] font-[760]" style={{ color: 'var(--text-primary)' }}>
                 {scope === 'low' ? 'Low Balances' : 'All Balances'}
@@ -163,14 +163,14 @@ function SessionBalanceInner() {
                 <button type="button" onClick={() => setScope('low')} aria-pressed={scope === 'low'}
                   className="text-[11px] font-semibold px-3 py-1.5 rounded-[8px]"
                   style={scope === 'low'
-                    ? { background: 'rgba(239,68,68,0.15)', color: '#ef4444' }
+                    ? { background: 'var(--danger-bg)', color: 'var(--danger-text)' }
                     : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                   Low ({((balances.data as any[]) || []).length})
                 </button>
                 <button type="button" onClick={() => setScope('all')} aria-pressed={scope === 'all'}
                   className="text-[11px] font-semibold px-3 py-1.5 rounded-[8px]"
                   style={scope === 'all'
-                    ? { background: 'rgba(16,185,129,0.12)', color: '#10b981' }
+                    ? { background: 'var(--success-bg)', color: 'var(--success-text)' }
                     : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                   All
                 </button>
@@ -179,14 +179,14 @@ function SessionBalanceInner() {
             <div className="space-y-2 max-h-[400px] overflow-y-auto">
               {(scope === 'low' ? (balances.data as any[] || []) : (allBalances.data as any[] || [])).map((sb: any) => (
                 <div key={sb.id} className="rounded-[12px] p-3 flex items-center justify-between gap-3"
-                  style={{ background: sb.remaining_sessions <= 3 ? 'rgba(239,68,68,0.06)' : '#F8FAFC', border: `1px solid ${sb.remaining_sessions <= 3 ? 'rgba(239,68,68,0.15)' : '#f1f5f9'}` }}>
+                  style={{ background: sb.remaining_sessions <= 3 ? 'var(--danger-bg)' : 'var(--bg-subtle)', border: `1px solid ${sb.remaining_sessions <= 3 ? 'var(--danger-border)' : 'var(--border)'}` }}>
                   <div className="min-w-0">
                     <p className="text-[13px] font-[700] truncate" style={{ color: 'var(--text-primary)' }}>{sb.client_name}</p>
                     <p className="text-[11px] truncate" style={{ color: 'var(--text-disabled)' }}>{sb.package_name || 'PT Package'}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="text-right">
-                      <p className="text-[16px] font-[800]" style={{ color: sb.remaining_sessions <= 3 ? '#ef4444' : '#10b981' }}>
+                      <p className="text-[16px] font-[800]" style={{ color: sb.remaining_sessions <= 3 ? 'var(--danger-text)' : 'var(--success-text)' }}>
                         {sb.remaining_sessions}
                         <span className="text-[11px] font-normal" style={{ color: 'var(--text-disabled)' }}>/{sb.total_sessions}</span>
                       </p>
@@ -199,7 +199,7 @@ function SessionBalanceInner() {
                         : `Use one session for ${sb.client_name}`}
                       aria-label={`Use one session for ${sb.client_name}`}
                       className="shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-[8px] transition disabled:cursor-not-allowed disabled:opacity-40"
-                      style={{ background: 'rgba(16,185,129,0.12)', color: '#10b981' }}>
+                      style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>
                       {usingId === sb.id ? <Loader2 size={13} className="animate-spin" /> : 'Use 1'}
                     </button>
                   </div>
