@@ -126,7 +126,7 @@ export function PageHero({ title, subtitle, icon, children, className, compact, 
           )}
           <div className="min-w-0">
             <h1
-              className={cn('truncate text-[20px] font-[800] leading-tight sm:text-[23px]', (surface || tint) && 'text-white')}
+              className={cn('font-display truncate text-[20px] font-[800] leading-tight sm:text-[23px]', (surface || tint) && 'text-white')}
               style={{ ...(surface || tint ? undefined : { color: 'var(--text-primary)' }), letterSpacing: '-0.022em' }}
             >
               {title}
@@ -195,7 +195,7 @@ export function PageHero({ title, subtitle, icon, children, className, compact, 
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="text-[21px] font-[800] leading-tight tracking-[-0.02em] text-white sm:text-[26px]">
+          <h1 className="font-display text-[21px] font-[800] leading-tight tracking-[-0.02em] text-white sm:text-[26px]">
             {title}
           </h1>
           {subtitle && (

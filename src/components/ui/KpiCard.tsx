@@ -84,7 +84,7 @@ export function KpiCard({
       <div className="relative z-10">
         {/* Header: label + icon */}
         <div className="flex items-start justify-between gap-3">
-          <p className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">
             {label}
           </p>
           {icon && (
@@ -103,7 +103,7 @@ export function KpiCard({
           {/* Wraps rather than truncating. A clipped "₹1,23,4…" is worse than
               a wrapped one: the card exists to state the figure. clamp() keeps
               mobile cards legible without shrinking desktop ones. */}
-          <p className="min-w-0 text-[clamp(1.45rem,4.6vw,1.85rem)] font-bold leading-tight tabular-nums tracking-tight text-[var(--text-primary)] [overflow-wrap:anywhere]">
+          <p className="font-display min-w-0 text-[clamp(1.45rem,4.6vw,1.85rem)] font-bold leading-tight tabular-nums tracking-tight text-[var(--text-primary)] [overflow-wrap:anywhere]">
             {loading ? (
               <span className="inline-block h-7 w-24 animate-pulse rounded bg-[var(--bg-subtle)]" />
             ) : (

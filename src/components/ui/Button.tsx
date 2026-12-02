@@ -16,14 +16,11 @@ type Size = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'relative overflow-hidden bg-[var(--brand)] text-white ' +
+    'bg-[var(--brand)] text-white ' +
     'shadow-[0_8px_24px_var(--brand-glow)] ' +
     'hover:shadow-[0_12px_32px_var(--brand-glow-2)] hover:-translate-y-0.5 ' +
     'active:translate-y-0 active:shadow-none ' +
-    'focus-visible:ring-[var(--brand)] ' +
-    'before:absolute before:inset-0 before:-translate-x-full ' +
-    'before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent ' +
-    'hover:before:translate-x-full before:transition-transform before:duration-700',
+    'focus-visible:ring-[var(--brand)]',
   secondary:
     'bg-[var(--bg-card)] text-[var(--text-primary)] ' +
     'ring-1 ring-[var(--border-2)] ' +
