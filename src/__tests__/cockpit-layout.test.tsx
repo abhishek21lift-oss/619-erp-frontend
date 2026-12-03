@@ -72,14 +72,14 @@ describe('cockpit section order', () => {
     signalsMock.mockResolvedValue({ data: SWEEP });
   });
 
-  it('orders the target first, then the day, then the month, then the secondary board', async () => {
+  it('orders the day first, then the month, then the secondary board', async () => {
     render(<PtOsDashboard />);
     await screen.findByText('Active Clients', undefined, { timeout: 3000 });
     await assertOrder([
-      'of target',
       /Today.s Sessions/i,
       'Do this next',
       'Client signals',
+      'This Month',
       'Key Metrics',
       'Renewals Due',
       'Money',
