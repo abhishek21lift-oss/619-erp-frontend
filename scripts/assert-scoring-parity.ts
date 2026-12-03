@@ -148,7 +148,7 @@ function buildFitnessCases(): Array<{ fn: string; args: unknown[] }> {
   // across both supported sexes and the unsupported inputs, so a moved edge or
   // a dropped null cannot hide.
   for (const hr of NUMS) {
-    for (const age of [null, 17, 18, 25, 26, 35, 36, 45, 46, 55, 56]) {
+    for (const age of [null, 17, 18, 25, 26, 35, 36, 45, 46, 55, 56, 65, 66, 80]) {
       for (const gender of ANTHRO_GENDERS) add('classifyStepTestRecovery', [hr, age, gender]);
     }
   }
