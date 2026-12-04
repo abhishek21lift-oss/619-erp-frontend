@@ -1,6 +1,7 @@
 /**
- * The app hero's paint — the arrival slab PageHero, the studio dashboard and
- * the client profile all wear.
+ * The app hero's paint — the arrival slab PageHero and the client profile
+ * both wear. The studio dashboard only borrows the crest coin; its own
+ * surface is a light card, so the plum slab stays a two-page treatment.
  *
  * ── Why this is its own file ───────────────────────────────────────────────
  *

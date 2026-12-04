@@ -182,7 +182,13 @@ describe('PT-OS dashboard KPIs', () => {
     const card = (await screen.findByText('Active Clients')).closest('.group');
     expect(card!.className).toContain('col-span-2');
     expect(card!.className).toContain('aspect-auto');
-    expect(card!.className).toContain('lg:aspect-[6/5]');
+
+    // On a desktop the tile is ~390px wide, so 6:5 turned it into ~330px of
+    // white around one number. The three metrics are a compact strip there.
+    expect(card!.className).not.toContain('lg:aspect-[6/5]');
+    const revenue = (await screen.findByText('PT Revenue')).closest('.group');
+    expect(revenue!.className).toContain('lg:aspect-auto');
+    expect(revenue!.className).toContain('lg:min-h-[140px]');
   });
 
   it('compares session activity with the same point last month, and says so', async () => {

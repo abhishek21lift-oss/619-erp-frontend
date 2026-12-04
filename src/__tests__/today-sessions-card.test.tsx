@@ -14,7 +14,7 @@
 // them, and the card would tell a trainer somebody is mid-set when the gym is
 // empty. The badge and the button label both follow from the same flag.
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 
 const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, back: vi.fn() }) }));
@@ -238,25 +238,15 @@ describe('when a submitted workout is waiting on review', () => {
   });
 });
 
-describe('the hero dock and the states around it', () => {
-  it('names a failed roster read in the hero and in the card', async () => {
+describe('the states around the day', () => {
+  it('names a failed roster read in the card', async () => {
     rosterFails = true;
     render(<PtOsDashboard />);
 
-    const hero = (await screen.findByRole('heading', { level: 1 }, { timeout: 10000 }))
-      .closest('div.relative')!;
-    await within(hero).findByText("Today's list didn't load.");
-    const link = within(hero).getByRole('link', { name: /open today/i });
+    // The card must not call the day empty when the read failed.
+    await screen.findByText("Today's list didn't load.", {}, { timeout: 10000 });
+    const link = screen.getByRole('link', { name: /open today/i });
     expect(link.getAttribute('href')).toBe('/pt-os/today');
-
-    // The card reads the same failed fetch; it must not call the day empty.
-    await waitFor(() =>
-      expect(screen.getAllByText("Today's list didn't load.")).toHaveLength(2));
-  });
-
-  it('says nothing is left when the roster is empty', async () => {
-    render(<PtOsDashboard />);
-    await screen.findByText('Nothing left today.', {}, { timeout: 10000 });
   });
 
   it('explains the missing target and offers no set link when can_set is false', async () => {
@@ -273,7 +263,7 @@ describe('the hero dock and the states around it', () => {
     // The chip and the pill live inside the opaque white Glass island; a
     // theme text token is cream in dark mode and vanishes on white.
     const chips = await screen.findAllByText(/programme day/i, {}, { timeout: 10000 });
-    expect(chips.length).toBeGreaterThan(1);
+    expect(chips.length).toBeGreaterThan(0);
     for (const chip of chips) expect(chip.style.color).not.toMatch(/var\(--text-/);
 
     const open = await screen.findByText('Open', {}, { timeout: 10000 });
