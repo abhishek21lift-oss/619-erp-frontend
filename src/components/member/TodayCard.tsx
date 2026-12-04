@@ -24,6 +24,7 @@ import type { LucideIcon } from 'lucide-react';
 import { EASE, MC } from './MemberUI';
 import { api } from '@/lib/api';
 import type { MeWorkoutPlan } from '@/lib/api';
+import { dbDay } from '@/lib/format';
 import { palette, rgba } from '@/lib/palette';
 
 type Row = { key: string; href: string; icon: LucideIcon; tone: string; title: string; sub: string };
@@ -86,7 +87,7 @@ export default function TodayCard() {
       if (w.status === 'fulfilled') { const r = workoutRow(w.value.data ?? []); if (r) out.push(r); }
       if (c.status === 'fulfilled') {
         const { this_week: week, checkins } = c.value.data;
-        out.push(checkinRow({ this_week: week, sent: checkins.some((x) => String(x.week_start_date).slice(0, 10) === week) }));
+        out.push(checkinRow({ this_week: week, sent: checkins.some((x) => dbDay(x.week_start_date) === week) }));
       }
       setRows(out);
     });

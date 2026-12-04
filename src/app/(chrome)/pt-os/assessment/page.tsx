@@ -46,7 +46,7 @@ import ProgressComparison from '@/components/pt-os/fitness-testing/ProgressCompa
 import AiRecommendationsPanel from '@/components/pt-os/fitness-testing/AiRecommendationsPanel';
 import { bandBg, bandInk, bandLabel, gradient, tones } from '@/components/pt-os/fitness-testing/fitnessTheme';
 import { emerald } from '@/lib/palette';
-import { fmtDate } from '@/lib/format';
+import { dbDay, fmtDate } from '@/lib/format';
 import { errorMessage } from '@/lib/forms/errors';
 import { screeningBlockOf } from '@/lib/screeningBlock';
 import JourneyNextButton from '@/components/pt-os/client/JourneyNextButton';
@@ -604,7 +604,7 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
   };
 
   const handleDelete = async (row: Record<string, unknown>) => {
-    const date = String(row.assessment_date ?? '').slice(0, 10);
+    const date = fmtDate(row.assessment_date);
     if (!window.confirm(`Delete the assessment from ${date}? Its lifts are removed from Strength Tracking too.`)) return;
     try {
       await api.progress.assessments.delete(String(row.id));
@@ -673,7 +673,7 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
   const previousFlexibility = (() => {
     const row = sortedHistory.find((a) => String(a.id) !== editingId && a.flexibility_test_data);
     if (!row) return null;
-    return { date: String(row.assessment_date ?? '').slice(0, 10), data: row.flexibility_test_data };
+    return { date: dbDay(row.assessment_date), data: row.flexibility_test_data };
   })();
 
   // Saved rows carry the categories the API derived. Old rows have no

@@ -16,6 +16,7 @@ import { countDay } from '@/lib/schedule-stats';
 import type { PtSession, PtSessionStatus, TodayClient } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import { errorMessage } from '@/lib/forms/errors';
+import { dbDay } from '@/lib/format';
 
 /* ── Date helpers ──────────────────────────────────────────────────────────
    All date maths is done on LOCAL calendar days formatted as YYYY-MM-DD.
@@ -302,7 +303,7 @@ export default function MySchedulePage() {
   const byDay = useMemo(() => {
     const map: Record<string, PtSession[]> = {};
     for (const s of sessions) {
-      const key = String(s.session_date).slice(0, 10);
+      const key = dbDay(s.session_date);
       (map[key] ||= []).push(s);
     }
     return map;

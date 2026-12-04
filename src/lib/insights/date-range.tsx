@@ -11,6 +11,7 @@
  */
 
 import { useMemo } from 'react';
+import { dbDay } from '@/lib/format';
 
 type InsightsPreset = '7d' | '30d' | '90d' | 'month' | 'custom';
 
@@ -22,13 +23,13 @@ const PRESETS: Array<{ id: Exclude<InsightsPreset, 'custom'>; label: string; day
 ];
 
 export function isoToday(): string {
-  return new Date().toISOString().slice(0, 10);
+  return dbDay(new Date());
 }
 
 export function isoDaysAgo(n: number): string {
   const d = new Date();
   d.setDate(d.getDate() - (n - 1));
-  return d.toISOString().slice(0, 10);
+  return dbDay(d);
 }
 
 function inputClass(dark: boolean): string {

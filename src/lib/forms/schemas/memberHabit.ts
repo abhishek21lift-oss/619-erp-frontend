@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dbDay } from '@/lib/format';
 import {
   dateField, decimalField, enumField, integerField, textField,
 } from '../primitives';
@@ -54,7 +55,7 @@ export type HabitLogSeed = {
 export function blankMemberHabit(existing: HabitLogSeed, date: string): Record<string, string> {
   const raw = (v: number | null | undefined) => (v == null ? '' : String(v));
   return {
-    logDate: existing?.log_date?.slice(0, 10) || date,
+    logDate: dbDay(existing?.log_date) || date,
     sleepHours: raw(existing?.sleep_hours),
     sleepQuality: raw(existing?.sleep_quality),
     waterMl: raw(existing?.water_ml),

@@ -30,7 +30,7 @@ import {
 } from '@/lib/workout-log-analytics';
 import { screeningBlockOf } from '@/lib/screeningBlock';
 import { useToast } from '@/lib/toast';
-import { fmtDate, fmtDayMonth } from '@/lib/format';
+import { dbDay, fmtDate, fmtDayMonth } from '@/lib/format';
 import { errorMessage } from '@/lib/forms/errors';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -269,7 +269,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
     return sessions.filter((s) => {
       if (programFilter && s.program_name !== programFilter) return false;
       if (!q) return true;
-      const hay = `${fmtDate(s.session_date)} ${s.program_name || ''} ${s.workout_day || ''} ${s.notes || ''}`.toLowerCase();
+      const hay = `${fmtDate(dbDay(s.session_date))} ${s.program_name || ''} ${s.workout_day || ''} ${s.notes || ''}`.toLowerCase();
       return hay.includes(q);
     });
   }, [sessions, search, programFilter]);
@@ -277,7 +277,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
   const sessionsByDay = useMemo(() => {
     const map = new Map<string, WorkoutSession[]>();
     for (const s of sessions) {
-      const key = String(s.session_date).slice(0, 10);
+      const key = dbDay(s.session_date);
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(s);
     }
@@ -309,7 +309,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
 
   const chartProgress = useMemo(
     () => progressData.filter((p) => {
-      const day = String(p.session_date).slice(0, 10);
+      const day = dbDay(p.session_date);
       return day >= range.from && day <= range.to;
     }),
     [progressData, range.from, range.to],
@@ -617,7 +617,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
             </p>
           ) : chartProgress.some((p) => p.best_weight != null) ? (
             <PremiumAreaChart
-              data={chartProgress.map((p) => ({ date: fmtDate(p.session_date), 'Est. 1RM': p.est_1rm ?? 0, 'Best Weight': p.best_weight ?? 0 }))}
+              data={chartProgress.map((p) => ({ date: fmtDate(dbDay(p.session_date)), 'Est. 1RM': p.est_1rm ?? 0, 'Best Weight': p.best_weight ?? 0 }))}
               xKey="date"
               areas={[
                 { key: 'Est. 1RM', label: 'Est. 1RM (kg)', color: '#A33757' },
@@ -631,7 +631,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
             // answers "am I getting fitter" for it, so the same panel shows it
             // rather than an empty strength chart.
             <PremiumAreaChart
-              data={chartProgress.map((p) => ({ date: fmtDate(p.session_date), Distance: Math.round((p.best_distance_m ?? 0) / 100) / 10 }))}
+              data={chartProgress.map((p) => ({ date: fmtDate(dbDay(p.session_date)), Distance: Math.round((p.best_distance_m ?? 0) / 100) / 10 }))}
               xKey="date"
               areas={[{ key: 'Distance', label: 'Best distance (km)', color: '#A33757' }]}
               height={220}
@@ -639,7 +639,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
             />
           ) : (
             <PremiumAreaChart
-              data={chartProgress.map((p) => ({ date: fmtDate(p.session_date), Duration: Math.round((p.best_duration_seconds ?? 0) / 60) }))}
+              data={chartProgress.map((p) => ({ date: fmtDate(dbDay(p.session_date)), Duration: Math.round((p.best_duration_seconds ?? 0) / 60) }))}
               xKey="date"
               areas={[{ key: 'Duration', label: 'Longest effort (min)', color: '#A33757' }]}
               height={220}
@@ -672,7 +672,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
                     className="flex w-full flex-wrap items-center justify-between gap-2 py-3 text-left">
                     <span className="min-w-0">
                       <span className="block text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>
-                        {fmtDate(p.session_date)}
+                        {fmtDate(dbDay(p.session_date))}
                         {p.program_name ? ` · ${p.program_name}` : ''}
                         {p.workout_day ? ` · ${p.workout_day}` : ''}
                       </span>
@@ -909,7 +909,7 @@ function SessionList({ sessions, clientId, router }: { sessions: WorkoutSession[
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-[13.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{fmtDate(s.session_date)}</p>
+                <p className="text-[13.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{fmtDate(dbDay(s.session_date))}</p>
                 <span className="rounded-full px-2 py-0.5 text-[10px] font-[700]" style={{ background: style.bg, color: style.color }}>{style.label}</span>
               </div>
               <p className="mt-1 truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{facts}</p>
@@ -940,7 +940,7 @@ function SessionTimeline({ sessions, clientId, router }: { sessions: WorkoutSess
             <button onClick={() => router.push(`/pt-os/clients/${clientId}/workout-log/${s.id}`)}
               className="flex w-full flex-col items-start rounded-[14px] px-3.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]"
               style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-              <p className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{fmtDate(s.session_date)}</p>
+              <p className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{fmtDate(dbDay(s.session_date))}</p>
               <p className="mt-0.5 truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                 {[s.program_name, s.workout_day].filter(Boolean).join(' · ') || 'Freestyle session'}
                 {s.completed_set_count != null ? ` · ${s.completed_set_count} sets` : ''}

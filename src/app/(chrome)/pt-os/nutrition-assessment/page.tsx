@@ -38,6 +38,7 @@ import { errorMessage } from '@/lib/forms/errors';
 import type { ParqForm } from '@/lib/api/types';
 import AssessmentDateField, { assessmentDateIssue } from '@/components/pt-os/shared/AssessmentDateField';
 import { rangeIssue } from '@/lib/forms/ranges';
+import { dbDay } from '@/lib/format';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -79,7 +80,7 @@ function formFromRow(row: Record<string, unknown>): NutritionFormData {
 
   return {
     ...fresh,
-    assessmentDate: row.assessment_date ? String(row.assessment_date).slice(0, 10) : fresh.assessmentDate,
+    assessmentDate: dbDay(row.assessment_date) || fresh.assessmentDate,
     dietPreferences: Array.isArray(row.diet_preferences) ? (row.diet_preferences as string[]) : [],
     // One cast each, not a validator: the API only ever stores the enum values
     // the schema accepts, and a stale row cannot carry anything else.

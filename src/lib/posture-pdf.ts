@@ -4,6 +4,7 @@
 // popup that inherits the app's inline-script CSP.
 import { printWindowCloseButtonHtml } from './printWindowChrome';
 import { escapeHtml as e, escapeImageDataUrl } from './escapeHtml';
+import { dbDay } from './format';
 
 type Row = Record<string, unknown>;
 
@@ -154,7 +155,7 @@ ${printWindowCloseButtonHtml()}
 
 <div class="meta">
   <div><label>Client</label><p>${e(clientName)}</p></div>
-  <div><label>Assessment date</label><p>${e(String(row.assessment_date || '—').slice(0, 10))}</p></div>
+  <div><label>Assessment date</label><p>${e(dbDay(row.assessment_date) || '—')}</p></div>
   <div><label>Assessment type</label><p>${typeLabel(row.assessment_type)}</p></div>
   <div><label>Assessment number</label><p>${row.assessment_number ? `#${e(row.assessment_number)}` : '—'}</p></div>
 </div>

@@ -26,6 +26,7 @@ import {
 } from '@/components/member/MemberUI';
 import WeightChart, { type WeightPoint } from '@/components/member/WeightChart';
 import { api } from '@/lib/api';
+import { dbDay } from '@/lib/format';
 import type {
   MeExerciseProgress, MeMeasurement, ProgressComparison, ProgressRetestOverview,
 } from '@/lib/api';
@@ -56,7 +57,7 @@ const num = (v: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 const fmt = (n: number) => String(Math.round(n * 10) / 10);
-const day = (v: string) => String(v).slice(0, 10);
+const day = dbDay;
 
 function ProgressBody() {
   const [rows, setRows] = useState<MeMeasurement[] | null>(null);

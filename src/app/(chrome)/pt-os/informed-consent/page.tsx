@@ -27,6 +27,7 @@ import StepExerciseProgrammeConsent from '@/components/pt-os/informed-consent/St
 import StepSignatures from '@/components/pt-os/informed-consent/StepSignatures';
 import { errorMessage } from '@/lib/forms/errors';
 import { ApiError } from '@/lib/http';
+import { dbDay } from '@/lib/format';
 
 interface FormErrors { [key: string]: string | undefined; }
 
@@ -268,7 +269,7 @@ function ConsentWizard({ clientId, clientName, record, toast, onDone }: ConsentW
           profileIdentity = {
             fullName: String(c.name ?? ''),
             gender: String(c.gender ?? ''),
-            dob: c.dob ? String(c.dob).slice(0, 10) : '',
+            dob: dbDay(c.dob),
             mobile: String(c.mobile ?? ''),
             email: String(c.email ?? ''),
             emergencyContact: String(c.emergency_contact ?? ''),

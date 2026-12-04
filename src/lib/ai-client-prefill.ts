@@ -26,6 +26,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { STATED_RANGE } from '@/lib/forms/schemas/aiGenerator';
+import { dbDay } from '@/lib/format';
 
 /** The workout form's fields, each '' when the record does not hold one. */
 type AiWorkoutFacts = {
@@ -136,7 +137,7 @@ function within(v: unknown, [min, max]: readonly [number, number]): string {
 
 /** Full years since `dob`, or '' when unknown, unparseable, or out of range. */
 export function ageFromDob(dob: unknown, now = new Date()): string {
-  const s = String(dob ?? '').slice(0, 10);
+  const s = dbDay(dob instanceof Date || typeof dob === 'string' ? dob : null);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
   const [y, m, d] = s.split('-').map(Number);
   let age = now.getUTCFullYear() - y;

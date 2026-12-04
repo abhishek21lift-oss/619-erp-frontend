@@ -37,6 +37,7 @@ import CoachNotesPanel from '@/components/pt-os/shared/CoachNotesPanel';
 import LifestyleComparison from '@/components/pt-os/lifestyle-assessment/LifestyleComparison';
 import AssessmentScoreCard from '@/components/pt-os/shared/AssessmentScoreCard';
 import { errorMessage } from '@/lib/forms/errors';
+import { dbDay } from '@/lib/format';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -73,7 +74,7 @@ function formFromRow(row: Record<string, unknown>): LifestyleFormData {
   const coachNotesRaw = (row.coach_notes as Partial<CoachNotes> | null) || {};
   return {
     ...fresh,
-    assessmentDate: row.assessment_date ? String(row.assessment_date).slice(0, 10) : fresh.assessmentDate,
+    assessmentDate: dbDay(row.assessment_date) || fresh.assessmentDate,
     sleepDurationHours: row.sleep_duration_hours != null ? String(row.sleep_duration_hours) : fresh.sleepDurationHours,
     bedTime: row.bed_time ? String(row.bed_time).slice(0, 5) : '',
     wakeTime: row.wake_time ? String(row.wake_time).slice(0, 5) : '',

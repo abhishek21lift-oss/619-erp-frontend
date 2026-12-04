@@ -2,6 +2,7 @@
 
 import { ArrowRight, FileClock, GitCompare } from 'lucide-react';
 import AssessmentComparison, { comparisonNumber } from '@/components/pt-os/shared/AssessmentComparison';
+import { fmtDate } from '@/lib/format';
 
 interface PostureComparisonProps {
   initial: Record<string, unknown>;
@@ -85,7 +86,7 @@ export function PostureComparison({ initial, latest }: PostureComparisonProps) {
           <GitCompare size={14} style={{ color: '#A33757' }} />
           <p className="text-[12.5px] font-[800]" style={{ color: 'var(--text-primary)' }}>Finding Changes</p>
           <span className="ml-auto text-[10px] font-[650]" style={{ color: 'var(--text-muted)' }}>
-            {String(initial.assessment_date ?? '—').slice(0, 10)} <ArrowRight size={9} className="inline" /> {String(latest.assessment_date ?? '—').slice(0, 10)}
+            {fmtDate(initial.assessment_date)} <ArrowRight size={9} className="inline" /> {fmtDate(latest.assessment_date)}
           </span>
         </div>
 

@@ -5,6 +5,8 @@
 // from one breaks the build — and because more than one screen needs to say
 // the same thing about the same client.
 
+import { dbDay } from '@/lib/format';
+
 /** A client as the booking dialog needs them. */
 export interface ClientRow {
   id: string;
@@ -29,7 +31,7 @@ export type EnrolmentState = 'active' | 'expired' | 'not_enrolled';
  * is 05:30 in the morning here.
  */
 export function enrolmentState(c: ClientRow, today = new Date()): EnrolmentState {
-  const end = c.pt_end_date ? String(c.pt_end_date).slice(0, 10) : '';
+  const end = dbDay(c.pt_end_date);
   if (!end) return 'not_enrolled';
   const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   return end < todayIso ? 'expired' : 'active';

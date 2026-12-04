@@ -40,6 +40,7 @@ import {
 } from '@/lib/goal-plan';
 import { recommendTrainingSplit, buildRoutineBlueprint } from '@/lib/goal-scheduling';
 import JourneyNextButton from '@/components/pt-os/client/JourneyNextButton';
+import { dbDay } from '@/lib/format';
 
 /* ─────────────────────────────────────────────────────── TYPES */
 interface EnrollFormData {
@@ -337,7 +338,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
         // An existing term's start date is kept; a client with no term starts
         // today. Client creation used to stamp pt_start_date on everyone, so a
         // stale "start" from the day they were added would otherwise pre-fill.
-        startDate: (hasTerm && String(c.pt_start_date ?? '').slice(0, 10)) || todayISO(),
+        startDate: (hasTerm && dbDay(c.pt_start_date)) || todayISO(),
         duration: c.duration_months ? String(c.duration_months) : '',
         trainerId: String(c.trainer_id ?? ''),
         trainerName: String(c.trainer_name ?? ''),

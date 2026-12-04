@@ -32,6 +32,7 @@ import PostureComparison from '@/components/pt-os/posture-assessment/PostureComp
 import { errorMessage } from '@/lib/forms/errors';
 import { assessmentDateIssue } from '@/components/pt-os/shared/AssessmentDateField';
 import { downloadPosturePdf } from '@/lib/posture-pdf';
+import { dbDay } from '@/lib/format';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const VALID_TYPES: AssessmentType[] = ['initial', 'follow_up', 're_assessment', 'progress'];
@@ -129,7 +130,7 @@ function formFromRow(row: Record<string, unknown>): PostureFormData {
 
   return {
     ...fresh,
-    assessmentDate: row.assessment_date ? String(row.assessment_date).slice(0, 10) : fresh.assessmentDate,
+    assessmentDate: dbDay(row.assessment_date) || fresh.assessmentDate,
     assessmentType,
     status,
     frontIssues: stringList(row.front_issues),

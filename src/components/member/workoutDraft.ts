@@ -12,6 +12,7 @@
 
 import type { MeLastPerformance, MeWorkoutLogInput } from '@/lib/api';
 import { newRequestId } from '@/lib/requestId';
+import { dbDay } from '@/lib/format';
 import {
   describePrescription, formatDuration, kindFields, trackingKind, type TrackingKind,
 } from '@/lib/training-tracking';
@@ -266,7 +267,7 @@ export function newDraft(input: {
       video_url: x.video_url ?? null,
       best_kg: input.last[keyOf(x.name)]?.best_kg ?? null,
       last_summary: lastSummary(input.last[keyOf(x.name)]),
-      last_date: input.last[keyOf(x.name)]?.date?.slice(0, 10) ?? null,
+      last_date: dbDay(input.last[keyOf(x.name)]?.date) || null,
       prescribed_index: x.prescribed_index ?? null,
       exercise_id: x.exercise_id ?? null,
       // Warm-up rows exist before the member taps anything: the prescription
