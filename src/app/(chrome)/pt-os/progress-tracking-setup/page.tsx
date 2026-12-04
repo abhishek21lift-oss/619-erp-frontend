@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Flag, Loader2, AlertCircle, Check, X, ChevronRight, Camera, Ruler, Zap,
-  Move, Accessibility,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
 import {
@@ -54,20 +53,16 @@ function BaselineDashboard({ clientId }: BaselineDashboardProps) {
   const [assessments, setAssessments] = useState<Record<string, unknown>[]>([]);
   const [photos, setPhotos] = useState<Record<string, unknown>[]>([]);
   const [strengthLogs, setStrengthLogs] = useState<Record<string, unknown>[]>([]);
-  const [mobilityAssessments, setMobilityAssessments] = useState<Record<string, unknown>[]>([]);
-  const [postureAssessments, setPostureAssessments] = useState<Record<string, unknown>[]>([]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     setLoadError('');
     try {
-      const [clientRes, assessRes, photosRes, strengthRes, mobilityRes, postureRes] = await Promise.all([
+      const [clientRes, assessRes, photosRes, strengthRes] = await Promise.all([
         api.pt.client(clientId) as Promise<{ data?: Record<string, unknown> }>,
         api.progress.assessments.list({ client_id: clientId }) as Promise<{ data?: Record<string, unknown>[] }>,
         api.progress.progressPhotos.list({ client_id: clientId }) as Promise<{ data?: Record<string, unknown>[] }>,
         api.progress.strengthLogs.list({ client_id: clientId }) as Promise<{ data?: Record<string, unknown>[] }>,
-        api.progress.mobilityPerformanceAssessments.list({ client_id: clientId }) as Promise<{ data?: Record<string, unknown>[] }>,
-        api.progress.postureAssessments.list({ client_id: clientId }) as Promise<{ data?: Record<string, unknown>[] }>,
       ]);
       const c = clientRes?.data;
       if (!c) { setLoadError('Client not found.'); setLoading(false); return; }
@@ -75,8 +70,6 @@ function BaselineDashboard({ clientId }: BaselineDashboardProps) {
       setAssessments(Array.isArray(assessRes?.data) ? assessRes.data : []);
       setPhotos(Array.isArray(photosRes?.data) ? photosRes.data : []);
       setStrengthLogs(Array.isArray(strengthRes?.data) ? strengthRes.data : []);
-      setMobilityAssessments(Array.isArray(mobilityRes?.data) ? mobilityRes.data : []);
-      setPostureAssessments(Array.isArray(postureRes?.data) ? postureRes.data : []);
     } catch (err: unknown) {
       setLoadError(errorMessage(err, 'Failed to load client.'));
     } finally {
@@ -90,34 +83,20 @@ function BaselineDashboard({ clientId }: BaselineDashboardProps) {
     () => [...assessments].sort((a, b) => String(b.assessment_date ?? '').localeCompare(String(a.assessment_date ?? '')))[0],
     [assessments]
   );
-  const latestMobility = useMemo(
-    () => [...mobilityAssessments].sort((a, b) => String(b.assessment_date ?? '').localeCompare(String(a.assessment_date ?? '')))[0],
-    [mobilityAssessments]
-  );
-  const latestPosture = useMemo(
-    () => [...postureAssessments].sort((a, b) => String(b.assessment_date ?? '').localeCompare(String(a.assessment_date ?? '')))[0],
-    [postureAssessments]
-  );
 
   const hasMeasurements = assessments.length > 0;
   const hasPhotos = photos.length > 0;
   const hasStrength = strengthLogs.length > 0;
-  const hasMobility = mobilityAssessments.length > 0;
-  const hasPosture = postureAssessments.length > 0;
 
   const items: CompletionItem[] = [
     { key: 'measurements', label: 'Measurements Saved', done: hasMeasurements, icon: <Ruler size={16} />, href: `/pt-os/assessment?client_id=${clientId}`, accent: '#10b981' },
     { key: 'photos', label: 'Photos Uploaded', done: hasPhotos, icon: <Camera size={16} />, href: `/pt-os/progress-photos?client_id=${clientId}`, accent: '#F59E0B' },
     { key: 'strength', label: 'Strength Baseline', done: hasStrength, icon: <Zap size={16} />, href: `/pt-os/strength-tracking?client_id=${clientId}`, accent: '#f59e0b' },
-    { key: 'mobility', label: 'Mobility Baseline', done: hasMobility, icon: <Move size={16} />, href: `/pt-os/mobility-assessment?client_id=${clientId}`, accent: '#A33757' },
-    { key: 'posture', label: 'Posture Assessment', done: hasPosture, icon: <Accessibility size={16} />, href: `/pt-os/posture-assessment?client_id=${clientId}`, accent: '#A33757' },
   ];
 
   const scores = [
     latestAssessment?.overall_max != null
       && typeof latestAssessment.overall_fitness_score === 'number' ? latestAssessment.overall_fitness_score : null,
-    typeof latestMobility?.mobility_score === 'number' ? latestMobility.mobility_score : null,
-    typeof latestPosture?.posture_risk_score === 'number' ? latestPosture.posture_risk_score : null,
   ].filter((s): s is number => s != null);
   const baselineScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
 

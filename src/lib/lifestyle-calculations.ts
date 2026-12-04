@@ -16,6 +16,29 @@ export type SmokingStatus = 'never' | 'occasionally' | 'daily' | 'former';
 export type AlcoholStatus = 'never' | 'occasionally' | 'weekly' | 'frequently';
 export type RecoveryQuality = 'poor' | 'average' | 'good' | 'excellent';
 
+export type StressManagementTechnique =
+  | 'exercise' | 'meditation' | 'breathing' | 'social_support' | 'journaling'
+  | 'therapy' | 'hobbies' | 'spirituality' | 'medication' | 'nature' | 'none' | 'other';
+
+export const STRESS_MANAGEMENT_OPTIONS: { value: StressManagementTechnique; label: string }[] = [
+  { value: 'exercise', label: 'Exercise / physical activity' },
+  { value: 'meditation', label: 'Meditation or mindfulness' },
+  { value: 'breathing', label: 'Breathing exercises' },
+  { value: 'social_support', label: 'Talking to friends or family' },
+  { value: 'journaling', label: 'Journaling or writing' },
+  { value: 'therapy', label: 'Professional therapy or counselling' },
+  { value: 'hobbies', label: 'Hobbies or creative outlets' },
+  { value: 'spirituality', label: 'Prayer or spiritual practice' },
+  { value: 'medication', label: 'Medication' },
+  { value: 'nature', label: 'Time in nature / outdoors' },
+  { value: 'none', label: 'None' },
+  { value: 'other', label: 'Other' },
+];
+
+export function stressManagementLabel(value: string): string {
+  return STRESS_MANAGEMENT_OPTIONS.find((o) => o.value === value)?.label ?? value;
+}
+
 function round(n: number, decimals = 0): number {
   const f = 10 ** decimals;
   return Math.round(n * f) / f;

@@ -34,6 +34,7 @@ import {
   TriangleAlert, ChevronRight, Loader2, ClipboardList, Copy, Check,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { stressManagementLabel } from '@/lib/lifestyle-calculations';
 import type {
   TrainingBrief, BriefSectionBase, BriefLimitations, BriefReadiness,
   BriefLifestyle, BriefGoal, MobilityFinding,
@@ -397,6 +398,11 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
           <Row label="Experience" value={cap(s.lifestyle.experience_level)} />
           <Row label="Sleep" value={s.lifestyle.sleep_hours != null ? `${s.lifestyle.sleep_hours} h · ${cap(s.lifestyle.sleep_quality) ?? '—'}` : null} />
           <Row label="Stress" value={cap(s.lifestyle.stress_level)} />
+          <Row label="Mental wellbeing" value={s.lifestyle.mental_health_perception != null ? `${s.lifestyle.mental_health_perception} / 10` : null} />
+          <Row label="Stress management" value={arr<string>(s.lifestyle.stress_management_techniques)
+            .filter((v): v is string => typeof v === 'string')
+            .map(stressManagementLabel)
+            .join(', ') || null} />
           <Row label="Occupation" value={cap(s.lifestyle.occupation_type)} />
           <Row label="Activity" value={cap(s.lifestyle.activity_level)} />
           <Row label="Recovery" value={cap(s.lifestyle.recovery_quality)} />
@@ -648,6 +654,9 @@ export function briefAsText(b: TrainingBrief): string {
     L.push(`- Experience: ${s.lifestyle.experience_level ?? 'unknown'}`);
     L.push(`- Sleep: ${s.lifestyle.sleep_hours ?? '?'} h, quality ${s.lifestyle.sleep_quality ?? '?'}`);
     L.push(`- Stress: ${s.lifestyle.stress_level ?? '?'} · Occupation: ${s.lifestyle.occupation_type ?? '?'}`);
+    if (s.lifestyle.mental_health_perception != null) L.push(`- Mental wellbeing: ${s.lifestyle.mental_health_perception}/10`);
+    const techniques = list(s.lifestyle.stress_management_techniques);
+    if (techniques.length) L.push(`- Stress management: ${techniques.map(stressManagementLabel).join(', ')}`);
   }
   if (s.goal.present) {
     L.push('', 'GOAL');

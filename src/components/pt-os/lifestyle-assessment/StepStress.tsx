@@ -2,7 +2,8 @@
 
 import { Brain } from 'lucide-react';
 import { Slider } from '@/components/ui';
-import { calcStressScore } from '@/lib/lifestyle-calculations';
+import { calcStressScore, STRESS_MANAGEMENT_OPTIONS } from '@/lib/lifestyle-calculations';
+import type { StressManagementTechnique } from '@/lib/lifestyle-calculations';
 import type { LifestyleFormData } from './types';
 import { n, stepLabel } from './types';
 
@@ -30,6 +31,19 @@ export function StepStress({ form, set }: StepStressProps) {
   const answered = n(form.stressLevel);
   const level = answered ?? 5;
   const score = answered == null ? null : calcStressScore(level);
+  const mentalHealth = n(form.mentalHealthPerception);
+
+  const toggleTechnique = (value: StressManagementTechnique) => {
+    const current = form.stressManagementTechniques;
+    if (value === 'none') {
+      set('stressManagementTechniques', current.includes('none') ? [] : ['none']);
+      return;
+    }
+    const withoutNone = current.filter((k) => k !== 'none');
+    set('stressManagementTechniques', withoutNone.includes(value)
+      ? withoutNone.filter((k) => k !== value)
+      : [...withoutNone, value]);
+  };
 
   return (
     <div>
@@ -56,6 +70,47 @@ export function StepStress({ form, set }: StepStressProps) {
         </span>
         {score != null && <span className="text-[12.5px] font-[600] text-[color:var(--text-muted)]">Stress score {score}</span>}
       </div>
+
+      <div className="mt-7">
+        <Slider
+          label="Mental Health Perception"
+          value={mentalHealth ?? 5}
+          unset={mentalHealth == null}
+          min={1}
+          max={10}
+          onChange={(v) => set('mentalHealthPerception', String(v))}
+          scaleLabels={['1 · Very poor', '10 · Excellent']}
+        />
+      </div>
+
+      <div className="mt-6">
+        <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Stress Management Techniques</p>
+        <div role="group" aria-label="Stress management techniques" className="flex flex-wrap gap-2">
+          {STRESS_MANAGEMENT_OPTIONS.map((o) => {
+            const selected = form.stressManagementTechniques.includes(o.value);
+            return (
+              <button
+                key={o.value}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => toggleTechnique(o.value)}
+                className="rounded-[11px] px-4 py-2.5 text-[13px] font-[700] transition-all"
+                style={{
+                  background: selected ? 'var(--text-primary)' : 'var(--bg-subtle)',
+                  color: selected ? 'var(--bg-card)' : 'var(--text-muted)',
+                  border: selected ? '1.5px solid var(--text-primary)' : '1.5px solid var(--border)',
+                }}
+              >
+                {o.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <p className="mt-5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
+        Optional — skip either question if the client prefers not to answer.
+      </p>
     </div>
   );
 }

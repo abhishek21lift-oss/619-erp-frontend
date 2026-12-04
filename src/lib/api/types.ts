@@ -5066,6 +5066,7 @@ export interface BriefLifestyle extends BriefSectionBase {
   experience_level?: string | null; years_training?: number | null;
   sleep_hours?: number | null; sleep_quality?: string | null;
   stress_level?: string | null; occupation_type?: string | null;
+  mental_health_perception?: number | null; stress_management_techniques?: string[];
   activity_level?: string | null; daily_steps?: string | null;
   energy_level?: string | null; recovery_quality?: string | null;
   recovery_risk?: string | null; lifestyle_score?: number | null; notes?: string | null;

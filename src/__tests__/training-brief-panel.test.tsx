@@ -50,7 +50,7 @@ const FULL = {
       },
       injuries: null, has_asymmetry: null,
     },
-    lifestyle: { present: true, as_of: '2026-07-01', sleep_hours: 7 },
+    lifestyle: { present: true, as_of: '2026-07-01', sleep_hours: 7, mental_health_perception: 7, stress_management_techniques: ['exercise', 'therapy'] },
     goal: { present: true, as_of: '2026-07-01', priority: 'muscle_gain', challenges: ['time'] },
     history: { present: false },
   },
@@ -82,6 +82,21 @@ describe('TrainingBriefPanel — the render is total', () => {
     expect(screen.getByText('6 / 15')).toBeTruthy();
     expect(screen.getByText('92% · Mild Hypoxia')).toBeTruthy();
     expect(screen.getByText('Caution — recheck before exertion')).toBeTruthy();
+    expect(screen.getByText('7 / 10')).toBeTruthy();
+    expect(screen.getByText('Exercise / physical activity, Professional therapy or counselling')).toBeTruthy();
+  });
+
+  it('shows nothing for skipped mental-health answers', async () => {
+    render_({
+      ...FULL,
+      sections: {
+        ...FULL.sections,
+        lifestyle: { present: true, as_of: '2026-07-01', sleep_hours: 7 },
+      },
+    });
+    await waitFor(() => expect(screen.getByText(/Training brief/)).toBeTruthy());
+    expect(screen.queryByText('Mental wellbeing')).toBeNull();
+    expect(screen.queryByText('Stress management')).toBeNull();
   });
 
   // The exact shape that took the segment down: mobility present, `findings`
@@ -201,6 +216,8 @@ describe('briefAsText', () => {
     expect(text).toContain('Vitals: BP 135/85 (Hypertension Stage 1)');
     expect(text).toContain('Vitals safety: caution');
     expect(text).toContain('Strength: 6 / 15 (fair)');
+    expect(text).toContain('Mental wellbeing: 7/10');
+    expect(text).toContain('Stress management: Exercise / physical activity, Professional therapy or counselling');
   });
 
   it('does not throw on a degraded brief', () => {
