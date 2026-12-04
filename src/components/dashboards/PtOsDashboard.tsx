@@ -23,7 +23,7 @@ import ClientAvatar from '@/components/pt-os/ClientAvatar';
 import { PullToRefresh } from '@/components/ui';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { cn } from '@/components/ui/cn';
-import { heroCrest } from '@/components/ui/heroTheme';
+import { heroBackground, heroCrest, heroShadow } from '@/components/ui/heroTheme';
 import { palette, identity, rgba } from '@/lib/palette';
 import {
   buildCoachInsights, reachable, whatsappLink, telLink,
@@ -256,8 +256,11 @@ function TrendBadge({ pct }: { pct: number | null }) {
   );
 }
 
-function Glass({ children, className = '', style, onClick }: {
+function Glass({ children, className = '', style, onClick, wash }: {
   children: React.ReactNode; className?: string; style?: React.CSSProperties;
+  /** The card's family colour, as a soft wash. Colour here is temperature,
+   *  not emphasis: the tint stays light enough for the fixed dark ink. */
+  wash?: string;
   /** Makes the whole surface a pointer target. Deliberately NOT given a
    *  button role: these cards contain their own buttons, and a button
    *  inside a button is invalid and unreachable by keyboard. Anything
@@ -279,11 +282,19 @@ function Glass({ children, className = '', style, onClick }: {
         // text tokens (cream on white is invisible). Convert to --bg-card
         // with a full theme-aware pass before giving this screen a dark card
         // treatment.
-        background: palette.gray[0],
+        backgroundColor: palette.gray[0],
+        // The family colour IS the surface, not a hint over white. A corner
+        // bloom plus a diagonal wash keeps it pastel (and the dark ink AA)
+        // while reading as a genuinely coloured card at a glance.
+        backgroundImage: wash
+          ? `radial-gradient(125% 120% at 6% -18%, ${rgba(wash, 0.14)} 0%, transparent 58%), linear-gradient(156deg, ${rgba(wash, 0.19)} 0%, ${rgba(wash, 0.11)} 52%, ${rgba(wash, 0.06)} 100%)`
+          : undefined,
         // Neutral hairline, one soft ambient shadow, one top sheen: the 21st
-        // card. The rosé tint belongs to the content, not the frame.
-        border: '1px solid rgba(15,23,42,0.08)',
-        boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 14px 34px -30px rgba(15,23,42,0.45), inset 0 1px 0 rgba(255,255,255,0.9)',
+        // card. A washed card takes a hairline of its own colour instead.
+        border: wash ? `1px solid ${rgba(wash, 0.30)}` : '1px solid rgba(15,23,42,0.08)',
+        boxShadow: wash
+          ? `0 1px 2px rgba(15,23,42,0.04), 0 18px 40px -30px ${rgba(wash, 0.6)}, inset 0 1px 0 rgba(255,255,255,0.9)`
+          : '0 1px 2px rgba(15,23,42,0.04), 0 14px 34px -30px rgba(15,23,42,0.45), inset 0 1px 0 rgba(255,255,255,0.9)',
         ...style,
       }}>
       {children}
@@ -291,7 +302,11 @@ function Glass({ children, className = '', style, onClick }: {
   );
 }
 
-function SectionLabel({ children, icon }: { children: React.ReactNode; icon?: React.ReactNode }) {
+function SectionLabel({ children, icon, tone = C.primary }: {
+  children: React.ReactNode; icon?: React.ReactNode;
+  /** The section's family colour, 600+ so the 12px glyph clears AA on white. */
+  tone?: string;
+}) {
   // A quiet overline, not a second headline: the cards below already carry
   // 18px titles, and two display sizes this close competed instead of
   // grouping. Inter, because 21st section labels are neutral UI text.
@@ -302,7 +317,7 @@ function SectionLabel({ children, icon }: { children: React.ReactNode; icon?: Re
       style={{ color: 'var(--text-muted)' }}>
       {icon && (
         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] [&>svg]:h-3 [&>svg]:w-3"
-          style={{ background: 'rgba(163,55,87,0.10)', color: 'var(--text-brand)' }} aria-hidden>
+          style={{ background: rgba(tone, 0.13), color: tone }} aria-hidden>
           {icon}
         </span>
       )}
@@ -356,7 +371,7 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
   ];
 
   return (
-    <Glass className="overflow-hidden p-5 sm:p-6">
+    <Glass className="overflow-hidden p-5 sm:p-6" wash={C.primary}>
       <div className="flex items-start gap-3.5">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] text-white"
           style={{
@@ -497,18 +512,24 @@ function HeroHeader({ d, coach, studioName, founderNumber, roster: _roster, load
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       className="relative isolate overflow-hidden rounded-[20px] sm:rounded-[24px]"
       style={{
-        // A solid white card, not a translucent one: the contents are fixed
-        // dark values, so the surface has to stay light in both themes. The
-        // Glassy half of the mix is carried by the chrome (top bar, dock);
-        // here the 21st hairline and one warm light behind the crest do it.
-        // The dark hero's grain, bevelled rim and specular streak were depth
-        // for a saturated slab; on a light card they read as dirt.
-        backgroundImage: 'radial-gradient(46% 90% at 50% -12%, rgba(163,55,87,0.10) 0%, rgba(227,185,74,0.05) 46%, transparent 72%)',
-        backgroundColor: palette.gray[0],
-        border: '1px solid rgba(15,23,42,0.08)',
-        boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 18px 44px -34px rgba(15,23,42,0.45), inset 0 1px 0 rgba(255,255,255,0.9)',
+        // The same arrival slab every other page wears. The dashboard used to
+        // be the one light hero; keeping its own paint made the screen you land
+        // on look like a different product from the screen you open next.
+        background: heroBackground(),
+        boxShadow: heroShadow(),
       }}
     >
+      {/* Shared depth layers, identical to PageHero's: sweep, vignette, grain,
+          rim hairlines and bevel. `isolate` on the root keeps the grain's
+          overlay blend inside the card. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <span className="hero-spec" />
+        <span className="hero-vignette" />
+        <span className="hero-grain" />
+      </div>
+      <span aria-hidden className="hero-hair-t" />
+      <span aria-hidden className="hero-hair-b" />
+      <span aria-hidden className="hero-bevel" />
 
       {/* ── Two passes of trimming, measured off the CSS, not eyeballed ─────
           It started at ~224px on a phone and ~248px from sm up. The first pass
@@ -536,17 +557,15 @@ function HeroHeader({ d, coach, studioName, founderNumber, roster: _roster, load
 
         {/* Greeting eyebrow */}
         <p className="mb-0.5 text-[9.5px] sm:text-[10.5px] font-[700] uppercase tracking-[0.28em]"
-          style={{ color: C.muted }}>
+          style={{ color: palette.indigo[300] }}>
           {greeting()} · {coach}
         </p>
 
         <h1
           className="text-[32px] sm:text-[44px] font-[900] tracking-[0.14em] leading-[0.98] uppercase"
           style={{
-            // Solid ink, on the light card. The old cream-on-plum values
-            // belonged to the saturated slab; a text shadow on white just
-            // fogs the letterforms.
-            color: C.ink,
+            // Cream on the shared plum slab, like every other page's hero.
+            color: palette.gray[0],
           }}
         >
           {studioName}
@@ -561,8 +580,9 @@ function HeroHeader({ d, coach, studioName, founderNumber, roster: _roster, load
           </div>
         )}
 
-        <p className="mt-2 text-[10.5px] sm:text-[12px] font-[600] uppercase tracking-[0.22em]"
-          style={{ color: C.muted }}>
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-[700] uppercase tracking-[0.18em]"
+          style={{ background: 'rgba(255,255,255,0.10)', color: 'rgba(255,255,255,0.82)', border: '1px solid rgba(255,255,255,0.16)' }}>
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: palette.indigo[300] }} />
           {dateStr}
         </p>
       </div>
@@ -630,11 +650,12 @@ export function ScreeningGaps() {
   const total = gaps.data?.total ?? rows.length;
   const blocked = rows.filter((g) => g.block).length;
   const tone = blocked ? C.danger : C.warningText;
+  const wash = blocked ? C.danger : C.warning;
 
   return (
     <section aria-labelledby="screening-gaps-title">
-      <SectionLabel icon={<ShieldCheck size={10} />}>Screening</SectionLabel>
-      <Glass className="p-4 sm:p-5">
+      <SectionLabel icon={<ShieldCheck size={10} />} tone={tone}>Screening</SectionLabel>
+      <Glass className="p-4 sm:p-5" wash={wash}>
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
             style={{ background: rgba(tone, 0.12), color: tone }}>
@@ -766,7 +787,7 @@ function MobileQuickActions() {
 // stays legible on every theme.
 
 function StatCard({
-  icon, label, value, sub, delay = 0, href, trend, pct, format, className,
+  icon, label, value, sub, delay = 0, href, trend, pct, format, className, tone,
 }: {
   icon: React.ReactNode; label: string; value: string; sub?: string;
   delay?: number; href?: string;
@@ -776,6 +797,8 @@ function StatCard({
   format?: (n: number) => string;
   /** Responsive visibility, for cards that only belong on some screen sizes. */
   className?: string;
+  /** The tile's family: a soft wash, a text-safe icon tone and its chart hue. */
+  tone?: { wash: string; ink: string; chart: string };
 }) {
   const router = useRouter();
   const reduce = useReducedMotion() ?? false;
@@ -798,6 +821,10 @@ function StatCard({
         'group relative flex aspect-[6/5] cursor-pointer flex-col overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)] lg:aspect-auto lg:min-h-[140px]',
         className,
       )}
+      style={tone ? {
+        backgroundImage: `radial-gradient(120% 110% at 100% -10%, ${rgba(tone.wash, 0.18)} 0%, transparent 60%), linear-gradient(160deg, ${rgba(tone.wash, 0.20)} 0%, ${rgba(tone.wash, 0.10)} 62%, ${rgba(tone.wash, 0.05)} 100%)`,
+        borderColor: rgba(tone.wash, 0.32),
+      } : undefined}
     >
       {/* min-h-0 is load-bearing. A flex item defaults to min-height:auto,
           so this block refused to shrink below its own content and pushed
@@ -805,7 +832,9 @@ function StatCard({
           overflow-hidden sliced the sparkline in half. */}
       <div className="relative z-10 flex min-h-0 flex-1 flex-col p-3 sm:p-3.5">
         <div className="flex items-center gap-1.5 text-[var(--text-muted)]">
-          <span aria-hidden className="shrink-0 [&>svg]:h-[13px] [&>svg]:w-[13px]">{icon}</span>
+          <span aria-hidden
+            className={`flex shrink-0 items-center justify-center rounded-[7px] [&>svg]:h-[13px] [&>svg]:w-[13px] ${tone ? 'h-6 w-6' : ''}`}
+            style={tone ? { background: rgba(tone.wash, 0.20), color: tone.ink } : undefined}>{icon}</span>
           <p className="text-[10.5px] font-[800] uppercase tracking-[0.1em]">{label}</p>
         </div>
 
@@ -835,18 +864,18 @@ function StatCard({
           passed. */}
       {trend && trend.length >= 3 ? (
         <div data-kpi-foot className="relative z-10 h-[30px] w-full border-t border-[var(--border)] px-2.5"
-          style={{ background: 'var(--bg-subtle)' }}>
+          style={{ background: tone ? rgba(tone.wash, 0.10) : 'var(--bg-subtle)' }}>
           {/* Padded clear of the tile's own corner radius. Full-bleed, the
               outermost bar on each side ran into the rounded corner and came
               out as a half-bar with a diagonal bite taken out of it. */}
           <KpiSparkline
-            data={trend} color="var(--action)" metric={label} format={format} height={30}
-            trackFill="var(--action-soft)"
+            data={trend} color={tone?.chart ?? 'var(--action)'} metric={label} format={format} height={30}
+            trackFill={tone ? rgba(tone.wash, 0.22) : 'var(--action-soft)'}
           />
         </div>
       ) : (
         <div data-kpi-foot aria-hidden className="relative z-10 h-[30px] w-full border-t border-[var(--border)]"
-          style={{ background: 'var(--bg-subtle)' }} />
+          style={{ background: tone ? rgba(tone.wash, 0.10) : 'var(--bg-subtle)' }} />
       )}
     </m.div>
   );
@@ -1078,7 +1107,7 @@ function MonthlyTarget() {
 
   if (t.loading) {
     return (
-      <Glass className="p-4 sm:p-5">
+      <Glass className="p-4 sm:p-5" wash={palette.amber[500]}>
         <div className="flex items-center gap-4">
           <Skel w="w-[132px]" h="h-[132px]" r="rounded-full" />
           <div className="flex-1 space-y-2.5">
@@ -1097,7 +1126,7 @@ function MonthlyTarget() {
   // for a trainer (can_set false) it explains the blank rather than hiding it.
   if (data.target_amount === null) {
     return (
-      <Glass className="p-4 sm:p-5" onClick={data.can_set ? () => router.push('/insights/revenue') : undefined}
+      <Glass className="p-4 sm:p-5" wash={palette.amber[500]} onClick={data.can_set ? () => router.push('/insights/revenue') : undefined}
         style={data.can_set ? { cursor: 'pointer' } : undefined}>
         <div className="flex items-center gap-3.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]"
@@ -1305,7 +1334,7 @@ function TodayRevenue({ d, loading }: { d: DashData; loading: boolean }) {
   // and the link, drop the empty panel.
   if (!loading && collected === 0 && pending === 0) {
     return (
-      <Glass className="flex cursor-pointer items-center gap-3 px-4 py-3"
+      <Glass className="flex cursor-pointer items-center gap-3 px-4 py-3" wash={C.success}
         onClick={() => router.push('/finance/collected-payments')}>
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
           style={{ background: rgba(palette.emerald[500], 0.10), color: palette.emerald[700] }}>
@@ -1328,6 +1357,7 @@ function TodayRevenue({ d, loading }: { d: DashData; loading: boolean }) {
     // buttons inside a button.
     <Glass
       className="cursor-pointer p-4 sm:p-5"
+      wash={C.success}
       onClick={() => router.push('/finance/collected-payments')}
     >
       {/* The header carries the card's colour, so the money below it does not
@@ -1530,7 +1560,7 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
   // sentence that fits on one line, and pushed the money chapter down with it.
   if (promotedOnly || done) {
     return (
-      <Glass className="flex items-center gap-3 px-4 py-3">
+      <Glass className="flex items-center gap-3 px-4 py-3" wash={palette.emerald[500]}>
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
           style={{ background: rgba(palette.emerald[500], 0.10), color: palette.emerald[700] }}>
           <ShieldCheck size={16} />
@@ -1547,7 +1577,7 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
 
   return (
     <Glass className="overflow-hidden p-4 sm:p-5"
-      style={{ background: `linear-gradient(155deg, ${rgba(palette.blue[500], 0.07)}, rgba(255,255,255,0.78))` }}>
+      style={{ background: `linear-gradient(155deg, ${rgba(palette.blue[500], 0.17)}, ${rgba(palette.blue[500], 0.04)})` }}>
       {/* Header */}
       <div className="mb-4 flex items-center gap-2.5">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] text-white"
@@ -1938,7 +1968,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
   const latestReview = pendingReviews[0] ?? null;
 
   return (
-    <Glass className="overflow-hidden">
+    <Glass className="overflow-hidden" wash={C.primary}>
       {/* ── Header ─────────────────────────────────────────────────────────
           A warm mark, the title, and the day's progress as an activity ring —
           nothing else. The date line and the "2 to go · 1 done" chips were
@@ -2280,7 +2310,7 @@ function RenewalsDue({ ops, loading }: { ops: OpsData | null | undefined; loadin
   // Same rule as the AI Coach row: an empty list is one line, not a panel.
   if (!loading && renewals.length === 0) {
     return (
-      <Glass className="flex items-center gap-3 px-4 py-3">
+      <Glass className="flex items-center gap-3 px-4 py-3" wash={C.success}>
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
           style={{ background: rgba(C.success, 0.10), color: C.successText }}>
           <CheckCircle2 size={16} />
@@ -2293,7 +2323,7 @@ function RenewalsDue({ ops, loading }: { ops: OpsData | null | undefined; loadin
     );
   }
   return (
-    <Glass className="p-4 sm:p-5 flex flex-col">
+    <Glass className="p-4 sm:p-5 flex flex-col" wash={C.warning}>
       <div className="flex items-center justify-between mb-3.5">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-[12px] text-white shrink-0"
@@ -2384,7 +2414,7 @@ function SessionActivity({ ops, loading }: { ops: OpsData | null | undefined; lo
       && trainerSessions.length > 1);
 
   return (
-    <Glass className="p-4 sm:p-5">
+    <Glass className="p-4 sm:p-5" wash={palette.emerald[500]}>
       <div className="flex items-center justify-between mb-3.5">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-[12px] text-white shrink-0"
@@ -2692,7 +2722,7 @@ export default function PtOsDashboard() {
           well before the first card. */}
       <div className="pointer-events-none fixed inset-0" style={{ zIndex: 0 }}>
         <div className="absolute inset-0"
-          style={{ background: 'radial-gradient(ellipse 62% 44% at 8% -6%, rgba(163,55,87,0.10) 0%, transparent 64%), radial-gradient(ellipse 58% 42% at 92% -8%, rgba(56,189,248,0.08) 0%, transparent 66%), radial-gradient(ellipse 50% 38% at 52% 4%, rgba(245,158,11,0.06) 0%, transparent 68%), radial-gradient(ellipse 55% 40% at 90% 92%, rgba(163,55,87,0.05) 0%, transparent 55%)' }} />
+          style={{ background: 'radial-gradient(ellipse 68% 50% at 6% -8%, rgba(163,55,87,0.20) 0%, transparent 66%), radial-gradient(ellipse 60% 46% at 94% -10%, rgba(56,189,248,0.16) 0%, transparent 68%), radial-gradient(ellipse 54% 42% at 50% 6%, rgba(245,158,11,0.12) 0%, transparent 70%), radial-gradient(ellipse 52% 42% at 88% 88%, rgba(16,185,129,0.09) 0%, transparent 62%), radial-gradient(ellipse 48% 38% at 8% 92%, rgba(163,55,87,0.08) 0%, transparent 58%)' }} />
       </div>
 
       {/* Scroll container — pb accounts for mobile bottom nav (h-16=64px) + safe area.
@@ -2800,11 +2830,11 @@ export default function PtOsDashboard() {
                     frames the revenue figure, and the three tiles answer what
                     the month has actually done. */}
                 <div>
-                  <SectionLabel icon={<Target size={10} />}>This Month</SectionLabel>
+                  <SectionLabel icon={<Target size={10} />} tone={palette.amber[700]}>This Month</SectionLabel>
                   <MonthlyTarget />
 
                   <div className="mt-3">
-                    <SectionLabel icon={<Gauge size={10} />}>Key Metrics</SectionLabel>
+                    <SectionLabel icon={<Gauge size={10} />} tone={palette.indigo[500]}>Key Metrics</SectionLabel>
                     {/* Two up on a phone for Revenue and Active Share, with
                         Active Clients spanning the row above them; three across
                         from lg. The old grid-cols-2 lg:grid-cols-3 left the
@@ -2817,14 +2847,17 @@ export default function PtOsDashboard() {
                           nothing under it is the honest render. */}
                       <StatCard icon={<Users size={17} />} label="Active Clients" value={d.active_pt_clients.toLocaleString()}
                         sub={`${d.expired_clients} expired`} delay={0} href="/pt-os/clients?status=active"
+                        tone={{ wash: palette.indigo[500], ink: 'var(--text-brand)', chart: 'var(--text-brand)' }}
                         className="col-span-2 aspect-auto lg:col-span-1" />
                       <StatCard icon={<Wallet size={17} />} label="PT Revenue" value={fmtCompact(d.total_monthly_pt_revenue)}
-                        sub="this month" delay={0.05} href="/insights/revenue" trend={revTrend} pct={revMoM} format={fmtINR} />
+                        sub="this month" delay={0.05} href="/insights/revenue" trend={revTrend} pct={revMoM} format={fmtINR}
+                        tone={{ wash: palette.amber[500], ink: 'var(--warning-text)', chart: 'var(--warning-text)' }} />
                       {/* The Commission card (coach payouts) went with the
                           multi-coach model; a studio is one trainer, so there
                           is no one to pay. */}
                       <StatCard icon={<Gauge size={17} />} label="Active Share" value={activeSharePct !== null ? `${activeSharePct.toFixed(0)}%` : '—'}
-                        sub={`${d.active_pt_clients} of ${d.active_pt_clients + d.expired_clients} still active · true renewal on Insights`} delay={0.15} href="/insights/renewal" />
+                        sub={`${d.active_pt_clients} of ${d.active_pt_clients + d.expired_clients} still active · true renewal on Insights`} delay={0.15} href="/insights/renewal"
+                        tone={{ wash: palette.emerald[500], ink: 'var(--success-text)', chart: 'var(--success-text)' }} />
                     </div>
                   </div>
                 </div>
@@ -2848,7 +2881,7 @@ export default function PtOsDashboard() {
                     the question the day actually has: what came in, what is
                     still out, who do I call. */}
                 <div>
-                  <SectionLabel icon={<IndianRupee size={10} />}>Money</SectionLabel>
+                  <SectionLabel icon={<IndianRupee size={10} />} tone={palette.emerald[700]}>Money</SectionLabel>
                   <TodayRevenue d={d} loading={dash.loading} />
                 </div>
               </>
@@ -2884,7 +2917,7 @@ export default function PtOsDashboard() {
 
                 {!noClientsYet && (
                   <div>
-                    <SectionLabel icon={<Dumbbell size={10} />}>Sessions</SectionLabel>
+                    <SectionLabel icon={<Dumbbell size={10} />} tone={palette.emerald[700]}>Sessions</SectionLabel>
                     <SessionActivity ops={o} loading={ops.loading} />
                   </div>
                 )}

@@ -285,10 +285,9 @@ function Shell({
       <div
         className="overflow-hidden rounded-[26px]"
         style={{
-          // A tinted wash rather than a second surface: the card still sits on
-          // --bg-card, and the colour says how the sweep went before a word is
-          // read. Anchored top-left so it fades out where the rows begin.
-          background: `radial-gradient(130% 120% at 0% 0%, ${rgba(accent, 0.075)} 0%, transparent 52%), var(--bg-card)`,
+          // A tinted surface rather than a second neutral panel: the family
+          // colour says how the sweep went before a word is read.
+          background: `radial-gradient(130% 120% at 0% 0%, ${rgba(accent, 0.26)} 0%, transparent 58%), linear-gradient(160deg, ${rgba(accent, 0.10)} 0%, var(--bg-card) 72%)`,
           border: '1px solid var(--border)',
           boxShadow: `var(--shadow-card), 0 18px 40px -30px ${rgba(accent, 0.45)}`,
         }}
