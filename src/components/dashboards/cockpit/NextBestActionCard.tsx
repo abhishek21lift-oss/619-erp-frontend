@@ -100,7 +100,7 @@ export default function NextBestActionCard({ d, ops, birthdays, studioName, revi
     <section className="glass-panel relative overflow-hidden p-4 sm:p-5" aria-label="Do this next">
       {/* Urgency wash — decoration over the glass, never the surface itself. */}
       <div aria-hidden className="pointer-events-none absolute inset-0"
-        style={{ background: `radial-gradient(120% 90% at 100% 0%, ${t.wash}, transparent 62%)` }} />
+        style={{ background: `radial-gradient(120% 90% at 100% 0%, ${rgba(t.fg, 0.20)}, transparent 62%), linear-gradient(160deg, ${rgba(t.fg, 0.15)} 0%, ${rgba(t.fg, 0.04)} 70%)` }} />
 
       <div className="relative">
         <div className="mb-3 flex items-center gap-2.5">
