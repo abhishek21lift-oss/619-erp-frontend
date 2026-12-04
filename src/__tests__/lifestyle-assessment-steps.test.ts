@@ -42,6 +42,13 @@ describe('the lifestyle wizard asks each question once', () => {
     expect(extra).toMatch(/Meal Regularity/);
   });
 
+  it('asks and sends the mental-health and stress-management answers', () => {
+    const submit = page.slice(page.indexOf('const handleSubmit'), page.indexOf('if (assessmentId)'));
+    expect(submit).toContain('mental_health_perception');
+    expect(submit).toContain('stress_management_techniques');
+    expect(page).toContain('STRESS_MANAGEMENT_OPTIONS.some');
+  });
+
   it('scores water and meals from the latest Nutrition assessment', () => {
     expect(page).toMatch(/api\.progress\.nutritionAssessments\.list/);
     expect(page).toMatch(/waterIntakeLiters=\{n\(withNutrition\(form, nutritionHabits\)\.waterIntakeLiters\)\}/);

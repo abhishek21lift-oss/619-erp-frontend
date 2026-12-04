@@ -16,7 +16,9 @@ import {
   classifySleep, calcStressScore, classifyHydration, classifyActivity,
   calcNutritionScore, calcRecoveryScore, classifyRisk, calcHabitRiskScore,
   buildLifestyleRiskFactors, calcLifestyleScore, classifyLifestyleReadiness,
+  STRESS_MANAGEMENT_OPTIONS,
 } from '@/lib/lifestyle-calculations';
+import type { StressManagementTechnique } from '@/lib/lifestyle-calculations';
 import { STEPS, initLifestyleForm, n, COACH_NOTE_FIELDS, FOOD_PREFERENCE_OPTIONS } from '@/components/pt-os/lifestyle-assessment/types';
 import type { LifestyleFormData, FormErrors, StepId, CoachNotes } from '@/components/pt-os/lifestyle-assessment/types';
 import StepperTimeline from '@/components/pt-os/shared/StepperTimeline';
@@ -77,6 +79,11 @@ function formFromRow(row: Record<string, unknown>): LifestyleFormData {
     wakeTime: row.wake_time ? String(row.wake_time).slice(0, 5) : '',
     sleepQuality: row.sleep_quality != null ? String(row.sleep_quality) : '',
     stressLevel: row.stress_level != null ? String(row.stress_level) : fresh.stressLevel,
+    mentalHealthPerception: row.mental_health_perception != null ? String(row.mental_health_perception) : fresh.mentalHealthPerception,
+    stressManagementTechniques: Array.isArray(row.stress_management_techniques)
+      ? (row.stress_management_techniques as string[])
+          .filter((v): v is StressManagementTechnique => STRESS_MANAGEMENT_OPTIONS.some((o) => o.value === v))
+      : [],
     waterIntakeLiters: row.water_intake_liters != null ? String(row.water_intake_liters) : '',
     occupationType: (row.occupation_type as LifestyleFormData['occupationType']) || '',
     dailyStepsBracket: (row.daily_steps_bracket as LifestyleFormData['dailyStepsBracket']) || '',
@@ -337,6 +344,8 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
         wake_time: form.wakeTime || null,
         sleep_quality: n(form.sleepQuality) ?? null,
         stress_level: n(form.stressLevel) ?? null,
+        mental_health_perception: n(form.mentalHealthPerception) ?? null,
+        stress_management_techniques: form.stressManagementTechniques.length ? form.stressManagementTechniques : null,
         occupation_type: form.occupationType || null,
         daily_steps_bracket: form.dailyStepsBracket || null,
         smoking_status: form.smokingStatus || null,

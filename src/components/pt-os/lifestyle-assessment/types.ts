@@ -4,6 +4,7 @@
 import { todayISO } from '@/lib/forms/domain';
 import type {
   OccupationType, DailyStepsBracket, BreakfastHabit, SmokingStatus, AlcoholStatus, RecoveryQuality,
+  StressManagementTechnique,
 } from '@/lib/lifestyle-calculations';
 
 export interface CoachNotes {
@@ -26,6 +27,8 @@ export interface LifestyleFormData {
 
   // Step 2 — Stress
   stressLevel: string;
+  mentalHealthPerception: string;
+  stressManagementTechniques: StressManagementTechnique[];
 
   // Step 3 — Water
   waterIntakeLiters: string;
@@ -87,7 +90,7 @@ export interface FormErrors {
 // stay on the form so older assessments keep displaying them.
 export const STEPS = [
   { id: 1, key: 'sleep', label: 'Sleep' },
-  { id: 2, key: 'stress', label: 'Stress' },
+  { id: 2, key: 'stress', label: 'Stress & Mental Health' },
   { id: 3, key: 'occupationActivity', label: 'Occupation & Activity' },
   { id: 4, key: 'smokingAlcohol', label: 'Smoking & Alcohol' },
   { id: 5, key: 'additionalFactors', label: 'Additional Factors' },
@@ -113,7 +116,7 @@ export function initLifestyleForm(): LifestyleFormData {
     // position used to be saved as the client's answer.
     assessmentDate: todayISO(),
     sleepDurationHours: '', bedTime: '', wakeTime: '', sleepQuality: '',
-    stressLevel: '',
+    stressLevel: '', mentalHealthPerception: '', stressManagementTechniques: [],
     waterIntakeLiters: '',
     occupationType: '', dailyStepsBracket: '',
     workoutExperienceLevel: '', yearsOfExperience: '',
