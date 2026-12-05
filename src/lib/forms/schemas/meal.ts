@@ -78,6 +78,7 @@ export const mealSchema = z.object({
   carbs_g: macro('Carbs'),
   fats_g: macro('Fats'),
   serving_size: textField({ label: 'Serving size', maxLength: 60 }),
+  description: textField({ label: 'Description', maxLength: 2000 }),
 });
 
 export type MealValues = z.output<typeof mealSchema>;
@@ -90,13 +91,14 @@ export type MealFormState = {
   carbs_g: string;
   fats_g: string;
   serving_size: string;
+  description: string;
 };
 
 export function blankMeal(): MealFormState {
   return {
     name: '', meal_type: 'breakfast',
     calories: '', protein_g: '', carbs_g: '', fats_g: '',
-    serving_size: '',
+    serving_size: '', description: '',
   };
 }
 
@@ -121,5 +123,6 @@ export function toMealPayload(v: MealValues) {
     carbs_g: v.carbs_g,
     fats_g: v.fats_g,
     serving_size: v.serving_size,
+    description: v.description,
   };
 }
