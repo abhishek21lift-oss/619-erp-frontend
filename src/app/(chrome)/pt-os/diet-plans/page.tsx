@@ -29,6 +29,7 @@ import { AiCoachPanel } from '@/components/fitness/AiCoachPanel';
 import { identity } from '@/lib/palette';
 import { errorMessage } from '@/lib/forms/errors';
 import { useAppForm } from '@/lib/forms/useAppForm';
+import { todayISO } from '@/lib/forms/domain';
 import { mealSchema, blankMeal, toMealPayload, MEAL_TYPE_OPTIONS } from '@/lib/forms/schemas/meal';
 import { TextField, NumberField, SelectField, FormErrorBanner } from '@/components/ui/form';
 
@@ -59,7 +60,7 @@ const MEAL_TYPES: { id: MealType; icon: React.ReactNode; label: string; time: st
   { id: 'Snacks', icon: <Apple size={13} />, label: 'Snacks', time: '4-5 PM', color: 'var(--brand-lo)' },
   { id: 'Dinner', icon: <Moon size={13} />, label: 'Dinner', time: '7-9 PM', color: 'var(--brand-lo)' },
   { id: 'Pre Workout', icon: <Activity size={13} />, label: 'Pre Workout', time: 'Before training', color: 'var(--warning-text)' },
-  { id: 'Post Workout', icon: <Activity size={13} />, label: 'Post Workout', time: 'After training', color: 'var(--success-text)' },
+  { id: 'Post Workout', icon: <Activity size={13} />, label: 'Post Workout', time: 'After training', color: 'var(--brand-lo)' },
 ];
 
 // Macro donut (protein/carbs/fats). Tokens, not hex: the semantic ramp
@@ -141,7 +142,7 @@ function Inner() {
   const clientId = searchParams.get('client_id');
   const macroColors = MACRO_COLORS;
 
-  const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(todayISO);
   const [water, setWater] = useState(0);
   const [savingWater, setSavingWater] = useState(false);
   const [clientName, setClientName] = useState('');
@@ -381,6 +382,16 @@ function Inner() {
         <Button onClick={() => setAddMealOpen(true)} iconLeft={<Plus size={16} />}>
           Add Meal
         </Button>
+        {/* AI sits beside the primary as a quiet secondary, not as a floating
+            button over the plan cards. */}
+        <Button
+          variant="secondary"
+          onClick={() => setAiPanelOpen(true)}
+          aria-label="Open AI Assist"
+          iconLeft={<Sparkles size={16} />}
+        >
+          AI Assist
+        </Button>
       </PageActions>
 
       {loadError ? (
@@ -400,12 +411,12 @@ function Inner() {
       <div>
         {/* Client-scoping banner */}
         {clientId ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 14px', borderRadius: 10, background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', marginBottom: 20, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 12.5, fontWeight: 650, color: 'var(--success-text)', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 14px', borderRadius: 10, background: 'rgba(163,55,87,0.08)', border: '1px solid rgba(163,55,87,0.2)', marginBottom: 20, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 12.5, fontWeight: 650, color: 'var(--brand-lo)', display: 'flex', alignItems: 'center', gap: 6 }}>
               <Users size={13} /> Tracking for {clientName || 'this client'}
               {activeAssignment && <span style={{ color: 'var(--text-muted)', fontWeight: 500 }}>&middot; on &quot;{activeAssignment.template_name}&quot;</span>}
             </span>
-            <button onClick={() => router.push('/pt-os/diet-plans')} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 650, color: 'var(--success-text)' }}>
+            <button onClick={() => router.push('/pt-os/diet-plans')} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 650, color: 'var(--brand-lo)' }}>
               Change client
             </button>
           </div>
@@ -420,7 +431,7 @@ function Inner() {
         {activeAssignment && (
           <div style={{ marginBottom: 20, padding: '14px 16px', borderRadius: 14, background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <Target size={15} color="var(--success)" />
+              <Target size={15} color="var(--brand-lo)" />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{activeAssignment.template_name}</div>
                 <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
@@ -490,7 +501,7 @@ function Inner() {
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                   <div style={{ flex: 1, height: 5, borderRadius: 3, background: 'var(--bg-subtle)', overflow: 'hidden' }}>
                     <m.div initial={{ width: 0 }} animate={{ width: `${waterPct}%` }} transition={{ duration: 0.8, ease: 'easeOut' }}
-                      style={{ height: '100%', borderRadius: 3, background: 'linear-gradient(90deg, var(--brand), var(--success))' }} />
+                      style={{ height: '100%', borderRadius: 3, background: 'linear-gradient(90deg, var(--brand), var(--brand-hi))' }} />
                   </div>
                   <button onClick={() => updateWater(water + 1)} disabled={!clientId || savingWater}
                     style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(163,55,87,0.3)', background: 'rgba(163,55,87,0.1)', color: 'var(--brand-lo)', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', cursor: clientId ? 'pointer' : 'not-allowed', whiteSpace: 'nowrap' }}>
@@ -505,7 +516,7 @@ function Inner() {
         {/* Intake log — the only place the client's real consumption is written */}
         <div style={{ marginTop: 16, padding: '14px 16px', borderRadius: 14, background: 'var(--bg-card)', border: '1px solid var(--border)', opacity: clientId ? 1 : 0.6 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
-            <Apple size={14} color="var(--success)" />
+            <Apple size={14} color="var(--brand-lo)" />
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>Log intake</span>
             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>What {clientName || 'the client'} actually ate on this date. Leave a field blank to clear it.</span>
           </div>
@@ -531,37 +542,55 @@ function Inner() {
             <button
               onClick={saveIntake}
               disabled={!clientId || savingIntake}
-              style={{ height: 38, padding: '0 16px', borderRadius: 9, border: 'none', background: clientId ? 'var(--success)' : 'var(--bg-subtle)', color: clientId ? '#fff' : 'var(--text-disabled)', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: clientId && !savingIntake ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              style={{ height: 38, padding: '0 16px', borderRadius: 9, border: 'none', background: clientId ? 'var(--brand)' : 'var(--bg-subtle)', color: clientId ? '#fff' : 'var(--text-disabled)', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: clientId && !savingIntake ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
               {savingIntake ? <Loader2 size={13} className="animate-spin" /> : null} Save
             </button>
           </div>
         </div>
       </div>
 
-      <div style={{ padding: '20px 32px 60px', maxWidth: 1400, margin: '0 auto' }}>
-        {/* Tabs */}
-        <div style={{ display: 'flex', gap: 3, marginBottom: 20, background: 'var(--bg-subtle)', borderRadius: 11, padding: 3, overflowX: 'auto' }}>
+      <div>
+        {/* Tabs — the four share the width, so none sits off the right edge
+            on a phone. Same rule as workout plans. */}
+        <div
+          className="mb-5 flex gap-0.5 rounded-[12px] p-1"
+          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
+          role="tablist"
+          aria-label="Diet plans sections"
+        >
           {[
-            { key: 'meals', label: "Meal Library", count: meals.length, color: 'var(--success-text)' },
-            { key: 'templates', label: 'Templates', count: templates.length, color: 'var(--brand-lo)' },
-            { key: 'supplements', label: 'Supplements', count: supplements.length, color: 'var(--brand-lo)' },
-            { key: 'analytics', label: 'Analytics', color: 'var(--brand-lo)' },
-          ].map((tab) => (
-            <button key={tab.key}
-              onClick={() => setActiveTab(tab.key as typeof activeTab)}
-              style={{
-                padding: '8px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', flexShrink: 0,
-                fontSize: 12, fontWeight: 700, fontFamily: 'inherit', transition: 'all 0.2s',
-                background: activeTab === tab.key ? 'var(--bg-card)' : 'transparent',
-                color: activeTab === tab.key ? tab.color : 'var(--text-muted)',
-                boxShadow: activeTab === tab.key ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-              }}>
-              {tab.label}
-              {tab.count !== undefined && (
-                <span style={{ marginLeft: 5, padding: '1px 6px', borderRadius: 9, fontSize: 10, fontWeight: 700, background: `color-mix(in srgb, ${tab.color} 10%, transparent)`, color: tab.color }}>{tab.count}</span>
-              )}
-            </button>
-          ))}
+            { key: 'meals', label: 'Meal Library', count: meals.length },
+            { key: 'templates', label: 'Templates', count: templates.length },
+            { key: 'supplements', label: 'Supplements', count: supplements.length },
+            { key: 'analytics', label: 'Analytics' },
+          ].map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <button key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.key as typeof activeTab)}
+                className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[9px] px-1.5 transition-colors"
+                style={{
+                  // 44px explicitly: the root font is 14px, so rem would be short.
+                  minHeight: 44,
+                  border: 'none', cursor: 'pointer', fontFamily: 'inherit',
+                  fontSize: 12.5, fontWeight: 700,
+                  background: active ? 'var(--bg-card)' : 'transparent',
+                  color: active ? 'var(--text-brand)' : 'var(--text-muted)',
+                  boxShadow: active ? 'var(--shadow-xs)' : 'none',
+                }}>
+                <span className="truncate">{tab.label}</span>
+                {tab.count !== undefined && (
+                  <span className="shrink-0 text-[11px] font-[700] tabular-nums"
+                    style={{ color: active ? 'var(--text-brand)' : 'var(--text-disabled)', opacity: active ? 0.75 : 1 }}>
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         <AnimatePresence mode="wait">
@@ -570,7 +599,7 @@ function Inner() {
             <m.div key="meals" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
               <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
                 <button onClick={() => setActiveMealType(null)}
-                  style={{ padding: '6px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', transition: 'all 0.18s', background: !activeMealType ? 'rgba(16,185,129,0.1)' : 'transparent', color: !activeMealType ? 'var(--success-text)' : 'var(--text-muted)', borderColor: !activeMealType ? 'rgba(16,185,129,0.3)' : 'var(--border)' }}>
+                  style={{ padding: '6px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', transition: 'all 0.18s', background: !activeMealType ? 'rgba(163,55,87,0.1)' : 'transparent', color: !activeMealType ? 'var(--brand-lo)' : 'var(--text-muted)', borderColor: !activeMealType ? 'rgba(163,55,87,0.3)' : 'var(--border)' }}>
                   All Meals
                 </button>
                 {MEAL_TYPES.map((mt) => (
@@ -649,10 +678,10 @@ function Inner() {
                   style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
                   {filteredTemplates.map((t) => (
                     <m.div key={t.id} variants={itemVariants}>
-                      <SpotlightCard spotlightColor="rgba(16,185,129,0.1)" style={{ padding: 20 }}>
+                      <SpotlightCard spotlightColor="rgba(163,55,87,0.1)" style={{ padding: 20 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                          <div style={{ width: 38, height: 38, borderRadius: 11, background: 'rgba(16,185,129,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
-                            <Salad size={18} color="var(--success)" />
+                          <div style={{ width: 38, height: 38, borderRadius: 11, background: 'rgba(163,55,87,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
+                            <Salad size={18} color="var(--brand-lo)" />
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.name}</h4>
@@ -760,7 +789,7 @@ function Inner() {
                       <>
                         <div style={{ marginTop: 8, height: 5, borderRadius: 3, background: 'var(--bg-card)', overflow: 'hidden', border: '1px solid var(--border)' }}>
                           <m.div initial={{ width: 0 }} animate={{ width: `${Math.min((consumed / GOAL_CAL) * 100, 100)}%` }} transition={{ duration: 1.2, ease: 'easeOut' }}
-                            style={{ height: '100%', borderRadius: 3, background: 'linear-gradient(90deg, var(--success), var(--emerald-400))' }} />
+                            style={{ height: '100%', borderRadius: 3, background: 'linear-gradient(90deg, var(--brand), var(--brand-hi))' }} />
                         </div>
                         <div style={{ marginTop: 4, fontSize: 11, color: 'var(--text-disabled)', textAlign: 'right' }}>
                           {Math.max(0, GOAL_CAL - consumed)} kcal remaining
@@ -810,7 +839,7 @@ function Inner() {
                 </SpotlightCard>
 
                 {/* 7-day calorie trend vs daily target — Δ to target → line vs baseline */}
-                <SpotlightCard spotlightColor="rgba(16,185,129,0.08)" style={{ padding: 20 }}>
+                <SpotlightCard spotlightColor="rgba(163,55,87,0.08)" style={{ padding: 20 }}>
                   <h4 style={{ margin: '0 0 14px', fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>7-Day Calorie Trend</h4>
                   {!clientId ? (
                     <EmptyChartState label="Open this page from a client's profile to see their calorie trend." />
@@ -830,7 +859,7 @@ function Inner() {
                           labelStyle={{ color: 'var(--text-secondary)', fontWeight: 700, marginBottom: 2 }}
                           formatter={(value) => [`${value} kcal`, 'Calories']}
                         />
-                        <Line type="monotone" dataKey="calories" stroke="var(--success)" strokeWidth={2} dot={{ r: 3, fill: 'var(--success)' }} activeDot={{ r: 5 }} />
+                        <Line type="monotone" dataKey="calories" stroke="var(--brand)" strokeWidth={2} dot={{ r: 3, fill: 'var(--brand)' }} activeDot={{ r: 5 }} />
                       </LineChart>
                     </ResponsiveContainer>
                   )}
@@ -842,17 +871,6 @@ function Inner() {
       </div>
       </>
       )}
-
-      {/* Floating AI button */}
-      <m.button
-        onClick={() => setAiPanelOpen(true)}
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.96 }}
-        className="above-bottom-nav" style={{ position: 'fixed', right: 28, width: 52, height: 52, borderRadius: 16, border: 'none', background: 'linear-gradient(135deg, var(--success), var(--emerald-400))', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 24px rgba(16,185,129,0.45)', zIndex: 100 }}
-        title="Open AI Diet Coach"
-      >
-        <Sparkles size={20} />
-      </m.button>
 
       {/* AI Coach Panel */}
       <AnimatePresence>
