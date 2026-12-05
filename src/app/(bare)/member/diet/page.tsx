@@ -146,6 +146,20 @@ function MealList({ title, meals }: { title: string; meals: MeDietMeal[] }) {
             <p className="mt-1.5 text-[11px] font-[600] tabular-nums" style={{ color: MC.muted }}>
               P {g(m.protein_g)} · C {g(m.carbs_g)} · F {g(m.fats_g)}
             </p>
+            {m.foods && m.foods.length > 0 && (
+              <ul className="mt-2 flex flex-col gap-1" aria-label="Foods in this meal">
+                {m.foods.map((food, i) => (
+                  <li key={`${food.name}-${i}`} className="flex items-baseline justify-between gap-3 text-[11.5px]"
+                    style={{ color: MC.muted }}>
+                    <span>
+                      {food.quantity != null ? `${food.quantity}${food.unit ? ` ${food.unit}` : ''} ` : ''}
+                      {food.name}
+                    </span>
+                    {food.calories != null && <span className="shrink-0 tabular-nums">{Math.round(food.calories)} kcal</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         ))}
       </Card>

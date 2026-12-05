@@ -31,7 +31,7 @@ import { errorMessage } from '@/lib/forms/errors';
 import { useAppForm } from '@/lib/forms/useAppForm';
 import { todayISO } from '@/lib/forms/domain';
 import { mealSchema, blankMeal, toMealPayload, MEAL_TYPE_OPTIONS } from '@/lib/forms/schemas/meal';
-import { TextField, NumberField, SelectField, FormErrorBanner } from '@/components/ui/form';
+import { TextField, NumberField, SelectField, TextAreaField, FormErrorBanner } from '@/components/ui/form';
 
 type MealType = 'Breakfast' | 'Lunch' | 'Snacks' | 'Dinner' | 'Pre Workout' | 'Post Workout';
 
@@ -889,7 +889,7 @@ function Inner() {
 
       <AddMealModal open={addMealOpen} onClose={() => setAddMealOpen(false)} onCreated={fetchData} />
       <MealDetailModal meal={mealDetail} onClose={() => setMealDetail(null)} />
-      <AssignTemplateModal template={assignTemplate} presetClientId={clientId} presetClientName={clientName}
+      <AssignTemplateModal template={assignTemplate} meals={meals} presetClientId={clientId} presetClientName={clientName}
         onClose={() => setAssignTemplate(null)} onAssign={handleAssignTemplate} />
 
       <style>{`
@@ -999,6 +999,15 @@ function AddMealModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
                 )}
               </form.Field>
             </div>
+
+            {/* What and how much — the text the member reads under the meal. */}
+            <form.Field name="description">
+              {(field) => (
+                <TextAreaField field={field} label="Description" rows={3} maxLength={2000} showCount
+                  description="What to eat and how much — e.g. 2 roti + 1 katori dal, or veg / non-veg options."
+                  serverError={f.errors.fieldErrors.description} />
+              )}
+            </form.Field>
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={close} disabled={isSubmitting}>Cancel</Button>
@@ -1066,14 +1075,19 @@ function MealChips({ meals }: { meals: DietTemplateMeal[] }) {
 
 /* ── Assign template to a client modal ── */
 function AssignTemplateModal({
-  template, presetClientId, presetClientName, onClose, onAssign,
+  template, meals, presetClientId, presetClientName, onClose, onAssign,
 }: {
   template: DietTemplate | null;
+  meals: Meal[];
   presetClientId: string | null;
   presetClientName: string;
   onClose: () => void;
   onAssign: (template: DietTemplate, client: ClientOption) => Promise<void>;
 }) {
+  // shortcut: template rows carry no serving text, so read it from the loaded
+  // meal library (first 200). Add serving_size/description to
+  // /api/diet/templates when the library outgrows one page.
+  const mealById = new Map(meals.map((m) => [m.id, m]));
   const [clients, setClients] = useState<ClientOption[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -1104,11 +1118,29 @@ function AssignTemplateModal({
         </DialogHeader>
 
         {template && template.mealList.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
               {template.mealList.length} {template.mealList.length === 1 ? 'meal' : 'meals'} in this plan
             </span>
-            <MealChips meals={template.mealList} />
+            <div style={{ maxHeight: 260, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {template.mealList.map((meal) => {
+                const detail = mealById.get(meal.meal_id);
+                return (
+                  <div key={meal.id} style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-primary)' }}>{meal.name}</span>
+                      <span style={{ fontSize: 11, fontWeight: 650, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{meal.calories} kcal</span>
+                    </div>
+                    {detail?.serving_size && (
+                      <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>{detail.serving_size}</p>
+                    )}
+                    {detail?.description && (
+                      <p style={{ margin: '4px 0 0', fontSize: 11.5, lineHeight: 1.5, whiteSpace: 'pre-line', color: 'var(--text-secondary)' }}>{detail.description}</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 

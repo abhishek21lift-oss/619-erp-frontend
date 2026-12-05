@@ -4151,6 +4151,19 @@ export type MeExerciseProgress = {
   best_distance_m?: number;
 };
 
+export type MeDietFood = {
+  name: string;
+  quantity: number | null;
+  unit: string | null;
+  grams: number | null;
+  calories: number | null;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fats_g: number | null;
+  fiber_g: number | null;
+  nutrition_source: 'reference' | 'model';
+};
+
 export type MeDietMeal = {
   name: string;
   description: string | null;
@@ -4161,6 +4174,7 @@ export type MeDietMeal = {
   carbs_g: number | null;
   fats_g: number | null;
   serving_size: string | null;
+  foods?: MeDietFood[];
 };
 
 export type MeDietPlan = {
