@@ -2,6 +2,7 @@
 
 import { ChevronRight, Target } from 'lucide-react';
 import { PremiumProgressChart } from '@/components/visualizations';
+import { dbDay } from '@/lib/format';
 import { calcCompletionPct, calcAchievementStatus, daysRemaining } from '@/lib/goal-calculations';
 import { formatGoalMeasure } from '@/lib/goal-plan';
 import { goalMeasureFromRow } from './form-from-row';
@@ -33,14 +34,14 @@ export function GoalCard({ goal, latestWeight, onClick }: GoalCardProps) {
   const starting = num(goal.starting_weight);
   const target = num(goal.target_weight);
   const completion = calcCompletionPct(starting, target, latestWeight);
-  const targetDate = goal.target_date ? String(goal.target_date).slice(0, 10) : null;
+  const targetDate = dbDay(goal.target_date) || null;
   const days = daysRemaining(targetDate);
   const totalDays = targetDate && goal.created_at
     ? Math.ceil((new Date(targetDate).getTime() - new Date(String(goal.created_at)).getTime()) / 86400000)
     : null;
   const status = STATUS_STYLE[calcAchievementStatus(completion, days, totalDays)];
   const measureLabel = formatGoalMeasure(goalMeasureFromRow(goal));
-  const reviewDate = goal.review_date ? String(goal.review_date).slice(0, 10) : null;
+  const reviewDate = dbDay(goal.review_date) || null;
 
   return (
     <button

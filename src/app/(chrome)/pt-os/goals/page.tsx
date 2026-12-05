@@ -58,6 +58,7 @@ import type { ParqForm } from '@/lib/api/types';
 import type { ClientInterview } from '@/lib/journey';
 import { rangeIssue } from '@/lib/forms/ranges';
 import JourneyNextButton from '@/components/pt-os/client/JourneyNextButton';
+import { dbDay } from '@/lib/format';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -236,7 +237,7 @@ const EMPTY_CONTEXT: ClientContext = {
 
 const EMPTY_RETEST: RetestInfo = { date: null, label: '', state: '', cadenceMonths: null };
 
-const isoDate = (v: unknown): string | null => (v ? String(v).slice(0, 10) : null);
+const isoDate = (v: unknown): string | null => dbDay(v instanceof Date || typeof v === 'string' ? v : null) || null;
 const numberOrNull = (v: unknown): number | null => {
   const n = typeof v === 'number' ? v : parseFloat(String(v ?? ''));
   return Number.isFinite(n) ? n : null;

@@ -16,6 +16,7 @@
  */
 
 import type { Attendance, Client } from '@/lib/api';
+import { dbDay } from '@/lib/format';
 
 type DayStatus = 'present' | 'late' | 'absent';
 
@@ -125,7 +126,7 @@ export function dailySeries(records: Attendance[], from: string, to: string, ros
   const counts = new Map<string, number>();
   for (const r of records) {
     if (r.status !== 'present' && r.status !== 'late') continue;
-    const d = String(r.date ?? '').slice(0, 10);
+    const d = dbDay(r.date);
     counts.set(d, (counts.get(d) ?? 0) + 1);
   }
   const out: DayPoint[] = [];

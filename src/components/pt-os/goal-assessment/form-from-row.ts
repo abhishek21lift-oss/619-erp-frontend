@@ -5,6 +5,7 @@
 // route types. It also keeps the mapping testable without mounting the wizard.
 
 import { barrierPlansFor } from '@/lib/goal-plan';
+import { dbDay } from '@/lib/format';
 import type { BarrierPlan, GoalMeasure, GoalMilestone } from '@/lib/goal-plan';
 import { CHALLENGE_OPTIONS } from './StepChallenges';
 import { initGoalForm } from './types';
@@ -106,7 +107,7 @@ export function formFromGoalRow(row: Record<string, unknown>): GoalFormData {
           ? [{
               type: m.type ?? 'short_term',
               label: String(m.label ?? ''),
-              date: m.date ? String(m.date).slice(0, 10) : '',
+              date: dbDay(m.date),
               description: String(m.description ?? ''),
             }]
           : [])
@@ -127,7 +128,7 @@ export function formFromGoalRow(row: Record<string, unknown>): GoalFormData {
     customMetric: String(measure.label ?? ''),
     targetWeight: row.target_weight != null ? String(row.target_weight) : '',
     targetBodyFat: row.target_body_fat != null ? String(row.target_body_fat) : '',
-    targetDate: row.target_date ? String(row.target_date).slice(0, 10) : '',
+    targetDate: dbDay(row.target_date),
     priorityGoal: (row.priority_goal as GoalFormData['priorityGoal']) || '',
     clientAgreed: k11.client_agreement === true,
     clientExpectation: String(k11.client_expectation ?? ''),
@@ -154,6 +155,6 @@ export function formFromGoalRow(row: Record<string, unknown>): GoalFormData {
     milestones,
     shortTermWeeks: row.short_term_weeks != null ? String(row.short_term_weeks) : '8',
     mediumTermWeeks: row.medium_term_weeks != null ? String(row.medium_term_weeks) : '12',
-    reviewDate: row.review_date ? String(row.review_date).slice(0, 10) : '',
+    reviewDate: dbDay(row.review_date),
   };
 }

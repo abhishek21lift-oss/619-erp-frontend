@@ -3,6 +3,7 @@
 import { CalendarDays, History, UserRound } from 'lucide-react';
 import { FormField, SelectInput } from '@/components/ui';
 import AssessmentDateField from '@/components/pt-os/shared/AssessmentDateField';
+import { fmtDate } from '@/lib/format';
 import { ASSESSMENT_TYPES } from './types';
 import type { AssessmentType, PostureFormData } from './types';
 
@@ -16,7 +17,7 @@ interface StepOverviewProps {
 
 function previousLabel(previous: Record<string, unknown> | null): string {
   if (!previous) return 'No previous posture assessment';
-  const date = previous.assessment_date ? String(previous.assessment_date).slice(0, 10) : '—';
+  const date = previous.assessment_date ? fmtDate(previous.assessment_date) : '—';
   const number = previous.assessment_number ? `#${previous.assessment_number}` : '';
   return `Assessment ${number} — ${date}`.replace('  ', ' ');
 }

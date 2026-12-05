@@ -17,6 +17,8 @@
  * - Totals come from unbounded SQL aggregates; LIMITed row lists are top-N.
  */
 
+import { dbDay } from '@/lib/format';
+
 interface CanonicalWindow {
   from: string;
   to: string;
@@ -137,7 +139,7 @@ export function adherenceTrend(
 ): WeeklyAdherencePoint[] {
   const points: WeeklyAdherencePoint[] = [];
   for (const row of rows) {
-    const week = String(row.week_start_date ?? '').slice(0, 10);
+    const week = dbDay(row.week_start_date);
     const raw = row.adherence_pct;
     if (!week || raw == null || raw === '') continue;
     const pct = Number(raw);

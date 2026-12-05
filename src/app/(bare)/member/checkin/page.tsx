@@ -27,6 +27,7 @@ import {
   MOODS, memberCheckinSchema, blankMemberCheckin, toMemberCheckinPayload,
 } from '@/lib/forms/schemas/memberCheckin';
 import { useToast } from '@/lib/toast';
+import { dbDay } from '@/lib/format';
 
 const MOOD_LABEL: Record<string, string> = {
   great: 'Great', good: 'Good', okay: 'Okay', tired: 'Tired', stressed: 'Stressed',
@@ -55,7 +56,7 @@ function CheckinBody() {
   if (failed) return <><PageTitle accent="checkin" icon={<ClipboardCheck size={20} />} title="Weekly check-in" /><LoadError what="check-ins" /></>;
   if (!data) return <PageSkeleton />;
 
-  const current = data.checkins.find((c) => String(c.week_start_date).slice(0, 10) === data.this_week) ?? null;
+  const current = data.checkins.find((c) => dbDay(c.week_start_date) === data.this_week) ?? null;
   const past = data.checkins.filter((c) => c !== current);
 
   return (

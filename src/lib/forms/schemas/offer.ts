@@ -33,6 +33,7 @@ import {
 } from '../primitives';
 import { percentField, moneyField } from '../primitives';
 import { refineDateOrder } from '../domain';
+import { dbDay } from '@/lib/format';
 
 /** The three shapes a studio offer can take. */
 export const OFFER_TYPES = ['percent', 'flat', 'free'] as const;
@@ -185,8 +186,8 @@ export function offerToFormValues(offer: {
     usageLimit: offer.usageLimit == null ? '' : String(offer.usageLimit),
     code: offer.code ?? '',
     plan: offer.plan ?? '',
-    validFrom: offer.validFrom ? String(offer.validFrom).slice(0, 10) : '',
-    validUntil: offer.validUntil ? String(offer.validUntil).slice(0, 10) : '',
+    validFrom: dbDay(offer.validFrom),
+    validUntil: dbDay(offer.validUntil),
   };
 }
 

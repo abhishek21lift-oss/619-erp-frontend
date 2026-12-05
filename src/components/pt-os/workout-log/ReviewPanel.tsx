@@ -9,6 +9,7 @@ import { Check, MessageSquareWarning } from 'lucide-react';
 import { api as defaultApi } from '@/lib/api';
 import type { WorkoutReviewDecision, WorkoutSessionDetail, WorkoutSet } from '@/lib/api';
 import { errorMessage } from '@/lib/forms/errors';
+import { fmtDate } from '@/lib/format';
 import { TextAreaField } from '@/components/ui/form';
 
 type ReviewApi = {
@@ -78,7 +79,7 @@ export default function ReviewPanel({ detail, onReviewed, api = defaultApi.progr
       </div>
 
       <p className="mt-2 text-[11.5px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
-        {detail.session_date}
+        {fmtDate(detail.session_date)}
         {detail.duration_minutes ? ` · ${detail.duration_minutes} min` : ''}
         {` · ${detail.summary.total_sets} sets`}
         {` · ${Math.round(detail.summary.total_volume).toLocaleString()} kg`}

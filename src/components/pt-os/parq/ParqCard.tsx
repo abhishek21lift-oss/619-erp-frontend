@@ -2,6 +2,7 @@
 
 import { ChevronRight, ShieldCheck, ShieldAlert, ShieldQuestion } from 'lucide-react';
 import type { ParqForm } from '@/lib/api';
+import { fmtDate } from '@/lib/format';
 
 const RISK_STYLE: Record<string, { bg: string; color: string; icon: typeof ShieldCheck }> = {
   low: { bg: 'rgba(16,185,129,0.15)', color: '#059669', icon: ShieldCheck },
@@ -17,7 +18,7 @@ interface ParqCardProps {
 export function ParqCard({ form, onClick }: ParqCardProps) {
   const risk = form.risk_level ? RISK_STYLE[form.risk_level] : null;
   const Icon = risk?.icon ?? ShieldQuestion;
-  const date = form.assessment_date ? String(form.assessment_date).slice(0, 10) : '—';
+  const date = form.assessment_date ? fmtDate(form.assessment_date) : '—';
   const gated = form.workout_gate_status === 'blocked';
 
   return (

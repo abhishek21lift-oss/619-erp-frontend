@@ -2,6 +2,7 @@
 
 import { ChevronRight, AlertTriangle } from 'lucide-react';
 import { DonutChart } from '@/components/ui';
+import { fmtDate } from '@/lib/format';
 
 const CATEGORY_STYLE: Record<string, { bg: string; color: string }> = {
   Excellent: { bg: 'rgba(16,185,129,0.15)', color: '#10b981' },
@@ -20,7 +21,7 @@ export function MobilityCard({ assessment, onClick }: MobilityCardProps) {
   const score = typeof assessment.mobility_score === 'number' ? assessment.mobility_score : null;
   const category = assessment.mobility_category ? String(assessment.mobility_category) : null;
   const style = category ? CATEGORY_STYLE[category] : null;
-  const date = assessment.assessment_date ? String(assessment.assessment_date).slice(0, 10) : '—';
+  const date = assessment.assessment_date ? fmtDate(assessment.assessment_date) : '—';
 
   const bodyRegions = Array.isArray(assessment.body_regions) ? assessment.body_regions as { pain?: boolean }[] : [];
   const mobilityTests = Array.isArray(assessment.mobility_tests) ? assessment.mobility_tests as { pain?: boolean }[] : [];

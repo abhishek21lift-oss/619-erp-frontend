@@ -21,6 +21,7 @@ import { api } from '@/lib/api';
 import type { PtLead } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import { errorMessage } from '@/lib/forms/errors';
+import { dbDay } from '@/lib/format';
 
 const STATUS_META: Record<string, { label: string; color: string; bg: string }> = {
   new:             { label: 'New',             color: 'var(--info-text)', bg: 'var(--info-soft)' },
@@ -190,7 +191,7 @@ export default function LeadsPage() {
       interested_package: lead.interested_package || '',
       trainer_id: lead.trainer_id || '',
       trainer_name: lead.trainer_name || '',
-      follow_up_date: lead.follow_up_date ? String(lead.follow_up_date).slice(0, 10) : '',
+      follow_up_date: dbDay(lead.follow_up_date),
       notes: lead.notes || '',
     });
     setDialogOpen(true);

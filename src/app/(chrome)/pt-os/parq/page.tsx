@@ -33,6 +33,7 @@ import ScreeningNotice, { latestScreened, screeningIssues } from '@/components/p
 import { errorMessage } from '@/lib/forms/errors';
 import { restoreKeepingIdentity } from '@/lib/draft-identity';
 import JourneyNextButton from '@/components/pt-os/client/JourneyNextButton';
+import { dbDay } from '@/lib/format';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -268,7 +269,7 @@ function ParqWizard({ clientId, clientName, formId, toast, onDone }: ParqWizardP
             profileIdentity = {
               fullName: String(c.name ?? ''),
               gender: String(c.gender ?? ''),
-              dob: c.dob ? String(c.dob).slice(0, 10) : '',
+              dob: dbDay(c.dob),
               mobile: String(c.mobile ?? ''),
               email: String(c.email ?? ''),
               heightCm: c.height != null ? String(c.height) : '',

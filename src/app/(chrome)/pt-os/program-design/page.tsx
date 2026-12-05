@@ -29,6 +29,7 @@ import {
   type Sex,
 } from '@/lib/program-design';
 import { semantic } from '@/lib/palette';
+import { fmtDate } from '@/lib/format';
 
 const GOAL_LABEL: Record<string, string> = {
   fat_loss: 'Fat loss', weight_loss: 'Weight loss', muscle_gain: 'Muscle gain',
@@ -185,7 +186,7 @@ function ProgramDesign({ clientId }: { clientId: string }) {
           {assessment ? (
             <>
               <p className="mb-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                Latest assessment: {String(assessment.assessment_date ?? '').slice(0, 10)}
+                Latest assessment: {fmtDate(assessment.assessment_date)}
               </p>
               <dl className="grid grid-cols-2 gap-2 text-[12.5px] sm:grid-cols-4">
                 <Fact label="Weight" value={fmt(weightKg, 'kg')} />

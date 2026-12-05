@@ -5,6 +5,7 @@
 // really 6, or a week bucket whose Monday starts before the range — so both
 // are computed here once rather than in JSX.
 import type { MuscleWeek, WorkoutPr, WorkoutSession } from './api/types';
+import { dbDay } from './format';
 
 export type RangePreset = '7d' | '30d' | '90d' | '6mo' | '1y' | 'custom';
 
@@ -103,7 +104,7 @@ export function rangeForPreset(
 }
 
 function sessionDay(session: WorkoutSession): string {
-  return String(session.session_date).slice(0, 10);
+  return dbDay(session.session_date);
 }
 
 function within(date: string, range: DateRange): boolean {
@@ -205,7 +206,7 @@ export function computeWorkoutAnalytics(
     completed_sets: real.reduce((sum, s) => sum + Number(s.completed_set_count || 0), 0),
     active_days: days.size,
     week_streak: weekStreak,
-    pr_count: prs.filter((pr) => within(String(pr.session_date).slice(0, 10), range)).length,
+    pr_count: prs.filter((pr) => within(dbDay(pr.session_date), range)).length,
     weeks,
     heatmap: heatmapDays(real, range),
   };

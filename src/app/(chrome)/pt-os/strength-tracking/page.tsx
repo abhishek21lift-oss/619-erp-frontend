@@ -21,6 +21,7 @@ import { useStore } from '@tanstack/react-form';
 import { useAppForm } from '@/lib/forms/useAppForm';
 import { inlineNumber } from '@/lib/forms/inline';
 import { strengthLogSchema, blankStrengthLog } from '@/lib/forms/schemas/strengthLog';
+import { dbDay } from '@/lib/format';
 import {
   CheckboxField, DateFieldControl, FormErrorBanner, FormField, NumberField, TextInput, useStandaloneField,
 } from '@/components/ui/form';
@@ -48,7 +49,7 @@ function normaliseLog(raw: Record<string, unknown>): StrengthLog {
     sets_done: toNum(raw.sets_done) ?? 0,
     reps_done: toNum(raw.reps_done) ?? 0,
     one_rm_estimate: toNum(raw.one_rm_estimate),
-    log_date: String(raw.log_date ?? '').slice(0, 10),
+    log_date: dbDay(raw.log_date),
   };
 }
 
