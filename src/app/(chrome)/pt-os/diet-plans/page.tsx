@@ -449,12 +449,8 @@ function Inner() {
               </button>
             </div>
             {activeTemplate && activeTemplate.mealList.length > 0 && (
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
-                {activeTemplate.mealList.map((meal) => (
-                  <span key={meal.id} style={{ padding: '3px 9px', borderRadius: 7, fontSize: 11, background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
-                    {meal.name} · {meal.calories} kcal
-                  </span>
-                ))}
+              <div style={{ marginTop: 10 }}>
+                <MealChips meals={activeTemplate.mealList} />
               </div>
             )}
           </div>
@@ -703,7 +699,14 @@ function Inner() {
                             {t.fats}g F
                           </span>
                         </div>
-                        {t.meals > 0 && <div style={{ marginBottom: 12, fontSize: 11, color: 'var(--text-disabled)' }}>{t.meals} meals per day</div>}
+                        {t.meals > 0 && (
+                          <div title={t.mealList.map((m) => m.name).join(', ')}
+                            style={{ marginBottom: 12, fontSize: 11, lineHeight: 1.5, color: 'var(--text-disabled)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                            {t.mealList.length > 0
+                              ? [...new Set(t.mealList.map((m) => m.name))].join(' · ')
+                              : `${t.meals} meals per day`}
+                          </div>
+                        )}
                         <button onClick={() => setAssignTemplate(t)}
                           style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px', borderRadius: 9, border: 'none', background: t.color, color: '#fff', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' }}>
                           <Target size={12} /> Assign to Client
@@ -1047,6 +1050,20 @@ function MealDetailModal({ meal, onClose }: { meal: Meal | null; onClose: () => 
   );
 }
 
+/* The meals a template carries, as chips — shown on the active plan and in
+   the assign dialog so choosing a template never hides what it contains. */
+function MealChips({ meals }: { meals: DietTemplateMeal[] }) {
+  return (
+    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+      {meals.map((meal) => (
+        <span key={meal.id} style={{ padding: '3px 9px', borderRadius: 7, fontSize: 11, background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
+          {meal.name} · {meal.calories} kcal
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /* ── Assign template to a client modal ── */
 function AssignTemplateModal({
   template, presetClientId, presetClientName, onClose, onAssign,
@@ -1085,6 +1102,15 @@ function AssignTemplateModal({
         <DialogHeader>
           <DialogTitle>Assign &quot;{template?.name}&quot;{presetClientId ? ` to ${presetClientName || 'this client'}` : ' to a Client'}</DialogTitle>
         </DialogHeader>
+
+        {template && template.mealList.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+              {template.mealList.length} {template.mealList.length === 1 ? 'meal' : 'meals'} in this plan
+            </span>
+            <MealChips meals={template.mealList} />
+          </div>
+        )}
 
         {presetClientId ? (
           <Button variant="primary" disabled={assigningId !== null}
