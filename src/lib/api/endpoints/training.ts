@@ -8,7 +8,7 @@ import { http } from '../../http';
 import { buildQs } from '../qs';
 import type {
   AiDietPlan, BlockPhase, DietAssignment, DietTemplate, ExerciseListResult, ExerciseMeta, ExerciseVersion,
-  LibraryExercise, Meal, NutritionLog, ProgressionType, SavedFromGeneration,
+  LibraryExercise, Meal, FoodRef, NutritionLog, ProgressionType, SavedFromGeneration,
   WorkoutAssignment, WorkoutAssignmentDetail, WorkoutExerciseInput, WorkoutPlan,
   WorkoutPlanExercise, WorkoutPlanVersion,
 } from '../types';
@@ -314,6 +314,15 @@ export const exercises = {
 
 // ── Diet / Nutrition ──────────────────────────────────────────────
 export const diet = {
+  foods: {
+    list: (params?: Record<string, string | number>) =>
+      http<FoodRef[]>(`/api/diet/foods${buildQs(params)}`, { ttl: 60_000 }),
+    create: (data: Record<string, unknown>) =>
+      http<{ message: string; food: FoodRef }>('/api/diet/foods', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+  },
   meals: {
     list: (params?: Record<string, string | number>) =>
       http<Meal[]>(`/api/diet/meals${buildQs(params)}`),

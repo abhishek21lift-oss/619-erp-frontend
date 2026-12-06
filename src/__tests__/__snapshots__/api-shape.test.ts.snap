@@ -163,6 +163,8 @@ exports[`api surface > has not lost or renamed a single endpoint method 1`] = `
   "diet.assignments.update → /api/diet/assignments/",
   "diet.fitnessProfile.get → /api/diet/fitness-profile/",
   "diet.fitnessProfile.update → /api/diet/fitness-profile/",
+  "diet.foods.create → /api/diet/foods",
+  "diet.foods.list → /api/diet/foods",
   "diet.meals.create → /api/diet/meals",
   "diet.meals.list → /api/diet/meals",
   "diet.saveFromAi → /api/diet/plans/from-ai",
