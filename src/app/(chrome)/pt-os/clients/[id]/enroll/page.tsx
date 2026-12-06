@@ -245,6 +245,11 @@ function EnrollForm({ clientId }: { clientId: string }) {
   // start date or a fee is not a new contract, and the only way past that gate
   // is a fresh signature the client never gave.
   const [editing, setEditing] = useState(false);
+  // The term actually on file. The form's live dates are a preview of unsaved
+  // edits, so they cannot describe the current term.
+  const [termStart, setTermStart] = useState('');
+  const [termEnd, setTermEnd] = useState('');
+  const [termMoney, setTermMoney] = useState({ fee: 0, paid: 0 });
   // Sent back unchanged. The server auto-promotes to 'active' whenever a term
   // is in the payload, which would flip a provisional (screening-pending)
   // enrolment on the strength of an edit.
@@ -306,6 +311,9 @@ function EnrollForm({ clientId }: { clientId: string }) {
       // creation; treating that as "already enrolled" would skip the
       // signature on somebody's first term.
       setEditing(/^\d{4}-\d{2}-\d{2}/.test(String(c.pt_end_date ?? '').trim()));
+      setTermStart(dbDay(c.pt_start_date));
+      setTermEnd(dbDay(c.pt_end_date));
+      setTermMoney({ fee: Number(c.final_amount) || 0, paid: Number(c.paid_amount) || 0 });
       setClientStatus(String(c.status ?? ''));
       const screening = c.screening as ScreeningSummary | undefined;
       if (screening && !hasTerm && !screening.complete) {
@@ -783,6 +791,42 @@ function EnrollForm({ clientId }: { clientId: string }) {
       </PageHero>
 
       <div className="mx-auto max-w-3xl space-y-5">
+
+        {/* An existing term is edited below, but the page still has to say
+            what is on file and let the trainer retrieve the signed form. */}
+        {editing && (
+          <section
+            aria-labelledby="existing-enrolment-title"
+            className="rounded-[16px] px-4 py-3.5"
+            style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border-2)' }}
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <p id="existing-enrolment-title" className="text-[10.5px] font-[750] uppercase tracking-[0.12em]"
+                  style={{ color: 'var(--text-muted)' }}>
+                  Existing enrolment
+                </p>
+                <p className="mt-1 text-[13.5px] font-[720]" style={{ color: 'var(--text-primary)' }}>
+                  {fmtDateLong(termStart)} → {fmtDateLong(termEnd)}
+                  {form.duration ? ` · ${form.duration} month${form.duration === '1' ? '' : 's'}` : ''}
+                </p>
+                <p className="mt-0.5 text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                  Fee {fmtINR(termMoney.fee)} · Paid {fmtINR(termMoney.paid)} · Balance {fmtINR(renewalBalance(termMoney.fee, termMoney.paid))}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={downloadPdf}
+                disabled={downloading}
+                className="inline-flex h-[40px] shrink-0 items-center gap-1.5 rounded-[12px] px-3.5 text-[12px] font-[700] transition-opacity disabled:opacity-60"
+                style={{ background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border-2)' }}
+              >
+                {downloading ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
+                {downloading ? 'Preparing…' : 'Download enrolment form (PDF)'}
+              </button>
+            </div>
+          </section>
+        )}
 
         {/* ── SMART ALERTS ── */}
         <AnimatePresence>
