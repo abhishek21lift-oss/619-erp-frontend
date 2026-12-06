@@ -75,8 +75,9 @@ describe('goal wizard draft on exit', () => {
 
     renderPage();
     await openNewGoal();
-    expect(await screen.findByRole('button', { name: /^Fat Loss$/i })).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(screen.getByRole('button', { name: /^Next$/i }));
+    // The draft reopens on the first unfinished step (measure/target), so walk
+    // back one screen to the statement it carries.
+    fireEvent.click(await screen.findByRole('button', { name: /^Back$/i }));
     expect(await screen.findByLabelText(/Goal Statement/i)).toHaveValue(STATEMENT);
   }, 20000);
 
@@ -91,7 +92,7 @@ describe('goal wizard draft on exit', () => {
 
     renderPage();
     await openNewGoal();
-    fireEvent.click(await screen.findByRole('button', { name: /^Next$/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Back$/i }));
     expect(await screen.findByLabelText(/Goal Statement/i)).toHaveValue(STATEMENT);
   }, 20000);
 });
