@@ -6,7 +6,7 @@ import FloatInput from '@/components/ui/FloatInput';
 import MultiSelectChips from '@/components/pt-os/MultiSelectChips';
 import { calcDailyFluidIntake, calcHydrationScore } from '@/lib/nutrition-calculations';
 import type { NutritionFormData } from './types';
-import { n } from './types';
+import { n, stepLabel } from './types';
 import type { CravingFrequency } from '@/lib/nutrition-calculations';
 
 const QUICK_VALUES = [1, 2, 3, 4, 5];
@@ -57,6 +57,7 @@ export function StepHydrationCravings({ form, set, error }: StepHydrationCraving
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Hydration &amp; Cravings</h2>
+            <p className="text-[13px] text-[color:var(--text-muted)] mt-1.5">{stepLabel('hydrationCravings')}</p>
           </div>
         </div>
 

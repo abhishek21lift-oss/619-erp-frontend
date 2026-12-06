@@ -3,6 +3,7 @@
 import { Pill } from 'lucide-react';
 import SupplementChecklist from './SupplementChecklist';
 import type { NutritionFormData } from './types';
+import { stepLabel } from './types';
 
 interface StepSupplementsProps {
   form: NutritionFormData;
@@ -24,6 +25,7 @@ export function StepSupplements({ form, set, error }: StepSupplementsProps) {
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Supplement Usage</h2>
+            <p className="text-[13px] text-[color:var(--text-muted)] mt-1.5">{stepLabel('supplements')}</p>
           </div>
         </div>
 

@@ -5,6 +5,7 @@ import FloatInput from '@/components/ui/FloatInput';
 import MultiSelectChips from '@/components/pt-os/MultiSelectChips';
 import SearchableSelect from '@/components/pt-os/SearchableSelect';
 import type { NutritionFormData } from './types';
+import { stepLabel } from './types';
 
 export const FOOD_ALLERGY_OPTIONS = [
   'Peanuts', 'Tree Nuts', 'Dairy', 'Gluten', 'Soy', 'Shellfish', 'Eggs', 'Fish', 'Sesame', 'None',
@@ -37,6 +38,7 @@ export function StepFoodRestrictions({ form, set, error }: StepFoodRestrictionsP
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Food Restrictions</h2>
+            <p className="text-[13px] text-[color:var(--text-muted)] mt-1.5">{stepLabel('foodRestrictions')}</p>
           </div>
         </div>
 

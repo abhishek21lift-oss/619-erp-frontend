@@ -6,6 +6,7 @@ import FloatInput from '@/components/ui/FloatInput';
 import MultiSelectChips from '@/components/pt-os/MultiSelectChips';
 import { assessProtein } from '@/lib/nutrition-calculations';
 import type { NutritionFormData } from './types';
+import { stepLabel } from './types';
 
 export const FAVOURITE_FOOD_OPTIONS = [
   'Chicken', 'Eggs', 'Paneer', 'Fish', 'Dal', 'Curd', 'Peanut Butter', 'Fruits', 'Oats', 'Dry Fruits',
@@ -29,6 +30,7 @@ export function StepFavouriteFoods({ form, set, error }: StepFavouriteFoodsProps
         </div>
         <div>
           <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Favourite Foods</h2>
+          <p className="text-[13px] text-[color:var(--text-muted)] mt-1.5">{stepLabel('favouriteFoods')}</p>
         </div>
       </div>
 
