@@ -93,7 +93,13 @@ function Empty({ children }: { children: React.ReactNode }) {
 
 function More({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1 text-[12px] font-[700]" style={{ color: indigo[500] }}>
+    <Link
+      href={href}
+      // 12px text made an 18px link; the padding lifts the target past WCAG
+      // 2.2's 24×24 and the negative margin keeps the card header in place.
+      className="inline-flex items-center gap-1 text-[12px] font-[700] py-1.5 -my-1.5"
+      style={{ color: indigo[500] }}
+    >
       {children}<ChevronRight size={13} aria-hidden />
     </Link>
   );

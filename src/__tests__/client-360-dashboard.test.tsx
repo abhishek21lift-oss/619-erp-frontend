@@ -201,3 +201,17 @@ describe('Client360Dashboard', () => {
     expect(region).toHaveAttribute('aria-busy', 'true');
   });
 });
+
+describe('card actions a finger can hit', () => {
+  // The audit's mobile pass measured these links at 18px tall — under WCAG 2.2
+  // 2.5.8's 24×24 minimum. jsdom does no layout, so the padding that grows the
+  // target is the assertable thing; the negative margin keeps the row still.
+  it('gives every card link a padded 24px+ target without moving the row', () => {
+    renderReady();
+    for (const name of ['Open', 'Log', 'Plan', 'Progress', 'Balance', 'Payments', 'Ask AI']) {
+      const link = screen.getByRole('link', { name: new RegExp(`^${name}`) });
+      expect(link.className, name).toContain('py-1.5');
+      expect(link.className, name).toContain('-my-1.5');
+    }
+  });
+});
