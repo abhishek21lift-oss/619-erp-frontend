@@ -171,7 +171,7 @@ describe('Client360Dashboard', () => {
     expect(screen.getByText('No fitness assessment yet.')).toBeInTheDocument();
     expect(screen.getByText('No programme assigned.')).toBeInTheDocument();
     expect(screen.getByText('No diet plan assigned.')).toBeInTheDocument();
-    expect(screen.getByText('No active session package.')).toBeInTheDocument();
+    expect(screen.getByText('No package selected.')).toBeInTheDocument();
     expect(screen.getByText('No goal set.')).toBeInTheDocument();
     expect(screen.getByText('Nothing flagged.')).toBeInTheDocument();
     expect(screen.getByText('No recent activity.')).toBeInTheDocument();
@@ -228,13 +228,16 @@ describe('a duration-only membership is not called inactive', () => {
     // is empty even though the client is enrolled. "No active package" read as
     // "not a member"; the sessions stat describes the package, not the membership.
     renderReady(withoutPackage(true));
-    expect(screen.getByText('No package selected')).toBeInTheDocument();
+    // Both the KPI and the Attendance & sessions card carry the label.
+    expect(screen.getAllByText(/^No package selected\.?$/)).toHaveLength(2);
     expect(screen.queryByText('No active package')).toBeNull();
+    expect(screen.queryByText('No active session package.')).toBeNull();
   });
 
   it('still says no active package when the membership has ended', () => {
     renderReady(withoutPackage(false));
     expect(screen.getByText('No active package')).toBeInTheDocument();
-    expect(screen.queryByText('No package selected')).toBeNull();
+    expect(screen.getByText('No active session package.')).toBeInTheDocument();
+    expect(screen.queryByText(/^No package selected\.?$/)).toBeNull();
   });
 });

@@ -361,7 +361,7 @@ export default function Client360Dashboard({
             ))}
           </div>
         ) : (
-          <div className="mt-3"><Empty>No active session package.</Empty></div>
+          <div className="mt-3"><Empty>{d.membership.active ? 'No package selected.' : 'No active session package.'}</Empty></div>
         )}
       </DashCard>
 
