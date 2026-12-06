@@ -205,6 +205,13 @@ export function validateStep(step: StepId, form: InformedConsentFormData): strin
   return undefined;
 }
 
+/** The step a draft should reopen on: the first one that still fails its own
+ *  validation. A draft with both reading steps answered reopens on Signatures
+ *  instead of sending the trainer back through pages they already read. */
+export function firstIncompleteStep(form: InformedConsentFormData): StepId {
+  return STEPS.find((s) => validateStep(s.id, form) != null)?.id ?? STEPS[STEPS.length - 1].id;
+}
+
 export function nextStepId(current: StepId): StepId | null {
   const idx = STEPS.findIndex((s) => s.id === current);
   return idx >= 0 && idx < STEPS.length - 1 ? STEPS[idx + 1].id : null;

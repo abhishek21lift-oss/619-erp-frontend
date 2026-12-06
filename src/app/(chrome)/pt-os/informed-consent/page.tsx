@@ -19,7 +19,7 @@ import { restoreKeepingIdentity } from '@/lib/draft-identity';
 import StepperTimeline from '@/components/pt-os/shared/StepperTimeline';
 import {
   STEPS, type StepId, type InformedConsentFormData,
-  initInformedConsentForm, formFromRecord, amendFormFromRecord, nextStepId, prevStepId, validateStep,
+  initInformedConsentForm, formFromRecord, amendFormFromRecord, nextStepId, prevStepId, validateStep, firstIncompleteStep,
   buildCreatePayload, buildUpdatePayload,
 } from '@/components/pt-os/informed-consent/types';
 import StepAgreements from '@/components/pt-os/informed-consent/StepAgreements';
@@ -237,7 +237,11 @@ function ConsentWizard({ clientId, clientName, record, toast, onDone }: ConsentW
     return isResume ? formFromRecord(record) : amendFormFromRecord(record);
   });
   const [errors, setErrors] = useState<FormErrors>({});
-  const [step, setStep] = useState<StepId>(1);
+  const [step, setStep] = useState<StepId>(
+    // "Continue signing" on a draft should land on what is still missing, not
+    // make the client read two finished pages again.
+    () => (isResume ? firstIncompleteStep(form) : 1),
+  );
   const [saving, setSaving] = useState(false);
   const [creatingDraft, setCreatingDraft] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);

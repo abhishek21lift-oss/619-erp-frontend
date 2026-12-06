@@ -234,7 +234,13 @@ describe('Consent wizard — resuming a draft signed-date ago', () => {
     // A draft on file means the hub shows the record, and resuming is the
     // primary action.
     fireEvent.click(await screen.findByRole('button', { name: /continue/i }));
-    await screen.findByRole('button', { name: /^next$/i });
+    await screen.findByRole('button', { name: /^back$/i });
+    // Both reading steps are answered in this fixture, so Continue now lands
+    // on Signatures. Walk back to step 1 — that is where the stale-date save
+    // path lives.
+    for (let i = 0; i < 2 && !screen.queryByRole('radio', { name: 'No' }); i++) {
+      fireEvent.click(screen.getByRole('button', { name: /^back$/i }));
+    }
     // Re-answer step 1 the way the trainer would if they must.
     if (!screen.queryByRole('radio', { name: 'No' })) completeStep1();
     else fireEvent.click(screen.getByRole('radio', { name: 'No' }));
@@ -295,6 +301,41 @@ describe('Consent wizard — resuming a draft signed-date ago', () => {
     await waitFor(() => expect(screen.getByText(/voluntary and I can withdraw/i)).toBeTruthy());
   });
 });
+describe('Consent wizard — Continue signing resumes where it stopped', () => {
+  const draft = (overrides: Record<string, unknown>) => ({
+    id: 'ic-1', client_id: 'c1', status: 'draft', version: 1,
+    full_name: 'Mina Rao', exercise_consent_checked: true,
+    exercise_consent_date: todayISO(),
+    acknowledgements: { understands_confidentiality: true, voluntary_participation: true, final_declaration: true },
+    physician_advised_against: false, created_at: '2026-09-01T00:00:00Z',
+    ...overrides,
+  });
+
+  async function cont() {
+    render(<InformedConsentPage />);
+    fireEvent.click(await screen.findByRole('button', { name: /continue/i }));
+  }
+
+  it('opens a draft whose reading steps are done on its signature step', async () => {
+    consentList.mockResolvedValue({ data: [draft({})] });
+    await cont();
+
+    // Both reading steps are already answered; only the signatures are left.
+    await waitFor(() => expect(screen.getAllByTestId('signature-pad').length).toBeGreaterThanOrEqual(2));
+    expect(screen.queryByText(/voluntary and I can withdraw/i)).toBeNull();
+  });
+
+  it('still opens a draft whose first step is unanswered on step 1', async () => {
+    consentList.mockResolvedValue({
+      data: [draft({ exercise_consent_checked: false, acknowledgements: {}, physician_advised_against: null, exercise_consent_date: null })],
+    });
+    await cont();
+
+    expect(await screen.findByRole('button', { name: /agree to participate in the exercise programme/i })).toBeTruthy();
+    expect(screen.queryAllByTestId('signature-pad')).toHaveLength(0);
+  });
+});
+
 describe('Consent wizard — the client profile could not be read', () => {
   /**
    * The same dead button, a second and independent cause, needing no draft
