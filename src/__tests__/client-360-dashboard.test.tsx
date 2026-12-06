@@ -215,3 +215,26 @@ describe('card actions a finger can hit', () => {
     }
   });
 });
+
+describe('a duration-only membership is not called inactive', () => {
+  const withoutPackage = (active: boolean) => ({
+    ...fixture(),
+    membership: { ...fixture().membership, active },
+    attendance: { ...fixture().attendance, packages: [] },
+  });
+
+  it('says no package is selected while the membership is active', () => {
+    // Duration-only enrolment writes no subscription row, so the package list
+    // is empty even though the client is enrolled. "No active package" read as
+    // "not a member"; the sessions stat describes the package, not the membership.
+    renderReady(withoutPackage(true));
+    expect(screen.getByText('No package selected')).toBeInTheDocument();
+    expect(screen.queryByText('No active package')).toBeNull();
+  });
+
+  it('still says no active package when the membership has ended', () => {
+    renderReady(withoutPackage(false));
+    expect(screen.getByText('No active package')).toBeInTheDocument();
+    expect(screen.queryByText('No package selected')).toBeNull();
+  });
+});
