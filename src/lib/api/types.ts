@@ -1157,6 +1157,23 @@ export interface Meal {
   is_active: boolean;
 }
 
+/** One row of the studio's food reference catalog. */
+export interface FoodRef {
+  id: string;
+  organization_id: string | null;
+  name: string;
+  category: string | null;
+  source: string;
+  serving_unit: string;
+  /** Grams per one serving unit; macros are quoted for this much. */
+  serving_grams: number;
+  calories: number;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fats_g: number | null;
+  fiber_g: number | null;
+}
+
 export interface DietTemplateMeal {
   id: string;
   meal_id: string;

@@ -19,7 +19,7 @@ import { clampNumericText } from '@/components/ui/FloatInput';
 import { api } from '@/lib/api';
 import type {
   Meal as ApiMeal, DietTemplate as ApiDietTemplate, DietTemplateMeal,
-  DietAssignment, NutritionLog,
+  DietAssignment, NutritionLog, FoodRef,
 } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import { ProgressRing } from '@/components/fitness/ProgressRing';
@@ -31,7 +31,11 @@ import { errorMessage } from '@/lib/forms/errors';
 import { useAppForm } from '@/lib/forms/useAppForm';
 import { todayISO } from '@/lib/forms/domain';
 import { mealSchema, blankMeal, toMealPayload, MEAL_TYPE_OPTIONS } from '@/lib/forms/schemas/meal';
-import { TextField, NumberField, SelectField, TextAreaField, FormErrorBanner } from '@/components/ui/form';
+import { TextField, NumberField, SelectField, TextAreaField, FormErrorBanner, SearchField, SelectInput } from '@/components/ui/form';
+import {
+  defaultQuantity, foodLineMacros, servingLabel, sumFoodLines, formNumber,
+  type FoodLineDraft,
+} from '@/lib/food-lines';
 
 type MealType = 'Breakfast' | 'Lunch' | 'Snacks' | 'Dinner' | 'Pre Workout' | 'Post Workout';
 
@@ -902,25 +906,311 @@ function Inner() {
   );
 }
 
+/* ── Food library: search a food, give a quantity, take its macros ── */
+
+const FOOD_UNITS = ['g', 'ml', 'piece', 'katori', 'slice', 'scoop', 'tbsp', 'tsp', 'medium', 'plate'];
+const miniLabel: React.CSSProperties = {
+  fontSize: 10.5, fontWeight: 700, letterSpacing: '0.05em',
+  textTransform: 'uppercase', color: 'var(--text-muted)',
+};
+const miniField: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4 };
+const numberText = (v: number | null) => (v == null ? '—' : String(formNumber(v)));
+
+function CustomFoodForm({ onCreated, onCancel }: {
+  onCreated: (food: FoodRef) => void;
+  onCancel: () => void;
+}) {
+  const { toast } = useToast();
+  const [name, setName] = useState('');
+  const [unit, setUnit] = useState('piece');
+  const [grams, setGrams] = useState('100');
+  const [calories, setCalories] = useState('');
+  const [protein, setProtein] = useState('');
+  const [carbs, setCarbs] = useState('');
+  const [fats, setFats] = useState('');
+  const [fiber, setFiber] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = async () => {
+    if (saving) return;
+    setError(null);
+    if (!name.trim()) return setError('Food name is required.');
+    if (!(Number(grams) > 0)) return setError('Serving grams must be more than 0.');
+    if (calories.trim() === '' || !(Number(calories) >= 0)) {
+      return setError('Calories per serving are required.');
+    }
+
+    setSaving(true);
+    try {
+      const res = await api.diet.foods.create({
+        name: name.trim(), serving_unit: unit, serving_grams: grams.trim(),
+        calories: calories.trim(),
+        protein_g: protein.trim() || null, carbs_g: carbs.trim() || null,
+        fats_g: fats.trim() || null, fiber_g: fiber.trim() || null,
+      });
+      toast.success(`${res.food.name} added to the library.`);
+      onCreated(res.food);
+    } catch (err) {
+      setError(errorMessage(err, 'Could not add the food.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const onEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // This panel sits inside the meal form; Enter here must not save the meal.
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      void save();
+    }
+  };
+
+  return (
+    <div
+      style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 10, borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
+    >
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px', gap: 8 }}>
+        <div style={miniField}>
+          <span style={miniLabel}>Food name</span>
+          <TextInput value={name} onChange={(e) => setName(e.target.value)} onKeyDown={onEnter}
+            maxLength={120} aria-label="Food name" />
+        </div>
+        <div style={miniField}>
+          <span style={miniLabel}>Serving unit</span>
+          <SelectInput value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Serving unit">
+            {FOOD_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
+          </SelectInput>
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        <div style={miniField}>
+          <span style={miniLabel}>Grams per serving</span>
+          <TextInput value={grams} onChange={(e) => setGrams(e.target.value)} onKeyDown={onEnter}
+            inputMode="decimal" aria-label="Grams per serving" />
+        </div>
+        <div style={miniField}>
+          <span style={miniLabel}>Calories per serving</span>
+          <TextInput value={calories} onChange={(e) => setCalories(e.target.value)} onKeyDown={onEnter}
+            inputMode="decimal" aria-label="Calories per serving" />
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+        {([
+          ['Protein', protein, setProtein],
+          ['Carbs', carbs, setCarbs],
+          ['Fats', fats, setFats],
+          ['Fibre', fiber, setFiber],
+        ] as const).map(([label, value, set]) => (
+          <div key={label} style={miniField}>
+            <span style={miniLabel}>{label} (g)</span>
+            <TextInput value={value} onChange={(e) => set(e.target.value)} onKeyDown={onEnter}
+              inputMode="decimal" aria-label={`${label} per serving in grams`} />
+          </div>
+        ))}
+      </div>
+
+      {error && <p role="alert" style={{ margin: 0, fontSize: 11.5, color: 'var(--danger-text)' }}>{error}</p>}
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+        <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>Cancel</Button>
+        <Button type="button" variant="secondary" onClick={() => void save()} disabled={saving}>
+          {saving ? <Loader2 size={13} className="animate-spin" /> : 'Add food'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function FoodPicker({ lines, onChange }: {
+  lines: FoodLineDraft[];
+  onChange: (lines: FoodLineDraft[]) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<FoodRef[] | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) {
+      setResults(null);
+      setSearching(false);
+      setError(null);
+      return;
+    }
+
+    let alive = true;
+    const timer = setTimeout(() => {
+      setSearching(true);
+      api.diet.foods.list({ search: q, limit: 20 })
+        .then((rows) => { if (alive) { setResults(rows); setError(null); } })
+        .catch((err) => { if (alive) setError(errorMessage(err, 'Could not search foods.')); })
+        .finally(() => { if (alive) setSearching(false); });
+    }, 250);
+
+    return () => { alive = false; clearTimeout(timer); };
+  }, [query]);
+
+  const add = (food: FoodRef) => {
+    onChange([...lines, { food, quantity: defaultQuantity(food) }]);
+    setQuery('');
+    setResults(null);
+  };
+
+  const replace = (index: number, next: FoodLineDraft) => {
+    onChange(lines.map((line, i) => (i === index ? next : line)));
+  };
+
+  const totals = sumFoodLines(lines);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <span style={miniLabel}>Foods — macros from the library</span>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setCreating((v) => !v)}>
+          {creating ? 'Close' : '+ New food'}
+        </Button>
+      </div>
+
+      {creating && (
+        <CustomFoodForm
+          onCancel={() => setCreating(false)}
+          onCreated={(food) => { setCreating(false); add(food); }}
+        />
+      )}
+
+      <SearchField
+        label="Search foods"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+        autoComplete="off"
+      />
+
+      {searching && <p style={{ margin: 0, fontSize: 11.5, color: 'var(--text-muted)' }}>Searching…</p>}
+      {error && <p role="alert" style={{ margin: 0, fontSize: 11.5, color: 'var(--danger-text)' }}>{error}</p>}
+      {!searching && results && results.length === 0 && (
+        <p style={{ margin: 0, fontSize: 11.5, color: 'var(--text-muted)' }}>
+          No food matches that name. Use “New food” to add it.
+        </p>
+      )}
+      {!searching && results && results.length > 0 && (
+        <div style={{ maxHeight: 190, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {results.map((food) => (
+            <button
+              key={food.id}
+              type="button"
+              onClick={() => add(food)}
+              style={{
+                display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8,
+                padding: '7px 9px', borderRadius: 8, textAlign: 'left', cursor: 'pointer',
+                background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)',
+              }}
+            >
+              <span style={{ fontSize: 12.5, fontWeight: 650 }}>{food.name}</span>
+              <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                {servingLabel(food)} · {numberText(food.calories)} kcal
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {lines.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {lines.map((line, i) => {
+            const macros = foodLineMacros(line.food, line.quantity);
+            return (
+              <div key={`${line.food.id}-${i}`} style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 700 }}>{line.food.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => onChange(lines.filter((_, j) => j !== i))}
+                    aria-label={`Remove ${line.food.name}`}
+                    style={{ border: 'none', background: 'none', padding: 2, cursor: 'pointer', color: 'var(--text-muted)' }}
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 5, flexWrap: 'wrap' }}>
+                  <TextInput
+                    value={line.quantity}
+                    onChange={(e) => replace(i, { ...line, quantity: e.target.value })}
+                    inputMode="decimal"
+                    aria-label={`Quantity of ${line.food.name} in ${line.food.serving_unit}`}
+                    style={{ width: 76, minHeight: 36 }}
+                  />
+                  <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{line.food.serving_unit}</span>
+                  {macros ? (
+                    <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                      {Math.round(macros.calories)} kcal · P {numberText(macros.protein_g)} · C {numberText(macros.carbs_g)} · F {numberText(macros.fats_g)}
+                    </span>
+                  ) : (
+                    <span style={{ fontSize: 11.5, color: 'var(--danger-text)' }}>Enter a quantity above 0</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          <p style={{ margin: '2px 0 0', fontSize: 11.5, fontWeight: 650, color: 'var(--text-secondary)' }}>
+            Total: {Math.round(totals.calories)} kcal · P {numberText(totals.protein_g)} · C {numberText(totals.carbs_g)} · F {numberText(totals.fats_g)}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ── Add Meal modal ── */
 function AddMealModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
   const { toast } = useToast();
+  const [foodLines, setFoodLines] = useState<FoodLineDraft[]>([]);
 
   const f = useAppForm({
     schema: mealSchema,
     defaultValues: blankMeal(),
     onSubmit: async (values) => {
-      await api.diet.meals.create(toMealPayload(values));
+      const foods = foodLines.map((line) => ({
+        food_id: line.food.id,
+        quantity: Number(line.quantity),
+      }));
+      if (foods.some((line) => !(line.quantity > 0))) {
+        // A line the trainer added but did not quantify must not be saved as
+        // an omission — it would look like the meal contains nothing of it.
+        throw new Error('Every food line needs a quantity above 0.');
+      }
+      await api.diet.meals.create({
+        ...toMealPayload(values),
+        ...(foods.length ? { foods } : {}),
+      });
       toast.success('Meal added to the library.');
     },
     onSuccess: () => {
       f.resetTo(blankMeal());
+      setFoodLines([]);
       onClose();
       onCreated();
     },
   });
 
   const { form, isSubmitting } = f;
+
+  // The four totals are the sum of the food lines; the trainer can still edit
+  // them afterwards for anything eaten beside the counted foods.
+  useEffect(() => {
+    if (!foodLines.length) return;
+    const totals = sumFoodLines(foodLines);
+    const macro = (v: number | null) => (v == null ? '' : formNumber(v));
+    form.setFieldValue('calories', String(Math.round(totals.calories)));
+    form.setFieldValue('protein_g', macro(totals.protein_g));
+    form.setFieldValue('carbs_g', macro(totals.carbs_g));
+    form.setFieldValue('fats_g', macro(totals.fats_g));
+  }, [foodLines, form]);
 
   /**
    * The one way out of this sheet.
@@ -936,6 +1226,7 @@ function AddMealModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
    */
   const close = useCallback(() => {
     f.resetTo(blankMeal());
+    setFoodLines([]);
     onClose();
   }, [f, onClose]);
 
@@ -975,6 +1266,8 @@ function AddMealModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
                 )}
               </form.Field>
             </div>
+
+            <FoodPicker lines={foodLines} onChange={setFoodLines} />
 
             {/* Optional, and BLANK means unknown rather than zero — the three
                 columns are nullable, so "we have not measured this yet" is
