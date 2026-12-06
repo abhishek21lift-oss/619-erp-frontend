@@ -535,7 +535,14 @@ function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editing
     // Never lay a draft over a goal saved after it (another device, or saved since).
     const savedAt = editingGoal ? Date.parse(String(editingGoal.updated_at ?? editingGoal.created_at ?? '')) || 0 : 0;
     const draft = restore(savedAt ? { notBefore: savedAt } : undefined);
-    if (draft) { setForm({ ...initial, ...draft }); toast.info('Restored your unsaved draft.'); }
+    if (draft) {
+      const merged = { ...initial, ...draft };
+      setForm(merged);
+      // The draft already holds early answers; reopen on the first step that
+      // still needs one instead of making the trainer page through them again.
+      setStep(STEPS.find((s) => validateStep(s.id, merged, today, latestWeight, latestBodyFat))?.id ?? LAST_STEP);
+      toast.info('Restored your unsaved draft.');
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
