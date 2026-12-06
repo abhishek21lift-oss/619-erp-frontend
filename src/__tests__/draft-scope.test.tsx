@@ -81,6 +81,27 @@ describe('a draft is readable only by the identity that wrote it', () => {
   });
 });
 
+describe('leaving a form keeps what was just typed', () => {
+  it('flushes the last edit instead of dropping the pending debounce', () => {
+    const hook = renderHook(() => useAutoSaveDraft({ key: NEW_CLIENT_KEY, data: CLIENT, isDirty: true }), { wrapper: as(A) });
+    expect(localStorage.getItem(scopedDraftKey(A, NEW_CLIENT_KEY))).toBeNull();
+
+    hook.unmount();
+
+    expect(restoreAs(A)).toEqual(CLIENT);
+  });
+
+  it('does not write back a form that was cleared as it left', () => {
+    const hook = renderHook(() => useAutoSaveDraft({ key: NEW_CLIENT_KEY, data: CLIENT, isDirty: true }), { wrapper: as(A) });
+    act(() => { hook.result.current.saveNow(); });
+    act(() => { hook.result.current.clear(); });
+
+    hook.unmount();
+
+    expect(restoreAs(A)).toBeNull();
+  });
+});
+
 describe('logout removes every draft on the device', () => {
   it('scoped drafts of every identity, and every unscoped draft — and nothing else', () => {
     typeAs(A);
