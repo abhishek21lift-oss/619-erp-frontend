@@ -5,6 +5,7 @@ import FloatInput from '@/components/ui/FloatInput';
 import MultiSelectChips from '@/components/pt-os/MultiSelectChips';
 import SearchableSelect from '@/components/pt-os/SearchableSelect';
 import type { NutritionFormData, MealTimingPreference } from './types';
+import { stepLabel } from './types';
 import type { MealRegularity } from '@/lib/nutrition-calculations';
 
 const REGULARITY_OPTIONS: { value: MealRegularity; label: string }[] = [
@@ -80,6 +81,7 @@ export function StepMealPatternBehaviour({ form, set, error }: StepMealPatternBe
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Meal Pattern &amp; Eating Behaviour</h2>
+            <p className="text-[13px] text-[color:var(--text-muted)] mt-1.5">{stepLabel('mealPatternBehaviour')}</p>
           </div>
         </div>
 
