@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { STEPS, stepLabel } from '@/components/pt-os/lifestyle-assessment/types';
+import { STEPS, initLifestyleForm, stepLabel, unsetSliders } from '@/components/pt-os/lifestyle-assessment/types';
 
 const stripComments = (src: string) =>
   src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -52,6 +52,30 @@ describe('the lifestyle wizard asks each question once', () => {
   it('scores water and meals from the latest Nutrition assessment', () => {
     expect(page).toMatch(/api\.progress\.nutritionAssessments\.list/);
     expect(page).toMatch(/waterIntakeLiters=\{n\(withNutrition\(form, nutritionHabits\)\.waterIntakeLiters\)\}/);
+  });
+});
+
+describe('an untouched slider is never saved as an answer', () => {
+  it('names the sliders left "Not set" on a step', () => {
+    const form = initLifestyleForm();
+    expect(unsetSliders(1, form)).toEqual(['Sleep Duration', 'Sleep Quality']);
+    expect(unsetSliders(2, form)).toEqual(['Stress Level', 'Mental Health Perception']);
+    expect(unsetSliders(3, form)).toEqual([]);
+    expect(unsetSliders(4, form)).toEqual([]);
+    expect(unsetSliders(5, form)).toEqual(['Energy Level']);
+  });
+
+  it('stops naming a slider once it has an answer', () => {
+    const form = { ...initLifestyleForm(), sleepDurationHours: '7', stressLevel: '4', energyLevel: '6' };
+    expect(unsetSliders(1, form)).toEqual(['Sleep Quality']);
+    expect(unsetSliders(2, form)).toEqual(['Mental Health Perception']);
+    expect(unsetSliders(5, form)).toEqual([]);
+  });
+
+  it('asks on Next before an untouched slider becomes a null answer', () => {
+    const fn = page.slice(page.indexOf('const handleNext = '), page.indexOf('const handleStepClick = '));
+    expect(fn).toMatch(/unsetSliders\(step, form\)/);
+    expect(fn).toMatch(/window\.confirm/);
   });
 });
 
