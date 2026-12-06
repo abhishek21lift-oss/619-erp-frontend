@@ -496,6 +496,19 @@ describe('buildFlexibilityPayload', () => {
     expect(p.tests.hip_flexors.sides.left.thigh_position).toBe('at');
     expect(p.tests.hamstrings.sides.left.hip_flexion_deg).toBe(70);
   });
+
+  it('omits attempts for a sit-and-reach marked unable (the server rejects an empty array)', () => {
+    const f = completeForm();
+    const p = buildFlexibilityPayload({
+      ...f,
+      sitAndReach: {
+        ...initFlexibilityForm().sitAndReach,
+        unable: true, unableReason: 'equipment unavailable',
+      },
+    });
+    expect('attempts' in p.tests.sit_and_reach).toBe(false);
+    expect(p.tests.sit_and_reach.unable_reason).toBe('equipment unavailable');
+  });
 });
 
 /* ── Form state ──────────────────────────────────────────────────────────── */

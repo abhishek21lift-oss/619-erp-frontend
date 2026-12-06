@@ -53,6 +53,10 @@ export default function JourneyNextButton({ clientId, current, className = '' }:
     // must not be held behind it.
     && !(s.key === 'enrolment' && s.state === 'todo' && s.optional));
   if (!next) {
+    // This screen's own step is still outstanding: its page says what it
+    // needs, so do not claim the journey is complete.
+    const self = journey.steps.find((s) => s.key === current);
+    if (self && self.state !== 'done') return null;
     return (
       <button type="button" onClick={() => router.push(`/pt-os/clients/${clientId}`)}
         className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[14px] px-5 text-[13.5px] font-[720] text-white ${className}`}

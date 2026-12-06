@@ -137,7 +137,9 @@ interface RecordedHamstrings extends TestFlags { sides: Side<HamstringsSide> }
 interface RecordedHipFlexors extends TestFlags { sides: Side<HipFlexorsSide> }
 interface RecordedShoulderReach extends TestFlags { sides: Side<ShoulderReachSide> }
 export interface RecordedSitAndReach extends TestFlags {
-  attempts: SitAndReachAttempt[];
+  /** Omitted when the test is unable: the server's `min(1)` rejects an empty
+   *  array before it reads `unable_to_complete`. */
+  attempts?: SitAndReachAttempt[];
   knee_bending: boolean;
   bouncing: boolean;
   notes: string;
@@ -798,6 +800,12 @@ export function buildFlexibilityPayload(state: FlexibilityFormState): Flexibilit
   const notesOf = (v: string) => v.trim();
   const anyUnable = FLEXIBILITY_TEST_KEYS.some((k) => formTest(state, k).unable);
   const untouchedLegacy = state.legacyBattery && !shoulderReachStarted(state);
+  // A blank attempt is not an attempt: a trainer who added a third row and
+  // left it empty must not post a 0-inch reach. Nor may an unable test post an
+  // empty array — the server's `min(1)` rejects it, so the field is omitted.
+  const sitAttempts = state.sitAndReach.attempts
+    .map((a) => ({ inches: toMeasurementOrNull(a.inches), valid: a.valid }))
+    .filter((a): a is { inches: number; valid: boolean } => a.inches != null);
 
   return {
     // An untouched old row is posted back as the old version, without a
@@ -876,10 +884,10 @@ export function buildFlexibilityPayload(state: FlexibilityFormState): Flexibilit
       },
       sit_and_reach: {
         // A blank attempt is not an attempt: a trainer who added a third row and
-        // left it empty must not post a 0-inch reach.
-        attempts: state.sitAndReach.attempts
-          .map((a) => ({ inches: toMeasurementOrNull(a.inches), valid: a.valid }))
-          .filter((a): a is { inches: number; valid: boolean } => a.inches != null),
+        // left it empty must not post a 0-inch reach. The field is omitted when
+        // empty — an unable test has no attempts and the server's min(1) would
+        // reject the array before it reads `unable_to_complete`.
+        ...(sitAttempts.length ? { attempts: sitAttempts } : {}),
         knee_bending: state.sitAndReach.kneeBending,
         bouncing: state.sitAndReach.bouncing,
         notes: notesOf(state.sitAndReach.notes),
