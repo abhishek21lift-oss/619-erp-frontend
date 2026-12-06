@@ -508,16 +508,16 @@ function HistoryRow({ log, onChanged }: { log: StrengthLog; onChanged: () => voi
   }
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-[12px] px-4 py-3" style={{ background: 'var(--bg-subtle)' }}>
-      <div>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] px-4 py-3" style={{ background: 'var(--bg-subtle)' }}>
+      <div className="min-w-0">
         <span className="text-[13px] font-[700] text-[color:var(--text-secondary)]">{log.exercise_name}</span>
-        <span className="ml-2 text-[11px] text-[color:var(--text-muted)]">{log.log_date}</span>
+        <span className="ml-2 whitespace-nowrap text-[11px] text-[color:var(--text-muted)]">{log.log_date}</span>
       </div>
-      <div className="flex items-center gap-3 text-[12px]">
-        <span className="font-bold" style={{ color: '#f59e0b' }}>{log.weight_kg} kg</span>
-        <span style={{ color: 'var(--text-muted)' }}>{log.sets_done} × {log.reps_done}</span>
+      <div className="flex flex-wrap items-center gap-3 text-[12px]">
+        <span className="whitespace-nowrap font-bold" style={{ color: '#f59e0b' }}>{log.weight_kg} kg</span>
+        <span className="whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>{log.sets_done} × {log.reps_done}</span>
         {log.one_rm_estimate != null && (
-          <span className="flex items-center gap-1" style={{ color: '#852E4E' }}>
+          <span className="flex items-center gap-1 whitespace-nowrap" style={{ color: '#852E4E' }}>
             <TrendingUp size={11} /> 1RM: {log.one_rm_estimate} kg
           </span>
         )}
