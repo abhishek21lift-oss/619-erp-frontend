@@ -63,6 +63,23 @@ export function unscoredMobilityTests(form: Pick<MobilityFormData, 'mobilityTest
   return form.mobilityTests.filter((t) => t.score == null).length;
 }
 
+/** Stored rows laid over the canonical list, by name. A record saved before a
+ *  region existed, or holding only some rows, used to replace the list on edit:
+ *  the missing regions vanished from the step and could never be scored. */
+export function bodyRegionsFromStored(stored: unknown): BodyRegionScore[] {
+  const rows = (Array.isArray(stored) ? stored : []) as BodyRegionScore[];
+  return initMobilityForm().bodyRegions.map(
+    (fresh) => rows.find((r) => r?.region === fresh.region) ?? fresh,
+  );
+}
+
+export function mobilityTestsFromStored(stored: unknown): MobilityTestScore[] {
+  const rows = (Array.isArray(stored) ? stored : []) as MobilityTestScore[];
+  return initMobilityForm().mobilityTests.map(
+    (fresh) => rows.find((t) => t?.test === fresh.test) ?? fresh,
+  );
+}
+
 // One parser for every measurement in the app. See toMeasurementOrNull for
 // what the five hand-rolled copies of this used to get wrong.
 export { toMeasurementOrNull as n } from '@/lib/forms/normalize';
