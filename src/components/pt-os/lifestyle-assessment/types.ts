@@ -104,6 +104,16 @@ export function stepLabel(key: typeof STEPS[number]['key']): string {
 
 export type StepId = typeof STEPS[number]['id'];
 
+/** Sliders on a step that would be saved as null because nobody touched them.
+ *  The knob has to sit somewhere; "Not set" is only honest if Next asks first. */
+export function unsetSliders(step: StepId, form: LifestyleFormData): string[] {
+  const blank = (label: string, value: string) => (value.trim() === '' ? [label] : []);
+  if (step === 1) return [...blank('Sleep Duration', form.sleepDurationHours), ...blank('Sleep Quality', form.sleepQuality)];
+  if (step === 2) return [...blank('Stress Level', form.stressLevel), ...blank('Mental Health Perception', form.mentalHealthPerception)];
+  if (step === 5) return blank('Energy Level', form.energyLevel);
+  return [];
+}
+
 /** Food preferences an older Lifestyle assessment may hold (the question now
  *  lives in Nutrition); kept so those records still read back correctly. */
 export const FOOD_PREFERENCE_OPTIONS = [
