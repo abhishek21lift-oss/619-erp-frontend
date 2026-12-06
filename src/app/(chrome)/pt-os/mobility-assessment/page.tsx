@@ -16,6 +16,7 @@ import { calcMobilityScore, classifyMobility, calcMobilityReferrals } from '@/li
 import ReferralBanner from '@/components/pt-os/shared/ReferralBanner';
 import {
   STEPS, initMobilityForm, n, unscoredBodyRegions, unscoredMobilityTests,
+  bodyRegionsFromStored, mobilityTestsFromStored,
 } from '@/components/pt-os/mobility-assessment/types';
 import type { MobilityFormData, StepId } from '@/components/pt-os/mobility-assessment/types';
 import StepperTimeline from '@/components/pt-os/shared/StepperTimeline';
@@ -58,8 +59,8 @@ function formFromRow(row: Record<string, unknown>): MobilityFormData {
   return {
     ...fresh,
     assessmentDate: dbDay(row.assessment_date) || fresh.assessmentDate,
-    bodyRegions: Array.isArray(row.body_regions) && row.body_regions.length ? row.body_regions as MobilityFormData['bodyRegions'] : fresh.bodyRegions,
-    mobilityTests: Array.isArray(row.mobility_tests) && row.mobility_tests.length ? row.mobility_tests as MobilityFormData['mobilityTests'] : fresh.mobilityTests,
+    bodyRegions: bodyRegionsFromStored(row.body_regions),
+    mobilityTests: mobilityTestsFromStored(row.mobility_tests),
     gripStrengthKg: row.grip_strength_kg != null ? String(row.grip_strength_kg) : '',
     verticalJumpCm: row.vertical_jump_cm != null ? String(row.vertical_jump_cm) : '',
     sitReachCm: row.sit_reach_cm != null ? String(row.sit_reach_cm) : '',
