@@ -29,9 +29,11 @@ import type {
   PlatformOverview, PlatformPaymentSettings, PlatformPaymentSettingsInput, ResolvedFeature,
   SecurityOverview, SecurityThreats, StorageObject, StorageOverview, StorageStudio,
   StorageTrendPoint, SubCheckoutQueueRow, SubCheckoutStats, SubDetail, SubKpis, SubStudio,
+  DataRequest, DataRequestType, LegalHold,
   SubscriptionInvoice, SubscriptionMetrics, SupportOverview, SupportTicket, SystemHealth,
   TicketMessage, TicketPriority, TicketStatus, UpiRejectReason,
   CommandCenterSnapshot, CommandCenterCommand, CommandCenterRunResult,
+  CommandCenterRunResponse, CommandCenterApproval, CommandCenterApprovalMode,
   CommandCenterApiRestartStatus, CommandCenterDryRun,
   CommandCenterStreamTicket, AiModelInventory,
   SystemAlert, SystemAlertList, GuardianReport, GuardianNarration, CommandCenterTimeline,
@@ -167,7 +169,7 @@ export const superAdmin = {
     } }>('/api/platform/organizations', {
       method: 'POST', body: JSON.stringify(data),
     }),
-  updateOrg: (id: string, data: { name?: string; status?: 'active' | 'suspended' }) =>
+  updateOrg: (id: string, data: { name?: string; status?: 'active' | 'suspended'; storage_limit_mb?: number | null }) =>
     http<{ data: Organization }>(`/api/platform/organizations/${id}`, {
       method: 'PATCH', body: JSON.stringify(data),
     }),
@@ -305,8 +307,30 @@ export const superAdmin = {
    *  keeps no list of its own, so what it gates and what the server enforces
    *  cannot drift apart. */
   commandCenterCommands: () =>
-    http<{ data: { commands: CommandCenterCommand[] } }>(
+    http<{ data: { commands: CommandCenterCommand[]; approvals: CommandCenterApprovalMode } }>(
       '/api/platform/command-center/commands',
+    ),
+
+  /** The pending approval queue and the caller's own recent requests. */
+  commandCenterApprovals: (opts: { limit?: number } = {}) =>
+    http<{ data: {
+      pending: CommandCenterApproval[];
+      mine: CommandCenterApproval[];
+      mode: CommandCenterApprovalMode;
+    } }>(
+      `/api/platform/command-center/approvals${opts.limit ? `?limit=${opts.limit}` : ''}`,
+    ),
+
+  approveCommandCenterApproval: (id: string, note?: string) =>
+    http<{ data: CommandCenterApproval }>(
+      `/api/platform/command-center/approvals/${encodeURIComponent(id)}/approve`,
+      { method: 'POST', body: { note } },
+    ),
+
+  denyCommandCenterApproval: (id: string, note?: string) =>
+    http<{ data: CommandCenterApproval }>(
+      `/api/platform/command-center/approvals/${encodeURIComponent(id)}/deny`,
+      { method: 'POST', body: { note } },
     ),
 
   /**
@@ -320,12 +344,12 @@ export const superAdmin = {
    */
   runCommandCenterCommand: (
     name: string,
-    body: { queue?: string; confirm?: string; dryRun?: boolean } = {},
+    body: { queue?: string; confirm?: string; dryRun?: boolean; approval_id?: string } = {},
     /** Sent as x-request-id, so the caller knows the audit id before the
      *  response — which, for the API restart, may never arrive. */
     opts: { requestId?: string } = {},
   ) =>
-    http<{ data: CommandCenterRunResult | CommandCenterDryRun }>(
+    http<{ data: CommandCenterRunResponse }>(
       `/api/platform/command-center/commands/${encodeURIComponent(name)}`,
       { method: 'POST', body, ...(opts.requestId ? { headers: { 'x-request-id': opts.requestId } } : {}) },
     ),
@@ -618,6 +642,45 @@ export const superAdmin = {
     http<{ data: StorageStudio[]; meta: { measuring_since: string | null } }>('/api/platform/storage/by-studio'),
   storageTrend: (days = 30) => http<{ data: StorageTrendPoint[] }>(`/api/platform/storage/trend?days=${days}`),
   storageLargest: (limit = 25) => http<{ data: StorageObject[] }>(`/api/platform/storage/largest?limit=${limit}`),
+
+  // ── Data & Privacy (DSAR + legal hold) ───────────────────────────────────
+  // The export is a POST that returns a file, so the panel downloads it with
+  // fetch + blob rather than this helper; this builds the URL.
+  dataRequestExportUrl: (id: string) => `${apiBase()}/api/platform/data-requests/${id}/export`,
+  listDataRequests: (params: { organization_id?: string; status?: string } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.organization_id) qs.set('organization_id', params.organization_id);
+    if (params.status) qs.set('status', params.status);
+    const q = qs.toString();
+    return http<{ data: DataRequest[] }>(`/api/platform/data-requests${q ? `?${q}` : ''}`);
+  },
+  createDataRequest: (data: { organization_id: string; pt_client_id?: string | null; type: DataRequestType; reason: string }) =>
+    http<{ data: DataRequest }>('/api/platform/data-requests', {
+      method: 'POST', body: JSON.stringify(data),
+    }),
+  eraseDataRequest: (id: string, data: { confirm: 'ERASE'; reason: string }) =>
+    http<{ data: { request: DataRequest; result: Record<string, unknown> } }>(
+      `/api/platform/data-requests/${id}/erase`, { method: 'POST', body: JSON.stringify(data) },
+    ),
+  rejectDataRequest: (id: string, reason: string) =>
+    http<{ data: DataRequest }>(`/api/platform/data-requests/${id}/reject`, {
+      method: 'POST', body: JSON.stringify({ reason }),
+    }),
+  listLegalHolds: (params: { organization_id?: string; active?: boolean } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.organization_id) qs.set('organization_id', params.organization_id);
+    if (params.active) qs.set('active', 'true');
+    const q = qs.toString();
+    return http<{ data: LegalHold[] }>(`/api/platform/legal-holds${q ? `?${q}` : ''}`);
+  },
+  placeLegalHold: (data: { organization_id: string; pt_client_id?: string | null; reason: string }) =>
+    http<{ data: LegalHold }>('/api/platform/legal-holds', {
+      method: 'POST', body: JSON.stringify(data),
+    }),
+  releaseLegalHold: (id: string, reason: string) =>
+    http<{ data: LegalHold }>(`/api/platform/legal-holds/${id}/release`, {
+      method: 'POST', body: JSON.stringify({ reason }),
+    }),
 
   impersonate: (orgId: string, opts: { userId?: string; mode?: 'read_only' | 'full'; reason: string }) =>
     http<{ data: ImpersonationSession }>(`/api/platform/organizations/${orgId}/impersonate`, {

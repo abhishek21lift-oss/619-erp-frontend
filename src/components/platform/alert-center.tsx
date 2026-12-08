@@ -33,7 +33,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { m } from 'framer-motion';
 import {
   AlertTriangle, BellOff, Check, CheckCircle2, ChevronDown, ChevronUp,
-  Clock, History, Timer, UserCheck, X, XCircle,
+  Clock, History, Timer, TrendingUp, UserCheck, X, XCircle,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { semantic, rgba } from '@/lib/palette';
@@ -140,6 +140,15 @@ function AlertRow({
                 style={{ background: rgba(tone.color, 0.10), color: tone.color }}>
                 {tone.label}
               </span>
+              {alert.escalation_attempts > 0 && (
+                // Age-driven re-announcements. Shown because "why did I get
+                // paged three times" has no other answer on this row.
+                <span className="flex items-center gap-1 text-[10.5px] font-[650]"
+                  style={{ color: tone.color }}>
+                  <TrendingUp size={11} />
+                  escalated ×{alert.escalation_attempts}
+                </span>
+              )}
               {acked && (
                 <span className="flex items-center gap-1 text-[10.5px] font-[650]"
                   style={{ color: 'var(--text-tertiary)' }}>

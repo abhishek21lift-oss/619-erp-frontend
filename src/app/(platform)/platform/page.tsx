@@ -12,10 +12,10 @@
 // the shell's top bar and reaches this page through a window event.
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Building2, UserPlus, Loader2, ShieldAlert, LayoutDashboard, Activity, IndianRupee, TrendingUp, ScrollText, HeartPulse, ToggleRight, Megaphone, Bot, LifeBuoy, HardDrive, Mail, Users2, Fingerprint, Server, BookOpen } from 'lucide-react';
+import { Building2, UserPlus, Loader2, ShieldAlert, LayoutDashboard, Activity, IndianRupee, TrendingUp, ScrollText, HeartPulse, ToggleRight, Megaphone, Bot, LifeBuoy, HardDrive, Mail, Users2, Fingerprint, Server, BookOpen, ShieldCheck } from 'lucide-react';
 import { getImpersonation } from '@/lib/http';
 import { CommandBar, OPEN_COMMAND_BAR } from './_shared/CommandBar';
-import { AiControlCentre, AnalyticsPanel, AuditCentre, FeatureManager, HostingAssistant, HostingCentre, HostingVps, InvitationsPanel, MyMfaCard, NotificationCentre, SecurityCentre, StorageCentre, SupportCentre, CommandCenterPanel, TenancyCentre } from './_shared/panels';
+import { AiControlCentre, AnalyticsPanel, AuditCentre, FeatureManager, HostingAssistant, HostingCentre, HostingVps, InvitationsPanel, MyMfaCard, NotificationCentre, PrivacyCentre, SecurityCentre, StorageCentre, SupportCentre, CommandCenterPanel, TenancyCentre } from './_shared/panels';
 import { MODULES, TAB_LABELS, moduleForTab, normalizeTab, resolveFinanceSubTab } from './_shared/types';
 import type { FinanceSubTab, ModuleId, NavOpts, Tab } from './_shared/types';
 import { RevenueNav } from './_shared/RevenueNav';
@@ -38,7 +38,7 @@ const TAB_ICON: Record<Tab, React.ReactNode> = {
   users: <Users2 size={14} />, finance: <IndianRupee size={14} />, analytics: <TrendingUp size={14} />, ai: <Bot size={14} />,
   knowledge: <BookOpen size={14} />,
   health: <HeartPulse size={14} />, storage: <HardDrive size={14} />, support: <LifeBuoy size={14} />, security: <ShieldAlert size={14} />,
-  tenancy: <Fingerprint size={14} />, audit: <ScrollText size={14} />, activity: <Activity size={14} />, features: <ToggleRight size={14} />,
+  tenancy: <Fingerprint size={14} />, privacy: <ShieldCheck size={14} />, audit: <ScrollText size={14} />, activity: <Activity size={14} />, features: <ToggleRight size={14} />,
   announcements: <Megaphone size={14} />, hosting: <Server size={14} />,
 };
 
@@ -68,6 +68,7 @@ const TAB_BLURB: Record<Tab, string> = {
   support: 'Tickets from studios, worst first.',
   security: 'Sign-in attempts, operator MFA and live sessions.',
   tenancy: 'Whether one studio’s data is still walled off from every other.',
+  privacy: 'Export or erase a member’s data on request, and freeze erasure under a legal hold.',
   audit: 'Every operator action, filterable and exportable.',
   activity: 'What happened across the platform, most recent first.',
   features: 'Platform-wide switches for every feature.',
@@ -186,6 +187,7 @@ function PlatformContent() {
           </div>
         )}
         {tab === 'tenancy' && <TenancyCentre />}
+        {tab === 'privacy' && <PrivacyCentre />}
         {tab === 'activity' && <ActivityTab />}
         {tab === 'audit' && <AuditCentre />}
         {tab === 'storage' && <StorageCentre />}

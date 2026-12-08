@@ -26,7 +26,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   HardDrive, Loader2, AlertTriangle, Building2, Trash2, FileQuestion,
-  TrendingUp, Info, Layers,
+  TrendingUp, Info, Layers, Pencil, Check, X,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useCommandCenterRefresh } from '@/contexts/command-center-refresh';
@@ -36,6 +36,7 @@ import type {
 import { Panel, SectionLabel, Reveal } from './console';
 import { CcBars, CcCard, CcDonut, CcStat } from './cc-viz';
 import { errorMessage } from '@/lib/forms/errors';
+import { TextInput } from '@/components/ui/form';
 
 const RANGES = [7, 30, 90];
 
@@ -104,11 +105,106 @@ function CoverageNote({ since }: { since: string | null }) {
   );
 }
 
-/* ── Bytes accounted per day ─────────────────────────────────────────────────
-   What ARRIVED each day, not a running total of what is stored. A cumulative
-   line only ever rises, which hides the one thing worth seeing: the day
-   something unusual landed. One measure, one hue — the house convention. */
-function StudioTable({ rows }: { rows: StorageStudio[] }) {
+/* ── Usage against the allowance ─────────────────────────────────────────────
+   Used and limit share one line because the interesting question is the ratio,
+   not either number alone. The pencil edits the studio override; blank means
+   unlimited (NULL), never 0 — 0 would lock the studio out instead of freeing
+   it. */
+export function StorageLimitCell({ row, onSaved }: { row: StorageStudio; onSaved: () => void }) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const limitBytes = row.limit_mb == null ? null : row.limit_mb * 1024 * 1024;
+  const pct = limitBytes == null
+    ? 0
+    : Math.min(100, limitBytes > 0 ? (row.bytes / limitBytes) * 100 : 100);
+
+  const start = () => {
+    setValue(row.limit_mb == null ? '' : String(row.limit_mb));
+    setError('');
+    setEditing(true);
+  };
+
+  const save = async () => {
+    const trimmed = value.trim();
+    const mb = trimmed === '' ? null : Number(trimmed);
+    if (mb !== null && (!Number.isFinite(mb) || !Number.isInteger(mb) || mb < 0)) {
+      setError('Whole megabytes, 0 or more.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      await api.superAdmin.updateOrg(row.organization_id, { storage_limit_mb: mb });
+      setEditing(false);
+      onSaved();
+    } catch (e) {
+      setError(errorMessage(e, 'Could not save the limit'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (editing) {
+    return (
+      <div>
+        <div className="flex items-center justify-end gap-1">
+          <TextInput
+            aria-label="Storage limit in megabytes"
+            inputMode="numeric"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            className="w-[76px] py-1 text-right text-[12px] tabular-nums"
+          />
+          <button type="button" aria-label="Save" onClick={save} disabled={saving}
+            className="grid h-6 w-6 place-items-center rounded-[7px]"
+            style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
+            {saving ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
+          </button>
+          <button type="button" aria-label="Cancel" onClick={() => setEditing(false)}
+            className="grid h-6 w-6 place-items-center rounded-[7px]"
+            style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
+            <X size={12} />
+          </button>
+        </div>
+        {error && <p role="alert" className="mt-1 text-right text-[10.5px]" style={{ color: 'var(--critical)' }}>{error}</p>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center justify-end gap-1.5">
+      <div className="min-w-0 text-right">
+        <p className="tabular-nums text-[12px] font-[750]" style={{ color: 'var(--text-primary)' }}>
+          {fmtBytes(row.bytes)} <span style={{ color: row.at_limit ? 'var(--critical)' : 'var(--text-muted)', fontWeight: 500 }}>
+            / {row.limit_mb == null ? 'Unlimited' : fmtBytes(limitBytes!)}
+          </span>
+        </p>
+        {limitBytes != null && (
+          <div className="mt-1 ml-auto h-[4px] w-[72px] overflow-hidden rounded-full" style={{ background: 'var(--bg-subtle)' }}>
+            <div className="h-full rounded-full"
+              style={{ width: `${Math.max(3, pct)}%`, background: row.at_limit ? 'var(--critical)' : 'var(--brand)' }} />
+          </div>
+        )}
+        <p className="mt-0.5 text-[9.5px]" style={{ color: row.at_limit ? 'var(--critical)' : 'var(--text-disabled)' }}>
+          {row.at_limit ? 'at limit' : row.limit_source === 'studio' ? 'override' : row.limit_source === 'plan' ? 'plan' : 'no cap'}
+        </p>
+      </div>
+      <button type="button" aria-label="Edit storage limit" title="Edit storage limit" onClick={start}
+        className="grid h-6 w-6 shrink-0 place-items-center rounded-[7px]"
+        style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
+        <Pencil size={12} />
+      </button>
+    </div>
+  );
+}
+
+/* ── Stored by studio ────────────────────────────────────────────────────────
+   Ranked by live bytes. The usage column answers "how close is this studio to
+   its allowance", which a bare number cannot. */
+function StudioTable({ rows, onSaved }: { rows: StorageStudio[]; onSaved: () => void }) {
   if (!rows.length) {
     return (
       <Panel>
@@ -118,17 +214,16 @@ function StudioTable({ rows }: { rows: StorageStudio[] }) {
       </Panel>
     );
   }
-  const max = Math.max(...rows.map((r) => r.bytes), 1);
   return (
     <Panel padded={false} className="overflow-hidden">
       <p className="px-4 pt-3 text-[10.5px] sm:hidden" style={{ color: 'var(--text-disabled)' }}>
         Swipe the table sideways for all columns.
       </p>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[620px] text-left">
+        <table className="w-full min-w-[700px] text-left">
           <thead>
             <tr style={{ borderBottom: '1px solid var(--border)' }}>
-              {['Studio', 'Stored', 'Objects', 'Deleted', 'Last upload'].map((h, i) => (
+              {['Studio', 'Used / limit', 'Objects', 'Deleted', 'Last upload'].map((h, i) => (
                 <th
                   key={h}
                   className={`px-4 py-2.5 text-[10px] font-[750] uppercase ${i === 0 ? '' : 'text-right'}`}
@@ -150,17 +245,8 @@ function StudioTable({ rows }: { rows: StorageStudio[] }) {
                     {r.plan_code || 'no plan'} · {r.categories} categor{r.categories === 1 ? 'y' : 'ies'}
                   </p>
                 </td>
-                <td className="px-4 py-3 text-right">
-                  <p className="tabular-nums text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>
-                    {fmtBytes(r.bytes)}
-                  </p>
-                  {/* A bar under the figure, scaled to the largest studio: the
-                      ranking is the point, and a column of numbers alone makes
-                      "twice as much" something you have to work out. */}
-                  <div className="mt-1 ml-auto h-[4px] w-[72px] overflow-hidden rounded-full" style={{ background: 'var(--bg-subtle)' }}>
-                    <div className="h-full rounded-full"
-                      style={{ width: `${Math.max(3, (r.bytes / max) * 100)}%`, background: 'var(--brand)' }} />
-                  </div>
+                <td className="px-4 py-3">
+                  <StorageLimitCell row={r} onSaved={onSaved} />
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums text-[12px]" style={{ color: 'var(--text-secondary)' }}>
                   {nf(r.objects)}
@@ -378,7 +464,7 @@ export default function StorageCentre() {
         <SectionLabel hint={`${studios.length} studio${studios.length === 1 ? '' : 's'} with stored objects`}>
           By studio
         </SectionLabel>
-        <Reveal delay={0.04}><StudioTable rows={studios} /></Reveal>
+        <Reveal delay={0.04}><StudioTable rows={studios} onSaved={load} /></Reveal>
         {overview.unattributed_bytes > 0 && (
           <p className="mt-2 flex items-start gap-1.5 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
             <Layers size={12} className="mt-0.5 shrink-0" />
