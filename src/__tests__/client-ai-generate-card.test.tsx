@@ -94,8 +94,17 @@ const DIET_PLAN = {
   macros: { protein_g: 160, carbs_g: 210, fat_g: 70 },
   meal_frequency: 4,
   meals: [
-    { name: 'Breakfast', time: '8:00 am', calories: 450, protein_g: 30, carbs_g: 45, fat_g: 15, foods: [] },
-    { name: 'Lunch', time: '1:00 pm', calories: 620, protein_g: 50, carbs_g: 70, fat_g: 18, foods: [] },
+    {
+      name: 'Breakfast', time: '8:00 am', calories: 450, protein_g: 30, carbs_g: 45, fat_g: 15,
+      foods: [
+        { name: 'Oats', quantity: 60, unit: 'g', calories: 230, protein_g: 8, carbs_g: 40, fat_g: 4 },
+        { name: 'Paneer', quantity: 100, unit: 'g', calories: 265, protein_g: 18, carbs_g: 4, fat_g: 20 },
+      ],
+    },
+    {
+      name: 'Lunch', time: '1:00 pm', calories: 620, protein_g: 50, carbs_g: 70, fat_g: 18,
+      foods: [{ name: 'Dal', quantity: 1, unit: 'katori', calories: 180, protein_g: 9, carbs_g: 20, fat_g: 5 }],
+    },
   ],
   grocery_list: [],
   supplements: [],
@@ -463,6 +472,19 @@ describe('generating a diet', () => {
     expect(screen.getByText(/160g/)).toBeInTheDocument();
     expect(screen.getByText(/Breakfast/)).toBeInTheDocument();
     expect(screen.getByText(/AI diet\s*—\s*review before saving/)).toBeInTheDocument();
+  });
+
+  it('lists what to eat, how much, and each food\'s macros', async () => {
+    mockGenerateDiet.mockResolvedValue({ data: DIET_PLAN });
+
+    renderCard();
+    fireEvent.click(screen.getByText('Generate AI Diet'));
+    await screen.findByText('High-Protein Fat Loss Plan');
+
+    expect(screen.getByText(/60 g\s*Oats/)).toBeInTheDocument();
+    expect(screen.getByText(/P 8 · C 40 · F 4/)).toBeInTheDocument();
+    expect(screen.getByText(/100 g\s*Paneer/)).toBeInTheDocument();
+    expect(screen.getByText(/1 katori\s*Dal/)).toBeInTheDocument();
   });
 });
 

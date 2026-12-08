@@ -793,11 +793,34 @@ function DietPreview({ plan, calculation, schedule }: {
           {schedule.map((s) => `${s.label} ${s.time}${s.day_offset === 1 ? ' (next day)' : ''}`).join(' · ')}
         </p>
       )}
-      <ul className="space-y-0.5 pt-1">
-        {(plan.meals ?? []).slice(0, 4).map((meal, i) => (
+      <ul className="space-y-1.5 pt-1">
+        {(plan.meals ?? []).map((meal, i) => (
           <li key={`${meal.name}-${i}`} className="text-[11px] leading-relaxed" style={{ color: 'var(--text-primary)' }}>
-            <span className="font-[720]" style={{ color: GREEN }}>{meal.name}</span>
-            {' '}({meal.time}) &mdash; {meal.calories} kcal
+            <div>
+              <span className="font-[720]" style={{ color: GREEN }}>{meal.name}</span>
+              {' '}({meal.time}) &mdash; {meal.calories} kcal
+            </div>
+            {meal.foods?.length ? (
+              <ul aria-label={`Foods in ${meal.name}`} className="mt-0.5 space-y-0.5 pl-2">
+                {meal.foods.map((food, j) => {
+                  const macros = [food.protein_g, food.carbs_g, food.fat_g].every((v) => v != null)
+                    ? `P ${food.protein_g} · C ${food.carbs_g} · F ${food.fat_g}`
+                    : null;
+                  const quantity = food.quantity
+                    ? `${food.quantity}${typeof food.quantity === 'number' && food.unit ? ` ${food.unit}` : ''}`
+                    : '';
+                  const kcal = food.calories != null ? `${Math.round(Number(food.calories))} kcal` : null;
+                  return (
+                    <li key={`${food.name}-${j}`}
+                      className="flex items-baseline justify-between gap-3 text-[10.5px]"
+                      style={{ color: 'var(--text-muted)' }}>
+                      <span>{[quantity, food.name].filter(Boolean).join(' ')}</span>
+                      <span className="shrink-0 tabular-nums">{[kcal, macros].filter(Boolean).join(' · ')}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
           </li>
         ))}
       </ul>
