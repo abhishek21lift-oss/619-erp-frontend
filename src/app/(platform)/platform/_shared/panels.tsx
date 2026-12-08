@@ -45,6 +45,9 @@ export const AiControlCentre = dynamic(() => import('@/components/platform/ai-co
 export const StorageCentre = dynamic(() => import('@/components/platform/storage-centre'), {
   loading: () => <PanelSkeleton label="Reading storage usage…" />,
 });
+export const PrivacyCentre = dynamic(() => import('@/components/platform/privacy-centre'), {
+  loading: () => <PanelSkeleton label="Reading data requests…" />,
+});
 export const AnalyticsPanel = dynamic(() => import('@/components/platform/analytics'), {
   loading: () => <PanelSkeleton label="Crunching platform usage…" />,
 });export const TenancyCentre = dynamic(() => import('@/components/platform/tenancy-centre'), {

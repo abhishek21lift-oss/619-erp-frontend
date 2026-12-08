@@ -25,12 +25,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { m } from 'framer-motion';
 import {
-  AlertTriangle, Ban, Check, ChevronRight, Loader2, Play, ShieldAlert, Terminal, X,
+  AlertTriangle, Ban, Check, ChevronRight, Clock, Loader2, Play, ShieldAlert, ShieldCheck, Terminal, X,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { ApiError } from '@/lib/http';
 import { semantic, rgba } from '@/lib/palette';
-import type { CommandCenterCommand, QueuesTelemetry } from '@/lib/api';
+import type {
+  CommandCenterApproval, CommandCenterApprovalMode, CommandCenterCommand, QueuesTelemetry,
+} from '@/lib/api';
 import { Center, ErrorState } from '@/app/(platform)/platform/_shared/ui';
 import { FormField, SelectInput, TextInput } from '@/components/ui';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
@@ -47,8 +49,16 @@ type Outcome =
 /** The one command whose result is reported by a different process. */
 const API_RESTART = 'container.restart';
 
+/** The default when an older server does not describe the gate. */
+const SOLO_MODE: CommandCenterApprovalMode = { required: false, operators: 1, ttl_ms: 15 * 60_000 };
+
 /** The command awaiting a typed confirmation, if any. */
-type Pending = { cmd: CommandCenterCommand; queue?: string };
+type Pending = { cmd: CommandCenterCommand; queue?: string; approvalId?: string };
+
+function expiry(iso: string): string {
+  const at = new Date(iso);
+  return Number.isNaN(at.getTime()) ? '' : at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
 
 function outcomeTone(kind: Outcome['kind']): string {
   if (kind === 'ok') return semantic.success;
@@ -184,8 +194,27 @@ function ConfirmDialog({
 /** One queue's telemetry, as the snapshot reports it. */
 type QueueStats = NonNullable<QueuesTelemetry['queues']>[number];
 
+/** The one-line state of this operator's own request for a command. */
+function approvalNote(a: CommandCenterApproval): { tone: string; text: string } | null {
+  if (a.status === 'pending') {
+    return { tone: semantic.warning, text: `Waiting for another operator · expires ${expiry(a.expires_at)}` };
+  }
+  if (a.status === 'approved') {
+    return { tone: semantic.success, text: `Approved by ${a.decided_by_name ?? 'another operator'} — press Run to execute` };
+  }
+  if (a.status === 'denied') {
+    return {
+      tone: semantic.danger,
+      text: `Denied by ${a.decided_by_name ?? 'another operator'}${a.decision_note ? `: ${a.decision_note}` : ''}`,
+    };
+  }
+  if (a.status === 'expired') return { tone: semantic.warning, text: 'Approval expired — request it again' };
+  // consumed: the execution outcome speaks for itself.
+  return null;
+}
+
 function CommandRow({
-  cmd, queue, onQueue, onRun, running, outcome, stats,
+  cmd, queue, onQueue, onRun, running, outcome, stats, approval,
 }: {
   cmd: CommandCenterCommand;
   queue: string;
@@ -194,9 +223,11 @@ function CommandRow({
   running: boolean;
   outcome: Outcome | undefined;
   stats?: QueueStats;
+  approval?: CommandCenterApproval;
 }) {
   const blocked = Boolean(cmd.unavailable_reason);
   const [showDesc, setShowDesc] = useState(false);
+  const note = approval ? approvalNote(approval) : null;
 
   return (
     <div
@@ -306,6 +337,14 @@ function CommandRow({
         </p>
       )}
 
+      {note && (
+        <p className="mt-2.5 flex items-start gap-1.5 rounded-[9px] px-2.5 py-2 text-[11px] leading-snug"
+          style={{ background: rgba(note.tone, 0.08), color: 'var(--text-primary)' }}>
+          <ShieldCheck size={12} className="mt-[1px] flex-shrink-0" color={note.tone} />
+          {note.text}
+        </p>
+      )}
+
       {outcome && (
         <p className="mt-2.5 flex items-start gap-1.5 rounded-[9px] px-2.5 py-2 text-[11px] leading-snug font-mono"
           style={{ background: rgba(outcomeTone(outcome.kind), 0.08), color: 'var(--text-primary)' }}>
@@ -328,6 +367,12 @@ export default function CommandPanel({ onRan, queueTelemetry }: { onRan?: () => 
   const [running, setRunning] = useState<string | null>(null);
   const [outcomes, setOutcomes] = useState<Record<string, Outcome>>({});
   const [pending, setPending] = useState<Pending | null>(null);
+  const [mode, setMode] = useState<CommandCenterApprovalMode>(SOLO_MODE);
+  const [approvalQueue, setApprovalQueue] = useState<CommandCenterApproval[]>([]);
+  const [mine, setMine] = useState<CommandCenterApproval[]>([]);
+  const [deciding, setDeciding] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [approvalError, setApprovalError] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -335,6 +380,9 @@ export default function CommandPanel({ onRan, queueTelemetry }: { onRan?: () => 
       .then((res) => {
         if (!alive) return;
         setCommands(res.data.commands);
+        // Older servers do not describe the gate; the typed confirmation then
+        // remains the whole guard, which is the solo behaviour.
+        setMode(res.data.approvals ?? SOLO_MODE);
         // Default each queue selector to the first valid name, so a press can
         // never send an empty queue the server would have to reject.
         setQueues(Object.fromEntries(
@@ -348,6 +396,28 @@ export default function CommandPanel({ onRan, queueTelemetry }: { onRan?: () => 
       });
     return () => { alive = false; };
   }, []);
+
+  const loadApprovals = useCallback(async () => {
+    try {
+      const { data } = await api.superAdmin.commandCenterApprovals();
+      setApprovalQueue(data.pending);
+      setMine(data.mine);
+      if (data.mode) setMode(data.mode);
+    } catch {
+      // The approval strip is best-effort; the command path below still holds
+      // the same gate server-side, so a failed poll cannot run anything.
+    }
+  }, []);
+
+  // Poll only when a second operator actually exists. Faster while one of this
+  // operator's own requests is open, so an approval lands without a long wait.
+  const hasOpenMine = mine.some((a) => a.status === 'pending' || a.status === 'approved');
+  useEffect(() => {
+    if (!mode.required) return undefined;
+    void loadApprovals();
+    const id = setInterval(() => { void loadApprovals(); }, hasOpenMine ? 5000 : 10000);
+    return () => clearInterval(id);
+  }, [mode.required, hasOpenMine, loadApprovals]);
 
   // ── The API restart's verdict comes from the NEXT process ───────────────
   //
@@ -386,15 +456,28 @@ export default function CommandPanel({ onRan, queueTelemetry }: { onRan?: () => 
     }));
   }, [onRan]);
 
-  const execute = useCallback(async (cmd: CommandCenterCommand, confirm?: string) => {
+  const execute = useCallback(async (cmd: CommandCenterCommand, confirm?: string, approvalId?: string) => {
     setRunning(cmd.name);
     const queue = cmd.accepts_queue ? queues[cmd.name] : undefined;
     // Chosen here, not by the server, so it is known even if the response
     // never arrives. Selects an audit row; it never selects a container.
     const requestId = cmd.name === API_RESTART && confirm ? uuid() : undefined;
     try {
-      const res = await api.superAdmin.runCommandCenterCommand(cmd.name, { queue, confirm }, { requestId });
+      const res = await api.superAdmin.runCommandCenterCommand(cmd.name, {
+        queue, confirm, ...(approvalId ? { approval_id: approvalId } : {}),
+      }, { requestId });
       const data = res.data;
+      // 202: a request exists and nothing ran. This must be checked BEFORE the
+      // restart watcher, because a held restart has asked for no restart yet.
+      if ('approval_required' in data) {
+        setOutcomes((prev) => ({
+          ...prev,
+          [cmd.name]: { kind: 'pending', text: 'Waiting for another operator to approve…' },
+        }));
+        setPending(null);
+        void loadApprovals();
+        return;
+      }
       if (requestId && !('dry_run' in data)) {
         setPending(null);
         void watchApiRestart(requestId);
@@ -408,6 +491,7 @@ export default function CommandPanel({ onRan, queueTelemetry }: { onRan?: () => 
         },
       }));
       setPending(null);
+      if (approvalId) void loadApprovals();
       // Numbers on the status cards are stale the moment a command lands —
       // pausing a queue changes the queues card, and an operator who has to
       // wait out the poll interval will press the button again.
@@ -437,7 +521,44 @@ export default function CommandPanel({ onRan, queueTelemetry }: { onRan?: () => 
     } finally {
       setRunning(null);
     }
-  }, [queues, onRan, watchApiRestart]);
+  }, [queues, onRan, watchApiRestart, loadApprovals]);
+
+  /** Open the confirm dialog for an approved request, or start a normal press. */
+  const runCommand = useCallback((cmd: CommandCenterCommand) => {
+    const queue = cmd.accepts_queue ? queues[cmd.name] : undefined;
+    const own = mine.find((a) => a.command === cmd.name && (a.queue ?? null) === (queue ?? null));
+    if (own?.status === 'pending') {
+      setOutcomes((prev) => ({
+        ...prev,
+        [cmd.name]: { kind: 'pending', text: 'Waiting for another operator to approve…' },
+      }));
+      return;
+    }
+    if (own?.status === 'approved') {
+      // The typed confirmation still happens: approval says a second operator
+      // agreed, not that the requester may skip reading what they are firing.
+      setPending({ cmd, queue, approvalId: own.id });
+      return;
+    }
+    void execute(cmd);
+  }, [mine, queues, execute]);
+
+  const decide = useCallback(async (approval: CommandCenterApproval, action: 'approve' | 'deny') => {
+    if (submitting) return;
+    setSubmitting(true);
+    setDeciding(approval.id);
+    setApprovalError('');
+    try {
+      if (action === 'approve') await api.superAdmin.approveCommandCenterApproval(approval.id);
+      else await api.superAdmin.denyCommandCenterApproval(approval.id);
+    } catch (e: unknown) {
+      setApprovalError(errorMessage(e, `Failed to ${action} the request`));
+    } finally {
+      setDeciding(null);
+      setSubmitting(false);
+      void loadApprovals();
+    }
+  }, [loadApprovals, submitting]);
 
   if (error) return <Center><ErrorState error={error} onRetry={() => window.location.reload()} /></Center>;
 
@@ -476,19 +597,111 @@ export default function CommandPanel({ onRan, queueTelemetry }: { onRan?: () => 
         </div>
       </div>
 
+      {mode.required && (
+        <div className="rounded-[12px] p-3"
+          style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
+          <div className="flex items-start gap-2">
+            <ShieldCheck size={14} color={semantic.primary} className="mt-[2px] flex-shrink-0" />
+            <div>
+              <p className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>Two-operator approval</p>
+              <p className="text-[11px] leading-snug" style={{ color: 'var(--text-tertiary)' }}>
+                Destructive commands are held until another platform operator approves them.
+              </p>
+            </div>
+          </div>
+
+          {approvalError && (
+            <p role="alert" className="mt-2 rounded-[8px] px-2.5 py-1.5 text-[11px]"
+              style={{ background: rgba(semantic.danger, 0.08), color: semantic.danger }}>
+              {approvalError}
+            </p>
+          )}
+
+          {approvalQueue.length === 0 ? (
+            <p className="mt-2 text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+              No requests are waiting.
+            </p>
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {approvalQueue.map((a) => {
+                const own = mine.some((m) => m.id === a.id);
+                const spec = commands.find((c) => c.name === a.command);
+                const busy = deciding === a.id;
+                return (
+                  <li key={a.id}
+                    className="flex flex-col gap-2 rounded-[10px] px-2.5 py-2 sm:flex-row sm:items-center sm:justify-between"
+                    style={{ background: 'var(--bg-subtle)' }}>
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-[700]" style={{ color: 'var(--text-primary)' }}>
+                        {spec?.label ?? a.command}{a.queue ? ` · ${a.queue}` : ''}
+                      </p>
+                      <p className="flex items-center gap-1 text-[10.5px]" style={{ color: 'var(--text-tertiary)' }}>
+                        <Clock size={10} className="flex-shrink-0" />
+                        {own ? 'Requested by you' : `Requested by ${a.requested_by_name ?? 'another operator'}`}
+                        {' · '}expires {expiry(a.expires_at)}
+                      </p>
+                    </div>
+                    {own ? (
+                      <span className="text-[10.5px] font-[650]" style={{ color: semantic.warning }}>
+                        Waiting for another operator
+                      </span>
+                    ) : (
+                      <div className="flex flex-shrink-0 gap-2">
+                        <button
+                          onClick={() => decide(a, 'approve')}
+                          disabled={busy || submitting}
+                          className="min-h-[44px] rounded-[10px] px-3 py-2 text-[12px] font-[750] disabled:opacity-50 sm:min-h-0"
+                          style={{ background: rgba(semantic.success, 0.12), color: semantic.success }}
+                        >
+                          Approve
+                        </button>
+                        <button
+                          onClick={() => decide(a, 'deny')}
+                          disabled={busy || submitting}
+                          className="min-h-[44px] rounded-[10px] px-3 py-2 text-[12px] font-[750] disabled:opacity-50 sm:min-h-0"
+                          style={{ background: rgba(semantic.danger, 0.10), color: semantic.danger }}
+                        >
+                          Deny
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {!mode.required && (
+        <p className="flex items-start gap-1.5 rounded-[10px] px-3 py-2 text-[11px] leading-snug"
+          style={{ background: rgba(semantic.warning, 0.08), color: 'var(--text-primary)' }}>
+          <AlertTriangle size={12} className="mt-[1px] flex-shrink-0" color={semantic.warning} />
+          Only one platform operator — destructive commands run with the typed confirmation, not a
+          second approval. Add another owner to enable dual control.
+        </p>
+      )}
+
       <div className="grid gap-2.5 sm:grid-cols-2">
-        {sorted.map((c) => (
-          <CommandRow
-            key={c.name}
-            cmd={c}
-            queue={queues[c.name] ?? ''}
-            onQueue={(q) => setQueues((prev) => ({ ...prev, [c.name]: q }))}
-            onRun={() => execute(c)}
-            running={running === c.name}
-            outcome={outcomes[c.name]}
-            stats={queueTelemetry?.queues?.find((q) => q.name === queues[c.name])}
-          />
-        ))}
+        {sorted.map((c) => {
+          const queue = c.accepts_queue ? queues[c.name] : undefined;
+          const approval = mine.find(
+            (a) => a.command === c.name && (a.queue ?? null) === (queue ?? null),
+          );
+          return (
+            <CommandRow
+              key={c.name}
+              cmd={c}
+              queue={queues[c.name] ?? ''}
+              onQueue={(q) => setQueues((prev) => ({ ...prev, [c.name]: q }))}
+              onRun={() => runCommand(c)}
+              running={running === c.name}
+              outcome={outcomes[c.name]}
+              stats={queueTelemetry?.queues?.find((q) => q.name === queues[c.name])}
+              approval={approval}
+            />
+          );
+        })}
       </div>
 
       {pending && (
@@ -496,7 +709,7 @@ export default function CommandPanel({ onRan, queueTelemetry }: { onRan?: () => 
           pending={pending}
           running={running === pending.cmd.name}
           onCancel={() => setPending(null)}
-          onConfirm={() => execute(pending.cmd, pending.cmd.name)}
+          onConfirm={() => execute(pending.cmd, pending.cmd.name, pending.approvalId)}
         />
       )}
     </div>
