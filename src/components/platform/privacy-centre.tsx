@@ -199,7 +199,7 @@ export default function PrivacyCentre() {
 
       {error && (
         <p role="alert" className="rounded-[10px] px-3 py-2 text-[12px]"
-          style={{ background: 'rgba(220,38,38,0.08)', color: 'var(--critical)' }}>{error}</p>
+          style={{ background: 'rgba(220,38,38,0.08)', color: 'var(--danger-text)' }}>{error}</p>
       )}
 
       <SectionLabel hint="recorded ask → explicit action">Data requests</SectionLabel>
@@ -234,7 +234,7 @@ export default function PrivacyCentre() {
             </button>
           </div>
         </div>
-        {formError && <p role="alert" className="mt-2 text-[11.5px]" style={{ color: 'var(--critical)' }}>{formError}</p>}
+        {formError && <p role="alert" className="mt-2 text-[11.5px]" style={{ color: 'var(--danger-text)' }}>{formError}</p>}
       </Panel>
 
       <Panel padded={false} className="overflow-hidden">
@@ -267,10 +267,10 @@ export default function PrivacyCentre() {
                         style={{
                           background: 'var(--bg-subtle)',
                           color: r.status === 'completed' ? 'var(--success-text)'
-                            : r.status === 'failed' ? 'var(--critical)' : 'var(--text-secondary)',
+                            : r.status === 'failed' ? 'var(--danger-text)' : 'var(--text-secondary)',
                         }}>{r.status}</span>
                       {r.error && (
-                        <p className="mt-1 max-w-[190px] text-[9.5px]" style={{ color: 'var(--critical)' }}>{r.error}</p>
+                        <p className="mt-1 max-w-[190px] text-[9.5px]" style={{ color: 'var(--danger-text)' }}>{r.error}</p>
                       )}
                     </td>
                     <td className="px-3 py-2.5">
@@ -289,7 +289,7 @@ export default function PrivacyCentre() {
                           <button type="button" aria-label={`Erase ${r.id}`}
                             onClick={() => { setAction({ kind: 'erase', id: r.id }); setActionError(''); setActionReason(''); setActionConfirm(''); }}
                             className="flex items-center gap-1 rounded-[7px] px-2 py-1 text-[10.5px] font-[650]"
-                            style={{ background: 'rgba(220,38,38,0.08)', color: 'var(--critical)' }}>
+                            style={{ background: 'rgba(220,38,38,0.08)', color: 'var(--danger-text)' }}>
                             <Eraser size={11} /> Erase
                           </button>
                         )}
@@ -317,11 +317,11 @@ export default function PrivacyCentre() {
                             <TextInput className="w-full" value={actionReason}
                               onChange={(e) => setActionReason(e.target.value)} />
                           </FormField>
-                          {actionError && <p role="alert" className="mb-1 text-[10.5px]" style={{ color: 'var(--critical)' }}>{actionError}</p>}
+                          {actionError && <p role="alert" className="mb-1 text-[10.5px]" style={{ color: 'var(--danger-text)' }}>{actionError}</p>}
                           <div className="flex gap-1">
                             <button type="button" onClick={runAction} disabled={busy}
                               className="flex items-center gap-1 rounded-[7px] px-2 py-1 text-[10.5px] font-[700] text-white disabled:opacity-50"
-                              style={{ background: action.kind === 'erase' ? 'var(--critical)' : 'var(--brand)' }}>
+                              style={{ background: action.kind === 'erase' ? 'var(--danger)' : 'var(--brand)' }}>
                               {busy ? <Loader2 size={11} className="animate-spin" /> : <ShieldCheck size={11} />}
                               {action.kind === 'erase' ? 'Confirm erasure' : 'Confirm rejection'}
                             </button>
@@ -365,7 +365,7 @@ export default function PrivacyCentre() {
             </button>
           </div>
         </div>
-        {holdError && <p role="alert" className="mt-2 text-[11.5px]" style={{ color: 'var(--critical)' }}>{holdError}</p>}
+        {holdError && <p role="alert" className="mt-2 text-[11.5px]" style={{ color: 'var(--danger-text)' }}>{holdError}</p>}
       </Panel>
 
       <Panel padded={false} className="overflow-hidden">
@@ -397,7 +397,7 @@ export default function PrivacyCentre() {
                           <TextInput aria-label="Reason for release" className="w-full"
                             value={releasing.reason}
                             onChange={(e) => setReleasing({ id: h.id, reason: e.target.value })} />
-                          {releaseError && <p role="alert" className="mt-1 text-[10px]" style={{ color: 'var(--critical)' }}>{releaseError}</p>}
+                          {releaseError && <p role="alert" className="mt-1 text-[10px]" style={{ color: 'var(--danger-text)' }}>{releaseError}</p>}
                           <div className="mt-1 flex gap-1">
                             <button type="button" onClick={releaseHold} disabled={busy}
                               className="flex items-center gap-1 rounded-[7px] px-2 py-1 text-[10.5px] font-[700] text-white disabled:opacity-50"
