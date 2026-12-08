@@ -266,7 +266,7 @@ export default function PrivacyCentre() {
                       <span className="rounded-full px-1.5 py-0.5 text-[9.5px] font-[750] uppercase tracking-wide"
                         style={{
                           background: 'var(--bg-subtle)',
-                          color: r.status === 'completed' ? 'var(--success)'
+                          color: r.status === 'completed' ? 'var(--success-text)'
                             : r.status === 'failed' ? 'var(--critical)' : 'var(--text-secondary)',
                         }}>{r.status}</span>
                       {r.error && (
