@@ -169,7 +169,7 @@ export function StorageLimitCell({ row, onSaved }: { row: StorageStudio; onSaved
             <X size={12} />
           </button>
         </div>
-        {error && <p role="alert" className="mt-1 text-right text-[10.5px]" style={{ color: 'var(--critical)' }}>{error}</p>}
+        {error && <p role="alert" className="mt-1 text-right text-[10.5px]" style={{ color: 'var(--danger-text)' }}>{error}</p>}
       </div>
     );
   }
@@ -178,17 +178,17 @@ export function StorageLimitCell({ row, onSaved }: { row: StorageStudio; onSaved
     <div className="flex items-center justify-end gap-1.5">
       <div className="min-w-0 text-right">
         <p className="tabular-nums text-[12px] font-[750]" style={{ color: 'var(--text-primary)' }}>
-          {fmtBytes(row.bytes)} <span style={{ color: row.at_limit ? 'var(--critical)' : 'var(--text-muted)', fontWeight: 500 }}>
+          {fmtBytes(row.bytes)} <span style={{ color: row.at_limit ? 'var(--danger-text)' : 'var(--text-muted)', fontWeight: 500 }}>
             / {row.limit_mb == null ? 'Unlimited' : fmtBytes(limitBytes!)}
           </span>
         </p>
         {limitBytes != null && (
           <div className="mt-1 ml-auto h-[4px] w-[72px] overflow-hidden rounded-full" style={{ background: 'var(--bg-subtle)' }}>
             <div className="h-full rounded-full"
-              style={{ width: `${Math.max(3, pct)}%`, background: row.at_limit ? 'var(--critical)' : 'var(--brand)' }} />
+              style={{ width: `${Math.max(3, pct)}%`, background: row.at_limit ? 'var(--danger)' : 'var(--brand)' }} />
           </div>
         )}
-        <p className="mt-0.5 text-[9.5px]" style={{ color: row.at_limit ? 'var(--critical)' : 'var(--text-disabled)' }}>
+        <p className="mt-0.5 text-[9.5px]" style={{ color: row.at_limit ? 'var(--danger-text)' : 'var(--text-disabled)' }}>
           {row.at_limit ? 'at limit' : row.limit_source === 'studio' ? 'override' : row.limit_source === 'plan' ? 'plan' : 'no cap'}
         </p>
       </div>
