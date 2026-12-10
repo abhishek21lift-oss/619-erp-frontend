@@ -2,8 +2,9 @@
  * The Today's Sessions card's colour.
  *
  * State, not decoration: a live session is emerald (success), the next booked
- * slot is Rosé (the action colour), and a waiting row is neutral. The card's
- * mark and day ring are Rosé too.
+ * slot is the brand action ramp (the `indigo` token family, now warm peach →
+ * plum), and a waiting row is neutral. The card's mark and day ring use the
+ * same action ramp.
  *
  * This used to be a seven-hue "spectrum" borrowed from the member app. On the
  * staff dashboard it competed with the brand and made four states look like
@@ -18,7 +19,7 @@
 
 import { palette, rgba } from '@/lib/palette';
 
-/** The card's own mark: Rosé, the same action colour as the rest of the app. */
+/** The card's own mark: the action ramp, like the rest of the app. */
 export const todayMark = {
   from: palette.indigo[450],
   to: palette.indigo[600],

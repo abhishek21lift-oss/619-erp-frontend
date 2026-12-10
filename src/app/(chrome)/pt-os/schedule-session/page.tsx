@@ -515,9 +515,11 @@ function SchedulePageContent() {
                             initial={{ opacity: 0, x: -8 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: idx * 0.04 }}
-                            className="flex items-center gap-3 rounded-[14px] p-3.5 transition-all cursor-pointer hover:bg-black/[0.02]"
+                            className="flex items-center gap-3 rounded-[14px] p-3.5 transition-all cursor-pointer hover:bg-black/[0.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
-                            onClick={() => setShowSessionPanel(session.id)}
+                            {...activatable(() => setShowSessionPanel(session.id), {
+                              label: `Open ${session.client} at ${session.time}`,
+                            })}
                           >
                             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-[11px] font-[700] text-white"
                               style={{ background: AVATAR_COLORS[parseInt(session.id) % AVATAR_COLORS.length] }}>
@@ -567,8 +569,10 @@ function SchedulePageContent() {
                             initial={{ opacity: 0, x: -12 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: idx * 0.06 }}
-                            className="relative flex gap-5 cursor-pointer group"
-                            onClick={() => setShowSessionPanel(session.id)}
+                            className="relative flex gap-5 cursor-pointer group rounded-[14px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                            {...activatable(() => setShowSessionPanel(session.id), {
+                              label: `Open ${session.client} at ${session.time}`,
+                            })}
                           >
                             <div className="flex flex-col items-center shrink-0 w-[60px]">
                               <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 z-10"

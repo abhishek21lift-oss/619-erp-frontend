@@ -6,7 +6,7 @@
 // here is a product decision, so it is pinned in one place rather than inferred
 // from source.
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 
 const { signalsMock } = vi.hoisted(() => ({ signalsMock: vi.fn() }));
 
@@ -50,6 +50,14 @@ import PtOsDashboard from '@/components/dashboards/PtOsDashboard';
 
 const SWEEP = { clients: 3, active_clients: 3, clients_with_signals: 0, critical: 0, not_assessable: 0, clients_detail: [] };
 
+/** The secondary board is lazy: open it before asserting anything inside. */
+function openMore() {
+  const details = screen.getByText('More today').closest('details')!;
+  details.open = true;
+  fireEvent(details, new Event('toggle'));
+  return details;
+}
+
 async function assertOrder(labels: (string | RegExp)[]) {
   // Each section has its own fetch. Waiting only for the first one made this
   // assertion race the rest; `findByText` waits for every label before the
@@ -75,6 +83,7 @@ describe('cockpit section order', () => {
   it('orders the day first, then the month, then the secondary board', async () => {
     render(<PtOsDashboard />);
     await screen.findByText('Active Clients', undefined, { timeout: 3000 });
+    openMore();
     await assertOrder([
       /Today.s Sessions/i,
       'Do this next',
@@ -89,12 +98,15 @@ describe('cockpit section order', () => {
     ]);
   }, 30_000);
 
-  it('keeps the secondary board behind one closed disclosure', async () => {
+  it('keeps the secondary board behind one closed disclosure and mounts it on open', async () => {
     render(<PtOsDashboard />);
     const summary = await screen.findByText('More today');
     const details = summary.closest('details');
     expect(details).toBeTruthy();
     expect(details!.open).toBe(false);
+    // Lazy: the fetching cards are not mounted while it is closed.
+    expect(within(details!).queryByText('AI Coach')).toBeNull();
+    openMore();
     expect(within(details!).getByText('AI Coach')).toBeTruthy();
     expect(within(details!).getByText('Progress Radar')).toBeTruthy();
     expect(within(details!).getByText('Session Activity')).toBeTruthy();

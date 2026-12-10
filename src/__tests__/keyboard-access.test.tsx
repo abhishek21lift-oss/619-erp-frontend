@@ -15,9 +15,11 @@
 //     viewport-sized div a tab stop would add a large unnamed stop to the tab
 //     order — worse than leaving it alone.
 //   · A card that only duplicates a control it contains is exempt for the same
-//     reason, and has to say so in an `a11y-exempt:` comment. PtOsDashboard's
-//     card is the one instance: it cannot take a button role because it
-//     contains its own buttons, and button-inside-button is invalid.
+//     reason, and has to say so with `data-a11y-exempt` on the element itself.
+//     PtOsDashboard's Glass is the one instance: it cannot take a button role
+//     because it contains its own buttons, and button-inside-button is invalid.
+//     The marker is element-scoped on purpose; a file-wide marker would exempt
+//     every future click-only surface in that file.
 
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -81,7 +83,9 @@ describe('activatable', () => {
 });
 
 describe('no click handler is mouse-only', () => {
-  const CLICKABLE = /<(div|span|li)\b/;
+  // m.div/m.span are framer-motion's elements and compile to a div/span, so a
+  // click on one is exactly as invisible to a keyboard as a click on a div.
+  const CLICKABLE = /<(?:m\.)?(div|span|li)\b/;
 
   function sources(dir: string, out: string[] = []): string[] {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -100,7 +104,7 @@ describe('no click handler is mouse-only', () => {
    */
   function openingTags(src: string): { tag: string; start: number }[] {
     const out: { tag: string; start: number }[] = [];
-    for (const m of src.matchAll(/<(div|span|li)\b/g)) {
+    for (const m of src.matchAll(/<(?:m\.)?(div|span|li)\b/g)) {
       let depth = 0;
       let i = m.index! + m[0].length;
       for (; i < src.length; i++) {
@@ -121,19 +125,19 @@ describe('no click handler is mouse-only', () => {
     const src = readFileSync(f, 'utf8');
     if (!CLICKABLE.test(src)) continue;
     const rel = relative(process.cwd(), f).replace(/\\/g, '/');
-    const exempt = src.includes('a11y-exempt:');
 
     for (const { tag, start } of openingTags(src)) {
       if (!/\bonClick\b/.test(tag)) continue;
       if (/\brole=/.test(tag) || /\bonKeyDown\b/.test(tag) || /activatable\(/.test(tag)) continue;
       if (/aria-hidden/.test(tag)) continue;
+      // A dismissible scrim or a card whose function is on an inner control.
+      if (/data-a11y-exempt/.test(tag)) continue;
       // A dismissal scrim, written either as Tailwind classes or an inline
       // style object.
       if (/inset-0|fixed inset|absolute inset/.test(tag)) continue;
       if (/position:\s*'fixed'/.test(tag) && /inset:\s*0/.test(tag)) continue;
       // A panel stopping the scrim behind it from seeing the click.
       if (/stopPropagation/.test(tag)) continue;
-      if (exempt) continue;
       const line = src.slice(0, start).split('\n').length;
       offenders.push(`${rel}:${line}`);
     }
@@ -147,19 +151,24 @@ describe('no click handler is mouse-only', () => {
     expect(files.length).toBeGreaterThan(200);
   });
 
-  it('would flag a bare clickable div', () => {
+  it('would flag a bare clickable div, including m.div', () => {
     // Pins the scanner itself: the exclusions above are broad enough that a
     // silently-matching-nothing version would look identical from here.
     const bare = openingTags('<div onClick={() => go()} className="card">');
     expect(bare).toHaveLength(1);
     expect(/\brole=/.test(bare[0].tag)).toBe(false);
     expect(/\bonClick\b/.test(bare[0].tag)).toBe(true);
+    // Framer's m.div was invisible to the old scan and shipped click-only
+    // cards under a passing guard.
+    expect(openingTags('<m.div onClick={() => go()}>')).toHaveLength(1);
   });
 
-  it('does not flag a scrim or an activatable element', () => {
+  it('does not flag a scrim, an activatable element, or a marked card', () => {
     const scrim = openingTags('<div className="fixed inset-0" onClick={onClose} />')[0];
     expect(/inset-0/.test(scrim.tag)).toBe(true);
     const ok = openingTags('<div {...activatable(go, { label: "Open" })} className="card">')[0];
     expect(/activatable\(/.test(ok.tag)).toBe(true);
+    const marked = openingTags('<div onClick={go} data-a11y-exempt="inner control">')[0];
+    expect(/data-a11y-exempt/.test(marked.tag)).toBe(true);
   });
 });

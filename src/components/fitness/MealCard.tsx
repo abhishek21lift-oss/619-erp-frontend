@@ -2,6 +2,7 @@
 
 import { m } from 'framer-motion';
 import { cn } from '@/components/ui/cn';
+import { activatable } from '@/lib/a11y';
 
 interface MealFood {
   name: string;
@@ -79,7 +80,7 @@ export function MealCard({
 
   return (
     <m.div
-      onClick={onClick}
+      {...(onClick ? activatable(onClick, { label: `Open ${name}` }) : {})}
       whileHover={{ y: -2, boxShadow: `0 8px 32px ${hexToRgba(mealColor, 0.22)}` }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
       className={cn('relative overflow-hidden cursor-pointer select-none', className)}

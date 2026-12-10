@@ -46,11 +46,11 @@ export function DashboardError({
       role="alert"
       className="flex flex-col items-center rounded-[24px] px-6 py-12 text-center"
       style={{
-        background: 'rgba(255,255,255,0.76)',
+        background: 'var(--bg-card)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255,255,255,0.92)',
-        boxShadow: '0 4px 24px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.65)',
+        border: '1px solid var(--border)',
+        boxShadow: 'var(--shadow-card)',
       }}
     >
       <span
@@ -59,10 +59,10 @@ export function DashboardError({
       >
         <AlertTriangle size={22} />
       </span>
-      <p className="mt-3 text-[15px] font-[780]" style={{ color: palette.gray[900] }}>
+      <p className="mt-3 text-[15px] font-[780]" style={{ color: 'var(--text-primary)' }}>
         {title}
       </p>
-      <p className="mt-1 max-w-[38ch] text-[12px] leading-[1.55]" style={{ color: palette.gray[600] }}>
+      <p className="mt-1 max-w-[38ch] text-[12px] leading-[1.55]" style={{ color: 'var(--text-muted)' }}>
         {detail}
       </p>
       <button

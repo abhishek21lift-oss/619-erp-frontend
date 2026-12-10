@@ -192,6 +192,14 @@ describe('<AICoach />', () => {
     expect(screen.queryByText(/Suggested action/i)).toBeNull();
   });
 
+  it('does not call the day clear when the ops read failed', () => {
+    // No renewals/dues answer at all: "nothing needs you" would be a claim
+    // about data the card never saw.
+    renderCard({ d: clean, ops: null, birthdays: [], opsFailed: true });
+    expect(screen.getByText(/Some checks did not load/i)).toBeTruthy();
+    expect(screen.queryByText(/Nothing needs you right now/i)).toBeNull();
+  });
+
   it('carries urgency in words, not only in colour', () => {
     renderCard();
     const row = screen.getByRole('radio', { name: /packages expired/i });

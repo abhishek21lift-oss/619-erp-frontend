@@ -24,7 +24,7 @@
 // number — which is exactly the state a well-meaning later change would
 // "fix" by handing it the only series available. Hence the test below.
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -78,6 +78,13 @@ vi.mock('@/lib/http', () => ({
 
 import PtOsDashboard from '@/components/dashboards/PtOsDashboard';
 
+/** The secondary board is lazy: open it before asserting anything inside. */
+async function openMore() {
+  const details = (await screen.findByText('More today')).closest('details')!;
+  details.open = true;
+  fireEvent(details, new Event('toggle'));
+}
+
 const FULL_TREND = [...dashData.revenueTrend];
 
 describe('PT-OS dashboard KPIs', () => {
@@ -101,11 +108,18 @@ describe('PT-OS dashboard KPIs', () => {
 
   it('shows the three metrics that are on every screen size', async () => {
     render(<PtOsDashboard />);
-    for (const label of ['Active Clients', 'PT Revenue', 'Active Share']) {
+    const hrefs: Record<string, string> = {
+      'Active Clients': '/pt-os/clients?status=active',
+      'PT Revenue': '/insights/revenue',
+      'Active Share': '/insights/renewal',
+    };
+    for (const [label, href] of Object.entries(hrefs)) {
       // The dashboard's first paint waits on three fetches; 1s is the
       // library default, not a product requirement, and this file renders
       // the whole page per test. 5s keeps it deterministic under load.
-      expect(await screen.findByText(label, undefined, { timeout: 5000 })).toBeTruthy();
+      const text = await screen.findByText(label, undefined, { timeout: 5000 });
+      // Keyboard-operable: the tile is a real link, not a click-only div.
+      expect(text.closest('a')?.getAttribute('href')).toBe(href);
     }
   });
 
@@ -160,10 +174,7 @@ describe('PT-OS dashboard KPIs', () => {
     dashData.active_pt_clients = 0;
     dashData.expired_clients = 0;
     opsData.today_sessions = [{
-      id: 's1', title: 'PT Session', session_date: '2026-11-22',
-      start_time: '18:00', end_time: null, status: 'scheduled', notes: null,
-      client_name: 'Pending Client', client_photo: null, trainer_name: null,
-      plan_name: null, plan_id: null,
+      id: 's1', status: 'scheduled',
     }] as typeof opsData.today_sessions;
     render(<PtOsDashboard />);
 
@@ -200,6 +211,7 @@ describe('PT-OS dashboard KPIs', () => {
       last_month_completed: 90, last_month_completed_to_date: 10,
     };
     render(<PtOsDashboard />);
+    await openMore();
     expect(await screen.findByText('vs same point last mo.')).toBeTruthy();
     expect(screen.getByText('300%')).toBeTruthy();
   });

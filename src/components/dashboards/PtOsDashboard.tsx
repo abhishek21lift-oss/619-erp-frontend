@@ -42,7 +42,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useAsync, type AsyncState } from '@/lib/use-async';
+import { refetchQuietly, useAsync, type AsyncState } from '@/lib/use-async';
 import { DashboardError } from '@/components/dashboards/primitives';
 import NextBestActionCard from '@/components/dashboards/cockpit/NextBestActionCard';
 import RosterSignalsCard from '@/components/pt-os/RosterSignalsCard';
@@ -92,14 +92,11 @@ export type SetupProgress = {
 
 type SessionStatus = 'scheduled' | 'completed' | 'cancelled' | 'no_show';
 export type OpsData = {
+  /** Booked slots today. The dashboard only needs "is there work and is any
+   *  of it cancelled", so the read no longer joins clients, trainers or the
+   *  programme: Today's Sessions gets its rows from the roster endpoint. */
   today_sessions: Array<{
-    id: string; title: string; session_date: string;
-    start_time: string | null; end_time: string | null;
-    status: SessionStatus; notes: string | null;
-    client_name: string | null; client_photo: string | null;
-    trainer_name: string | null;
-    /** The programme the client is on, from their active assignment. */
-    plan_name: string | null; plan_id: string | null;
+    id: string; status: SessionStatus;
   }>;
   /**
    * Clients whose programme says they train today but who have no booked slot.
@@ -164,6 +161,8 @@ export type OpsData = {
 // ─── Design tokens ─────────────────────────────────────────────────────────────
 /** The house easing curve, already used inline throughout this file. */
 const EASE = [0.16, 1, 0.3, 1] as const;
+/** A link that can carry the dashboard's entrance motion. */
+const MotionLink = m.create(Link);
 
 // Named for what the colour means, not what hue it is. The old keys were
 // maroon/crimson/purple/rose/cyan, which stopped being useful the moment five
@@ -268,14 +267,15 @@ function Glass({ children, className = '', style, onClick, wash }: {
    *  card — see TodayRevenue, where the card and its Collected half go to
    *  the same place.
    *
-   *  a11y-exempt: WCAG 2.1.1 requires the FUNCTION to be keyboard-operable,
-   *  not this element. The inner control satisfies it. keyboard-access.test.ts
-   *  reads this marker; delete it and the test will demand a role here. */
+   *  `data-a11y-exempt` is the per-element form of the marker
+   *  keyboard-access.test.ts reads. It is on this element, not the file, so
+   *  a new click-only surface elsewhere still fails the scan. */
   onClick?: () => void;
 }) {
   return (
     <div className={`rounded-[18px] ${className}`}
       onClick={onClick}
+      data-a11y-exempt="function is reachable from an inner control"
       style={{
         // shortcut: the dashboard body stays a light island in dark mode.
         // Descendants must use the fixed C.ink/C.muted values, not theme
@@ -462,43 +462,8 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
 }
 
 // ─── Section 1 — Hero Welcome Header ───────────────────────────────────────────
-function HeroStat({ icon, label, value, accent, trend }: {
-  icon: React.ReactNode; label: string; value: string; accent: string; trend?: number | null;
-}) {
-  return (
-    <div
-      className="flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5"
-      style={{
-        background: 'rgba(255,255,255,0.055)',
-        border: '1px solid rgba(255,255,255,0.12)',
-        backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 14px rgba(0,0,0,0.20)',
-      }}
-    >
-      <span className="flex h-7 w-7 items-center justify-center rounded-full"
-        style={{ background: `${accent}26`, color: accent, boxShadow: `inset 0 0 0 1px ${accent}33` }}>
-        {icon}
-      </span>
-      <div className="flex flex-col items-start leading-none">
-        <span className="flex items-center gap-1 text-[13.5px] font-[840] tabular-nums text-white">
-          {value}
-          {trend != null && (
-            <span className="inline-flex items-center gap-0.5 text-[9px] font-[760] tabular-nums"
-              style={{ color: trend >= 0 ? palette.emerald[400] : palette.red[400] }}>
-              {trend >= 0 ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}{Math.abs(trend).toFixed(0)}%
-            </span>
-          )}
-        </span>
-        <span className="mt-1 text-[10.5px] font-[700] uppercase tracking-[0.12em] text-white/55">{label}</span>
-      </div>
-    </div>
-  );
-}
-
-function HeroHeader({ d, coach, studioName, founderNumber, roster: _roster, loading: _loading, onRefresh: _onRefresh }: {
-  d: DashData; coach: string; studioName: string; founderNumber: number | null;
-  roster: AsyncState<TodayRoster>;
-  loading: boolean; onRefresh: () => void;
+function HeroHeader({ coach, studioName, founderNumber }: {
+  coach: string; studioName: string; founderNumber: number | null;
 }) {
   const now = new Date();
   // One date format on the screen: the weekday for orientation, then the
@@ -790,7 +755,7 @@ function StatCard({
   icon, label, value, sub, delay = 0, href, trend, pct, format, className, tone,
 }: {
   icon: React.ReactNode; label: string; value: string; sub?: string;
-  delay?: number; href?: string;
+  delay?: number; href: string;
   /** Six months of THIS metric. Omit it unless the series is genuinely this card's. */
   trend?: { label: string; value: number }[]; pct?: number | null;
   /** How the sparkline's tooltip renders a value. */
@@ -800,15 +765,14 @@ function StatCard({
   /** The tile's family: a soft wash, a text-safe icon tone and its chart hue. */
   tone?: { wash: string; ink: string; chart: string };
 }) {
-  const router = useRouter();
   const reduce = useReducedMotion() ?? false;
   return (
-    <m.div
+    <MotionLink
+      href={href}
       initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 0.4, ease: EASE }}
       whileHover={{ y: -3 }}
       whileTap={{ scale: 0.98 }}
-      onClick={() => href && router.push(href)}
       // 6:5 rather than square. A square at two per row is ~195px on a phone
       // and most of the upper half was empty — the label sat alone at the top
       // with the figure pinned to the bottom. Trading that dead band for a
@@ -818,7 +782,7 @@ function StatCard({
         // 6:5 on a phone; on a desktop the tile is wide enough that the same
         // ratio turns into ~330px of empty middle around one number, so the
         // three metrics sit in a compact 21st-style strip instead.
-        'group relative flex aspect-[6/5] cursor-pointer flex-col overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)] lg:aspect-auto lg:min-h-[140px]',
+        'group relative flex aspect-[6/5] cursor-pointer flex-col overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] lg:aspect-auto lg:min-h-[140px]',
         className,
       )}
       style={tone ? {
@@ -877,7 +841,7 @@ function StatCard({
         <div data-kpi-foot aria-hidden className="relative z-10 h-[30px] w-full border-t border-[var(--border)]"
           style={{ background: tone ? rgba(tone.wash, 0.10) : 'var(--bg-subtle)' }} />
       )}
-    </m.div>
+    </MotionLink>
   );
 }
 
@@ -975,16 +939,16 @@ export type RevenueTargetData = {
  * can be asserted on data — they are invisible in a screenshot.
  */
 export function targetTone(pct: number, daysLeft: number, totalDays: number): {
-  ring: string; label: string; icon: 'smashed' | 'up' | 'warn';
+  ring: string; ink: string; label: string; icon: 'smashed' | 'up' | 'warn';
 } {
-  if (pct >= 100) return { ring: C.success, label: 'Target smashed', icon: 'smashed' };
+  if (pct >= 100) return { ring: C.success, ink: palette.emerald[700], label: 'Target smashed', icon: 'smashed' };
   // Share of the month already gone. A target is "on pace" if collection has
   // kept up with the calendar.
   const elapsed = totalDays > 0 ? 1 - daysLeft / totalDays : 0;
   const pace = elapsed * 100;
-  if (pct >= pace) return { ring: C.success, label: 'On track', icon: 'up' };
-  if (pct >= pace * 0.7) return { ring: C.warning, label: 'Slightly behind', icon: 'warn' };
-  return { ring: C.danger, label: 'Behind pace', icon: 'warn' };
+  if (pct >= pace) return { ring: C.success, ink: palette.emerald[700], label: 'On track', icon: 'up' };
+  if (pct >= pace * 0.7) return { ring: C.warning, ink: palette.amber[700], label: 'Slightly behind', icon: 'warn' };
+  return { ring: C.danger, ink: palette.red[700], label: 'Behind pace', icon: 'warn' };
 }
 
 /** Days remaining in the current month, counting today. */
@@ -1083,7 +1047,6 @@ function TargetRing({ pct, colour, size = 132 }: { pct: number; colour: string; 
 }
 
 function MonthlyTarget() {
-  const router = useRouter();
   const reduce = useReducedMotion();
   const t = useAsync<RevenueTargetData>(
     (signal) => http<{ data: RevenueTargetData }>('/api/reports/revenue-target', { signal })
@@ -1125,9 +1088,8 @@ function MonthlyTarget() {
   // No target set yet. Still worth a card — it is the prompt to set one, and
   // for a trainer (can_set false) it explains the blank rather than hiding it.
   if (data.target_amount === null) {
-    return (
-      <Glass className="p-4 sm:p-5" wash={palette.amber[500]} onClick={data.can_set ? () => router.push('/insights/revenue') : undefined}
-        style={data.can_set ? { cursor: 'pointer' } : undefined}>
+    const card = (
+      <Glass className="p-4 sm:p-5" wash={palette.amber[500]}>
         <div className="flex items-center gap-3.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]"
             style={{ background: rgba(C.primary, 0.1), color: C.primary }}>
@@ -1147,6 +1109,13 @@ function MonthlyTarget() {
         </div>
       </Glass>
     );
+    return data.can_set ? (
+      <Link href="/insights/revenue"
+        className="block rounded-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        style={{ outlineColor: palette.indigo[300] }}>
+        {card}
+      </Link>
+    ) : card;
   }
 
   const surplus = data.surplus ?? 0;
@@ -1154,13 +1123,11 @@ function MonthlyTarget() {
   const beat = pct >= 100;
 
   return (
-    // Glass, not a bare <div onClick>: it carries this file's a11y exemption
-    // (the card's function is reachable from a real control inside it), and a
-    // raw div here would add two jsx-a11y warnings to a CI ceiling that is
-    // frozen at the current count.
+    <Link href="/insights/revenue"
+      className="block rounded-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      style={{ outlineColor: palette.indigo[300] }}>
     <Glass
-      className="relative cursor-pointer overflow-hidden p-5 sm:p-6"
-      onClick={() => router.push('/insights/revenue')}
+      className="relative overflow-hidden p-5 sm:p-6"
       style={{
         // The dashboard's own hero surface, borrowed deliberately. The month
         // is the headline of this screen and it was dressed as a form field;
@@ -1208,7 +1175,7 @@ function MonthlyTarget() {
               came in, what it was measured against, and the one figure that
               follows — over, or still to go. */}
           <p className="text-[10.5px] font-[800] uppercase tracking-[0.18em]"
-            style={{ color: 'rgba(255,255,255,0.44)' }}>
+            style={{ color: 'rgba(255,255,255,0.62)' }}>
             {month}
           </p>
 
@@ -1224,10 +1191,11 @@ function MonthlyTarget() {
             {' · '}{daysLeft} day{daysLeft === 1 ? '' : 's'} left
           </p>
 
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-[6px] text-[12px] font-[850] tabular-nums text-white"
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-[6px] text-[12px] font-[850] tabular-nums"
             style={{
-              background: `linear-gradient(135deg, ${tone.ring}, ${tone.ring}c0)`,
-              boxShadow: `0 6px 18px ${rgba(tone.ring, 0.5)}, inset 0 1px 0 rgba(255,255,255,0.3)`,
+              background: 'rgba(255,255,255,0.94)',
+              color: tone.ink,
+              boxShadow: `0 6px 18px ${rgba(tone.ring, 0.5)}, inset 0 0 0 1px ${rgba(tone.ring, 0.28)}`,
             }}>
             {beat ? <PartyPopper size={12} /> : <TrendingUp size={12} />}
             {beat ? `${fmtCompact(surplus)} over` : `${fmtCompact(balance)} to go`}
@@ -1237,6 +1205,7 @@ function MonthlyTarget() {
         <ChevronRight size={17} className="hidden shrink-0 sm:block" style={{ color: 'rgba(255,255,255,0.4)' }} />
       </div>
     </Glass>
+    </Link>
   );
 }
 
@@ -1334,20 +1303,23 @@ function TodayRevenue({ d, loading }: { d: DashData; loading: boolean }) {
   // and the link, drop the empty panel.
   if (!loading && collected === 0 && pending === 0) {
     return (
-      <Glass className="flex cursor-pointer items-center gap-3 px-4 py-3" wash={C.success}
-        onClick={() => router.push('/finance/collected-payments')}>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
-          style={{ background: rgba(palette.emerald[500], 0.10), color: palette.emerald[700] }}>
-          <IndianRupee size={16} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-[13px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>Today&apos;s Revenue</h3>
-          <p className="mt-0.5 text-[11.5px] font-[600]" style={{ color: C.muted }}>
-            No payments today · nothing pending.
-          </p>
-        </div>
-        <ChevronRight size={16} aria-hidden style={{ color: C.muted }} />
-      </Glass>
+      <Link href="/finance/collected-payments"
+        className="block rounded-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        style={{ outlineColor: palette.emerald[600] }}>
+        <Glass className="flex items-center gap-3 px-4 py-3" wash={C.success}>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
+            style={{ background: rgba(palette.emerald[500], 0.10), color: palette.emerald[700] }}>
+            <IndianRupee size={16} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[13px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>Today&apos;s Revenue</h3>
+            <p className="mt-0.5 text-[11.5px] font-[600]" style={{ color: C.muted }}>
+              No payments today · nothing pending.
+            </p>
+          </div>
+          <ChevronRight size={16} aria-hidden style={{ color: C.muted }} />
+        </Glass>
+      </Link>
     );
   }
 
@@ -1475,7 +1447,7 @@ function TodayRevenue({ d, loading }: { d: DashData; loading: boolean }) {
 // the selected insight and walks its cohort one contact at a time, naming who
 // is next and counting down what is left. That is honest about what a tap
 // does, and it is still one tap per client.
-export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, reviews = [] }: {
+export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, reviews = [], opsFailed = false }: {
   d: DashData;
   ops: OpsData | null;
   birthdays: CoachBirthday[];
@@ -1485,6 +1457,9 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
   /** The cockpit's Do this next card promotes insights[0]; the board then
    *  lists the remainder so the same action never renders twice. */
   excludeTop?: boolean;
+  /** Renewals/dues/unbooked could not be read, so "all clear" would be a
+   *  claim about data this board never saw. */
+  opsFailed?: boolean;
 }) {
   const router = useRouter();
   const reduce = useReducedMotion();
@@ -1568,7 +1543,9 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
         <div className="min-w-0 flex-1">
           <h3 className="text-[13px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>AI Coach</h3>
           <p className="mt-0.5 truncate text-[11.5px] font-[600]" style={{ color: C.muted }}>
-            {promotedOnly ? 'Nothing else to review.' : 'Nothing needs you right now.'}
+            {promotedOnly
+              ? (opsFailed ? 'Some checks did not load.' : 'Nothing else to review.')
+              : (opsFailed ? 'Some checks did not load.' : 'Nothing needs you right now.')}
           </p>
         </div>
       </Glass>
@@ -1617,9 +1594,13 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
             style={{ background: rgba(palette.emerald[500], 0.12), color: palette.emerald[600] }}>
             <ShieldCheck size={22} />
           </span>
-          <p className="mt-2.5 text-[13px] font-[750]" style={{ color: C.ink }}>Nothing needs you right now</p>
+          <p className="mt-2.5 text-[13px] font-[750]" style={{ color: C.ink }}>
+            {opsFailed ? 'Some checks did not load' : 'Nothing needs you right now'}
+          </p>
           <p className="mt-0.5 text-[11.5px]" style={{ color: C.muted }}>
-            No expiries, dues or birthdays in the next seven days.
+            {opsFailed
+              ? 'Renewals and dues could not be checked. Try again before treating the day as clear.'
+              : 'No expiries, dues or birthdays in the next seven days.'}
           </p>
         </div>
       ) : (
@@ -1675,6 +1656,13 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
               );
             })}
           </div>
+
+          {opsFailed && (
+            <p className="mt-2.5 rounded-[10px] px-2.5 py-1.5 text-[10.5px] font-[650] leading-snug"
+              style={{ background: rgba(palette.amber[500], 0.12), color: palette.amber[700] }}>
+              Renewals and dues could not be checked, so this list may be incomplete.
+            </p>
+          )}
 
           {/* Suggested action */}
           {selected && (
@@ -2229,6 +2217,12 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
           </div>
         )}
 
+        {reviewsFailed && shown.length > 0 && (
+          <p className="mt-2 px-1 text-[11px] leading-[1.5]" style={{ color: C.muted }}>
+            The review queue did not come back — check it before closing the day.
+          </p>
+        )}
+
         {/* A submitted member workout is `completed` for the roster, so the
             card above is right that the session happened — and wrong to imply
             nothing is left. The review is the remaining work, and it is shown
@@ -2304,9 +2298,35 @@ function DayRing({ done, total, reduce }: { done: number; total: number; reduce:
 }
 
 // ─── Section 8 — Renewals Due ──────────────────────────────────────────────────
-function RenewalsDue({ ops, loading }: { ops: OpsData | null | undefined; loading: boolean }) {
-  const router = useRouter();
+function RenewalsDue({ ops, loading, failed, onRetry }: {
+  ops: OpsData | null | undefined; loading: boolean;
+  /** The ops read itself failed and there is no earlier answer to show. */
+  failed?: boolean; onRetry?: () => void;
+}) {
   const renewals = ops?.renewals_due ?? [];
+  if (failed) {
+    return (
+      <Glass className="flex items-center gap-3 px-4 py-3" wash={C.warning}>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
+          style={{ background: rgba(C.warning, 0.12), color: C.warningText }}>
+          <AlertTriangle size={16} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[13px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>Renewals Due</h3>
+          <p className="mt-0.5 text-[11.5px] font-[600]" style={{ color: C.ink }}>
+            Renewals didn&apos;t load — don&apos;t assume none are due.
+          </p>
+        </div>
+        {onRetry && (
+          <button type="button" onClick={onRetry}
+            className="inline-flex h-9 shrink-0 items-center rounded-full px-3 text-[11.5px] font-[750] transition active:scale-[0.98]"
+            style={{ background: 'rgba(255,255,255,0.9)', color: C.warningText, border: `1px solid ${rgba(C.warning, 0.3)}` }}>
+            Try again
+          </button>
+        )}
+      </Glass>
+    );
+  }
   // Same rule as the AI Coach row: an empty list is one line, not a panel.
   if (!loading && renewals.length === 0) {
     return (
@@ -2343,25 +2363,17 @@ function RenewalsDue({ ops, loading }: { ops: OpsData | null | undefined; loadin
 
       {loading && !ops && <div className="space-y-2">{[1,2,3].map(i=><div key={i} className="rounded-[13px] p-2.5" style={{ background: 'rgba(15,23,42,0.03)' }}><Skel h="h-3" w="w-28" /></div>)}</div>}
 
-      {!loading && renewals.length === 0 && (
-        <div className="flex flex-col items-center py-7 text-center">
-          <CheckCircle2 size={24} style={{ color: `${C.success}88` }} />
-          <p className="mt-2 text-[12px] font-[640]" style={{ color: C.ink }}>No renewals this week</p>
-        </div>
-      )}
-
       {renewals.length > 0 && (
         <div className="space-y-2" style={{ maxHeight: 280, overflowY: 'auto' }}>
           {renewals.map((r, i) => {
             const urgent = r.days_left <= 2;
             const color = urgent ? C.danger : r.days_left <= 5 ? C.warningText : C.primary;
             return (
-              <m.div key={r.id}
+              <MotionLink key={r.id} href={`/pt-os/clients/${r.id}`}
                 initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.05 }}
-                onClick={() => router.push(`/pt-os/clients/${r.id}`)}
-                className="flex items-center gap-2.5 rounded-[13px] p-2.5 cursor-pointer transition active:scale-[0.985]"
-                style={{ background: `${color}09`, border: `1px solid ${color}1f` }}>
+                className="flex items-center gap-2.5 rounded-[13px] p-2.5 cursor-pointer transition active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ background: `${color}09`, border: `1px solid ${color}1f`, outlineColor: color }}>
                 <ClientAvatar
                   name={r.name}
                   photoUrl={r.photo_url}
@@ -2381,7 +2393,7 @@ function RenewalsDue({ ops, loading }: { ops: OpsData | null | undefined; loadin
                     <span className="text-[10.5px] font-[640]" style={{ color: C.danger }}>{fmtCompact(r.balance_amount)} due</span>
                   )}
                 </div>
-              </m.div>
+              </MotionLink>
             );
           })}
         </div>
@@ -2538,7 +2550,7 @@ export function QuickDock() {
     // instead. The wrapper clears the sidebar the same way the topbar does
     // (lg:pl-64 xl:pl-72) and centers the dock in the space that is left.
     //
-    // flex-wrap plus max-w-full is the guarantee: at widths where ten tiles
+    // flex-wrap plus max-w-full is the guarantee: at widths where the tiles
     // cannot sit on one line they form a second row rather than overflowing.
     // Nothing here is ever off-screen again, whatever gets added to
     // QUICK_ACTIONS next.
@@ -2550,7 +2562,7 @@ export function QuickDock() {
         style={{
           // The Glassy half of the mix: a milky pane that lifts colour off
           // whatever scrolls under it. 0.78 stays high enough for the dark
-          // 9px labels to clear AA over it in both themes.
+          // labels to clear AA over it in both themes.
           background: 'rgba(255,255,255,0.78)',
           backdropFilter: 'blur(30px) saturate(180%)', WebkitBackdropFilter: 'blur(30px) saturate(180%)',
           border: '1px solid rgba(255,255,255,0.9)',
@@ -2564,7 +2576,7 @@ export function QuickDock() {
               style={{ background: `linear-gradient(135deg, ${a.color}, ${a.color}cc)`, boxShadow: `0 5px 14px ${a.color}45` }}>
               <a.icon size={17} />
             </span>
-            <span className="text-[9px] font-[650] whitespace-nowrap" style={{ color: C.ink }}>{a.label}</span>
+            <span className="text-[10.5px] font-[650] whitespace-nowrap" style={{ color: C.ink }}>{a.label}</span>
           </Link>
         ))}
       </m.div>
@@ -2645,9 +2657,16 @@ export default function PtOsDashboard() {
   );
   const founderNumber = useFounder();
 
+  // Destructured so the callback depends on the stable refetch functions
+  // rather than the state objects, which are new on every render.
+  const { refetch: refetchDash } = dash;
+  const { refetch: refetchOps } = ops;
+  const { refetch: refetchReviews } = reviews;
+  const { refetch: refetchRoster } = roster;
+
   const refreshAll = useCallback(async () => {
-    await Promise.all([dash.refetch(), ops.refetch(), reviews.refetch(), roster.refetch()]);
-  }, [dash.refetch, ops.refetch, reviews.refetch, roster.refetch]);
+    await Promise.all([refetchDash(), refetchOps(), refetchReviews(), refetchRoster()]);
+  }, [refetchDash, refetchOps, refetchReviews, refetchRoster]);
 
   /**
    * Keep the numbers current without a reload.
@@ -2667,17 +2686,21 @@ export default function PtOsDashboard() {
   useEffect(() => {
     const REFRESH_MS = 60_000;
     let timer: ReturnType<typeof setInterval> | null = null;
+    // Polling does not own an error surface: each refetch stores its error in
+    // the hook. `refreshAll` rejects for pull-to-refresh, where the gesture
+    // shows the failure; the timer must not leak an unhandled rejection.
+    const refresh = () => { void refreshAll().catch(() => { /* error is in state */ }); };
 
     const start = () => {
       if (timer) return;
-      timer = setInterval(() => { refreshAll(); }, REFRESH_MS);
+      timer = setInterval(refresh, REFRESH_MS);
     };
     const stop = () => {
       if (timer) { clearInterval(timer); timer = null; }
     };
     const onVisibility = () => {
       if (document.hidden) { stop(); return; }
-      refreshAll();
+      refresh();
       start();
     };
 
@@ -2711,7 +2734,11 @@ export default function PtOsDashboard() {
   // booking is not work, and the roster excludes it too.
   const hasTodayWork =
     (o?.today_sessions?.some((s) => s.status !== 'cancelled') ?? false)
-    || (o?.today_unscheduled?.length ?? 0) > 0;
+    || (o?.today_unscheduled?.length ?? 0) > 0
+    // The third source: a client whose enrolment days include today. Without
+    // this a pending client with no booking and no programme could hide the
+    // day behind the setup card it is already on.
+    || (o?.today_enrolled?.length ?? 0) > 0;
   const firstRun = noClientsYet && !hasTodayWork;
 
   return (
@@ -2763,7 +2790,7 @@ export default function PtOsDashboard() {
         {d && (
           <>
             {/* 1 — Hero header */}
-            <HeroHeader d={d} coach={coach} studioName={studioName} founderNumber={founderNumber} roster={roster} loading={dash.loading} onRefresh={dash.refetch} />
+            <HeroHeader coach={coach} studioName={studioName} founderNumber={founderNumber} />
 
             {/* 1.5 — First run. A studio with no active or expired clients
                 is not a dashboard of zeros; it is a setup screen. This sits
@@ -2870,7 +2897,9 @@ export default function PtOsDashboard() {
                     same list twice, one of them worse. Renewals is full width
                     now that it is alone. */}
                 <div>
-                  <RenewalsDue ops={o} loading={ops.loading} />
+                  <RenewalsDue ops={o} loading={ops.loading}
+                    failed={!!ops.error && !ops.data}
+                    onRetry={() => refetchQuietly(ops)} />
                 </div>
 
                 {/* 6 — Today's Revenue.
@@ -2896,7 +2925,7 @@ export default function PtOsDashboard() {
                 that a warning never hides, and a client who is not cleared to
                 train is exactly that. It renders nothing when everyone is
                 clear, so it costs no space in the normal case. */}
-            <Disclosure summary="More today" className="px-1 [&>summary]:min-h-[44px]">
+            <Disclosure lazy summary="More today" className="px-1 [&>summary]:min-h-[44px]">
               <div className="space-y-4 text-[13px] leading-normal">
                 <MobileQuickActions />
 
@@ -2907,6 +2936,7 @@ export default function PtOsDashboard() {
                   birthdays={birthdayList}
                   studioName={studioName}
                   reviews={pendingReviews}
+                  opsFailed={!!ops.error && !ops.data}
                   excludeTop />
 
                 {/* Progress Radar. Where the seven measured categories stand
