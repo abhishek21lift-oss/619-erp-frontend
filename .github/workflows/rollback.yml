@@ -79,14 +79,33 @@ jobs:
 
             git checkout --detach "${{ inputs.sha }}"
 
+            # The image carries the commit it was built from, because that is
+            # what /api/health answers and what verify-serving compares. Without
+            # these args the build reports "unknown" and the gate can only fail.
+            export GIT_SHA="$(git rev-parse HEAD)"
+            export BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            export APP_VERSION="$(node -p "require('./package.json').version")"
+            git rev-parse HEAD > /opt/myptstudio/.frontend-deployed-sha.new
+
+            # Public env is baked in at build time. Mirror deploy.yml: pass a
+            # repository variable only when it is set, so a compose-supplied
+            # value is never overridden with an empty string.
+            BUILD_ARGS=""
+            if [ -n "${{ vars.NEXT_PUBLIC_API_URL }}" ]; then
+              BUILD_ARGS="$BUILD_ARGS --build-arg NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}"
+            fi
+            if [ -n "${{ vars.NEXT_PUBLIC_SENTRY_DSN }}" ]; then
+              BUILD_ARGS="$BUILD_ARGS --build-arg NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}"
+            fi
+
             cd /opt/myptstudio
-            docker compose build frontend
+            docker compose build --build-arg GIT_SHA="$GIT_SHA" --build-arg BUILD_TIME="$BUILD_TIME" --build-arg APP_VERSION="$APP_VERSION" $BUILD_ARGS frontend
             docker compose up -d frontend
 
-            git -C /opt/myptstudio/619-erp-frontend rev-parse HEAD \
-              > /opt/myptstudio/.frontend-deployed-sha
+            # Same gate as the forward deploy: the marker moves only after the
+            # container reports this commit on /api/health. `up -d` exiting 0 is
+            # not a rollback — it is a container that may be serving anything.
+            bash /opt/myptstudio/619-erp-frontend/scripts/deploy/verify-serving.sh "$GIT_SHA" /opt/myptstudio frontend http://127.0.0.1:3000/api/health /opt/myptstudio/.frontend-deployed-sha
 
-            echo "Rolled back. The checkout is now DETACHED — the next normal"
-            echo "deploy runs 'git pull origin main', which will not move a"
-            echo "detached HEAD. Run:  git checkout main  on the box once main"
-            echo "carries the fix, or the next deploy will silently no-op."
+            echo "Rolled back and verified. The next normal deploy starts with"
+            echo "'git checkout main', so the detached HEAD clears itself."
