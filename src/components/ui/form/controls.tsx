@@ -68,7 +68,10 @@ export function controlClassName(
   surface: ControlSurface = 'default',
 ) {
   return cn(
-    'w-full rounded-[var(--radius-sm)] px-3.5 text-[13px] font-[500]',
+    'w-full min-w-0 rounded-[var(--radius-sm)] px-3.5 text-[13px] font-[500]',
+    // `min-w-0` matters: a date/select keeps the browser's intrinsic width,
+    // and without it the control overflows its card on a phone (the whole
+    // page then looks wider than the screen).
     'transition-[border-color,background-color] duration-150',
     'motion-reduce:transition-none',
     'placeholder:text-[var(--text-muted)]',
