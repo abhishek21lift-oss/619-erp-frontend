@@ -455,7 +455,6 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
                 onChange={(e) => setDraft((d) => ({ ...d, smsNumbers: e.target.value }))}
                 type="text"
                 inputMode="tel"
-                placeholder="+919876543210, +919876543211"
                 autoComplete="off"
                 spellCheck={false}
               />
@@ -466,7 +465,6 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
                 onChange={(e) => setDraft((d) => ({ ...d, whatsappNumbers: e.target.value }))}
                 type="text"
                 inputMode="tel"
-                placeholder="+919876543210"
                 autoComplete="off"
                 spellCheck={false}
               />
