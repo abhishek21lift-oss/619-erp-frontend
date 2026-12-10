@@ -104,6 +104,11 @@ export const STEPS = [
 
 export type StepId = typeof STEPS[number]['id'];
 
+/** "Step 3 of 8", from the list — this wizard had only the numbered tabs. */
+export function stepLabel(key: typeof STEPS[number]['key']): string {
+  return `Step ${STEPS.findIndex((s) => s.key === key) + 1} of ${STEPS.length}`;
+}
+
 export function initNutritionForm(): NutritionFormData {
   return {
     // Local calendar date. `toISOString()` is UTC, so an evening in India

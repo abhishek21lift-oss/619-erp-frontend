@@ -19,7 +19,7 @@ import { clampNumericText } from '@/components/ui/FloatInput';
 import { api } from '@/lib/api';
 import type {
   Meal as ApiMeal, DietTemplate as ApiDietTemplate, DietTemplateMeal,
-  DietAssignment, NutritionLog,
+  DietAssignment, NutritionLog, FoodRef,
 } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import { ProgressRing } from '@/components/fitness/ProgressRing';
@@ -29,8 +29,13 @@ import { AiCoachPanel } from '@/components/fitness/AiCoachPanel';
 import { identity } from '@/lib/palette';
 import { errorMessage } from '@/lib/forms/errors';
 import { useAppForm } from '@/lib/forms/useAppForm';
+import { todayISO } from '@/lib/forms/domain';
 import { mealSchema, blankMeal, toMealPayload, MEAL_TYPE_OPTIONS } from '@/lib/forms/schemas/meal';
-import { TextField, NumberField, SelectField, FormErrorBanner } from '@/components/ui/form';
+import { TextField, NumberField, SelectField, TextAreaField, FormErrorBanner, SearchField, SelectInput } from '@/components/ui/form';
+import {
+  defaultQuantity, foodLineMacros, servingLabel, sumFoodLines, formNumber,
+  type FoodLineDraft,
+} from '@/lib/food-lines';
 
 type MealType = 'Breakfast' | 'Lunch' | 'Snacks' | 'Dinner' | 'Pre Workout' | 'Post Workout';
 
@@ -59,7 +64,7 @@ const MEAL_TYPES: { id: MealType; icon: React.ReactNode; label: string; time: st
   { id: 'Snacks', icon: <Apple size={13} />, label: 'Snacks', time: '4-5 PM', color: 'var(--brand-lo)' },
   { id: 'Dinner', icon: <Moon size={13} />, label: 'Dinner', time: '7-9 PM', color: 'var(--brand-lo)' },
   { id: 'Pre Workout', icon: <Activity size={13} />, label: 'Pre Workout', time: 'Before training', color: 'var(--warning-text)' },
-  { id: 'Post Workout', icon: <Activity size={13} />, label: 'Post Workout', time: 'After training', color: 'var(--success-text)' },
+  { id: 'Post Workout', icon: <Activity size={13} />, label: 'Post Workout', time: 'After training', color: 'var(--brand-lo)' },
 ];
 
 // Macro donut (protein/carbs/fats). Tokens, not hex: the semantic ramp
@@ -141,7 +146,7 @@ function Inner() {
   const clientId = searchParams.get('client_id');
   const macroColors = MACRO_COLORS;
 
-  const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(todayISO);
   const [water, setWater] = useState(0);
   const [savingWater, setSavingWater] = useState(false);
   const [clientName, setClientName] = useState('');
@@ -381,6 +386,16 @@ function Inner() {
         <Button onClick={() => setAddMealOpen(true)} iconLeft={<Plus size={16} />}>
           Add Meal
         </Button>
+        {/* AI sits beside the primary as a quiet secondary, not as a floating
+            button over the plan cards. */}
+        <Button
+          variant="secondary"
+          onClick={() => setAiPanelOpen(true)}
+          aria-label="Open AI Assist"
+          iconLeft={<Sparkles size={16} />}
+        >
+          AI Assist
+        </Button>
       </PageActions>
 
       {loadError ? (
@@ -400,12 +415,12 @@ function Inner() {
       <div>
         {/* Client-scoping banner */}
         {clientId ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 14px', borderRadius: 10, background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', marginBottom: 20, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 12.5, fontWeight: 650, color: 'var(--success-text)', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 14px', borderRadius: 10, background: 'rgba(163,55,87,0.08)', border: '1px solid rgba(163,55,87,0.2)', marginBottom: 20, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 12.5, fontWeight: 650, color: 'var(--brand-lo)', display: 'flex', alignItems: 'center', gap: 6 }}>
               <Users size={13} /> Tracking for {clientName || 'this client'}
               {activeAssignment && <span style={{ color: 'var(--text-muted)', fontWeight: 500 }}>&middot; on &quot;{activeAssignment.template_name}&quot;</span>}
             </span>
-            <button onClick={() => router.push('/pt-os/diet-plans')} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 650, color: 'var(--success-text)' }}>
+            <button onClick={() => router.push('/pt-os/diet-plans')} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 650, color: 'var(--brand-lo)' }}>
               Change client
             </button>
           </div>
@@ -420,7 +435,7 @@ function Inner() {
         {activeAssignment && (
           <div style={{ marginBottom: 20, padding: '14px 16px', borderRadius: 14, background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <Target size={15} color="var(--success)" />
+              <Target size={15} color="var(--brand-lo)" />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{activeAssignment.template_name}</div>
                 <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
@@ -438,12 +453,8 @@ function Inner() {
               </button>
             </div>
             {activeTemplate && activeTemplate.mealList.length > 0 && (
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
-                {activeTemplate.mealList.map((meal) => (
-                  <span key={meal.id} style={{ padding: '3px 9px', borderRadius: 7, fontSize: 11, background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
-                    {meal.name} · {meal.calories} kcal
-                  </span>
-                ))}
+              <div style={{ marginTop: 10 }}>
+                <MealChips meals={activeTemplate.mealList} />
               </div>
             )}
           </div>
@@ -490,7 +501,7 @@ function Inner() {
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                   <div style={{ flex: 1, height: 5, borderRadius: 3, background: 'var(--bg-subtle)', overflow: 'hidden' }}>
                     <m.div initial={{ width: 0 }} animate={{ width: `${waterPct}%` }} transition={{ duration: 0.8, ease: 'easeOut' }}
-                      style={{ height: '100%', borderRadius: 3, background: 'linear-gradient(90deg, var(--brand), var(--success))' }} />
+                      style={{ height: '100%', borderRadius: 3, background: 'linear-gradient(90deg, var(--brand), var(--brand-hi))' }} />
                   </div>
                   <button onClick={() => updateWater(water + 1)} disabled={!clientId || savingWater}
                     style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(163,55,87,0.3)', background: 'rgba(163,55,87,0.1)', color: 'var(--brand-lo)', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', cursor: clientId ? 'pointer' : 'not-allowed', whiteSpace: 'nowrap' }}>
@@ -505,7 +516,7 @@ function Inner() {
         {/* Intake log — the only place the client's real consumption is written */}
         <div style={{ marginTop: 16, padding: '14px 16px', borderRadius: 14, background: 'var(--bg-card)', border: '1px solid var(--border)', opacity: clientId ? 1 : 0.6 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
-            <Apple size={14} color="var(--success)" />
+            <Apple size={14} color="var(--brand-lo)" />
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>Log intake</span>
             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>What {clientName || 'the client'} actually ate on this date. Leave a field blank to clear it.</span>
           </div>
@@ -531,37 +542,55 @@ function Inner() {
             <button
               onClick={saveIntake}
               disabled={!clientId || savingIntake}
-              style={{ height: 38, padding: '0 16px', borderRadius: 9, border: 'none', background: clientId ? 'var(--success)' : 'var(--bg-subtle)', color: clientId ? '#fff' : 'var(--text-disabled)', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: clientId && !savingIntake ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              style={{ height: 38, padding: '0 16px', borderRadius: 9, border: 'none', background: clientId ? 'var(--brand)' : 'var(--bg-subtle)', color: clientId ? '#fff' : 'var(--text-disabled)', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: clientId && !savingIntake ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
               {savingIntake ? <Loader2 size={13} className="animate-spin" /> : null} Save
             </button>
           </div>
         </div>
       </div>
 
-      <div style={{ padding: '20px 32px 60px', maxWidth: 1400, margin: '0 auto' }}>
-        {/* Tabs */}
-        <div style={{ display: 'flex', gap: 3, marginBottom: 20, background: 'var(--bg-subtle)', borderRadius: 11, padding: 3, overflowX: 'auto' }}>
+      <div>
+        {/* Tabs — the four share the width, so none sits off the right edge
+            on a phone. Same rule as workout plans. */}
+        <div
+          className="mb-5 flex gap-0.5 rounded-[12px] p-1"
+          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
+          role="tablist"
+          aria-label="Diet plans sections"
+        >
           {[
-            { key: 'meals', label: "Meal Library", count: meals.length, color: 'var(--success-text)' },
-            { key: 'templates', label: 'Templates', count: templates.length, color: 'var(--brand-lo)' },
-            { key: 'supplements', label: 'Supplements', count: supplements.length, color: 'var(--brand-lo)' },
-            { key: 'analytics', label: 'Analytics', color: 'var(--brand-lo)' },
-          ].map((tab) => (
-            <button key={tab.key}
-              onClick={() => setActiveTab(tab.key as typeof activeTab)}
-              style={{
-                padding: '8px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', flexShrink: 0,
-                fontSize: 12, fontWeight: 700, fontFamily: 'inherit', transition: 'all 0.2s',
-                background: activeTab === tab.key ? 'var(--bg-card)' : 'transparent',
-                color: activeTab === tab.key ? tab.color : 'var(--text-muted)',
-                boxShadow: activeTab === tab.key ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-              }}>
-              {tab.label}
-              {tab.count !== undefined && (
-                <span style={{ marginLeft: 5, padding: '1px 6px', borderRadius: 9, fontSize: 10, fontWeight: 700, background: `color-mix(in srgb, ${tab.color} 10%, transparent)`, color: tab.color }}>{tab.count}</span>
-              )}
-            </button>
-          ))}
+            { key: 'meals', label: 'Meal Library', count: meals.length },
+            { key: 'templates', label: 'Templates', count: templates.length },
+            { key: 'supplements', label: 'Supplements', count: supplements.length },
+            { key: 'analytics', label: 'Analytics' },
+          ].map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <button key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.key as typeof activeTab)}
+                className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[9px] px-1.5 transition-colors"
+                style={{
+                  // 44px explicitly: the root font is 14px, so rem would be short.
+                  minHeight: 44,
+                  border: 'none', cursor: 'pointer', fontFamily: 'inherit',
+                  fontSize: 12.5, fontWeight: 700,
+                  background: active ? 'var(--bg-card)' : 'transparent',
+                  color: active ? 'var(--text-brand)' : 'var(--text-muted)',
+                  boxShadow: active ? 'var(--shadow-xs)' : 'none',
+                }}>
+                <span className="truncate">{tab.label}</span>
+                {tab.count !== undefined && (
+                  <span className="shrink-0 text-[11px] font-[700] tabular-nums"
+                    style={{ color: active ? 'var(--text-brand)' : 'var(--text-disabled)', opacity: active ? 0.75 : 1 }}>
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         <AnimatePresence mode="wait">
@@ -570,7 +599,7 @@ function Inner() {
             <m.div key="meals" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
               <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
                 <button onClick={() => setActiveMealType(null)}
-                  style={{ padding: '6px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', transition: 'all 0.18s', background: !activeMealType ? 'rgba(16,185,129,0.1)' : 'transparent', color: !activeMealType ? 'var(--success-text)' : 'var(--text-muted)', borderColor: !activeMealType ? 'rgba(16,185,129,0.3)' : 'var(--border)' }}>
+                  style={{ padding: '6px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', transition: 'all 0.18s', background: !activeMealType ? 'rgba(163,55,87,0.1)' : 'transparent', color: !activeMealType ? 'var(--brand-lo)' : 'var(--text-muted)', borderColor: !activeMealType ? 'rgba(163,55,87,0.3)' : 'var(--border)' }}>
                   All Meals
                 </button>
                 {MEAL_TYPES.map((mt) => (
@@ -649,10 +678,10 @@ function Inner() {
                   style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
                   {filteredTemplates.map((t) => (
                     <m.div key={t.id} variants={itemVariants}>
-                      <SpotlightCard spotlightColor="rgba(16,185,129,0.1)" style={{ padding: 20 }}>
+                      <SpotlightCard spotlightColor="rgba(163,55,87,0.1)" style={{ padding: 20 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                          <div style={{ width: 38, height: 38, borderRadius: 11, background: 'rgba(16,185,129,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
-                            <Salad size={18} color="var(--success)" />
+                          <div style={{ width: 38, height: 38, borderRadius: 11, background: 'rgba(163,55,87,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
+                            <Salad size={18} color="var(--brand-lo)" />
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.name}</h4>
@@ -674,7 +703,14 @@ function Inner() {
                             {t.fats}g F
                           </span>
                         </div>
-                        {t.meals > 0 && <div style={{ marginBottom: 12, fontSize: 11, color: 'var(--text-disabled)' }}>{t.meals} meals per day</div>}
+                        {t.meals > 0 && (
+                          <div title={t.mealList.map((m) => m.name).join(', ')}
+                            style={{ marginBottom: 12, fontSize: 11, lineHeight: 1.5, color: 'var(--text-disabled)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                            {t.mealList.length > 0
+                              ? [...new Set(t.mealList.map((m) => m.name))].join(' · ')
+                              : `${t.meals} meals per day`}
+                          </div>
+                        )}
                         <button onClick={() => setAssignTemplate(t)}
                           style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px', borderRadius: 9, border: 'none', background: t.color, color: '#fff', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' }}>
                           <Target size={12} /> Assign to Client
@@ -760,7 +796,7 @@ function Inner() {
                       <>
                         <div style={{ marginTop: 8, height: 5, borderRadius: 3, background: 'var(--bg-card)', overflow: 'hidden', border: '1px solid var(--border)' }}>
                           <m.div initial={{ width: 0 }} animate={{ width: `${Math.min((consumed / GOAL_CAL) * 100, 100)}%` }} transition={{ duration: 1.2, ease: 'easeOut' }}
-                            style={{ height: '100%', borderRadius: 3, background: 'linear-gradient(90deg, var(--success), var(--emerald-400))' }} />
+                            style={{ height: '100%', borderRadius: 3, background: 'linear-gradient(90deg, var(--brand), var(--brand-hi))' }} />
                         </div>
                         <div style={{ marginTop: 4, fontSize: 11, color: 'var(--text-disabled)', textAlign: 'right' }}>
                           {Math.max(0, GOAL_CAL - consumed)} kcal remaining
@@ -810,7 +846,7 @@ function Inner() {
                 </SpotlightCard>
 
                 {/* 7-day calorie trend vs daily target — Δ to target → line vs baseline */}
-                <SpotlightCard spotlightColor="rgba(16,185,129,0.08)" style={{ padding: 20 }}>
+                <SpotlightCard spotlightColor="rgba(163,55,87,0.08)" style={{ padding: 20 }}>
                   <h4 style={{ margin: '0 0 14px', fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>7-Day Calorie Trend</h4>
                   {!clientId ? (
                     <EmptyChartState label="Open this page from a client's profile to see their calorie trend." />
@@ -830,7 +866,7 @@ function Inner() {
                           labelStyle={{ color: 'var(--text-secondary)', fontWeight: 700, marginBottom: 2 }}
                           formatter={(value) => [`${value} kcal`, 'Calories']}
                         />
-                        <Line type="monotone" dataKey="calories" stroke="var(--success)" strokeWidth={2} dot={{ r: 3, fill: 'var(--success)' }} activeDot={{ r: 5 }} />
+                        <Line type="monotone" dataKey="calories" stroke="var(--brand)" strokeWidth={2} dot={{ r: 3, fill: 'var(--brand)' }} activeDot={{ r: 5 }} />
                       </LineChart>
                     </ResponsiveContainer>
                   )}
@@ -842,17 +878,6 @@ function Inner() {
       </div>
       </>
       )}
-
-      {/* Floating AI button */}
-      <m.button
-        onClick={() => setAiPanelOpen(true)}
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.96 }}
-        className="above-bottom-nav" style={{ position: 'fixed', right: 28, width: 52, height: 52, borderRadius: 16, border: 'none', background: 'linear-gradient(135deg, var(--success), var(--emerald-400))', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 24px rgba(16,185,129,0.45)', zIndex: 100 }}
-        title="Open AI Diet Coach"
-      >
-        <Sparkles size={20} />
-      </m.button>
 
       {/* AI Coach Panel */}
       <AnimatePresence>
@@ -868,7 +893,7 @@ function Inner() {
 
       <AddMealModal open={addMealOpen} onClose={() => setAddMealOpen(false)} onCreated={fetchData} />
       <MealDetailModal meal={mealDetail} onClose={() => setMealDetail(null)} />
-      <AssignTemplateModal template={assignTemplate} presetClientId={clientId} presetClientName={clientName}
+      <AssignTemplateModal template={assignTemplate} meals={meals} presetClientId={clientId} presetClientName={clientName}
         onClose={() => setAssignTemplate(null)} onAssign={handleAssignTemplate} />
 
       <style>{`
@@ -881,25 +906,311 @@ function Inner() {
   );
 }
 
+/* ── Food library: search a food, give a quantity, take its macros ── */
+
+const FOOD_UNITS = ['g', 'ml', 'piece', 'katori', 'slice', 'scoop', 'tbsp', 'tsp', 'medium', 'plate'];
+const miniLabel: React.CSSProperties = {
+  fontSize: 10.5, fontWeight: 700, letterSpacing: '0.05em',
+  textTransform: 'uppercase', color: 'var(--text-muted)',
+};
+const miniField: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4 };
+const numberText = (v: number | null) => (v == null ? '—' : String(formNumber(v)));
+
+function CustomFoodForm({ onCreated, onCancel }: {
+  onCreated: (food: FoodRef) => void;
+  onCancel: () => void;
+}) {
+  const { toast } = useToast();
+  const [name, setName] = useState('');
+  const [unit, setUnit] = useState('piece');
+  const [grams, setGrams] = useState('100');
+  const [calories, setCalories] = useState('');
+  const [protein, setProtein] = useState('');
+  const [carbs, setCarbs] = useState('');
+  const [fats, setFats] = useState('');
+  const [fiber, setFiber] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = async () => {
+    if (saving) return;
+    setError(null);
+    if (!name.trim()) return setError('Food name is required.');
+    if (!(Number(grams) > 0)) return setError('Serving grams must be more than 0.');
+    if (calories.trim() === '' || !(Number(calories) >= 0)) {
+      return setError('Calories per serving are required.');
+    }
+
+    setSaving(true);
+    try {
+      const res = await api.diet.foods.create({
+        name: name.trim(), serving_unit: unit, serving_grams: grams.trim(),
+        calories: calories.trim(),
+        protein_g: protein.trim() || null, carbs_g: carbs.trim() || null,
+        fats_g: fats.trim() || null, fiber_g: fiber.trim() || null,
+      });
+      toast.success(`${res.food.name} added to the library.`);
+      onCreated(res.food);
+    } catch (err) {
+      setError(errorMessage(err, 'Could not add the food.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const onEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // This panel sits inside the meal form; Enter here must not save the meal.
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      void save();
+    }
+  };
+
+  return (
+    <div
+      style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 10, borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
+    >
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px', gap: 8 }}>
+        <div style={miniField}>
+          <span style={miniLabel}>Food name</span>
+          <TextInput value={name} onChange={(e) => setName(e.target.value)} onKeyDown={onEnter}
+            maxLength={120} aria-label="Food name" />
+        </div>
+        <div style={miniField}>
+          <span style={miniLabel}>Serving unit</span>
+          <SelectInput value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Serving unit">
+            {FOOD_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
+          </SelectInput>
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        <div style={miniField}>
+          <span style={miniLabel}>Grams per serving</span>
+          <TextInput value={grams} onChange={(e) => setGrams(e.target.value)} onKeyDown={onEnter}
+            inputMode="decimal" aria-label="Grams per serving" />
+        </div>
+        <div style={miniField}>
+          <span style={miniLabel}>Calories per serving</span>
+          <TextInput value={calories} onChange={(e) => setCalories(e.target.value)} onKeyDown={onEnter}
+            inputMode="decimal" aria-label="Calories per serving" />
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+        {([
+          ['Protein', protein, setProtein],
+          ['Carbs', carbs, setCarbs],
+          ['Fats', fats, setFats],
+          ['Fibre', fiber, setFiber],
+        ] as const).map(([label, value, set]) => (
+          <div key={label} style={miniField}>
+            <span style={miniLabel}>{label} (g)</span>
+            <TextInput value={value} onChange={(e) => set(e.target.value)} onKeyDown={onEnter}
+              inputMode="decimal" aria-label={`${label} per serving in grams`} />
+          </div>
+        ))}
+      </div>
+
+      {error && <p role="alert" style={{ margin: 0, fontSize: 11.5, color: 'var(--danger-text)' }}>{error}</p>}
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+        <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>Cancel</Button>
+        <Button type="button" variant="secondary" onClick={() => void save()} disabled={saving}>
+          {saving ? <Loader2 size={13} className="animate-spin" /> : 'Add food'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function FoodPicker({ lines, onChange }: {
+  lines: FoodLineDraft[];
+  onChange: (lines: FoodLineDraft[]) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<FoodRef[] | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) {
+      setResults(null);
+      setSearching(false);
+      setError(null);
+      return;
+    }
+
+    let alive = true;
+    const timer = setTimeout(() => {
+      setSearching(true);
+      api.diet.foods.list({ search: q, limit: 20 })
+        .then((rows) => { if (alive) { setResults(rows); setError(null); } })
+        .catch((err) => { if (alive) setError(errorMessage(err, 'Could not search foods.')); })
+        .finally(() => { if (alive) setSearching(false); });
+    }, 250);
+
+    return () => { alive = false; clearTimeout(timer); };
+  }, [query]);
+
+  const add = (food: FoodRef) => {
+    onChange([...lines, { food, quantity: defaultQuantity(food) }]);
+    setQuery('');
+    setResults(null);
+  };
+
+  const replace = (index: number, next: FoodLineDraft) => {
+    onChange(lines.map((line, i) => (i === index ? next : line)));
+  };
+
+  const totals = sumFoodLines(lines);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <span style={miniLabel}>Foods — macros from the library</span>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setCreating((v) => !v)}>
+          {creating ? 'Close' : '+ New food'}
+        </Button>
+      </div>
+
+      {creating && (
+        <CustomFoodForm
+          onCancel={() => setCreating(false)}
+          onCreated={(food) => { setCreating(false); add(food); }}
+        />
+      )}
+
+      <SearchField
+        label="Search foods"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+        autoComplete="off"
+      />
+
+      {searching && <p style={{ margin: 0, fontSize: 11.5, color: 'var(--text-muted)' }}>Searching…</p>}
+      {error && <p role="alert" style={{ margin: 0, fontSize: 11.5, color: 'var(--danger-text)' }}>{error}</p>}
+      {!searching && results && results.length === 0 && (
+        <p style={{ margin: 0, fontSize: 11.5, color: 'var(--text-muted)' }}>
+          No food matches that name. Use “New food” to add it.
+        </p>
+      )}
+      {!searching && results && results.length > 0 && (
+        <div style={{ maxHeight: 190, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {results.map((food) => (
+            <button
+              key={food.id}
+              type="button"
+              onClick={() => add(food)}
+              style={{
+                display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8,
+                padding: '7px 9px', borderRadius: 8, textAlign: 'left', cursor: 'pointer',
+                background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)',
+              }}
+            >
+              <span style={{ fontSize: 12.5, fontWeight: 650 }}>{food.name}</span>
+              <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                {servingLabel(food)} · {numberText(food.calories)} kcal
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {lines.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {lines.map((line, i) => {
+            const macros = foodLineMacros(line.food, line.quantity);
+            return (
+              <div key={`${line.food.id}-${i}`} style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 700 }}>{line.food.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => onChange(lines.filter((_, j) => j !== i))}
+                    aria-label={`Remove ${line.food.name}`}
+                    style={{ border: 'none', background: 'none', padding: 2, cursor: 'pointer', color: 'var(--text-muted)' }}
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 5, flexWrap: 'wrap' }}>
+                  <TextInput
+                    value={line.quantity}
+                    onChange={(e) => replace(i, { ...line, quantity: e.target.value })}
+                    inputMode="decimal"
+                    aria-label={`Quantity of ${line.food.name} in ${line.food.serving_unit}`}
+                    style={{ width: 76, minHeight: 36 }}
+                  />
+                  <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{line.food.serving_unit}</span>
+                  {macros ? (
+                    <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                      {Math.round(macros.calories)} kcal · P {numberText(macros.protein_g)} · C {numberText(macros.carbs_g)} · F {numberText(macros.fats_g)}
+                    </span>
+                  ) : (
+                    <span style={{ fontSize: 11.5, color: 'var(--danger-text)' }}>Enter a quantity above 0</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          <p style={{ margin: '2px 0 0', fontSize: 11.5, fontWeight: 650, color: 'var(--text-secondary)' }}>
+            Total: {Math.round(totals.calories)} kcal · P {numberText(totals.protein_g)} · C {numberText(totals.carbs_g)} · F {numberText(totals.fats_g)}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ── Add Meal modal ── */
 function AddMealModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
   const { toast } = useToast();
+  const [foodLines, setFoodLines] = useState<FoodLineDraft[]>([]);
 
   const f = useAppForm({
     schema: mealSchema,
     defaultValues: blankMeal(),
     onSubmit: async (values) => {
-      await api.diet.meals.create(toMealPayload(values));
+      const foods = foodLines.map((line) => ({
+        food_id: line.food.id,
+        quantity: Number(line.quantity),
+      }));
+      if (foods.some((line) => !(line.quantity > 0))) {
+        // A line the trainer added but did not quantify must not be saved as
+        // an omission — it would look like the meal contains nothing of it.
+        throw new Error('Every food line needs a quantity above 0.');
+      }
+      await api.diet.meals.create({
+        ...toMealPayload(values),
+        ...(foods.length ? { foods } : {}),
+      });
       toast.success('Meal added to the library.');
     },
     onSuccess: () => {
       f.resetTo(blankMeal());
+      setFoodLines([]);
       onClose();
       onCreated();
     },
   });
 
   const { form, isSubmitting } = f;
+
+  // The four totals are the sum of the food lines; the trainer can still edit
+  // them afterwards for anything eaten beside the counted foods.
+  useEffect(() => {
+    if (!foodLines.length) return;
+    const totals = sumFoodLines(foodLines);
+    const macro = (v: number | null) => (v == null ? '' : formNumber(v));
+    form.setFieldValue('calories', String(Math.round(totals.calories)));
+    form.setFieldValue('protein_g', macro(totals.protein_g));
+    form.setFieldValue('carbs_g', macro(totals.carbs_g));
+    form.setFieldValue('fats_g', macro(totals.fats_g));
+  }, [foodLines, form]);
 
   /**
    * The one way out of this sheet.
@@ -915,6 +1226,7 @@ function AddMealModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
    */
   const close = useCallback(() => {
     f.resetTo(blankMeal());
+    setFoodLines([]);
     onClose();
   }, [f, onClose]);
 
@@ -955,6 +1267,8 @@ function AddMealModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
               </form.Field>
             </div>
 
+            <FoodPicker lines={foodLines} onChange={setFoodLines} />
+
             {/* Optional, and BLANK means unknown rather than zero — the three
                 columns are nullable, so "we have not measured this yet" is
                 storable and is no longer rounded down into a plan's total. */}
@@ -978,6 +1292,15 @@ function AddMealModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
                 )}
               </form.Field>
             </div>
+
+            {/* What and how much — the text the member reads under the meal. */}
+            <form.Field name="description">
+              {(field) => (
+                <TextAreaField field={field} label="Description" rows={3} maxLength={2000} showCount
+                  description="What to eat and how much — e.g. 2 roti + 1 katori dal, or veg / non-veg options."
+                  serverError={f.errors.fieldErrors.description} />
+              )}
+            </form.Field>
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={close} disabled={isSubmitting}>Cancel</Button>
@@ -1029,16 +1352,35 @@ function MealDetailModal({ meal, onClose }: { meal: Meal | null; onClose: () => 
   );
 }
 
+/* The meals a template carries, as chips — shown on the active plan and in
+   the assign dialog so choosing a template never hides what it contains. */
+function MealChips({ meals }: { meals: DietTemplateMeal[] }) {
+  return (
+    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+      {meals.map((meal) => (
+        <span key={meal.id} style={{ padding: '3px 9px', borderRadius: 7, fontSize: 11, background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
+          {meal.name} · {meal.calories} kcal
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /* ── Assign template to a client modal ── */
 function AssignTemplateModal({
-  template, presetClientId, presetClientName, onClose, onAssign,
+  template, meals, presetClientId, presetClientName, onClose, onAssign,
 }: {
   template: DietTemplate | null;
+  meals: Meal[];
   presetClientId: string | null;
   presetClientName: string;
   onClose: () => void;
   onAssign: (template: DietTemplate, client: ClientOption) => Promise<void>;
 }) {
+  // shortcut: template rows carry no serving text, so read it from the loaded
+  // meal library (first 200). Add serving_size/description to
+  // /api/diet/templates when the library outgrows one page.
+  const mealById = new Map(meals.map((m) => [m.id, m]));
   const [clients, setClients] = useState<ClientOption[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -1067,6 +1409,33 @@ function AssignTemplateModal({
         <DialogHeader>
           <DialogTitle>Assign &quot;{template?.name}&quot;{presetClientId ? ` to ${presetClientName || 'this client'}` : ' to a Client'}</DialogTitle>
         </DialogHeader>
+
+        {template && template.mealList.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+              {template.mealList.length} {template.mealList.length === 1 ? 'meal' : 'meals'} in this plan
+            </span>
+            <div style={{ maxHeight: 260, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {template.mealList.map((meal) => {
+                const detail = mealById.get(meal.meal_id);
+                return (
+                  <div key={meal.id} style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-primary)' }}>{meal.name}</span>
+                      <span style={{ fontSize: 11, fontWeight: 650, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{meal.calories} kcal</span>
+                    </div>
+                    {detail?.serving_size && (
+                      <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>{detail.serving_size}</p>
+                    )}
+                    {detail?.description && (
+                      <p style={{ margin: '4px 0 0', fontSize: 11.5, lineHeight: 1.5, whiteSpace: 'pre-line', color: 'var(--text-secondary)' }}>{detail.description}</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {presetClientId ? (
           <Button variant="primary" disabled={assigningId !== null}

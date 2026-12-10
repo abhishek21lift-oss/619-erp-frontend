@@ -17,7 +17,7 @@ import SessionClock from '@/components/pt-os/workout-log/SessionClock';
 import { api } from '@/lib/api';
 import type { WorkoutSessionDetail, WorkoutSessionExercise, WorkoutSet, WorkoutPreviousExercise, WorkoutDistanceUnit, WorkoutSpeedUnit, WorkoutPlannedExercise, WorkoutSessionProgramme } from '@/lib/api';
 import { useToast } from '@/lib/toast';
-import { fmtDate } from '@/lib/format';
+import { dbDay, fmtDate } from '@/lib/format';
 import { errorMessage } from '@/lib/forms/errors';
 import { inlineNumber, stepFrom } from '@/lib/forms/inline';
 import {
@@ -618,7 +618,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
               >
                 <div className="px-5 sm:px-7 pb-6 pt-1 space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
-                    <FloatInput label="Date" type="date" value={session.session_date?.slice(0, 10) || ''}
+                    <FloatInput label="Date" type="date" value={dbDay(session.session_date)}
                       onChange={(v) => setSession((p) => (p ? { ...p, session_date: v } : p))}
                       onBlur={() => handleHeaderSave({ session_date: session.session_date })} />
                     {session.workout_assignment_id ? (

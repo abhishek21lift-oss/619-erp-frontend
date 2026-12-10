@@ -5,6 +5,7 @@ import { Wallet } from 'lucide-react';
 import FloatInput from '@/components/ui/FloatInput';
 import type { ParqForm } from '@/lib/api/types';
 import type { NutritionFormData } from './types';
+import { stepLabel } from './types';
 import type { MealPreparer, NutritionBudget } from '@/lib/nutrition-calculations';
 
 // PAR-Q owns medical conditions. This is a read-only summary of the latest
@@ -83,6 +84,7 @@ export function StepContext({ form, set, clientId, parq, legacyMedicalConditions
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Context</h2>
+            <p className="text-[13px] text-[color:var(--text-muted)] mt-1.5">{stepLabel('context')}</p>
           </div>
         </div>
 

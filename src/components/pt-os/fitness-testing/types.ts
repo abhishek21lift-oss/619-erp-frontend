@@ -2,6 +2,7 @@
 // page and every step component so they don't depend on each other.
 
 import { todayISO } from '@/lib/forms/domain';
+import { dbDay } from '@/lib/format';
 import { flexibilityFormFromRecorded, initFlexibilityForm, isRecordedBattery } from '@/lib/flexibility-protocol';
 import type { FlexibilityFormState } from '@/lib/flexibility-protocol';
 
@@ -147,7 +148,7 @@ export function formFromAssessmentRow(row: Record<string, unknown>): AssessmentF
   const s2 = exercise(row.strength_exercise_2);
   return {
     ...f,
-    assessmentDate: str(row.assessment_date).slice(0, 10) || f.assessmentDate,
+    assessmentDate: dbDay(row.assessment_date) || f.assessmentDate,
     assessmentType: (str(row.assessment_type) || 'initial') as AssessmentType,
     assessmentNotes: str(row.trainer_notes),
     testingConditions: str(row.testing_conditions),

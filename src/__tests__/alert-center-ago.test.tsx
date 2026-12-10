@@ -85,3 +85,18 @@ describe('how long ago', () => {
     expect(line.textContent).toBe('last —');
   });
 });
+
+describe('time escalation', () => {
+  it('shows how many times an unacknowledged alert escalated', async () => {
+    respond([alert({ escalation_attempts: 2, last_escalated_at: new Date().toISOString() })]);
+    render(<AlertCenter />);
+    expect(await screen.findByText(/escalated ×2/i)).toBeTruthy();
+  });
+
+  it('shows nothing for an alert that never escalated', async () => {
+    respond([alert({ escalation_attempts: 0 })]);
+    render(<AlertCenter />);
+    await screen.findByText(/^last /);
+    expect(screen.queryByText(/escalated ×/i)).toBeNull();
+  });
+});

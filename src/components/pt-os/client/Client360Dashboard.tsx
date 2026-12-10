@@ -93,7 +93,13 @@ function Empty({ children }: { children: React.ReactNode }) {
 
 function More({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1 text-[12px] font-[700]" style={{ color: indigo[500] }}>
+    <Link
+      href={href}
+      // 12px text made an 18px link; the padding lifts the target past WCAG
+      // 2.2's 24×24 and the negative margin keeps the card header in place.
+      className="inline-flex items-center gap-1 text-[12px] font-[700] py-1.5 -my-1.5"
+      style={{ color: indigo[500] }}
+    >
       {children}<ChevronRight size={13} aria-hidden />
     </Link>
   );
@@ -160,7 +166,7 @@ export default function Client360Dashboard({
           sub={change === null ? null : `${change > 0 ? '+' : ''}${change} kg since ${fmtDateMedium(k.weight_change_since)}`}
           tint={changeTint} />
         <Stat label="Body fat" value={pct(k.body_fat_pct)} sub={k.bmi === null ? null : `BMI ${k.bmi}`} tint={NEUTRAL} />
-        <Stat label="Sessions left" value={n(k.sessions_remaining)} sub={d.attendance.packages.length ? `${d.attendance.packages.length} active package${d.attendance.packages.length === 1 ? '' : 's'}` : 'No active package'} tint={OK} />
+        <Stat label="Sessions left" value={n(k.sessions_remaining)} sub={d.attendance.packages.length ? `${d.attendance.packages.length} active package${d.attendance.packages.length === 1 ? '' : 's'}` : d.membership.active ? 'No package selected' : 'No active package'} tint={OK} />
         <Stat label="Attendance · 30d" value={n(k.attendance_30d)} sub={`${d.attendance.last_90d} in 90 days`} tint={tones.indigo} />
         <Stat label="Workout adherence" value={pct(k.workout_adherence_pct)} sub={`${d.training.completed_28d}/${d.training.sessions_28d} logged`} tint={WARN} />
         <Stat label="Outstanding" value={k.outstanding_balance === null ? '—' : fmtMoney(k.outstanding_balance)}
@@ -355,7 +361,7 @@ export default function Client360Dashboard({
             ))}
           </div>
         ) : (
-          <div className="mt-3"><Empty>No active session package.</Empty></div>
+          <div className="mt-3"><Empty>{d.membership.active ? 'No package selected.' : 'No active session package.'}</Empty></div>
         )}
       </DashCard>
 

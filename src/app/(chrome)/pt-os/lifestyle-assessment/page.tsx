@@ -19,7 +19,7 @@ import {
   STRESS_MANAGEMENT_OPTIONS,
 } from '@/lib/lifestyle-calculations';
 import type { StressManagementTechnique } from '@/lib/lifestyle-calculations';
-import { STEPS, initLifestyleForm, n, COACH_NOTE_FIELDS, FOOD_PREFERENCE_OPTIONS } from '@/components/pt-os/lifestyle-assessment/types';
+import { STEPS, initLifestyleForm, n, COACH_NOTE_FIELDS, FOOD_PREFERENCE_OPTIONS, unsetSliders } from '@/components/pt-os/lifestyle-assessment/types';
 import type { LifestyleFormData, FormErrors, StepId, CoachNotes } from '@/components/pt-os/lifestyle-assessment/types';
 import StepperTimeline from '@/components/pt-os/shared/StepperTimeline';
 import AssessmentHistoryHub from '@/components/pt-os/shared/AssessmentHistoryHub';
@@ -37,6 +37,7 @@ import CoachNotesPanel from '@/components/pt-os/shared/CoachNotesPanel';
 import LifestyleComparison from '@/components/pt-os/lifestyle-assessment/LifestyleComparison';
 import AssessmentScoreCard from '@/components/pt-os/shared/AssessmentScoreCard';
 import { errorMessage } from '@/lib/forms/errors';
+import { dbDay } from '@/lib/format';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -73,7 +74,7 @@ function formFromRow(row: Record<string, unknown>): LifestyleFormData {
   const coachNotesRaw = (row.coach_notes as Partial<CoachNotes> | null) || {};
   return {
     ...fresh,
-    assessmentDate: row.assessment_date ? String(row.assessment_date).slice(0, 10) : fresh.assessmentDate,
+    assessmentDate: dbDay(row.assessment_date) || fresh.assessmentDate,
     sleepDurationHours: row.sleep_duration_hours != null ? String(row.sleep_duration_hours) : fresh.sleepDurationHours,
     bedTime: row.bed_time ? String(row.bed_time).slice(0, 5) : '',
     wakeTime: row.wake_time ? String(row.wake_time).slice(0, 5) : '',
@@ -298,6 +299,12 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
     const err = validateStep(step, form);
     setErrors((e) => ({ ...e, [stepDef.key]: err }));
     if (err) { toast.error(err); return; }
+    // The sliders are optional, but their knob sits at a value whether or not
+    // the client answered; passing Next silently records "Not set" as null.
+    const untouched = unsetSliders(step, form);
+    if (untouched.length && !window.confirm(
+      `${untouched.join(' and ')} ${untouched.length === 1 ? 'is' : 'are'} still "Not set". Continue without ${untouched.length === 1 ? 'it' : 'them'}?`,
+    )) return;
     if (step === STEPS.length) { setReviewMode(true); return; }
     setStep((s) => (s + 1) as StepId);
   };

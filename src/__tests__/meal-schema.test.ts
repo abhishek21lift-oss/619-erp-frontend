@@ -105,7 +105,13 @@ describe('the payload', () => {
       carbs_g: null,
       fats_g: null,
       serving_size: null,
+      description: null,
     });
+  });
+
+  it('carries the description, where the quantities live', () => {
+    const r = mealSchema.safeParse(meal({ description: '2 roti + 1 katori dal' }));
+    expect(toMealPayload(r.data!).description).toBe('2 roti + 1 katori dal');
   });
 
   it('requires a name', () => {

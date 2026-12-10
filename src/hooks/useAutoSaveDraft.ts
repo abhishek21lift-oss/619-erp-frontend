@@ -107,6 +107,11 @@ export function useAutoSaveDraft<T>({ key: pageKey, data, isDirty, debounceMs = 
   const scope = useContext(DraftScopeContext);
   // No one signed in, no draft: nothing is written and nothing is restored.
   const key = scope ? scopedDraftKey(scope, pageKey) : null;
+  // What an unmount should flush, and the snapshot `clear()` removed — a form
+  // submitted then unmounted must not write itself back as a draft.
+  const latest = useRef({ key, data, isDirty });
+  latest.current = { key, data, isDirty };
+  const clearedDataRef = useRef<T | null>(null);
 
   useEffect(() => {
     if (!isDirty || !key) return;
@@ -121,6 +126,20 @@ export function useAutoSaveDraft<T>({ key: pageKey, data, isDirty, debounceMs = 
     }, debounceMs);
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
   }, [key, data, isDirty, debounceMs]);
+
+  // Unmount clears the pending timer above. Without writing that last snapshot
+  // here, anything typed in the final debounce window is lost when the form is
+  // left — the exact "I filled it in and it was gone" case.
+  useEffect(() => () => {
+    const current = latest.current;
+    if (!current.isDirty || !current.key || current.data === clearedDataRef.current) return;
+    try {
+      const envelope: DraftEnvelope<T> = { data: current.data, savedAt: Date.now() };
+      localStorage.setItem(current.key, JSON.stringify(envelope));
+    } catch {
+      // storage full/unavailable — non-fatal, a draft is a convenience
+    }
+  }, []);
 
   /**
    * The saved draft, if any. `notBefore` (epoch ms) discards a draft written
@@ -146,8 +165,10 @@ export function useAutoSaveDraft<T>({ key: pageKey, data, isDirty, debounceMs = 
 
   const clear = useCallback(() => {
     if (!key) return;
+    if (timerRef.current) clearTimeout(timerRef.current);
+    clearedDataRef.current = data;
     try { localStorage.removeItem(key); } catch { /* noop */ }
-  }, [key]);
+  }, [key, data]);
 
   /** Bypasses the debounce for an explicit "Save Draft" action. Returns true on success. */
   const saveNow = useCallback((): boolean => {

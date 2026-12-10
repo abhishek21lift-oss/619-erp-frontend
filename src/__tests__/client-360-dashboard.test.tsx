@@ -171,7 +171,7 @@ describe('Client360Dashboard', () => {
     expect(screen.getByText('No fitness assessment yet.')).toBeInTheDocument();
     expect(screen.getByText('No programme assigned.')).toBeInTheDocument();
     expect(screen.getByText('No diet plan assigned.')).toBeInTheDocument();
-    expect(screen.getByText('No active session package.')).toBeInTheDocument();
+    expect(screen.getByText('No package selected.')).toBeInTheDocument();
     expect(screen.getByText('No goal set.')).toBeInTheDocument();
     expect(screen.getByText('Nothing flagged.')).toBeInTheDocument();
     expect(screen.getByText('No recent activity.')).toBeInTheDocument();
@@ -199,5 +199,45 @@ describe('Client360Dashboard', () => {
     render(<Client360Dashboard clientId="c1" state={{ status: 'loading' }} onRetry={() => {}} />);
     const region = screen.getByLabelText('Loading client dashboard');
     expect(region).toHaveAttribute('aria-busy', 'true');
+  });
+});
+
+describe('card actions a finger can hit', () => {
+  // The audit's mobile pass measured these links at 18px tall — under WCAG 2.2
+  // 2.5.8's 24×24 minimum. jsdom does no layout, so the padding that grows the
+  // target is the assertable thing; the negative margin keeps the row still.
+  it('gives every card link a padded 24px+ target without moving the row', () => {
+    renderReady();
+    for (const name of ['Open', 'Log', 'Plan', 'Progress', 'Balance', 'Payments', 'Ask AI']) {
+      const link = screen.getByRole('link', { name: new RegExp(`^${name}`) });
+      expect(link.className, name).toContain('py-1.5');
+      expect(link.className, name).toContain('-my-1.5');
+    }
+  });
+});
+
+describe('a duration-only membership is not called inactive', () => {
+  const withoutPackage = (active: boolean) => ({
+    ...fixture(),
+    membership: { ...fixture().membership, active },
+    attendance: { ...fixture().attendance, packages: [] },
+  });
+
+  it('says no package is selected while the membership is active', () => {
+    // Duration-only enrolment writes no subscription row, so the package list
+    // is empty even though the client is enrolled. "No active package" read as
+    // "not a member"; the sessions stat describes the package, not the membership.
+    renderReady(withoutPackage(true));
+    // Both the KPI and the Attendance & sessions card carry the label.
+    expect(screen.getAllByText(/^No package selected\.?$/)).toHaveLength(2);
+    expect(screen.queryByText('No active package')).toBeNull();
+    expect(screen.queryByText('No active session package.')).toBeNull();
+  });
+
+  it('still says no active package when the membership has ended', () => {
+    renderReady(withoutPackage(false));
+    expect(screen.getByText('No active package')).toBeInTheDocument();
+    expect(screen.getByText('No active session package.')).toBeInTheDocument();
+    expect(screen.queryByText(/^No package selected\.?$/)).toBeNull();
   });
 });

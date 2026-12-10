@@ -2,6 +2,7 @@
 
 import { ChevronRight, Download } from 'lucide-react';
 import { DonutChart } from '@/components/ui';
+import { fmtDate } from '@/lib/format';
 
 const RISK_STYLE: Record<string, { bg: string; color: string }> = {
   Low: { bg: 'rgba(16,185,129,0.15)', color: '#10b981' },
@@ -23,7 +24,7 @@ export function PostureCard({ assessment, onClick, onDownload }: PostureCardProp
   const score = typeof assessment.posture_risk_score === 'number' ? assessment.posture_risk_score : null;
   const level = assessment.posture_risk_level ? String(assessment.posture_risk_level) : null;
   const style = level ? RISK_STYLE[level] : null;
-  const date = assessment.assessment_date ? String(assessment.assessment_date).slice(0, 10) : '—';
+  const date = assessment.assessment_date ? fmtDate(assessment.assessment_date) : '—';
   const status = String(assessment.status || 'completed');
 
   const issueCount = new Set([

@@ -29,6 +29,7 @@ import type { MePhoto, MePhotoType } from '@/lib/api';
 import { compressImage } from '@/lib/compress-image';
 import { IMAGE_FORMATS, MB, checkFile } from '@/lib/forms/files';
 import { palette, rgba } from '@/lib/palette';
+import { dbDay } from '@/lib/format';
 import { useToast } from '@/lib/toast';
 
 export default function MemberPhotosPage() {
@@ -50,7 +51,7 @@ const POSES: { value: MePhotoType; label: string }[] = [
 const POSE_LABEL: Record<string, string> = {
   front: 'Front', side: 'Side', back: 'Back', flexed: 'Flexed', full_body: 'Full body', other: 'Other',
 };
-const day = (v: string) => String(v).slice(0, 10);
+const day = dbDay;
 
 function PhotosBody() {
   const [photos, setPhotos] = useState<MePhoto[] | null>(null);

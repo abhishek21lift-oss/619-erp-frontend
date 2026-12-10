@@ -1,7 +1,7 @@
 // The intake journey in the UI (Phase 2): the order, the next step, and the
 // screens that end a step pointing at the next one.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -157,6 +157,26 @@ describe('JourneyNextButton', () => {
     mockJourney.mockResolvedValue(journeyOf({ welcome_tour: 'done', enrolment: 'done', consent: 'done', parq: 'done', interview: 'done', goals: 'done', assessment: 'blocked' }, 'assessment', 'This client is enrolled but not active yet.'));
     render(<JourneyNextButton clientId="c1" current="goals" />);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/not active/));
+  });
+
+  it('offers the completion button once every step is done', async () => {
+    mockJourney.mockResolvedValue(journeyOf({
+      welcome_tour: 'done', enrolment: 'done', consent: 'done', parq: 'done',
+      interview: 'done', goals: 'done', assessment: 'done', program_design: 'done',
+    }, null));
+    render(<JourneyNextButton clientId="c1" current="program_design" />);
+    expect(await screen.findByRole('button', { name: /Journey complete/ })).toBeTruthy();
+  });
+
+  it('does not claim completion while its own step is the one still outstanding', async () => {
+    mockJourney.mockResolvedValue(journeyOf({
+      welcome_tour: 'done', enrolment: 'done', consent: 'done', parq: 'done',
+      interview: 'done', goals: 'done', assessment: 'done', program_design: 'todo',
+    }, 'program_design'));
+    render(<JourneyNextButton clientId="c1" current="program_design" />);
+    await waitFor(() => expect(mockJourney).toHaveBeenCalled());
+    await act(async () => {});
+    expect(screen.queryByRole('button', { name: /Journey complete/ })).toBeNull();
   });
 });
 

@@ -2,6 +2,7 @@
 
 import { ChevronRight, AlertTriangle } from 'lucide-react';
 import { DonutChart } from '@/components/ui';
+import { fmtDate } from '@/lib/format';
 
 const READINESS_STYLE: Record<string, { bg: string; color: string }> = {
   Excellent: { bg: 'rgba(16,185,129,0.15)', color: '#10b981' },
@@ -28,7 +29,7 @@ export function AssessmentScoreCard({ assessment, scoreKey, readinessKey, onClic
   const rawReadiness = assessment[readinessKey];
   const readiness = rawReadiness ? String(rawReadiness) : null;
   const style = readiness ? READINESS_STYLE[readiness] : null;
-  const date = assessment.assessment_date ? String(assessment.assessment_date).slice(0, 10) : '—';
+  const date = assessment.assessment_date ? fmtDate(assessment.assessment_date) : '—';
   const riskCount = Array.isArray(assessment.risk_factors) ? assessment.risk_factors.length : 0;
 
   return (

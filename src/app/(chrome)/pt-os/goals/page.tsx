@@ -58,6 +58,7 @@ import type { ParqForm } from '@/lib/api/types';
 import type { ClientInterview } from '@/lib/journey';
 import { rangeIssue } from '@/lib/forms/ranges';
 import JourneyNextButton from '@/components/pt-os/client/JourneyNextButton';
+import { dbDay } from '@/lib/format';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -236,7 +237,7 @@ const EMPTY_CONTEXT: ClientContext = {
 
 const EMPTY_RETEST: RetestInfo = { date: null, label: '', state: '', cadenceMonths: null };
 
-const isoDate = (v: unknown): string | null => (v ? String(v).slice(0, 10) : null);
+const isoDate = (v: unknown): string | null => dbDay(v instanceof Date || typeof v === 'string' ? v : null) || null;
 const numberOrNull = (v: unknown): number | null => {
   const n = typeof v === 'number' ? v : parseFloat(String(v ?? ''));
   return Number.isFinite(n) ? n : null;
@@ -534,7 +535,14 @@ function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editing
     // Never lay a draft over a goal saved after it (another device, or saved since).
     const savedAt = editingGoal ? Date.parse(String(editingGoal.updated_at ?? editingGoal.created_at ?? '')) || 0 : 0;
     const draft = restore(savedAt ? { notBefore: savedAt } : undefined);
-    if (draft) { setForm({ ...initial, ...draft }); toast.info('Restored your unsaved draft.'); }
+    if (draft) {
+      const merged = { ...initial, ...draft };
+      setForm(merged);
+      // The draft already holds early answers; reopen on the first step that
+      // still needs one instead of making the trainer page through them again.
+      setStep(STEPS.find((s) => validateStep(s.id, merged, today, latestWeight, latestBodyFat))?.id ?? LAST_STEP);
+      toast.info('Restored your unsaved draft.');
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

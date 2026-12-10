@@ -15,6 +15,7 @@
 // with today in the viewer's own calendar — never through a UTC Date.
 
 import { todayISO } from '@/lib/forms/domain';
+import { dbDay } from '@/lib/format';
 
 export function termEnded(
   daysLeft: number | null | undefined,
@@ -22,7 +23,7 @@ export function termEnded(
   today: string = todayISO(),
 ): boolean {
   if (typeof daysLeft === 'number' && Number.isFinite(daysLeft)) return daysLeft < 0;
-  const end = String(ptEndDate ?? '').slice(0, 10);
+  const end = dbDay(ptEndDate);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(end)) return false;
   return end < today;
 }

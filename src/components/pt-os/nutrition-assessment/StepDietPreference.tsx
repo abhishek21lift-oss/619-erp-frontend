@@ -3,6 +3,7 @@
 import { Utensils } from 'lucide-react';
 import MultiSelectChips from '@/components/pt-os/MultiSelectChips';
 import type { NutritionFormData } from './types';
+import { stepLabel } from './types';
 
 const DIET_PREFERENCE_OPTIONS = [
   { value: 'Vegetarian', label: 'Vegetarian', icon: '🥗' },
@@ -93,7 +94,7 @@ export function StepDietPreference({ form, set, error }: StepDietPreferenceProps
         </div>
         <div>
           <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Diet Preference</h2>
-          <p className="text-[13px] text-[color:var(--text-muted)] mt-1.5">Select all that apply.</p>
+          <p className="text-[13px] text-[color:var(--text-muted)] mt-1.5">{stepLabel('dietPreference')} — select all that apply.</p>
         </div>
       </div>
 

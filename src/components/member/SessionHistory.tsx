@@ -10,6 +10,7 @@ import { Card, MC, Section, longDate } from '@/components/member/MemberUI';
 import { rgba } from '@/lib/palette';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/forms/errors';
+import { dbDay } from '@/lib/format';
 import type { MeSession, MeSessionSet } from '@/lib/api';
 
 function setLabel(x: MeSessionSet): string {
@@ -56,7 +57,7 @@ export default function SessionHistory({ sessions, today, onChanged }: {
   const thisMonth = today?.slice(0, 7)
     ?? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const doneThisMonth = sessions.filter((s) => s.status === 'completed'
-    && String(s.session_date).slice(0, 7) === thisMonth).length;
+    && dbDay(s.session_date).slice(0, 7) === thisMonth).length;
 
   return (
     <Section title="Recent sessions"

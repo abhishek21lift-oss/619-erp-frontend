@@ -14,7 +14,7 @@
 // there.
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, act, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, act, fireEvent, waitFor, within } from '@testing-library/react';
 import { Suspense } from 'react';
 
 const updateClient = vi.fn(() => Promise.resolve({ data: {} }));
@@ -139,5 +139,31 @@ describe('editing an enrolment that already exists', () => {
     const payload = updateClient.mock.calls[0][1];
     expect(payload.session_minutes).toBe(75);
     expect(payload.equipment).toBe('dumbbells');
+  });
+
+  it('shows the enrolment on file and its signed PDF before editing', async () => {
+    // Revisiting this page used to give a trainer the prefilled form and
+    // nothing else: no statement of the term already on file, and no way to
+    // get the signed enrolment form back. The success screen had the download.
+    clientFixture = enrolled;
+    await renderPage();
+
+    expect(await screen.findByText(/Existing enrolment/i)).toBeTruthy();
+    const panel = screen.getByText(/Existing enrolment/i).closest('section');
+    expect(panel).not.toBeNull();
+    expect(within(panel!).getByText(/October 2026/)).toBeTruthy();
+    expect(within(panel!).getByText(/December 2099/)).toBeTruthy();
+    expect(within(panel!).getByText(/₹30,000/)).toBeTruthy();
+    expect(within(panel!).getByText(/₹25,000/)).toBeTruthy();
+    expect(within(panel!).getByRole('button', { name: /Download enrolment form \(PDF\)/i })).toBeTruthy();
+  });
+
+  it('does not show that card before the first enrolment', async () => {
+    clientFixture = notEnrolled;
+    await renderPage();
+
+    expect(screen.getByRole('button', { name: /finish/i })).toBeTruthy();
+    expect(screen.queryByText(/Existing enrolment/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Download enrolment form \(PDF\)/i })).toBeNull();
   });
 });

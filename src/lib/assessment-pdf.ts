@@ -10,6 +10,7 @@ import { printWindowCloseButtonHtml } from './printWindowChrome';
 import { deriveFlexibility } from './flexibility-protocol';
 import type { FlexibilityDerived, FlexibilityRecorded } from './flexibility-protocol';
 import { STEP_MAX } from './fitness-calculations';
+import { dbDay } from './format';
 
 type Row = Record<string, unknown>;
 
@@ -172,7 +173,7 @@ function flexibilitySection(assessment: Row): string {
 // check that escaping happens at the value boundary rather than somewhere that
 // would break the report's own markup.
 export function generateAssessmentReportHTML(assessment: Row, clientName: string, aiAnalysis?: AiFitnessTestAnalysis | null): string {
-  const date = e(String(assessment.assessment_date ?? '').slice(0, 10)) || '—';
+  const date = e(dbDay(assessment.assessment_date)) || '—';
   // Underscores become spaces for display, and the result is escaped — a
   // trainer name is a database value, not a literal.
   const type = e(String(assessment.assessment_type ?? '').replace(/_/g, ' ')) || '—';

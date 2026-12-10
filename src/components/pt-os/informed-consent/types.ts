@@ -4,6 +4,7 @@
 
 import type { InformedConsent, InformedConsentAcknowledgements } from '@/lib/api';
 import { INFORMED_CONSENT_ACK_FIELDS } from '@/lib/consent-copy';
+import { dbDay } from '@/lib/format';
 import { todayISO } from '@/lib/forms/domain';
 
 export interface InformedConsentFormData {
@@ -87,12 +88,12 @@ export function formFromRecord(r: InformedConsent): InformedConsentFormData {
   // A client who signs today did not sign last month: outside the window, the
   // date reads as today. Inside it, the record's own date is kept, so a consent
   // signed three days ago still shows the day it was actually signed.
-  const storedDate = r.exercise_consent_date ? String(r.exercise_consent_date).slice(0, 10) : '';
+  const storedDate = dbDay(r.exercise_consent_date);
   const exerciseConsentDate = storedDate && !consentDateIssue(storedDate) ? storedDate : todayStr();
   return {
     fullName: r.full_name || '',
     gender: r.gender || '',
-    dob: r.dob ? String(r.dob).slice(0, 10) : '',
+    dob: dbDay(r.dob),
     mobile: r.mobile || '',
     email: r.email || '',
     emergencyContact: r.emergency_contact || '',
@@ -202,6 +203,13 @@ export function validateStep(step: StepId, form: InformedConsentFormData): strin
     }
   }
   return undefined;
+}
+
+/** The step a draft should reopen on: the first one that still fails its own
+ *  validation. A draft with both reading steps answered reopens on Signatures
+ *  instead of sending the trainer back through pages they already read. */
+export function firstIncompleteStep(form: InformedConsentFormData): StepId {
+  return STEPS.find((s) => validateStep(s.id, form) != null)?.id ?? STEPS[STEPS.length - 1].id;
 }
 
 export function nextStepId(current: StepId): StepId | null {

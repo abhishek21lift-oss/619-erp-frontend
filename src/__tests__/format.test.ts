@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fmtDateMedium, fmtDayMonth, fmtMoney } from '@/lib/format';
+import { dbDay, fmtDate, fmtDateMedium, fmtDayMonth, fmtMoney, toInputDate } from '@/lib/format';
 
 describe('shared formatters', () => {
   it('formats the profile date style', () => {
@@ -11,6 +11,19 @@ describe('shared formatters', () => {
   it('formats chart day-month labels', () => {
     expect(fmtDayMonth(new Date(2026, 9, 21))).toBe('21 Oct');
     expect(fmtDayMonth(null)).toBe('—');
+  });
+
+  it('keeps a DATE serialized at local midnight on its stored day', () => {
+    // The API writes a DATE at local midnight, so its UTC day is the day
+    // before. Constructing the instant locally and parsing it back must give
+    // the same day in any test timezone.
+    const iso = new Date(2026, 11, 5).toISOString();
+
+    expect(fmtDate(iso)).toBe('05-12-2026');
+    expect(toInputDate(iso)).toBe('2026-12-05');
+    expect(dbDay(iso)).toBe('2026-12-05');
+    expect(fmtDate('2026-12-05')).toBe('05-12-2026');
+    expect(dbDay(null)).toBe('');
   });
 
   it('formats INR with Indian grouping', () => {

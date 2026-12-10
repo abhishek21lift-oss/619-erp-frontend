@@ -5,6 +5,7 @@ import { Activity } from 'lucide-react';
 import DigestiveIssuesChecklist from './DigestiveIssuesChecklist';
 import { calcDigestiveHealthScore } from '@/lib/nutrition-calculations';
 import type { NutritionFormData } from './types';
+import { stepLabel } from './types';
 
 interface StepDigestiveHealthProps {
   form: NutritionFormData;
@@ -23,7 +24,7 @@ export function StepDigestiveHealth({ form, set }: StepDigestiveHealthProps) {
         </div>
         <div>
           <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Digestive Health</h2>
-          <p className="text-[13px] text-[color:var(--text-muted)] mt-1.5">Select any recurring issues.</p>
+          <p className="text-[13px] text-[color:var(--text-muted)] mt-1.5">{stepLabel('digestiveHealth')} — select any recurring issues.</p>
         </div>
       </div>
 

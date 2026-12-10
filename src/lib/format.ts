@@ -8,6 +8,19 @@ function stripTime(s: string): string {
   return s.replace(/T.*$/, '');
 }
 
+/** Does this ISO string carry a time-of-day, i.e. name an instant? */
+function hasTime(s: string): boolean {
+  return /T\d{2}:\d{2}/.test(s);
+}
+
+/** The viewer's calendar day as YYYY-MM-DD. */
+function localYmd(d: Date): string {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
 /**
  * Render any date-ish input as DD-MM-YYYY.
  *
@@ -17,7 +30,7 @@ function stripTime(s: string): string {
  *  - Date objects
  *  - null / undefined / empty → "—"
  */
-export function fmtDate(value?: string | Date | null): string {
+export function fmtDate(value?: unknown): string {
   if (!value) return '—';
 
   if (value instanceof Date) {
@@ -30,6 +43,14 @@ export function fmtDate(value?: string | Date | null): string {
 
   // Already DD-MM-YYYY?
   if (/^\d{2}-\d{2}-\d{4}$/.test(raw)) return raw;
+
+  // A timestamp names an instant. Parsing it keeps a DATE column — which the
+  // API serializes at local midnight — on the day it was stored, instead of
+  // the previous UTC day. Date-only strings have no instant to shift.
+  if (hasTime(raw)) {
+    const d = new Date(raw);
+    if (!Number.isNaN(d.getTime())) return toDDMMYYYY(d);
+  }
 
   // YYYY-MM-DD or with timestamp
   const noTime = stripTime(raw);
@@ -75,20 +96,33 @@ export function fmtDayMonth(value?: string | Date | null): string {
  * The value an <input type="date"> needs is YYYY-MM-DD. Accepts any of
  * the formats fmtDate accepts and returns the input-friendly version.
  */
-export function toInputDate(value?: string | Date | null): string {
+export function toInputDate(value?: unknown): string {
   if (!value) return '';
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) return '';
-    const yyyy = value.getFullYear();
-    const mm = String(value.getMonth() + 1).padStart(2, '0');
-    const dd = String(value.getDate()).padStart(2, '0');
-    return `${yyyy}-${mm}-${dd}`;
+    return localYmd(value);
   }
-  const raw = stripTime(String(value).trim());
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
-  const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(raw);
+  const raw = String(value).trim();
+  if (hasTime(raw)) {
+    const d = new Date(raw);
+    if (!Number.isNaN(d.getTime())) return localYmd(d);
+  }
+  const noTime = stripTime(raw);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(noTime)) return noTime;
+  const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(noTime);
   if (m) return `${m[3]}-${m[2]}-${m[1]}`;
   return '';
+}
+
+/**
+ * The studio calendar day a DATE column names, as YYYY-MM-DD.
+ *
+ * The API serializes a DATE at local midnight, so the UTC day in its JSON
+ * timestamp is the day before. Use this for grouping, filtering and date
+ * inputs; use `fmtDate` for display.
+ */
+export function dbDay(value?: unknown): string {
+  return toInputDate(value);
 }
 
 /**

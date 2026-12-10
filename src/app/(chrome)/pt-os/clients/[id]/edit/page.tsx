@@ -17,6 +17,7 @@ import { useToast } from '@/lib/toast';
 import { readImageAsDataUrl, AVATAR_RULES } from '@/lib/forms/files';
 import { errorMessage } from '@/lib/forms/errors';
 import { clientUpdateSchema } from '@/lib/forms/schemas/client';
+import { dbDay } from '@/lib/format';
 
 function SectionCard({ title, icon, children }: {
   title: string; icon: React.ReactNode; children: React.ReactNode;
@@ -156,7 +157,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
             mobile: c.mobile ?? '',
             email: c.email ?? '',
             gender: c.gender ?? '',
-            dob: c.dob ? String(c.dob).slice(0, 10) : '',
+            dob: dbDay(c.dob),
             address: c.address ?? '',
             emergency_contact: c.emergency_contact ?? '',
             emergency_phone: c.emergency_phone ?? '',

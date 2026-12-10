@@ -1157,6 +1157,23 @@ export interface Meal {
   is_active: boolean;
 }
 
+/** One row of the studio's food reference catalog. */
+export interface FoodRef {
+  id: string;
+  organization_id: string | null;
+  name: string;
+  category: string | null;
+  source: string;
+  serving_unit: string;
+  /** Grams per one serving unit; macros are quoted for this much. */
+  serving_grams: number;
+  calories: number;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fats_g: number | null;
+  fiber_g: number | null;
+}
+
 export interface DietTemplateMeal {
   id: string;
   meal_id: string;
@@ -1291,7 +1308,7 @@ export interface NutritionLog {
 
 export type ExerciseDifficulty = 'beginner' | 'intermediate' | 'advanced';
 export type ExerciseVisibility = 'public' | 'organization' | 'private';
-export type MuscleRole = 'primary' | 'secondary' | 'stabilizer';
+export type MuscleRole = 'primary' | 'secondary' | 'stabilizer' | 'stretched';
 
 export interface ExerciseMuscleLink {
   slug: string;
@@ -1313,6 +1330,8 @@ export interface LibraryExercise {
   name: string;
   description?: string | null;
   muscle_group: string;
+  /** Editorial body group (migration 299); falls back to muscle_group. */
+  body_group?: string | null;
   body_part: string | null;
   target_muscle: string | null;
   secondary_muscles: string | null;
@@ -1413,6 +1432,7 @@ export interface ExerciseMeta {
   families: ExerciseFacet[];
   training_types: ExerciseFacet[];
   verification_statuses: ExerciseFacet[];
+  body_groups: ExerciseFacet[];
   mechanics: ExerciseFacet[];
   forces: ExerciseFacet[];
   total: number;
@@ -2662,6 +2682,42 @@ export interface CommandCenterDryRun {
   blast_radius: string;
 }
 
+/** Whether a destructive command needs a second operator on this deployment. */
+export interface CommandCenterApprovalMode {
+  required: boolean;
+  operators: number;
+  ttl_ms: number;
+}
+
+/** A dual-control request for one destructive command. */
+export interface CommandCenterApproval {
+  id: string;
+  command: string;
+  queue: string | null;
+  requested_by: string;
+  requested_by_name: string | null;
+  requested_at: string;
+  status: 'pending' | 'approved' | 'denied' | 'expired' | 'consumed';
+  decided_by: string | null;
+  decided_by_name: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
+  expires_at: string;
+  consumed_at: string | null;
+  result: unknown;
+}
+
+/** 202: the request is recorded and nothing ran. */
+export interface CommandCenterApprovalRequired {
+  approval_required: true;
+  approval: CommandCenterApproval;
+}
+
+export type CommandCenterRunResponse =
+  | CommandCenterRunResult
+  | CommandCenterDryRun
+  | CommandCenterApprovalRequired;
+
 // ── Alert Center ──────────────────────────────────────────────────────────────
 
 /** Note the absence of `unavailable`: a probe that could not run is a gap in
@@ -2690,6 +2746,10 @@ export interface SystemAlert {
   /** `auto` when the condition cleared itself, `manual` when a human closed it. */
   resolution: 'auto' | 'manual' | null;
   notified_at: string | null;
+  /** How many times age alone re-announced this alert. Collector-driven
+   *  severity changes are not attempts. */
+  escalation_attempts: number;
+  last_escalated_at: string | null;
   /** The card as it stood when the alert opened. Typed at the render site. */
   snapshot: unknown;
   created_at: string;
@@ -3282,10 +3342,45 @@ export type StorageOverview = {
   measuring_since: string | null;
 };
 
+export type DataRequestType = 'export' | 'erasure';
+export type DataRequestStatus = 'pending' | 'completed' | 'rejected' | 'failed';
+
+/** A DSAR ask and its outcome. Only a manifest is stored for an export. */
+export interface DataRequest {
+  id: string;
+  organization_id: string;
+  pt_client_id: string | null;
+  type: DataRequestType;
+  status: DataRequestStatus;
+  reason: string;
+  requested_by_name: string | null;
+  requested_at: string;
+  decided_by_name?: string | null;
+  decided_at?: string | null;
+  completed_at: string | null;
+  result: unknown;
+  error: string | null;
+}
+
+/** An active hold freezes erasure for a member, or for the whole studio. */
+export interface LegalHold {
+  id: string;
+  organization_id: string;
+  pt_client_id: string | null;
+  reason: string;
+  placed_by_name: string | null;
+  placed_at: string;
+  released_at: string | null;
+}
+
 export type StorageStudio = {
   organization_id: string; organization_name: string; plan_code: string | null;
   bytes: number; objects: number; deleted_bytes: number;
   categories: number; last_upload_at: string | null;
+  /** NULL means unlimited; 0 means zero bytes. Never conflate the two. */
+  limit_mb: number | null;
+  limit_source: 'studio' | 'plan' | 'unlimited';
+  at_limit: boolean;
 };
 
 export type StorageTrendPoint = { day: string; bytes: number; objects: number };
@@ -4148,6 +4243,19 @@ export type MeExerciseProgress = {
   best_distance_m?: number;
 };
 
+export type MeDietFood = {
+  name: string;
+  quantity: number | null;
+  unit: string | null;
+  grams: number | null;
+  calories: number | null;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fats_g: number | null;
+  fiber_g: number | null;
+  nutrition_source: 'reference' | 'model';
+};
+
 export type MeDietMeal = {
   name: string;
   description: string | null;
@@ -4158,6 +4266,7 @@ export type MeDietMeal = {
   carbs_g: number | null;
   fats_g: number | null;
   serving_size: string | null;
+  foods?: MeDietFood[];
 };
 
 export type MeDietPlan = {

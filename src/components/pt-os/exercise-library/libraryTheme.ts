@@ -24,7 +24,7 @@ import type { CSSProperties } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
   Shirt, MoveVertical, Footprints, Mountain, BicepsFlexed, Target, HeartPulse,
-  PersonStanding, Dumbbell,
+  PersonStanding, Dumbbell, Zap, Waves,
 } from 'lucide-react';
 
 /** The member portal's spectrum values, so both apps share one set of hues. */
@@ -57,6 +57,8 @@ export const REGION_TONES: Record<string, RegionTone> = {
   Arms:        { from: spectrum.violet[400], to: spectrum.violet[600], ink: spectrum.violet[700], inkDark: spectrum.violet[300], icon: BicepsFlexed },
   Core:        { from: spectrum.cyan[400],   to: spectrum.cyan[600],   ink: spectrum.cyan[700],   inkDark: spectrum.cyan[300],   icon: Target },
   Cardio:      { from: spectrum.orange[400], to: spectrum.pink[500],   ink: spectrum.pink[700],   inkDark: spectrum.pink[300],   icon: HeartPulse },
+  'Power & Athletic': { from: spectrum.orange[500], to: spectrum.violet[600], ink: spectrum.violet[700], inkDark: spectrum.violet[300], icon: Zap },
+  'Mobility & Recovery': { from: spectrum.teal[300], to: spectrum.cyan[500], ink: spectrum.teal[700], inkDark: spectrum.teal[300], icon: Waves },
   'Full Body': { from: spectrum.indigo[500], to: spectrum.pink[500],   ink: spectrum.violet[700], inkDark: spectrum.violet[300], icon: PersonStanding },
 };
 
@@ -75,15 +77,22 @@ export const FRESH_TONE: RegionTone = {
 };
 
 /** The display order for region tiles: upper body, lower body, then the rest. */
-export const REGION_ORDER = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Cardio', 'Full Body'];
+export const REGION_ORDER = [
+  'Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Cardio',
+  'Power & Athletic', 'Mobility & Recovery', 'Full Body',
+];
 
 export function regionTone(region?: string | null): RegionTone {
   return (region && REGION_TONES[region]) || NEUTRAL_TONE;
 }
 
-/** The region an exercise belongs to, falling back to its legacy muscle group. */
-export function exerciseRegion(ex: { body_region?: string | null; muscle_group?: string | null }): string {
-  return ex.body_region || ex.muscle_group || '';
+/** The group an exercise belongs to, falling back to its anatomical region. */
+export function exerciseRegion(ex: {
+  body_group?: string | null;
+  body_region?: string | null;
+  muscle_group?: string | null;
+}): string {
+  return ex.body_group || ex.body_region || ex.muscle_group || '';
 }
 
 function withAlpha(hex: string, a: number): string {

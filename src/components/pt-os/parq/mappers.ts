@@ -4,6 +4,7 @@
 import type {
   ParqFormDetail, ParqAnswerValue, ParqStatus, ClearanceApprovalStatus,
 } from '@/lib/api';
+import { dbDay } from '@/lib/format';
 import {
   type ParqFormData, type ParqAnswerForm, type FamilyHistoryForm, type FamilyRelation,
   initParqForm, initParqAnswers, initFamilyHistory, PARQ_QUESTIONS, TRAINER_NOTES_FIELDS,
@@ -33,7 +34,7 @@ export function formFromRow(row: ParqFormDetail): ParqFormData {
     answersByQ.set(a.question_id, {
       question_id: a.question_id,
       answer: (a.answer as ParqAnswerValue) ?? '',
-      explanation: s(a.explanation), diagnosis_date: a.diagnosis_date ? String(a.diagnosis_date).slice(0, 10) : '',
+      explanation: s(a.explanation), diagnosis_date: dbDay(a.diagnosis_date),
       treatment: s(a.treatment), doctor_name: s(a.doctor_name), hospital: s(a.hospital), notes: s(a.notes),
     });
   });
@@ -41,8 +42,8 @@ export function formFromRow(row: ParqFormDetail): ParqFormData {
 
   return {
     ...fresh,
-    assessmentDate: row.assessment_date ? String(row.assessment_date).slice(0, 10) : fresh.assessmentDate,
-    fullName: s(row.full_name), gender: s(row.gender), dob: row.dob ? String(row.dob).slice(0, 10) : '',
+    assessmentDate: dbDay(row.assessment_date) || fresh.assessmentDate,
+    fullName: s(row.full_name), gender: s(row.gender), dob: dbDay(row.dob),
     mobile: s(row.mobile), email: s(row.email),
     emergencyContact: s(row.emergency_contact), emergencyPhone: s(row.emergency_phone),
     bloodGroup: s(row.blood_group),
@@ -83,9 +84,9 @@ export function formFromRow(row: ParqFormDetail): ParqFormData {
     familyHistory: familyFromRows(row.family_history),
     medicalClearance: mc ? {
       doctor_name: s(mc.doctor_name), hospital: s(mc.hospital),
-      clearance_date: mc.clearance_date ? String(mc.clearance_date).slice(0, 10) : '',
+      clearance_date: dbDay(mc.clearance_date),
       certificate_url: s(mc.certificate_url), doctor_contact: s(mc.doctor_contact),
-      expiry_date: mc.expiry_date ? String(mc.expiry_date).slice(0, 10) : '',
+      expiry_date: dbDay(mc.expiry_date),
       approval_status: (mc.approval_status as ClearanceApprovalStatus) ?? 'pending',
     } : fresh.medicalClearance,
     trainerNotes: {
