@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import {
-  FormField, TextInput, TextArea, SelectInput, SearchField, TextFieldRow, SelectField,
+  FieldSurface, FormField, TextInput, TextArea, SelectInput, SearchField, TextFieldRow, SelectField,
 } from '@/components/ui/form';
 
 describe('the name', () => {
@@ -191,6 +191,28 @@ describe('the controls', () => {
     for (const name of ['A', 'B']) {
       expect((screen.getByLabelText(name) as HTMLElement).style.minHeight).toBe('44px');
     }
+  });
+
+  it('puts the shared surface on the control and lets the region pick its fill', () => {
+    // The fill lives in globals.css so :focus can lift it; the component only
+    // supplies which surface this field sits on.
+    render(<FormField label="Default"><TextInput /></FormField>);
+    render(<FieldSurface surface="nested"><FormField label="Nested"><TextInput /></FormField></FieldSurface>);
+    render(<FieldSurface surface="soft"><FormField label="Soft"><TextInput /></FormField></FieldSurface>);
+
+    const def = screen.getByLabelText('Default');
+    expect(def).toHaveClass('field-control');
+    expect(def.style.getPropertyValue('--field-surface')).toBe('var(--field-bg)');
+
+    const nested = screen.getByLabelText('Nested');
+    expect(nested).toHaveClass('field-control');
+    expect(nested.style.getPropertyValue('--field-surface')).toBe('var(--bg-card)');
+
+    // Soft has its own CSS surface (and its own focus treatment); adding the
+    // shared class would make two systems fight over the same background.
+    const soft = screen.getByLabelText('Soft');
+    expect(soft).toHaveClass('control-soft');
+    expect(soft).not.toHaveClass('field-control');
   });
 
   it('works standalone, outside a FormField', () => {

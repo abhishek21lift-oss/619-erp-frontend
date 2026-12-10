@@ -654,7 +654,7 @@ export function RadioField<T extends string = string>({
     >
       <legend
         className="flex items-baseline gap-0.5 text-[11.5px] font-[650] leading-none p-0 mb-1.5"
-        style={{ color: disabled ? 'var(--text-disabled)' : 'var(--text-secondary)' }}
+        style={{ color: disabled ? 'var(--text-disabled)' : 'var(--field-label)' }}
       >
         {legend}
         {required && (
@@ -919,7 +919,7 @@ export function ChoiceChips<T extends string = string>({
         style={{
           color: disabled
             ? 'var(--text-disabled)'
-            : compact ? 'var(--text-muted)' : 'var(--text-secondary)',
+            : compact ? 'var(--text-muted)' : 'var(--field-label)',
         }}
       >
         {legend}

@@ -106,7 +106,9 @@ export function SearchableSelect({
         onClick={toggleOpen}
         className="flex w-full items-center gap-3 rounded-[13px] px-4 py-3.5 text-left transition-all"
         style={{
-          background: open || surface === 'nested' ? 'var(--bg-card)' : 'var(--bg-subtle)',
+          background: open || surface === 'nested'
+            ? 'var(--bg-card)'
+            : surface === 'soft' ? 'var(--bg-subtle)' : 'var(--field-bg)',
           border: error
             ? '1.5px solid rgba(239,68,68,0.5)'
             : open

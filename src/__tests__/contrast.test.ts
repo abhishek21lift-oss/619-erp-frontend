@@ -177,6 +177,17 @@ describe.each([['light', LIGHT], ['dark', DARK]] as const)('%s theme', (_name, t
     expect(failures, `border-input → ${failures.join(', ')}`).toEqual([]);
   });
 
+  it('the rose field surface keeps its label, icon and boundary readable', () => {
+    // The field fill is not one of SURFACES: label and boundary have to clear
+    // their floors against the actual rose/plum well, and against the card
+    // the field lifts to on focus.
+    expect(contrast('field-label', 'field-bg', theme)).toBeGreaterThanOrEqual(AA);
+    expect(contrast('field-label', 'field-bg-focus', theme)).toBeGreaterThanOrEqual(AA);
+    expect(contrast('field-icon', 'field-bg', theme)).toBeGreaterThanOrEqual(3);
+    expect(contrast('field-border-hover', 'field-bg', theme)).toBeGreaterThanOrEqual(3);
+    expect(contrast('border-input', 'field-bg', theme)).toBeGreaterThanOrEqual(3);
+  });
+
   it('warning text clears AA on its own soft chip', () => {
     // The progress analyzer's gate, summary and risk panels sit on
     // warning-soft, not on a base surface; amber-700 measured 4.44:1 there.
