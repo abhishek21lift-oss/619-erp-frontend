@@ -2718,6 +2718,8 @@ export interface CommandCenterApprovalRequired {
  *  operator can edit it, and never copies it into the audit log. */
 export interface CommandCenterSettings {
   alert_webhook_url: string | null;
+  alert_sms_numbers: string[];
+  alert_whatsapp_numbers: string[];
   host_thresholds: {
     cpu: { warning: number };
     memory: { warning: number; critical: number };

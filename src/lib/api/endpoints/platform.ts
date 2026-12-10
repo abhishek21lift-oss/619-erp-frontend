@@ -363,6 +363,8 @@ export const superAdmin = {
 
   updateCommandCenterSettings: (body: {
     alert_webhook_url?: string | null;
+    alert_sms_numbers?: string[];
+    alert_whatsapp_numbers?: string[];
     host_thresholds?: Partial<CommandCenterSettings['host_thresholds']>;
   }) =>
     http<{ data: CommandCenterSettings }>('/api/platform/command-center/settings', {

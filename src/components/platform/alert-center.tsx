@@ -229,6 +229,11 @@ function AlertRow({
 
 type ThresholdKey = 'cpuWarn' | 'memWarn' | 'memCrit' | 'diskWarn' | 'diskCrit' | 'loadWarn';
 
+/** Operator-entered contact numbers: comma/space/newline separated. */
+function splitNumbers(raw: string): string[] {
+  return raw.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
+}
+
 /**
  * Read the six percent fields, refusing a blank rather than turning it into 0.
  * `Number('')` is 0, and a warning threshold of 0% is not what clearing the
@@ -310,6 +315,8 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
       setSettings(data);
       setDraft({
         webhook: data.alert_webhook_url ?? '',
+        smsNumbers: (data.alert_sms_numbers ?? []).join(', '),
+        whatsappNumbers: (data.alert_whatsapp_numbers ?? []).join(', '),
         cpuWarn: String(Math.round(data.host_thresholds.cpu.warning * 100)),
         memWarn: String(Math.round(data.host_thresholds.memory.warning * 100)),
         memCrit: String(Math.round(data.host_thresholds.memory.critical * 100)),
@@ -332,6 +339,8 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
     try {
       const { data } = await api.superAdmin.updateCommandCenterSettings({
         alert_webhook_url: draft.webhook.trim(),
+        alert_sms_numbers: splitNumbers(draft.smsNumbers ?? ''),
+        alert_whatsapp_numbers: splitNumbers(draft.whatsappNumbers ?? ''),
         host_thresholds,
       });
       setSettings(data);
@@ -423,9 +432,9 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
           <div>
             <p className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>Delivery & thresholds</p>
             <p className="text-[11px] leading-snug" style={{ color: 'var(--text-tertiary)' }}>
-              Alerts always land in-app; email is best-effort on top. The webhook is a Slack
-              incoming webhook or any receiver that accepts a JSON POST. Thresholds apply to the
-              host card.
+              Alerts always land in-app; email, SMS and WhatsApp are best-effort on top. The
+              webhook is a Slack incoming webhook or any receiver that accepts a JSON POST.
+              Numbers use E.164 (+country code). Thresholds apply to the host card.
             </p>
           </div>
 
@@ -438,6 +447,31 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
               spellCheck={false}
             />
           </FormField>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <FormField label="SMS alert numbers">
+              <TextInput
+                value={draft.smsNumbers ?? ''}
+                onChange={(e) => setDraft((d) => ({ ...d, smsNumbers: e.target.value }))}
+                type="text"
+                inputMode="tel"
+                placeholder="+919876543210, +919876543211"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </FormField>
+            <FormField label="WhatsApp alert numbers">
+              <TextInput
+                value={draft.whatsappNumbers ?? ''}
+                onChange={(e) => setDraft((d) => ({ ...d, whatsappNumbers: e.target.value }))}
+                type="text"
+                inputMode="tel"
+                placeholder="+919876543210"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </FormField>
+          </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {([
