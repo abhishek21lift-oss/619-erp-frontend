@@ -223,6 +223,18 @@ export const SETTINGS_GROUP: NavGroup = {
   ],
 };
 
+// Pages worth finding from search that are not sidebar rows. Per-client tools
+// live inside the client record (pinned by nav-ia.test.ts), and Help and My
+// Profile sit behind the avatar menu. Search is a lookup, not the IA, so it
+// indexes them — gated by the same role and feature filters as every row.
+export const SEARCH_ONLY_PAGES: NavItem[] = [
+  { href: '/pt-os/assessment',    label: 'Fitness Assessment', icon: 'Activity',      roles: ['trainer'] },
+  { href: '/pt-os/goals',         label: 'Goal Setting',       icon: 'Target',        roles: ['trainer'] },
+  { href: '/pt-os/program-design', label: 'Program Design',    icon: 'ClipboardList', roles: ['trainer'] },
+  { href: '/help',                label: 'Help & Support',     icon: 'LifeBuoy',      roles: ['trainer'] },
+  { href: '/settings/profile',    label: 'My Profile',         icon: 'UserRound',     roles: ['trainer'] },
+];
+
 export const QUICK_ACTIONS = [
   { id: 'qa-record-pay',   label: 'Record payment',  hint: 'Log money received',  icon: 'Wallet',       href: '/finance/record-payment',    roles: ['trainer'] as Role[], feature: 'finance', keywords: 'new create add payment collect money cash received invoice bill' },
   { id: 'qa-book-session', label: 'Book PT session', hint: 'Book a PT session',   icon: 'CalendarPlus', href: '/pt-os/schedule-session',    roles: ['trainer'] as Role[], keywords: 'new create add session booking schedule appointment slot' },

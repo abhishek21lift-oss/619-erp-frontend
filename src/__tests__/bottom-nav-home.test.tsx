@@ -5,7 +5,7 @@
 // aria-current state that tells a screen reader which page is open.
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 
 const pathname = vi.hoisted(() => ({ current: '/' }));
 
@@ -116,6 +116,23 @@ describe('the mobile bottom bar', () => {
 
     expect(screen.getByRole('link', { name: /check-in/i })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: /schedule/i })).not.toHaveAttribute('aria-current');
+  });
+
+  it('offers a More tab that opens the drawer on pages no primary tab owns', () => {
+    pathname.current = '/finance/dues';
+    const onMenuOpen = vi.fn();
+    render(<MobileBottomNav onMenuOpen={onMenuOpen} />);
+
+    const more = screen.getByRole('button', { name: /more/i });
+    expect(more).toHaveAttribute('aria-current', 'true');
+    fireEvent.click(more);
+    expect(onMenuOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves More unlit while a primary tab is current', () => {
+    render(<MobileBottomNav />);
+
+    expect(screen.getByRole('button', { name: /more/i })).not.toHaveAttribute('aria-current');
   });
 
   it('keeps Check-in current on Attendance Records, not Schedule', () => {

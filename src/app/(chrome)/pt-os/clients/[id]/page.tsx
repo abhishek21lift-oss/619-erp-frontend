@@ -783,6 +783,15 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
                 <span aria-hidden className="hero-bevel" />
 
                 <div className="relative z-10">
+                {/* The record opens from All Clients and, before this, had no
+                    way back to it except browser history or the sidebar. */}
+                <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[12px] font-[650] text-white/65">
+                  <Link href="/pt-os/clients" className="rounded transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                    Clients
+                  </Link>
+                  <ChevronRight size={12} aria-hidden />
+                  <span className="min-w-0 truncate text-white/85" aria-current="page">{client.name}</span>
+                </nav>
                 <div className="flex items-start gap-4 sm:gap-6">
                   <ClientAvatar
                     name={client.name}

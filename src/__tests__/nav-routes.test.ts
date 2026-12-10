@@ -6,12 +6,12 @@
 // fails here first.
 
 import { describe, expect, it } from 'vitest';
-import { allNavItems } from '@/lib/nav-config';
+import { SEARCH_ONLY_PAGES, allNavItems } from '@/lib/nav-config';
 import { routeExists } from '@/__tests__/helpers/app-routes';
 
 describe('every nav destination is a real page', () => {
   it('resolves each configured href to a page.tsx', () => {
-    const missing = allNavItems()
+    const missing = [...allNavItems(), ...SEARCH_ONLY_PAGES]
       .map((item) => item.href.split('?')[0])
       .filter((href) => !routeExists(...href.split('/').filter(Boolean)));
 

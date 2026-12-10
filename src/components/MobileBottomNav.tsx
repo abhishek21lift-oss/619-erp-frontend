@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarClock, Users, ScanFace, Bot, Home } from 'lucide-react';
+import { CalendarClock, Users, ScanFace, Bot, Home, Menu } from 'lucide-react';
 import { m } from 'framer-motion';
 import { findItemByPath, isVisibleForFeature } from '@/lib/nav-config';
 import { useFeatures } from '@/lib/features-context';
@@ -13,6 +13,11 @@ import { useNavScroll } from '@/contexts/nav-scroll-context';
 // everyone else a 5-tab one; AI Coach is open to every studio role (see the
 // ai-coach group in nav-config.ts), so the bar is now the same five tabs for
 // everyone. Finance is still reachable from the sidebar's Finance group.
+//
+// More is the sixth tab, and it is a button rather than a link: it opens the
+// same drawer as the topbar's menu control. Before it, everything outside the
+// five destinations (Programs, Finance, Insights, Communication, Settings) had
+// no tab — and on those pages no tab was lit at all.
 //
 // Two of these five are feature-gated capabilities, so they carry the same
 // keys the sidebar uses. A studio with AI Suite or Attendance switched off
@@ -61,6 +66,8 @@ const TAB_GROUP: Record<string, string> = {
 
 interface MobileBottomNavProps {
   sidebarOpen?: boolean;
+  /** Opens the navigation drawer; the More tab's only job. */
+  onMenuOpen?: () => void;
 }
 
 const EASE   = [0.22, 1, 0.36, 1] as const;
@@ -76,7 +83,7 @@ export const BOTTOM_NAV_COLORS = {
   inactiveIcon:  'rgba(255,255,255,0.40)',
 } as const;
 
-export default function MobileBottomNav({ sidebarOpen = false }: MobileBottomNavProps) {
+export default function MobileBottomNav({ sidebarOpen = false, onMenuOpen }: MobileBottomNavProps) {
   const pathname = usePathname();
   const { features }     = useFeatures();
   const items            = BASE_ITEMS.filter(i => isVisibleForFeature(i, features));
@@ -95,6 +102,14 @@ export default function MobileBottomNav({ sidebarOpen = false }: MobileBottomNav
     if (href === '/') return current.href === '/pt-os/today';
     return current.groupId === TAB_GROUP[href];
   };
+
+  // More lights when no primary tab owns the page, so Finance, Programs,
+  // Insights and Settings are not left with an unlit bar.
+  const moreActive = !items.some((i) => isActive(i.href));
+  const tabs: Array<{ href: string; icon: typeof Home; label: string; isMore?: boolean; active: boolean }> = [
+    ...items.map((i) => ({ href: i.href, icon: i.icon, label: i.label, active: isActive(i.href) })),
+    { href: '', icon: Menu, label: 'More', isMore: true, active: moreActive },
+  ];
 
   return (
     <m.nav
@@ -130,18 +145,9 @@ export default function MobileBottomNav({ sidebarOpen = false }: MobileBottomNav
           "clear the bottom nav" offset is derived from — so changing the nav's
           height can never leave pages overlapping it. */}
       <div className="flex items-stretch" style={{ height: 'var(--bottom-nav-h, 52px)' }}>
-        {items.map((item) => {
-          const { href, icon: Icon, label } = item;
-          const active = isActive(href);
-
-          return (
-            <Link
-              key={href}
-              href={href}
-              className="group relative flex flex-1 flex-col items-center justify-center overflow-hidden focus-visible:outline-none"
-              aria-current={active ? 'page' : undefined}
-              style={{ gap: 1, minHeight: 44 }}
-            >
+        {tabs.map(({ href, icon: Icon, label, isMore, active }) => {
+          const content = (
+            <>
               {/* Focus ring for keyboard nav */}
               <span
                 className="absolute inset-1 rounded-xl opacity-0 transition-opacity group-focus-visible:opacity-100 ring-2 ring-purple-400 ring-offset-0"
@@ -193,6 +199,29 @@ export default function MobileBottomNav({ sidebarOpen = false }: MobileBottomNav
               >
                 {label}
               </span>
+            </>
+          );
+
+          return isMore ? (
+            <button
+              key="more"
+              type="button"
+              onClick={onMenuOpen}
+              className="group relative flex flex-1 flex-col items-center justify-center overflow-hidden focus-visible:outline-none"
+              aria-current={active ? 'true' : undefined}
+              style={{ gap: 1, minHeight: 44 }}
+            >
+              {content}
+            </button>
+          ) : (
+            <Link
+              key={href}
+              href={href}
+              className="group relative flex flex-1 flex-col items-center justify-center overflow-hidden focus-visible:outline-none"
+              aria-current={active ? 'page' : undefined}
+              style={{ gap: 1, minHeight: 44 }}
+            >
+              {content}
             </Link>
           );
         })}
