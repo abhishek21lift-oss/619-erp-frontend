@@ -22,6 +22,16 @@ export interface AsyncState<T> {
   hasResolved: boolean;
 }
 
+/**
+ * Fire-and-forget refetch for Retry buttons and post-save refreshes.
+ *
+ * `refetch()` rejects so an awaited caller can react; these callers only want
+ * the tick, and useAsync already stores the error for the screen to render.
+ */
+export function refetchQuietly(state: { refetch: () => Promise<void> }): void {
+  void state.refetch().catch(() => { /* error is in state */ });
+}
+
 export function useAsync<T>(
   fetcher: (signal: AbortSignal) => Promise<T>,
   deps: React.DependencyList,

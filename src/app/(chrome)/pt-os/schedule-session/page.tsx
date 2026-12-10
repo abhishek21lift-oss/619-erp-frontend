@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { initials } from '@/lib/avatar';
 import { useStore } from '@tanstack/react-form';
 import { useAppForm } from '@/lib/forms/useAppForm';
 import {
@@ -93,6 +92,10 @@ function getDaysInMonth(year: number, month: number): number {
 
 function getFirstDayOfMonth(year: number, month: number): number {
   return new Date(year, month, 1).getDay();
+}
+
+function initials(name: string) {
+  return name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 }
 
 function capitalize(s: string): string {

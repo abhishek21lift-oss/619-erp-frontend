@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { initials } from '@/lib/avatar';
 import Link from 'next/link';
 import { m } from 'framer-motion';
 import { Cake, Search, PartyPopper, Phone, MessageCircle, Sparkles } from 'lucide-react';
@@ -31,6 +30,9 @@ const daysLabel = (days: number) => {
   if (days === 1) return 'Tomorrow';
   return `in ${days} days`;
 };
+
+const initials = (name: string) =>
+  name.split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
 const whatsappHref = (phone?: string | null, name?: string, age?: number) =>
   whatsAppHref(
