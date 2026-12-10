@@ -950,6 +950,10 @@ select.form-control { cursor: pointer; }
    by StepCard), so the ring follows the field's accent. */
 .control-soft {
   min-height: 48px;
+  /* Same reason as `.field-control`: a native date/select has an intrinsic
+     width that a `w-full` class alone does not cap. */
+  min-width: 0;
+  max-width: 100%;
   border-radius: 14px;
   background: var(--bg-subtle);
   border: 1px solid transparent;
@@ -981,6 +985,41 @@ textarea.control-soft { padding-top: 12px; padding-bottom: 12px; }
 }
 .field-control[aria-invalid="true"],
 .field-control[aria-invalid="true"]:hover { border-color: var(--danger); }
+
+/* Native date/time fields carry a MenulistButton appearance on iOS, and WebKit
+   then forces a locale-width `min-width` and `content-box` on them — the field
+   sits ~35px past its card on a phone whatever width we declare. One
+   `appearance: none` stops that pre-emption; the native picker still opens on
+   tap, and the control keeps our own surface, padding and height. */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="week"] {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+}
+
+/* iOS also centres the value and lets an empty field collapse. */
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value,
+input[type="datetime-local"]::-webkit-date-and-time-value,
+input[type="month"]::-webkit-date-and-time-value,
+input[type="week"]::-webkit-date-and-time-value {
+  margin: 0;
+  min-height: 1.2em;
+  text-align: left;
+}
+
+/* Desktop engines pad the inner edit box, which made date fields 2px taller. */
+input::-webkit-datetime-edit,
+input::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+input::-webkit-calendar-picker-indicator { padding-block: 0; margin-block: 0; cursor: pointer; }
+
 .input-group { display: flex; }
 .input-group .form-control { border-radius: var(--radius-sm) 0 0 var(--radius-sm); flex: 1; }
 .input-group .btn { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }

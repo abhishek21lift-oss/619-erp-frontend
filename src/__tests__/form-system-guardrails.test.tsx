@@ -96,6 +96,20 @@ describe('one form system, not eighteen', () => {
     for (const props of floatInputProps) expect(props).not.toMatch(/\btone=/);
   });
 
+  it('hands native date/time sizing back to the field system on iOS', () => {
+    // iOS draws date/time inputs as a MenulistButton and then forces its own
+    // locale-width min-width and content-box, so the field sits past its card
+    // on a phone even with w-full. appearance:none is the switch that stops
+    // that; a source check is the only one CI can run (the bug is iOS-only).
+    const css = readFileSync(join(SRC, 'app/globals.css'), 'utf8');
+    const start = css.indexOf('input[type="date"],');
+    const rule = css.slice(start, css.indexOf('}', start));
+    expect(start).toBeGreaterThan(-1);
+    expect(rule).toContain('appearance: none');
+    expect(rule).toContain('min-width: 0');
+    expect(rule).toContain('max-width: 100%');
+  });
+
   it('renders migrated Phase 2 forms through the field system', () => {
     // Phase 2 of the form migration. Each file had raw business controls with
     // their own label or aria-label rather than the shared wiring. The guardrail

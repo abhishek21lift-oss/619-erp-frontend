@@ -202,6 +202,9 @@ describe('the controls', () => {
 
     const def = screen.getByLabelText('Default');
     expect(def).toHaveClass('field-control');
+    // A native date/select keeps an intrinsic width; without min-w-0 it is
+    // the grid cell, not the field, that decides how wide the card gets.
+    expect(def).toHaveClass('min-w-0');
     expect(def.style.getPropertyValue('--field-surface')).toBe('var(--field-bg)');
 
     const nested = screen.getByLabelText('Nested');
