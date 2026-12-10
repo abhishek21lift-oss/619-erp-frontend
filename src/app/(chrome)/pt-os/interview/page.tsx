@@ -1,9 +1,9 @@
 'use client';
 
-// The Client Interview — step four of the intake journey:
+// The Client Interview — step five of the intake journey:
 //
-//   Registration → Informed Consent → PAR-Q → Client Interview →
-//   Fitness Assessment → Goals → PT Enrolment → Workout Plan
+//   Welcome & Gym Tour → PT Enrolment → Informed Consent → PAR-Q →
+//   Client Interview → Goals → Fitness Assessment → Program Design
 //
 // The conversation in which the trainer learns the client's work, training
 // history, what gets in the way, and what should be remembered. It is

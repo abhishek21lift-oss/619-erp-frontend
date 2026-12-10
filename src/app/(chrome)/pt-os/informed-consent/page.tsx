@@ -10,6 +10,7 @@ import {
 import Guard from '@/components/Guard';
 import { Button, EmptyState, PageActions, PageContainer, PageHero } from '@/components/ui';
 import ClientPicker from '@/components/pt-os/shared/ClientPicker';
+import JourneyNextButton from '@/components/pt-os/client/JourneyNextButton';
 import ConsentSummary from '@/components/pt-os/informed-consent/ConsentSummary';
 import { api } from '@/lib/api';
 import type { InformedConsent } from '@/lib/api';
@@ -27,6 +28,7 @@ import StepExerciseProgrammeConsent from '@/components/pt-os/informed-consent/St
 import StepSignatures from '@/components/pt-os/informed-consent/StepSignatures';
 import { errorMessage } from '@/lib/forms/errors';
 import { ApiError } from '@/lib/http';
+import { dbDay } from '@/lib/format';
 
 interface FormErrors { [key: string]: string | undefined; }
 
@@ -268,7 +270,7 @@ function ConsentWizard({ clientId, clientName, record, toast, onDone }: ConsentW
           profileIdentity = {
             fullName: String(c.name ?? ''),
             gender: String(c.gender ?? ''),
-            dob: c.dob ? String(c.dob).slice(0, 10) : '',
+            dob: dbDay(c.dob),
             mobile: String(c.mobile ?? ''),
             email: String(c.email ?? ''),
             emergencyContact: String(c.emergency_contact ?? ''),
@@ -476,7 +478,6 @@ function ConsentWizard({ clientId, clientName, record, toast, onDone }: ConsentW
 
 /* ─────────────────────────────────────────────────────── POST-SUBMIT */
 function SubmitSuccess({ clientId, clientName, result }: { clientId: string; clientName: string; result: SubmitResult }) {
-  const router = useRouter();
   const mailBody = encodeURIComponent(
     `Personal Training Informed Consent for ${clientName}.${result.pdfUrl ? `\n\nSigned consent PDF: ${result.pdfUrl}` : ''}`,
   );
@@ -512,24 +513,11 @@ function SubmitSuccess({ clientId, clientName, result }: { clientId: string; cli
         <p className="mt-3 text-[11.5px]" style={{ color: 'var(--text-disabled)' }}>The signed PDF will appear here once it finishes generating — check back shortly.</p>
       )}
 
-      {/* Consent is step one of screening, not an errand on its own — PAR-Q
-          is what a trainer does next, every time. The button used to go back
-          to the consent hub, which is the one place the operator has just
-          finished with.
-
-          It lands on the client's PAR-Q hub rather than deep-linking into the
-          wizard. That hub's primary action is "Start First Screening", so it
-          is still one tap from starting — and it is the screen that knows
-          whether this client already HAS a PAR-Q. Jumping straight into a new
-          wizard would silently start a second form for a client who was
-          already screened. */}
-      <Button
-        className="mt-8"
-        iconRight={<ArrowRight size={14} />}
-        onClick={() => router.push(`/pt-os/parq?client_id=${encodeURIComponent(clientId)}`)}
-      >
-        Continue to PAR-Q
-      </Button>
+      {/* The same server-read handoff as every other journey step. PAR-Q is
+          next for a client going through intake in order, but the button
+          skips anything already done (and reports a blocked step) instead of
+          forcing a fixed page. */}
+      <JourneyNextButton className="mt-8" clientId={clientId} current="consent" />
     </div>
   );
 }
