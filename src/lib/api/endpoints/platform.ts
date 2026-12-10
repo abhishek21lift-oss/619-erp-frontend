@@ -34,6 +34,7 @@ import type {
   TicketMessage, TicketPriority, TicketStatus, UpiRejectReason,
   CommandCenterSnapshot, CommandCenterCommand, CommandCenterRunResult,
   CommandCenterRunResponse, CommandCenterApproval, CommandCenterApprovalMode,
+  CommandCenterSettings,
   CommandCenterApiRestartStatus, CommandCenterDryRun,
   CommandCenterStreamTicket, AiModelInventory,
   SystemAlert, SystemAlertList, GuardianReport, GuardianNarration, CommandCenterTimeline,
@@ -148,6 +149,22 @@ export const superAdmin = {
   },
   userSummary: () =>
     http<{ data: PlatformUserSummary }>('/api/platform/users/summary'),
+  /** Creates a separate org-less operator account and emails a setup link. */
+  createOperator: (data: { name: string; email: string }) =>
+    http<{ data: { id: string; name: string; email: string; message: string } }>(
+      '/api/platform/users/operators',
+      { method: 'POST', body: JSON.stringify(data) },
+    ),
+  /** Re-grants cross-tenant access to an existing org-less operator account. */
+  grantPlatformAccess: (userId: string) =>
+    http<{ data: { id: string; message: string } }>(
+      `/api/platform/users/${userId}/platform-access`, { method: 'POST' },
+    ),
+  /** Revokes the grant and ends every session for that operator. */
+  revokePlatformAccess: (userId: string) =>
+    http<{ data: { id: string; message: string } }>(
+      `/api/platform/users/${userId}/platform-access`, { method: 'DELETE' },
+    ),
   listOrgs: () =>
     http<{ data: Organization[] }>('/api/platform/organizations'),
   getOrg: (id: string) =>
@@ -332,6 +349,28 @@ export const superAdmin = {
       `/api/platform/command-center/approvals/${encodeURIComponent(id)}/deny`,
       { method: 'POST', body: { note } },
     ),
+
+  /** Withdraw your own pending request. Only the requester may cancel. */
+  cancelCommandCenterApproval: (id: string) =>
+    http<{ data: CommandCenterApproval }>(
+      `/api/platform/command-center/approvals/${encodeURIComponent(id)}/cancel`,
+      { method: 'POST' },
+    ),
+
+  /** Alert delivery + host thresholds, operator-tunable. */
+  commandCenterSettings: () =>
+    http<{ data: CommandCenterSettings }>('/api/platform/command-center/settings'),
+
+  updateCommandCenterSettings: (body: {
+    alert_webhook_url?: string | null;
+    alert_sms_numbers?: string[];
+    alert_whatsapp_numbers?: string[];
+    host_thresholds?: Partial<CommandCenterSettings['host_thresholds']>;
+  }) =>
+    http<{ data: CommandCenterSettings }>('/api/platform/command-center/settings', {
+      method: 'PUT',
+      body,
+    }),
 
   /**
    * Run one allow-listed command.

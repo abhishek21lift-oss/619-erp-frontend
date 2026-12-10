@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const BACKEND = process.env.NEXT_PUBLIC_API_URL ?? '';
 
+// The backend's own statement timeout is 20s, so this only fires when the
+// backend itself is unreachable or hung — and then it must fire, because an
+// unbounded upstream fetch holds the Next route handler open for as long as
+// the socket lives.
+const BACKEND_TIMEOUT_MS = 30_000;
+
 function buildHeaders(req: NextRequest): Record<string, string> {
   const headers: Record<string, string> = {};
   const cookie = req.headers.get('cookie');
@@ -32,6 +38,7 @@ export async function proxyToBackend(
       method: req.method,
       headers: buildHeaders(req),
       body: body || undefined,
+      signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS),
     });
 
     const contentType = res.headers.get('content-type') ?? '';
@@ -46,7 +53,15 @@ export async function proxyToBackend(
     const data = await res.json().catch(() => ({}));
     return NextResponse.json(data, { status: res.status });
   } catch (err: any) {
-    console.error(`[proxy] ${req.method} ${backendPath} failed:`, err.message);
-    return NextResponse.json({ error: 'Failed to reach backend' }, { status: 502 });
+    // A timeout is the gateway's answer (504), not a refused connection (502).
+    const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+    console.error(
+      `[proxy] ${req.method} ${backendPath} ${timedOut ? 'timed out' : 'failed'}:`,
+      err.message,
+    );
+    return NextResponse.json(
+      { error: timedOut ? 'Backend did not answer in time' : 'Failed to reach backend' },
+      { status: timedOut ? 504 : 502 },
+    );
   }
 }

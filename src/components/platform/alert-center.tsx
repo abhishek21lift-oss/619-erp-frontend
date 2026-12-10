@@ -30,14 +30,16 @@
 // closing an alert looks different from the condition clearing itself.
 
 import { useCallback, useEffect, useState } from 'react';
+import { useVisibleInterval } from '@/hooks/useVisibleInterval';
 import { m } from 'framer-motion';
 import {
   AlertTriangle, BellOff, Check, CheckCircle2, ChevronDown, ChevronUp,
-  Clock, History, Timer, TrendingUp, UserCheck, X, XCircle,
+  Clock, History, Settings2, Timer, TrendingUp, UserCheck, X, XCircle,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { semantic, rgba } from '@/lib/palette';
-import type { SystemAlert, SystemAlertList, SystemAlertSeverity } from '@/lib/api';
+import { Button, FormField, TextInput } from '@/components/ui';
+import type { CommandCenterSettings, SystemAlert, SystemAlertList, SystemAlertSeverity } from '@/lib/api';
 import { errorMessage } from '@/lib/forms/errors';
 
 const POLL_MS = 15_000;
@@ -225,12 +227,50 @@ function AlertRow({
   );
 }
 
+type ThresholdKey = 'cpuWarn' | 'memWarn' | 'memCrit' | 'diskWarn' | 'diskCrit' | 'loadWarn';
+
+/** Operator-entered contact numbers: comma/space/newline separated. */
+function splitNumbers(raw: string): string[] {
+  return raw.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
+}
+
+/**
+ * Read the six percent fields, refusing a blank rather than turning it into 0.
+ * `Number('')` is 0, and a warning threshold of 0% is not what clearing the
+ * box meant.
+ */
+function readThresholds(raw: Record<ThresholdKey, string>): CommandCenterSettings['host_thresholds'] | null {
+  const pct = (value: string) => {
+    const n = Number(value);
+    return value.trim() !== '' && Number.isFinite(n) ? n / 100 : null;
+  };
+  const cpu = pct(raw.cpuWarn);
+  const memWarn = pct(raw.memWarn);
+  const memCrit = pct(raw.memCrit);
+  const diskWarn = pct(raw.diskWarn);
+  const diskCrit = pct(raw.diskCrit);
+  const load = pct(raw.loadWarn);
+  if (cpu == null || memWarn == null || memCrit == null || diskWarn == null || diskCrit == null || load == null) {
+    return null;
+  }
+  return {
+    cpu: { warning: cpu },
+    memory: { warning: memWarn, critical: memCrit },
+    disk: { warning: diskWarn, critical: diskCrit },
+    load: { warning: load },
+  };
+}
+
 export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
   const [live, setLive] = useState<SystemAlertList | null>(null);
   const [history, setHistory] = useState<SystemAlert[] | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [showSettings, setShowSettings] = useState(false);
+  const [settings, setSettings] = useState<CommandCenterSettings | null>(null);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -242,13 +282,8 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
     }
   }, []);
 
-  useEffect(() => {
-    let alive = true;
-    const tick = () => { if (alive) load(); };
-    tick();
-    const id = setInterval(tick, POLL_MS);
-    return () => { alive = false; clearInterval(id); };
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
+  useVisibleInterval(load, POLL_MS);
 
   const loadHistory = useCallback(async () => {
     try {
@@ -273,6 +308,50 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
       setBusy(null);
     }
   }, [load, loadHistory, showHistory, onChanged]);
+
+  const loadSettings = useCallback(async () => {
+    try {
+      const { data } = await api.superAdmin.commandCenterSettings();
+      setSettings(data);
+      setDraft({
+        webhook: data.alert_webhook_url ?? '',
+        smsNumbers: (data.alert_sms_numbers ?? []).join(', '),
+        whatsappNumbers: (data.alert_whatsapp_numbers ?? []).join(', '),
+        cpuWarn: String(Math.round(data.host_thresholds.cpu.warning * 100)),
+        memWarn: String(Math.round(data.host_thresholds.memory.warning * 100)),
+        memCrit: String(Math.round(data.host_thresholds.memory.critical * 100)),
+        diskWarn: String(Math.round(data.host_thresholds.disk.warning * 100)),
+        diskCrit: String(Math.round(data.host_thresholds.disk.critical * 100)),
+        loadWarn: String(data.host_thresholds.load.warning),
+      });
+    } catch (e: unknown) {
+      setError(errorMessage(e, 'Failed to load alert settings'));
+    }
+  }, []);
+
+  const saveSettings = useCallback(async () => {
+    const host_thresholds = readThresholds(draft as Record<ThresholdKey, string>);
+    if (!host_thresholds) {
+      setError('Every threshold needs a number.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const { data } = await api.superAdmin.updateCommandCenterSettings({
+        alert_webhook_url: draft.webhook.trim(),
+        alert_sms_numbers: splitNumbers(draft.smsNumbers ?? ''),
+        alert_whatsapp_numbers: splitNumbers(draft.whatsappNumbers ?? ''),
+        host_thresholds,
+      });
+      setSettings(data);
+      setShowSettings(false);
+      setError('');
+    } catch (e: unknown) {
+      setError(errorMessage(e, 'Failed to save alert settings'));
+    } finally {
+      setSaving(false);
+    }
+  }, [draft]);
 
   if (!live && !error) {
     return <div className="h-[52px] animate-pulse rounded-[14px]"
@@ -326,16 +405,100 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
           </div>
         </div>
 
-        <button
-          onClick={() => { setShowHistory((s) => !s); if (!history) loadHistory(); }}
-          className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-[650]"
-          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
-        >
-          <History size={12} />
-          History
-          {showHistory ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => { setShowSettings((s) => !s); if (!settings) void loadSettings(); }}
+            className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-[650]"
+            style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
+          >
+            <Settings2 size={12} />
+            Delivery
+          </button>
+          <button
+            onClick={() => { setShowHistory((s) => !s); if (!history) loadHistory(); }}
+            className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-[650]"
+            style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
+          >
+            <History size={12} />
+            History
+            {showHistory ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+          </button>
+        </div>
       </div>
+
+      {showSettings && (
+        <div className="space-y-3 rounded-[14px] p-3.5"
+          style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
+          <div>
+            <p className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>Delivery & thresholds</p>
+            <p className="text-[11px] leading-snug" style={{ color: 'var(--text-tertiary)' }}>
+              Alerts always land in-app; email, SMS and WhatsApp are best-effort on top. The
+              webhook is a Slack incoming webhook or any receiver that accepts a JSON POST.
+              Numbers use E.164 (+country code). Thresholds apply to the host card.
+            </p>
+          </div>
+
+          <FormField label="Alert webhook (https)">
+            <TextInput
+              value={draft.webhook ?? ''}
+              onChange={(e) => setDraft((d) => ({ ...d, webhook: e.target.value }))}
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </FormField>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <FormField label="SMS alert numbers">
+              <TextInput
+                value={draft.smsNumbers ?? ''}
+                onChange={(e) => setDraft((d) => ({ ...d, smsNumbers: e.target.value }))}
+                type="text"
+                inputMode="tel"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </FormField>
+            <FormField label="WhatsApp alert numbers">
+              <TextInput
+                value={draft.whatsappNumbers ?? ''}
+                onChange={(e) => setDraft((d) => ({ ...d, whatsappNumbers: e.target.value }))}
+                type="text"
+                inputMode="tel"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </FormField>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {([
+              ['cpuWarn', 'CPU warn %'],
+              ['memWarn', 'Memory warn %'],
+              ['memCrit', 'Memory critical %'],
+              ['diskWarn', 'Disk warn %'],
+              ['diskCrit', 'Disk critical %'],
+              ['loadWarn', 'Load warn / core'],
+            ] as const).map(([key, label]) => (
+              <FormField key={key} label={label}>
+                <TextInput
+                  type="text"
+                  inputMode="decimal"
+                  value={draft[key] ?? ''}
+                  onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
+                />
+              </FormField>
+            ))}
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setShowSettings(false)}>Close</Button>
+            <Button size="sm" onClick={() => void saveSettings()} disabled={saving || !settings}>
+              {saving ? 'Saving…' : 'Save'}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {error && (
         <p className="rounded-[10px] px-3 py-2 text-[11.5px]"
