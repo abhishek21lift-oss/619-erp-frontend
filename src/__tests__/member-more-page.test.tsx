@@ -236,3 +236,18 @@ describe('<MemberMorePage /> studio contact', () => {
     expect(within(card).getAllByRole('listitem')).toHaveLength(1);
   });
 });
+
+describe('<MemberMorePage /> menu search', () => {
+  it('filters the menu rows and says when nothing matches', async () => {
+    renderPage();
+    await screen.findByRole('region', { name: 'Your membership' });
+    const search = screen.getByRole('searchbox', { name: /search profile and settings/i });
+
+    fireEvent.change(search, { target: { value: 'daily journal' } });
+    expect(screen.getByText('Daily journal')).toBeTruthy();
+    expect(screen.queryByText('Account')).toBeNull();
+
+    fireEvent.change(search, { target: { value: 'zzzz' } });
+    expect(screen.getByText(/No settings match/i)).toBeTruthy();
+  });
+});

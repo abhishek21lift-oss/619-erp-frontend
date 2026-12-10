@@ -14,7 +14,7 @@ import { cn } from '@/components/ui/cn';
 import Sidebar from '@/components/sidebar';
 import MobileBottomNav from '@/components/MobileBottomNav';
 import { api } from '@/lib/api';
-import { allNavItems, isVisibleForFeature, isVisibleForRole } from '@/lib/nav-config';
+import { SEARCH_ONLY_PAGES, allNavItems, isVisibleForFeature, isVisibleForRole } from '@/lib/nav-config';
 import { useFeatures } from '@/lib/features-context';
 import { useNavScroll } from '@/contexts/nav-scroll-context';
 import { PullRefreshRegistryProvider } from '@/contexts/pull-refresh-context';
@@ -68,6 +68,11 @@ const NAV_KEYWORDS: Record<string, string> = {
   '/insights/revenue':           'reports revenue analytics insights income monthly',
   '/attendance':                 'attendance check-in sign-in records',
   '/checkin/dashboard':          'attendance dashboard live stats today visitors inside',
+  '/pt-os/assessment':           'fitness assessment test screening measurements parq vitals',
+  '/pt-os/goals':                'goals target goal setting plan outcome',
+  '/pt-os/program-design':       'programme program design training plan build',
+  '/help':                       'help support faq contact question how to',
+  '/settings/profile':           'profile account password security preferences settings',
 };
 
 // The page index. This used to BE the search: the box filtered this array in
@@ -80,7 +85,7 @@ const NAV_KEYWORDS: Record<string, string> = {
 // is rebuilt per session instead. Searching a page the studio does not have
 // would only lead to a 403.
 function buildSearchPages(features: Record<string, boolean>, role?: string): PageEntry[] {
-  return allNavItems()
+  return [...allNavItems(), ...SEARCH_ONLY_PAGES]
     .filter(item => !item.hidden)
     .filter(item => isVisibleForRole(item, role))
     .filter(item => isVisibleForFeature(item, features))
@@ -608,7 +613,7 @@ function AppShellContent({ children }: AppShellProps) {
               of it) so its z-index is actually compared against page-level
               fixed footers (e.g. form Save/Submit bars) instead of always
               painting on top of them regardless of their z-index. */}
-          <MobileBottomNav sidebarOpen={mobileMenuOpen} />
+          <MobileBottomNav sidebarOpen={mobileMenuOpen} onMenuOpen={() => setMobileMenuOpen(true)} />
 
           {/* The floating AI launcher used to sit here, inside this stacking
               context. It is gone: on a phone it sat on top of the content of

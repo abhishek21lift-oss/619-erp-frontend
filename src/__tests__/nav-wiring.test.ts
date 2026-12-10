@@ -9,7 +9,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { NAV_GROUPS, QUICK_ACTIONS, SETTINGS_GROUP } from '@/lib/nav-config';
+import { NAV_GROUPS, QUICK_ACTIONS, SEARCH_ONLY_PAGES, SETTINGS_GROUP } from '@/lib/nav-config';
 import { readApp, srcPath } from '@/__tests__/helpers/app-routes';
 
 const read = (...p: string[]) => readFileSync(srcPath(...p), 'utf8');
@@ -89,6 +89,16 @@ describe('one search owner', () => {
     const item = NAV_GROUPS.flatMap((g) => g.items).find((i) => i.href === '/checkin/dashboard');
     expect(item?.feature).toBe('attendance');
     expect(shell).not.toContain('EXTRA_SEARCH_PAGES');
+  });
+
+  it('finds Help, Profile and the per-client tools without sidebar rows', () => {
+    const hrefs = SEARCH_ONLY_PAGES.map((i) => i.href);
+    expect(hrefs).toEqual(expect.arrayContaining([
+      '/help', '/settings/profile', '/pt-os/assessment', '/pt-os/goals', '/pt-os/program-design',
+    ]));
+    expect(shell).toContain('SEARCH_ONLY_PAGES');
+    const grouped = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.href));
+    for (const href of hrefs) expect(grouped, href).not.toContain(href);
   });
 });
 

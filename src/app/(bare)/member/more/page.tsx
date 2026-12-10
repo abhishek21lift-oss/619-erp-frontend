@@ -21,7 +21,7 @@ import Link from 'next/link';
 import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   Bell, CalendarPlus, CalendarRange, Camera, ChevronRight, ClipboardCheck, Clock, CreditCard, FileSignature, Flame, IdCard, LineChart, LogOut, MapPin, Medal,
-  MessageCircle, Phone, RefreshCw, Receipt, Star, Target, Trophy, UserRound, Dumbbell, Video,
+  MessageCircle, Phone, RefreshCw, Receipt, Star, Target, Trophy, UserRound, Dumbbell, Video, Search,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import Guard from '@/components/Guard';
@@ -117,6 +117,7 @@ function ProfileBody() {
   const [reloadKey, setReloadKey] = useState(0);
   const [photoOpen, setPhotoOpen] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     let live = true;
@@ -147,6 +148,15 @@ function ProfileBody() {
   const titleY = useTransform(scrollY, [0, 72], [6, 0]);
   const heroScale = useTransform(scrollY, [0, 160], [1, 0.97]);
   const heroY = useTransform(scrollY, [0, 160], [0, 6]);
+
+  // Search filters the menu, not the data: everything below the hero is a
+  // static row, so this is the whole index.
+  const q = query.trim().toLowerCase();
+  const groups = q
+    ? GROUPS
+        .map((g) => ({ ...g, rows: g.rows.filter((r) => `${r.label} ${r.sub}`.toLowerCase().includes(q)) }))
+        .filter((g) => g.rows.length > 0)
+    : GROUPS;
 
   async function savePhoto(dataUrl: string) {
     setPhotoBusy(true);
@@ -189,7 +199,20 @@ function ProfileBody() {
       {coach && <CoachCard coach={coach} delay={0.08} />}
       {profile && <StudioCard profile={profile} delay={0.1} />}
 
-      {GROUPS.map((g, i) => (
+      <label className="relative mb-4 block">
+        <span className="sr-only">Search profile and settings</span>
+        <Search size={15} aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: MC.muted }} />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search settings, training, account"
+          className="h-11 w-full rounded-[14px] pl-10 pr-3 text-[13.5px] font-[600] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: MC.ink, outlineColor: MC.primary }}
+        />
+      </label>
+
+      {groups.map((g, i) => (
         <m.section key={g.title}
           initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: EASE, delay: 0.12 + i * 0.04 }}
@@ -209,6 +232,13 @@ function ProfileBody() {
           </ul>
         </m.section>
       ))}
+
+      {groups.length === 0 && (
+        <p className="mb-5 rounded-[18px] px-4 py-6 text-center text-[13px] font-[600]"
+          style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: MC.muted }}>
+          No settings match &ldquo;{query.trim()}&rdquo;.
+        </p>
+      )}
 
       {/* Always findable here, even after "Not now" on Home. */}
       <InstallAppCard persistent />
