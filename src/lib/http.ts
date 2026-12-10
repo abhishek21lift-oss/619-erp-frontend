@@ -8,6 +8,7 @@
 //   - In-flight request deduplication (no double-fetch on rapid mounts)
 //   - In-memory cache with per-call TTL (idempotent GETs only)
 //   - AbortSignal support so unmounting cancels the request
+//   - A request timeout, so a hung connection fails instead of spinning forever
 //   - Tiny exponential backoff retry for network blips on GET
 //   - Global 401 handler: fires a 'session-expired' CustomEvent instead of
 //     hard-navigating via window.location.href. AuthProvider listens to this
@@ -16,6 +17,12 @@
 import { SESSIONLESS_PAGES } from './public-paths';
 import { clearCachedUser } from './session-cache';
 import { portalForPage, type PagePortal } from './portals';
+
+// A fetch with no timeout waits indefinitely (browsers default to ~300s). The
+// backend bounds its own work — 20s statement timeout — so 30s leaves room for
+// a slow-but-alive response while turning a dead connection into a retryable
+// 408 rather than a spinner that never stops.
+const REQUEST_TIMEOUT_MS = 30_000;
 
 export function apiBase(): string {
   if (typeof window === 'undefined') {
@@ -478,38 +485,60 @@ export function refreshSession(): Promise<boolean> {
 //  Core
 // ──────────────────────────────────────────────────────────────────────
 async function fetchOnce<T>(url: string, init: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+  const external = init.signal as AbortSignal | undefined;
+  const controller = new AbortController();
+  const onAbort = () => controller.abort();
+  // Chain the caller's signal so unmount cancellation still works, then race
+  // the fetch against the timeout.
+  if (external?.aborted) controller.abort();
+  else external?.addEventListener('abort', onAbort, { once: true });
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-  if (!res.ok) {
-    let msg = `HTTP ${res.status}`;
-    let code: string | undefined;
-    let payload: unknown;
-    try {
-      payload = await res.json();
-      if (payload && typeof payload === 'object') {
-        const p = payload as Record<string, unknown>;
-        const errField = p.error;
-        if (errField && typeof errField === 'object') {
-          const nested = errField as Record<string, unknown>;
-          msg  = (nested.message ?? msg) as string;
-          code = nested.code as string | undefined;
-        } else {
-          msg  = (p.message ?? p.error ?? msg) as string;
-          code = p.code as string | undefined;
+  try {
+    const res = await fetch(url, { ...init, signal: controller.signal });
+
+    if (!res.ok) {
+      let msg = `HTTP ${res.status}`;
+      let code: string | undefined;
+      let payload: unknown;
+      try {
+        payload = await res.json();
+        if (payload && typeof payload === 'object') {
+          const p = payload as Record<string, unknown>;
+          const errField = p.error;
+          if (errField && typeof errField === 'object') {
+            const nested = errField as Record<string, unknown>;
+            msg  = (nested.message ?? msg) as string;
+            code = nested.code as string | undefined;
+          } else {
+            msg  = (p.message ?? p.error ?? msg) as string;
+            code = p.code as string | undefined;
+          }
         }
-      }
-    } catch { /* ignore parse error */ }
+      } catch { /* ignore parse error */ }
 
-    // 402 = the studio's subscription/trial has lapsed — bounce to the
-    // subscription screen (which stays reachable via the backend allowlist).
-    if (res.status === 402 && code === 'SUBSCRIPTION_INACTIVE') handleSubscriptionInactive();
+      // 402 = the studio's subscription/trial has lapsed — bounce to the
+      // subscription screen (which stays reachable via the backend allowlist).
+      if (res.status === 402 && code === 'SUBSCRIPTION_INACTIVE') handleSubscriptionInactive();
 
-    // 401 handling is done by http() after attempting a token refresh — not here
-    throw new ApiError(msg, res.status, code, payload);
+      // 401 handling is done by http() after attempting a token refresh — not here
+      throw new ApiError(msg, res.status, code, payload);
+    }
+
+    if (res.status === 204) return undefined as T;
+    return res.json() as Promise<T>;
+  } catch (err) {
+    // The timer fired, not the caller: a 408 is the status the error contract
+    // already translates to "took too long, retryable". A caller's abort is
+    // rethrown untouched so cancellation never looks like a timeout.
+    if (!external?.aborted && controller.signal.aborted && !(err instanceof ApiError)) {
+      throw new ApiError('The server took too long to respond. Try again.', 408, 'TIMEOUT');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    external?.removeEventListener('abort', onAbort);
   }
-
-  if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
 }
 
 export async function http<T = unknown>(
@@ -595,11 +624,20 @@ export async function http<T = unknown>(
     try {
       const result = await fetchOnce<T>(url, init);
       if (cacheKey && ttl) {
-        cache.set(cacheKey, { data: result, expiresAt: Date.now() + ttl });
+        const now = Date.now();
+        for (const [key, entry] of cache) if (entry.expiresAt <= now) cache.delete(key);
+        if (cache.size >= 100) {
+          const oldest = cache.keys().next();
+          if (!oldest.done) cache.delete(oldest.value);
+        }
+        cache.set(cacheKey, { data: result, expiresAt: now + ttl });
       }
       return result;
     } catch (err) {
-      if (err instanceof ApiError) throw err;
+      // A 408 is either our own timeout or the server saying "try again"; it is
+      // transient like a network error, so it earns the same GET retry. Every
+      // other ApiError is a real answer and is thrown immediately.
+      if (err instanceof ApiError && err.status !== 408) throw err;
       // A cancelled request is not a flaky one. Retrying it re-enters fetch
       // with the same aborted signal, so it fails again immediately — three
       // attempts and ~900ms of backoff to arrive at the answer we already had.
