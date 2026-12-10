@@ -206,7 +206,6 @@ function ProfileBody() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search settings, training, account"
           className="h-11 w-full rounded-[14px] pl-10 pr-3 text-[13.5px] font-[600] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: MC.ink, outlineColor: MC.primary }}
         />
