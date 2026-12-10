@@ -238,7 +238,7 @@ const Reconciliation: React.FC<{ ai: AiTelemetry | null; status: string | null }
   const findings = rec.findings ?? [];
   const sevStatus = (f: AiReconciliationFinding) => (f.severity === 'info' ? 'degraded' : f.severity);
   const unverified = [
-    !rec.verified.catalog && 'the gateway catalog could not be read',
+    !rec.verified.catalog && 'the gateway catalog did not confirm every configured model',
     !rec.verified.traffic && 'no request was served in the last 24h',
   ].filter(Boolean) as string[];
 
