@@ -17,7 +17,7 @@
 // the data loads normally.
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }) }));
 vi.mock('@/lib/auth-context', () => ({
@@ -29,11 +29,17 @@ vi.mock('@/components/ui', () => ({
 
 /** Flipped per-test so one module mock can serve both cases. */
 let failing = true;
+/** Only the ops read fails; the rest of the dashboard loads. */
+let opsFailing = false;
 
 vi.mock('@/lib/http', () => ({
   default: (url: string) => {
     if (failing) return Promise.reject(new Error('Network request failed'));
-    if (url.startsWith('/api/pt-os/dashboard/ops')) return Promise.resolve({ data: {} });
+    if (url.startsWith('/api/pt-os/dashboard/ops')) {
+      return opsFailing
+        ? Promise.reject(new Error('Network request failed'))
+        : Promise.resolve({ data: {} });
+    }
     if (url.startsWith('/api/pt-os/dashboard')) {
       return Promise.resolve({
         data: {
@@ -51,7 +57,7 @@ vi.mock('@/lib/http', () => ({
 import PtOsDashboard from '@/components/dashboards/PtOsDashboard';
 
 describe('the dashboard when the API is down', () => {
-  beforeEach(() => { failing = true; });
+  beforeEach(() => { failing = true; opsFailing = false; });
 
   it('shows an error with a retry instead of rendering nothing', async () => {
     const { container } = render(<PtOsDashboard />);
@@ -72,6 +78,24 @@ describe('the dashboard when the API is down', () => {
 
     await waitFor(() => expect(screen.getByText('Active Clients')).toBeTruthy());
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('does not report an empty renewals list or a clear day when only ops fails', async () => {
+    failing = false;
+    opsFailing = true;
+    render(<PtOsDashboard />);
+
+    await waitFor(() => expect(screen.getByText('Active Clients')).toBeTruthy());
+    // A failed read is not "None in the next 7 days".
+    expect(await screen.findByText(/Renewals didn't load/i)).toBeTruthy();
+    expect(screen.queryByText(/None in the next 7 days/i)).toBeNull();
+
+    // And the secondary board says its checks did not all come back.
+    const details = screen.getByText('More today').closest('details')!;
+    details.open = true;
+    fireEvent(details, new Event('toggle'));
+    expect(await screen.findByText(/Some checks did not load/i)).toBeTruthy();
+    expect(screen.queryByText(/Nothing needs you right now/i)).toBeNull();
   });
 });
 

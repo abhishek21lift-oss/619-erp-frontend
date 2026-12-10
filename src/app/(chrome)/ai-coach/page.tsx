@@ -752,6 +752,7 @@ function ConversationRail(props: RailProps) {
             <m.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={onClose}
+              aria-hidden
               className="ai-rail-band left-0 right-0 z-[60] lg:hidden"
               style={{ background: 'rgba(0,0,0,0.45)' }}
             />

@@ -14,7 +14,7 @@
 // them, and the card would tell a trainer somebody is mid-set when the gym is
 // empty. The badge and the button label both follow from the same flag.
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 
 const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, back: vi.fn() }) }));
@@ -253,7 +253,15 @@ describe('the states around the day', () => {
     target = { ...target, target_amount: null, balance: null, surplus: null, pct: null, can_set: false };
     render(<PtOsDashboard />);
     await screen.findByText(/An admin can set this month's target/i, {}, { timeout: 10000 });
-    expect(document.querySelector('a[href="/insights/revenue"]')).toBeNull();
+    // Scope to the card: the PT Revenue KPI is its own /insights/revenue link.
+    expect(screen.getByText(/An admin can set this month's target/i).closest('a')).toBeNull();
+  });
+
+  it('opens the revenue screen from the month target', async () => {
+    render(<PtOsDashboard />);
+    const section = (await screen.findByText('This Month')).parentElement!;
+    const link = await within(section).findByRole('link', { name: /days? left/i });
+    expect(link.getAttribute('href')).toBe('/insights/revenue');
   });
 
   it('keeps the white card on fixed inks, not dark-mode text tokens', async () => {

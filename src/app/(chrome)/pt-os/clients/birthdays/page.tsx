@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { initials } from '@/lib/avatar';
+import Link from 'next/link';
 import { m } from 'framer-motion';
 import { Cake, Search, PartyPopper, Phone, MessageCircle, Sparkles } from 'lucide-react';
 import Guard from '@/components/Guard';
@@ -31,9 +32,6 @@ const daysLabel = (days: number) => {
   return `in ${days} days`;
 };
 
-const initials = (name: string) =>
-  name.split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-
 const whatsappHref = (phone?: string | null, name?: string, age?: number) =>
   whatsAppHref(
     phone,
@@ -41,7 +39,6 @@ const whatsappHref = (phone?: string | null, name?: string, age?: number) =>
   );
 
 export default function ClientBirthdaysPage() {
-  const router = useRouter();
   const bd = useAsync<{ data: ClientBirthday[]; total: number; today_count: number }>(
     () => api.pt.clientBirthdays(),
     [],
@@ -147,10 +144,12 @@ export default function ClientBirthdaysPage() {
                 return (
                   <m.div key={c.id}
                     initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.02, 0.3) }}
-                    onClick={() => router.push(`/pt-os/clients/${c.id}`)}
-                    style={{ cursor: 'pointer', borderRadius: 16, padding: 16, background: 'var(--bg-card)', border: c.is_today ? '1.5px solid rgba(163,55,87,0.35)' : '1px solid var(--border)', boxShadow: c.is_today ? '0 4px 20px rgba(163,55,87,0.12)' : '0 1px 4px rgba(0,0,0,0.04)', transition: 'transform 0.15s' }}
+                    style={{ position: 'relative', borderRadius: 16, padding: 16, background: 'var(--bg-card)', border: c.is_today ? '1.5px solid rgba(163,55,87,0.35)' : '1px solid var(--border)', boxShadow: c.is_today ? '0 4px 20px rgba(163,55,87,0.12)' : '0 1px 4px rgba(0,0,0,0.04)', transition: 'transform 0.15s' }}
                     onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; }}
                     onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}>
+                    <Link href={`/pt-os/clients/${c.id}`} aria-label={`Open ${c.name}`}
+                      className="absolute inset-0 rounded-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                      style={{ outlineColor: '#A33757' }} />
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 44, height: 44, borderRadius: 12, flexShrink: 0, fontSize: 15, fontWeight: 800, color: '#852E4E', background: 'rgba(163,55,87,0.12)' }}>
                         {c.is_today ? <PartyPopper size={18} /> : initials(c.name)}
@@ -169,7 +168,7 @@ export default function ClientBirthdaysPage() {
                       </span>
                     </div>
                     {(c.mobile || wa) && (
-                      <div style={{ display: 'flex', gap: 6, marginTop: 12 }} onClick={(e) => e.stopPropagation()}>
+                      <div style={{ position: 'relative', zIndex: 1, display: 'flex', gap: 6, marginTop: 12 }} onClick={(e) => e.stopPropagation()}>
                         {c.mobile && (
                           <a href={`tel:${c.mobile}`}
                             style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 700, padding: '6px 10px', borderRadius: 9, background: 'rgba(163,55,87,0.1)', color: '#852E4E', textDecoration: 'none' }}>
