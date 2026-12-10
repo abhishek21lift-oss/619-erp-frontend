@@ -21,8 +21,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Loader2, RefreshCw, Search, ShieldCheck, KeyRound, Users2, UserX, Clock,
+  UserPlus, LogOut, RotateCcw,
 } from 'lucide-react';
-import { EmptyState, FormField, SelectInput } from '@/components/ui';
+import { EmptyState, FormField, SelectInput, TextInput } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useCommandCenterRefresh } from '@/contexts/command-center-refresh';
 import type { PlatformUser, PlatformUserQuery, PlatformUserSummary } from '@/lib/api';
@@ -115,6 +116,16 @@ export function UsersTab() {
   const [role, setRole] = useState<RoleFilter>('');
   const [status, setStatus] = useState<StatusFilter>('');
 
+  // Operator team. The account is created first and the setup link is emailed
+  // in the same request, so there is no half-made login the operator has to
+  // finish by hand.
+  const [showCreate, setShowCreate] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [busy, setBusy] = useState('');
+  const [action, setAction] = useState<{ ok: boolean; text: string } | null>(null);
+
   useEffect(() => {
     const t = setTimeout(() => { setSearch(q.trim()); setOffset(0); }, 300);
     return () => clearTimeout(t);
@@ -146,14 +157,76 @@ export function UsersTab() {
   useCommandCenterRefresh(load);
 
   // The summary is unfiltered by design — it describes the platform, not the
-  // current query — so it loads once rather than on every keystroke.
-  useEffect(() => {
-    let cancelled = false;
-    api.superAdmin.userSummary()
-      .then((r) => { if (!cancelled) setSummary(r.data); })
-      .catch(() => { if (!cancelled) setSummary(null); });
-    return () => { cancelled = true; };
+  // current query — so it loads once and after an operator-team change.
+  const loadSummary = useCallback(async () => {
+    try {
+      const r = await api.superAdmin.userSummary();
+      setSummary(r.data);
+    } catch {
+      setSummary(null);
+    }
   }, []);
+  useEffect(() => { loadSummary(); }, [loadSummary]);
+
+  const afterChange = async (ok: boolean, text: string) => {
+    setAction({ ok, text });
+    await Promise.all([load(), loadSummary()]);
+  };
+
+  const createOperator = async () => {
+    setSubmitting(true);
+    setAction(null);
+    try {
+      const r = await api.superAdmin.createOperator({ name: newName.trim(), email: newEmail.trim() });
+      setShowCreate(false);
+      setNewName('');
+      setNewEmail('');
+      await afterChange(true, r.data.message);
+    } catch (e) {
+      setAction({ ok: false, text: errorMessage(e, 'Could not create the operator') });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const grantAccess = async (u: PlatformUser) => {
+    if (!window.confirm(`Restore platform access for ${u.name}? Their previous sessions stay ended, so they must sign in again.`)) return;
+    setBusy(`grant:${u.id}`);
+    try {
+      const r = await api.superAdmin.grantPlatformAccess(u.id);
+      await afterChange(true, r.data.message);
+    } catch (e) {
+      setAction({ ok: false, text: errorMessage(e, 'Could not grant access') });
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const revokeAccess = async (u: PlatformUser) => {
+    if (!window.confirm(`Revoke platform access for ${u.name}? They lose the console immediately and every session ends.`)) return;
+    setBusy(`revoke:${u.id}`);
+    try {
+      const r = await api.superAdmin.revokePlatformAccess(u.id);
+      await afterChange(true, r.data.message);
+    } catch (e) {
+      setAction({ ok: false, text: errorMessage(e, 'Could not revoke access') });
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const signOut = async (u: PlatformUser) => {
+    if (!window.confirm(`Sign ${u.name} out of every device? Their password does not change; they can sign back in.`)) return;
+    setBusy(`signout:${u.id}`);
+    try {
+      await api.superAdmin.forceLogout(u.id);
+      await afterChange(true, `${u.name} was signed out of every device.`);
+    } catch (e) {
+      setAction({ ok: false, text: errorMessage(e, 'Could not end the sessions') });
+    } finally {
+      setBusy('');
+    }
+  };
 
   const filtering = Boolean(search || role || status);
 
@@ -217,7 +290,64 @@ export function UsersTab() {
           <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
           <span className="hidden sm:inline">Refresh</span>
         </button>
+
+        <button
+          onClick={() => { setShowCreate((v) => !v); setAction(null); }}
+          className="flex min-h-[44px] items-center gap-1.5 rounded-[11px] px-3 text-[12px] font-[700]"
+          style={{ background: 'rgba(163,55,87,0.10)', border: '1px solid rgba(163,55,87,0.24)', color: '#A33757' }}
+        >
+          <UserPlus size={13} />
+          Add operator
+        </button>
       </div>
+
+      {showCreate && (
+        <div className="mb-4 rounded-[14px] p-3.5" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
+          <p className="text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>Add a platform operator</p>
+          <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
+            Creates a separate account with no studio. They receive an emailed link to set their own
+            password, and must enrol two-factor before the console opens.
+          </p>
+          <div className="mt-3 flex flex-wrap items-end gap-2">
+            <FormField label="Name" className="min-w-[180px] flex-1">
+              <TextInput
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                autoComplete="off"
+              />
+            </FormField>
+            <FormField label="Email" className="min-w-[220px] flex-1">
+              <TextInput
+                type="email"
+                value={newEmail}
+                onChange={(e) => setNewEmail(e.target.value)}
+                autoComplete="off"
+              />
+            </FormField>
+            <button
+              onClick={createOperator}
+              disabled={submitting || !newName.trim() || !newEmail.trim()}
+              className="flex min-h-[44px] items-center gap-1.5 rounded-[11px] px-4 text-[12px] font-[700] disabled:opacity-40"
+              style={{ background: '#A33757', color: '#fff' }}
+            >
+              {submitting
+                ? <Loader2 size={13} className="animate-spin" />
+                : <UserPlus size={13} />}
+              Create &amp; email link
+            </button>
+          </div>
+        </div>
+      )}
+
+      {action && (
+        <p
+          role="status"
+          className="mb-3 text-[12px] font-[650]"
+          style={{ color: action.ok ? 'var(--success-text)' : 'var(--danger-text)' }}
+        >
+          {action.text}
+        </p>
+      )}
 
       {loading && !rows.length ? (
         <Center><Loader2 size={22} className="animate-spin" style={{ color: '#A33757' }} /></Center>
@@ -236,10 +366,10 @@ export function UsersTab() {
           {/* Horizontal scroll on the CONTAINER, so the page itself never
               scrolls sideways on a phone. */}
           <div className="overflow-x-auto rounded-[14px]" style={{ border: '1px solid var(--border)' }}>
-            <table className="w-full min-w-[760px] border-collapse text-[13px]">
+            <table className="w-full min-w-[860px] border-collapse text-[13px]">
               <thead>
                 <tr style={{ background: 'var(--bg-subtle)' }}>
-                  {['Account', 'Studio', 'Role', 'Status', 'Security', 'Last seen'].map((h) => (
+                  {['Account', 'Studio', 'Role', 'Status', 'Security', 'Last seen', 'Manage'].map((h) => (
                     <th
                       key={h}
                       className="px-3 py-2.5 text-left text-[11px] font-[750] uppercase tracking-wide"
@@ -288,6 +418,47 @@ export function UsersTab() {
                       </td>
                       <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
                         {u.last_login ? fmtWhen(u.last_login) : 'Never'}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        {u.role === 'super_admin' && !u.deleted_at && (
+                          <div className="flex flex-wrap items-center gap-1">
+                            {u.has_platform_grant ? (
+                              <>
+                                {u.active_sessions > 0 && (
+                                  <button
+                                    onClick={() => signOut(u)}
+                                    disabled={busy === `signout:${u.id}`}
+                                    className="flex min-h-[34px] items-center gap-1 rounded-[9px] px-2 text-[11px] font-[650] disabled:opacity-40"
+                                    style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
+                                    title="Sign out of every device (password unchanged)"
+                                  >
+                                    <LogOut size={12} />
+                                    Sign out
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => revokeAccess(u)}
+                                  disabled={busy === `revoke:${u.id}`}
+                                  className="flex min-h-[34px] items-center gap-1 rounded-[9px] px-2 text-[11px] font-[650] disabled:opacity-40"
+                                  style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.22)', color: 'var(--danger-text)' }}
+                                >
+                                  <UserX size={12} />
+                                  Revoke
+                                </button>
+                              </>
+                            ) : !u.organization_id && (
+                              <button
+                                onClick={() => grantAccess(u)}
+                                disabled={busy === `grant:${u.id}`}
+                                className="flex min-h-[34px] items-center gap-1 rounded-[9px] px-2 text-[11px] font-[650] disabled:opacity-40"
+                                style={{ background: 'rgba(16,185,129,0.10)', border: '1px solid rgba(16,185,129,0.24)', color: '#047857' }}
+                              >
+                                <RotateCcw size={12} />
+                                Restore access
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </td>
                     </tr>
                   );
