@@ -171,6 +171,15 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
   const locked = !!status.locked_until && new Date(status.locked_until).getTime() > Date.now();
   const active = status.login_activated && status.login_enabled;
   const invitePending = !status.login_activated && status.invitation?.status === 'sent';
+  // The studio still grants this client a login, but the account itself is
+  // turned off — the state a reset invitation leaves behind until its link is
+  // used. It used to fall through to "Not set up", which hid both the reason
+  // and the expiry from the trainer. An old, already-used invitation is not a
+  // reset; that case stays a plain "Disabled".
+  const resetInvite = status.invitation && ['pending', 'sent', 'expired'].includes(status.invitation.status)
+    ? status.invitation : null;
+  const resetPending = status.login_activated && !status.login_enabled && !!resetInvite;
+  const resetExpired = resetPending && resetInvite?.status === 'expired';
 
   // ── Not eligible, and no account yet ──────────────────────────────────────
   if (!status.login_activated && !status.can_activate && !invitePending) {
@@ -188,7 +197,7 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
     );
   }
 
-  const head = active ? HEAD_TONE.active : invitePending ? HEAD_TONE.pending : HEAD_TONE.setup;
+  const head = active ? HEAD_TONE.active : invitePending || resetPending ? HEAD_TONE.pending : HEAD_TONE.setup;
 
   return (
     <m.div
@@ -211,7 +220,9 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
         <div className="min-w-0 flex-1">
           <h2 className="text-[13px] font-[790]" style={{ color: 'var(--text-primary)' }}>Client login</h2>
           <p className="text-[11px] font-[600]" style={{ color: head.fg }}>
-            {active ? 'Active' : invitePending ? 'Invitation sent — waiting for them to set a password' : 'Not set up'}
+            {active ? 'Active' : invitePending ? 'Invitation sent — waiting for them to set a password'
+              : resetPending ? (resetExpired ? 'Password reset link expired' : 'Password reset pending')
+                : 'Not set up'}
           </p>
         </div>
         {locked && (
@@ -238,7 +249,9 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
             <Row label="Email" value={status.login_email || '—'} />
             <Row
               label="Status"
-              value={active ? 'Active' : status.login_activated ? 'Disabled' : 'Awaiting activation'}
+              value={active ? 'Active'
+                : resetPending ? (resetExpired ? 'Reset link expired' : 'Password reset pending')
+                  : status.login_activated ? 'Disabled' : 'Awaiting activation'}
               tone={active ? C.success : status.login_activated ? C.warning : C.primary}
             />
             <Row
@@ -248,8 +261,12 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
             />
             <Row label="Last sign-in" value={status.last_login_at ? when(status.last_login_at) : 'Never'} />
             <Row label="Invite sent" value={when(status.activation_sent_at)} />
-            {status.invitation?.expires_at && !status.login_activated && (
-              <Row label="Link expires" value={when(status.invitation.expires_at)} tone={C.warning} />
+            {status.invitation?.expires_at && (invitePending || resetPending) && (
+              <Row
+                label={resetPending ? 'Reset link expires' : 'Link expires'}
+                value={when(status.invitation.expires_at)}
+                tone={C.warning}
+              />
             )}
             {locked && (
               <Row label="Locked until" value={when(status.locked_until)} tone={C.danger} />
@@ -257,7 +274,16 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
           </div>
         )}
 
-        {status.invitation?.last_error && !status.login_activated && (
+        {resetPending && (
+          <p className="mb-3 flex items-start gap-1.5 rounded-[10px] px-2.5 py-2 text-[11.5px] leading-relaxed"
+            style={{ background: stateTone.warning.bg, color: stateTone.warning.fg }}>
+            <Info size={12} className="mt-0.5 shrink-0" />
+            This login is paused until the client sets a new password. Sending a reset starts a fresh
+            48-hour link; they can also use &ldquo;Forgot password&rdquo; on the sign-in page.
+          </p>
+        )}
+
+        {status.invitation?.last_error && !active && (
           <p className="mb-3 flex items-start gap-1.5 rounded-[10px] px-2.5 py-2 text-[11.5px] leading-relaxed"
             style={{ background: stateTone.danger.bg, color: stateTone.danger.fg }}>
             <AlertTriangle size={12} className="mt-0.5 shrink-0" />
@@ -302,11 +328,11 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
               {/* On an active account this is a password reset in everything
                   but name — it invalidates the current password. The label
                   says so rather than hiding it behind "Resend". */}
-              {status.login_activated ? 'Send password reset' : 'Resend link'}
+              {active ? 'Send password reset' : resetPending ? 'Resend reset link' : 'Resend link'}
             </Button>
           )}
 
-          {status.login_activated && (
+          {status.login_activated && !resetPending && (
             <Button
               onClick={() => {
                 if (window.confirm('Disable this client’s login? Every open session will be signed out.')) {
