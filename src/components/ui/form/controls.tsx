@@ -32,8 +32,8 @@ import {
  * Which surface the controls below are sitting ON.
  *
  * `default` assumes the field is on a card: the control fills with
- * `--bg-subtle`, a light grey well against white glass. That is the right
- * answer everywhere the app puts a form directly on a panel.
+ * `--field-bg`, the brand's palest step. That is the right answer everywhere
+ * the app puts a form directly on a panel.
  *
  * It is the wrong answer inside a LIST ROW, and the app is full of them — a
  * certification card, an education entry, an achievement, a previous gym, a
@@ -74,6 +74,7 @@ export function controlClassName(
     'placeholder:text-[var(--text-muted)]',
     w?.disabled && 'cursor-not-allowed',
     surface === 'soft' && 'control-soft',
+    surface !== 'soft' && 'field-control',
     extra,
   );
 }
@@ -89,16 +90,16 @@ export function controlStyle(
   if (surface === 'soft') {
     return { color: w?.disabled || w?.readOnly ? 'var(--text-muted)' : 'var(--text-primary)' };
   }
+  const inactive = w?.disabled || w?.readOnly;
   return {
     minHeight: 44,
-    background: w?.disabled || w?.readOnly
+    // The fill is a custom property because globals.css changes it on focus;
+    // an inline background would beat that rule.
+    ['--field-surface' as string]: inactive
       ? (nested ? 'var(--bg-subtle)' : 'var(--bg-base)')
-      : nested ? 'var(--bg-card)' : 'var(--bg-subtle)',
-    // The control's boundary, not a card hairline: --border/--border-2 are
-    // 1.1–1.25:1 against these surfaces and made fields vanish into them.
-    border: `1px solid ${w?.invalid ? 'var(--danger-border)' : 'var(--border-input)'}`,
-    color: w?.disabled || w?.readOnly ? 'var(--text-muted)' : 'var(--text-primary)',
-  };
+      : nested ? 'var(--bg-card)' : 'var(--field-bg)',
+    color: inactive ? 'var(--text-muted)' : 'var(--text-primary)',
+  } as React.CSSProperties;
 }
 
 type NativeInput = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'id' | 'aria-describedby'>;
@@ -179,7 +180,7 @@ export const SelectInput = forwardRef<HTMLSelectElement, NativeSelect>(
         <ChevronDown
           size={14} aria-hidden
           className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
-          style={{ color: w?.disabled ? 'var(--text-disabled)' : 'var(--text-muted)' }}
+          style={{ color: w?.disabled ? 'var(--text-disabled)' : 'var(--field-icon)' }}
         />
       </span>
     );
@@ -227,7 +228,7 @@ const SearchControl = forwardRef<HTMLInputElement, NativeInput>(
         <Search
           size={14} aria-hidden
           className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
-          style={{ color: 'var(--text-muted)' }}
+          style={{ color: 'var(--field-icon)' }}
         />
         <input
           ref={ref}

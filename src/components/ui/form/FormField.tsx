@@ -199,7 +199,7 @@ export function FormField({
                 // readable, and the control's own surface says it is inactive.
                 color: disabled
                   ? 'var(--text-muted)'
-                  : compact ? 'var(--text-muted)' : 'var(--text-secondary)',
+                  : compact ? 'var(--text-muted)' : 'var(--field-label)',
               }}
             >
               {label}
