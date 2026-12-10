@@ -84,11 +84,13 @@ export default function MobileBottomNav({ sidebarOpen = false }: MobileBottomNav
   const { reducedMotion } = useNavScroll();
   const dur = reducedMotion ? 0 : 0.28;
   const current = findItemByPath(pathname ?? '');
-  // Check-in owns every /checkin route, so the attendance dashboard does not
-  // light Schedule as well just because it lives in the Sessions group.
+  // Check-in owns every /checkin route and the attendance log it opens, so
+  // Attendance Records lights this tab, not the Sessions tab it lives under.
   const isActive = (href: string) => {
     if (!current) return false;
-    if (current.href.startsWith('/checkin/')) return href === '/checkin/qr-scanner';
+    if (current.href.startsWith('/checkin/') || current.href === '/attendance') {
+      return href === '/checkin/qr-scanner';
+    }
     if (current.href === href) return true;
     if (href === '/') return current.href === '/pt-os/today';
     return current.groupId === TAB_GROUP[href];

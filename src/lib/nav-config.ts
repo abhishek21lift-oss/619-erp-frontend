@@ -1,6 +1,7 @@
 // src/lib/nav-config.ts
 // Single source of truth for all navigation.
-// Sidebar, GlobalSearch, and Breadcrumbs all consume this file.
+// The sidebar, both mobile bottom bars, GlobalSearch and the top-bar page
+// index all consume this file.
 
 import { isRole } from './roles';
 import type { Role } from './roles';

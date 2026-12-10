@@ -117,4 +117,12 @@ describe('the mobile bottom bar', () => {
     expect(screen.getByRole('link', { name: /check-in/i })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: /schedule/i })).not.toHaveAttribute('aria-current');
   });
+
+  it('keeps Check-in current on Attendance Records, not Schedule', () => {
+    pathname.current = '/attendance';
+    render(<MobileBottomNav />);
+
+    expect(screen.getByRole('link', { name: /check-in/i })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: /schedule/i })).not.toHaveAttribute('aria-current');
+  });
 });
