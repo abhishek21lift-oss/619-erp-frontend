@@ -127,8 +127,9 @@ describe('the member bottom bar is built from nav-config', () => {
     expect(memberNav).toContain('isVisibleForFeature');
   });
 
-  it('keeps Profile lit on the checkout route, now that Payments lives there', () => {
-    expect(memberNav).toContain("'/member/pay'");
+  it('lights Profile by prefix, not a hand-kept route list', () => {
+    expect(memberNav).not.toContain('MORE_ROUTES');
+    expect(memberNav).toContain("startsWith('/member/')");
   });
 
   it('is labelled for assistive technology', () => {

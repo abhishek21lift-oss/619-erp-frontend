@@ -950,7 +950,7 @@ export default function Sidebar({
               Without this the brand header navigated to the dashboard and left
               the drawer sitting open on top of it — the one navigation path in
               the sidebar that did not close itself, because it is the only one
-              that is not a SidebarItem or part of SidebarProfile, so neither
+              that is not a nav row or part of SidebarProfile, so neither
               onLinkClick nor onClose reached it.
 
               isMobile-gated to match the siblings below: on desktop the

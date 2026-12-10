@@ -63,9 +63,6 @@ const MEMBER_ICONS: Record<string, typeof Home> = {
   UserRound,
 };
 
-/** Pages reached from More: the More tab lights up on each of them. */
-const MORE_ROUTES = ['/member/more', '/member/messages', '/member/card', '/member/records', '/member/goals', '/member/recap', '/member/renew', '/member/progress', '/member/fitness', '/member/habits', '/member/photos', '/member/form-check', '/member/feedback', '/member/notifications', '/member/forms', '/member/account', '/member/coach', '/member/book', '/member/payments', '/member/pay'];
-
 /** Reserve this much above the bar so the last card clears it. */
 export const MEMBER_NAV_CLEARANCE = 'calc(84px + env(safe-area-inset-bottom, 0px))';
 
@@ -84,11 +81,16 @@ export default function MemberNav() {
     return () => { live = false; };
   }, [pathname]);
 
-  const moreActive = MORE_ROUTES.some((r) => pathname === r || pathname?.startsWith(`${r}/`));
-
   const accountGroup = NAV_GROUPS.find((g) => g.id === 'my-account');
   if (!accountGroup || !isVisibleForFeature(accountGroup, features)) return null;
   const tabs = accountGroup.items;
+
+  // Profile owns every member page that is not one of the four primary tabs —
+  // including pages added later, so there is no route list to keep in sync.
+  const path = pathname ?? '';
+  const primary = tabs.filter((t) => t.href !== '/member/more').map((t) => t.href);
+  const moreActive = path.startsWith('/member/')
+    && !primary.some((href) => path === href || path.startsWith(`${href}/`));
 
   return (
     <nav
@@ -117,7 +119,7 @@ export default function MemberNav() {
         {tabs.map(({ href, label, icon }) => {
           const Icon = MEMBER_ICONS[icon] ?? Home;
           const isProfile = href === '/member/more';
-          const active = isProfile ? moreActive : pathname === href;
+          const active = isProfile ? moreActive : path === href;
           return (
             <Link
               key={href}
