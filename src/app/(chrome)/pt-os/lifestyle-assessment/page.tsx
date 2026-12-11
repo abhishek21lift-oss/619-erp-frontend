@@ -4,10 +4,9 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { useRouter, useSearchParams } from 'next/navigation';
 import { m } from 'framer-motion';
 import {
-  ArrowLeft, ArrowRight, Check, Loader2, HeartPulse,
+  ArrowRight, Check, HeartPulse,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
-import { Button, PageHero } from '@/components/ui';
 import ClientPicker from '@/components/pt-os/shared/ClientPicker';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast';
@@ -18,11 +17,13 @@ import {
   buildLifestyleRiskFactors, calcLifestyleScore, classifyLifestyleReadiness,
   STRESS_MANAGEMENT_OPTIONS,
 } from '@/lib/lifestyle-calculations';
-import type { StressManagementTechnique } from '@/lib/lifestyle-calculations';
-import { STEPS, initLifestyleForm, n, COACH_NOTE_FIELDS, FOOD_PREFERENCE_OPTIONS, unsetSliders } from '@/components/pt-os/lifestyle-assessment/types';
+import type { BreakfastHabit, StressManagementTechnique } from '@/lib/lifestyle-calculations';
+import { STEPS, initLifestyleForm, n, COACH_NOTE_FIELDS, unsetSliders } from '@/components/pt-os/lifestyle-assessment/types';
 import type { LifestyleFormData, FormErrors, StepId, CoachNotes } from '@/components/pt-os/lifestyle-assessment/types';
-import StepperTimeline from '@/components/pt-os/shared/StepperTimeline';
 import AssessmentHistoryHub from '@/components/pt-os/shared/AssessmentHistoryHub';
+import {
+  AssessmentLoading, AssessmentWizardFrame, WizardPrimaryButton,
+} from '@/components/pt-os/shared/AssessmentWizardFrame';
 import StepSleep from '@/components/pt-os/lifestyle-assessment/StepSleep';
 import StepStress from '@/components/pt-os/lifestyle-assessment/StepStress';
 import StepOccupationActivity from '@/components/pt-os/lifestyle-assessment/StepOccupationActivity';
@@ -54,23 +55,36 @@ function validateStep(id: StepId, form: LifestyleFormData): string | undefined {
   return undefined;
 }
 
-type NutritionHabits = Pick<LifestyleFormData, 'waterIntakeLiters' | 'mealFrequency' | 'breakfastHabit' | 'lateNightEating'>;
+interface NutritionHabits {
+  waterIntakeLiters: string;
+  mealFrequency: string;
+  breakfastHabit: BreakfastHabit | '';
+  lateNightEating: boolean | null;
+}
 
-/** This assessment's own water and meal answers (older records have them),
- *  else the latest Nutrition assessment's. */
-function withNutrition(form: LifestyleFormData, nh: NutritionHabits | null): NutritionHabits {
+/** The water and meal answers an older Lifestyle record still holds. */
+function legacyHabits(row: Record<string, unknown> | null): NutritionHabits {
   return {
-    waterIntakeLiters: form.waterIntakeLiters || nh?.waterIntakeLiters || '',
-    mealFrequency: form.mealFrequency || nh?.mealFrequency || '',
-    breakfastHabit: form.breakfastHabit || nh?.breakfastHabit || '',
-    lateNightEating: form.lateNightEating ?? nh?.lateNightEating ?? null,
+    waterIntakeLiters: row?.water_intake_liters != null ? String(row.water_intake_liters) : '',
+    mealFrequency: row?.meal_frequency != null ? String(row.meal_frequency) : '',
+    breakfastHabit: (row?.breakfast_habit as BreakfastHabit) || '',
+    lateNightEating: typeof row?.late_night_eating === 'boolean' ? row.late_night_eating : null,
+  };
+}
+
+/** Nutrition owns water and meals; a Lifestyle record's own answers are the
+ *  per-field fallback, the same order as the API's resolveNutritionHabits. */
+function withNutrition(nutrition: NutritionHabits | null, legacy: NutritionHabits): NutritionHabits {
+  return {
+    waterIntakeLiters: nutrition?.waterIntakeLiters || legacy.waterIntakeLiters || '',
+    mealFrequency: nutrition?.mealFrequency || legacy.mealFrequency || '',
+    breakfastHabit: nutrition?.breakfastHabit || legacy.breakfastHabit || '',
+    lateNightEating: nutrition?.lateNightEating ?? legacy.lateNightEating,
   };
 }
 
 function formFromRow(row: Record<string, unknown>): LifestyleFormData {
   const fresh = initLifestyleForm();
-  const foodPrefs = Array.isArray(row.food_preferences) ? (row.food_preferences as string[]) : [];
-  const knownFood = new Set(FOOD_PREFERENCE_OPTIONS.map((o) => o.value));
   const coachNotesRaw = (row.coach_notes as Partial<CoachNotes> | null) || {};
   return {
     ...fresh,
@@ -85,16 +99,8 @@ function formFromRow(row: Record<string, unknown>): LifestyleFormData {
       ? (row.stress_management_techniques as string[])
           .filter((v): v is StressManagementTechnique => STRESS_MANAGEMENT_OPTIONS.some((o) => o.value === v))
       : [],
-    waterIntakeLiters: row.water_intake_liters != null ? String(row.water_intake_liters) : '',
     occupationType: (row.occupation_type as LifestyleFormData['occupationType']) || '',
     dailyStepsBracket: (row.daily_steps_bracket as LifestyleFormData['dailyStepsBracket']) || '',
-    workoutExperienceLevel: (row.workout_experience_level as LifestyleFormData['workoutExperienceLevel']) || '',
-    yearsOfExperience: row.years_of_experience != null ? String(row.years_of_experience) : '',
-    foodPreferences: foodPrefs.filter((f) => knownFood.has(f)),
-    foodPreferenceOther: foodPrefs.find((f) => !knownFood.has(f)) || '',
-    mealFrequency: row.meal_frequency != null ? String(row.meal_frequency) : '',
-    breakfastHabit: (row.breakfast_habit as LifestyleFormData['breakfastHabit']) || '',
-    lateNightEating: typeof row.late_night_eating === 'boolean' ? row.late_night_eating : null,
     smokingStatus: (row.smoking_status as LifestyleFormData['smokingStatus']) || '',
     cigarettesPerDay: row.cigarettes_per_day != null ? String(row.cigarettes_per_day) : '',
     yearsSmoking: row.years_smoking != null ? String(row.years_smoking) : '',
@@ -105,7 +111,6 @@ function formFromRow(row: Record<string, unknown>): LifestyleFormData {
     mealRegularity: (row.meal_regularity as LifestyleFormData['mealRegularity']) || '',
     travelFrequency: (row.travel_frequency as LifestyleFormData['travelFrequency']) || '',
     energyLevel: row.energy_level != null ? String(row.energy_level) : fresh.energyLevel,
-    motivationToExercise: row.motivation_to_exercise != null ? String(row.motivation_to_exercise) : fresh.motivationToExercise,
     recoveryQuality: (row.recovery_quality as LifestyleFormData['recoveryQuality']) || '',
     coachNotes: { ...fresh.coachNotes, ...coachNotesRaw },
   };
@@ -114,7 +119,7 @@ function formFromRow(row: Record<string, unknown>): LifestyleFormData {
 export default function PtLifestyleAssessmentPage() {
   return (
     <Guard>
-      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} /></div>}>
+      <Suspense fallback={<AssessmentLoading />}>
         <LifestyleContent />
       </Suspense>
     </Guard>
@@ -167,7 +172,7 @@ function LifestyleHub({ clientId, toast }: LifestyleHubProps) {
       setNutritionHabits(latestNutrition ? {
         waterIntakeLiters: latestNutrition.water_intake_liters != null ? String(latestNutrition.water_intake_liters) : '',
         mealFrequency: latestNutrition.meals_per_day != null ? String(latestNutrition.meals_per_day) : '',
-        breakfastHabit: (latestNutrition.breakfast_regularity as LifestyleFormData['breakfastHabit']) || '',
+        breakfastHabit: (latestNutrition.breakfast_regularity as BreakfastHabit) || '',
         lateNightEating: typeof latestNutrition.late_night_eating === 'boolean' ? latestNutrition.late_night_eating : null,
       } : null);
     } catch (err: unknown) {
@@ -222,6 +227,9 @@ interface LifestyleWizardProps {
 function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast, onDone }: LifestyleWizardProps) {
   const assessmentId = editing ? String(editing.id) : null;
   const initial = useMemo(() => (editing ? formFromRow(editing) : initLifestyleForm()), [editing]);
+  // The live preview reads the same answers the API will: latest Nutrition
+  // first, then an older Lifestyle record's own.
+  const habits = useMemo(() => withNutrition(nutritionHabits, legacyHabits(editing)), [nutritionHabits, editing]);
 
   const [form, setForm] = useState<LifestyleFormData>(initial);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -256,21 +264,9 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
   const analysis = useMemo(() => {
     const sleep = classifySleep(n(form.sleepDurationHours), n(form.sleepQuality));
     const stressScore = calcStressScore(n(form.stressLevel));
-    // Water intake now lives in the Nutrition assessment, not here, and no step
-    // in this wizard collects it — so this is always absent.
-    //
-    // It used to substitute 3 L, to keep hydration from penalising the score or
-    // raising a false "low hydration" risk. Neither needed substituting: both
-    // calcHabitRiskScore and buildLifestyleRiskFactors already skip a null
-    // hydrationScore, and mean() drops nulls, so an absent reading is excluded
-    // from the composite rather than counted against it. Truly neutral.
-    //
-    // What the 3 did instead was score as 'Optimal' (85) and land in the mean.
-    // The backend recomputes from the stored value — null — on POST, so the
-    // Lifestyle Score on this review screen was several points above the one
-    // being written, and could sit in a different readiness band than the one
-    // the record ends up showing. Pass the absence through.
-    const habits = withNutrition(form, nutritionHabits);
+    // Water and meals are never asked here; they come from the latest
+    // Nutrition assessment, or an older Lifestyle record when Nutrition has
+    // no answer. The preview reads the same values the API will store.
     const hydration = classifyHydration(n(habits.waterIntakeLiters));
     const activity = classifyActivity(form.dailyStepsBracket || null, form.occupationType || null);
     const nutritionScore = calcNutritionScore(n(habits.mealFrequency), habits.breakfastHabit || null, habits.lateNightEating);
@@ -292,7 +288,7 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
       sleepScore: sleep.score, stressScore, hydrationScore: hydration.score, activityScore: activity.score,
       nutritionScore, recoveryScore, sedentaryRisk, recoveryRisk, habitRiskScore, riskFactors, lifestyleScore, lifestyleReadiness,
     };
-  }, [form, nutritionHabits]);
+  }, [form, habits]);
 
   const handleNext = () => {
     const stepDef = STEPS.find((s) => s.id === step)!;
@@ -333,6 +329,22 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
   const handleSaveDraft = () => {
     const ok = saveNow();
     toast[ok ? 'success' : 'error'](ok ? 'Draft saved.' : 'Could not save draft — storage unavailable.');
+  };
+
+  const handleDelete = async () => {
+    if (!assessmentId) return;
+    if (!window.confirm('Delete this assessment? This cannot be undone.')) return;
+    setSaving(true);
+    try {
+      await api.progress.lifestyleAssessments.delete(assessmentId);
+      clear();
+      toast.success('Assessment deleted.');
+      onDone(true);
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Failed to delete assessment.'));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleSubmit = async () => {
@@ -386,77 +398,62 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
   };
 
   return (
-    <div className="pb-28">
-      {/* The shared hero, as on Consent, PAR-Q, Fitness and Goal. This page
-          had its own plain header, and a Cancel that discarded the wizard
-          without the "Discard changes?" check Back makes; Back on the first
-          step is the way out now. */}
-      <div className="mx-auto max-w-3xl pt-1">
-        <PageHero icon={<HeartPulse size={18} />} title={assessmentId ? 'Edit Assessment' : 'New Assessment'}>
-          {!reviewMode && <StepperTimeline steps={STEPS} current={step} onStep={handleStepClick} />}
-        </PageHero>
-      </div>
-
-      <div className="mx-auto max-w-3xl py-6 space-y-5">
-        {!reviewMode ? (
-          <m.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
-            {step === 1 && (
-              <div className="space-y-6">
-                <AssessmentDateField value={form.assessmentDate} onChange={(v) => set('assessmentDate', v)} />
-                <StepSleep form={form} set={set} error={errors.sleep} />
-              </div>
-            )}
-            {step === 2 && <StepStress form={form} set={set} />}
-            {step === 3 && <StepOccupationActivity form={form} set={set} error={errors.occupationActivity} />}
-            {step === 4 && <StepSmokingAlcohol form={form} set={set} error={errors.smokingAlcohol} />}
-            {step === 5 && <StepAdditionalFactors form={form} set={set} />}
-          </m.div>
-        ) : (
-          <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="space-y-5">
-            <LifestyleDashboard scores={analysis} />
-            <HabitRiskBadges riskFactors={analysis.riskFactors} />
-            <WeeklyHabitGoals
-              sleepDurationHours={n(form.sleepDurationHours)}
-              waterIntakeLiters={n(withNutrition(form, nutritionHabits).waterIntakeLiters)}
-              dailyStepsBracket={form.dailyStepsBracket || null}
-              stressLevel={n(form.stressLevel)}
-              mealFrequency={n(withNutrition(form, nutritionHabits).mealFrequency)}
+    <AssessmentWizardFrame
+      icon={<HeartPulse size={18} />}
+      title={assessmentId ? 'Edit Assessment' : 'New Assessment'}
+      steps={STEPS}
+      current={step}
+      onStep={handleStepClick}
+      reviewMode={reviewMode}
+      onBack={handleBack}
+      onSaveDraft={handleSaveDraft}
+      onDelete={assessmentId ? handleDelete : undefined}
+      deleteDisabled={saving}
+      actions={!reviewMode ? (
+        <WizardPrimaryButton iconLeft={<ArrowRight size={14} />} onClick={handleNext}>
+          {step === STEPS.length ? 'Review' : 'Next'}
+        </WizardPrimaryButton>
+      ) : (
+        <WizardPrimaryButton
+          iconLeft={!saving ? <Check size={14} /> : undefined}
+          loading={saving} disabled={saving}
+          onClick={handleSubmit}
+        >
+          {saving ? 'Saving...' : assessmentId ? 'Update Assessment' : 'Save Assessment'}
+        </WizardPrimaryButton>
+      )}
+    >
+      {!reviewMode ? (
+        <m.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+          {step === 1 && (
+            <div className="space-y-6">
+              <AssessmentDateField value={form.assessmentDate} onChange={(v) => set('assessmentDate', v)} />
+              <StepSleep form={form} set={set} error={errors.sleep} />
+            </div>
+          )}
+          {step === 2 && <StepStress form={form} set={set} />}
+          {step === 3 && <StepOccupationActivity form={form} set={set} error={errors.occupationActivity} />}
+          {step === 4 && <StepSmokingAlcohol form={form} set={set} error={errors.smokingAlcohol} />}
+          {step === 5 && <StepAdditionalFactors form={form} set={set} />}
+        </m.div>
+      ) : (
+        <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="space-y-5">
+          <LifestyleDashboard scores={analysis} />
+          <HabitRiskBadges riskFactors={analysis.riskFactors} />
+          <WeeklyHabitGoals
+            sleepDurationHours={n(form.sleepDurationHours)}
+            waterIntakeLiters={n(habits.waterIntakeLiters)}
+            dailyStepsBracket={form.dailyStepsBracket || null}
+            stressLevel={n(form.stressLevel)}
+            mealFrequency={n(habits.mealFrequency)}
+          />
+          <CoachNotesPanel
+              fields={COACH_NOTE_FIELDS}
+              notes={form.coachNotes}
+              onChange={(key, value) => set('coachNotes', { ...form.coachNotes, [key]: value })}
             />
-            <CoachNotesPanel
-                fields={COACH_NOTE_FIELDS}
-                notes={form.coachNotes}
-                onChange={(key, value) => set('coachNotes', { ...form.coachNotes, [key]: value })}
-              />
-          </m.div>
-        )}
-      </div>
-
-      <div className="page-action-bar" style={{ background: 'var(--bg-card)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
-        <div className="mx-auto max-w-3xl px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
-          <Button variant="outline" iconLeft={<ArrowLeft size={14} />} onClick={handleBack}>Back</Button>
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" onClick={handleSaveDraft}>Save Draft</Button>
-            {!reviewMode ? (
-              <Button
-                iconLeft={<ArrowRight size={14} />}
-                onClick={handleNext}
-                style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
-              >
-                {step === STEPS.length ? 'Review' : 'Next'}
-              </Button>
-            ) : (
-              <Button
-                iconLeft={!saving ? <Check size={14} /> : undefined}
-                loading={saving} disabled={saving}
-                onClick={handleSubmit}
-                style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
-              >
-                {saving ? 'Saving...' : assessmentId ? 'Update Assessment' : 'Save Assessment'}
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+        </m.div>
+      )}
+    </AssessmentWizardFrame>
   );
 }

@@ -4,18 +4,20 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { useRouter, useSearchParams } from 'next/navigation';
 import { m } from 'framer-motion';
 import {
-  Accessibility, ArrowLeft, ArrowRight, Check, Download, Loader2,
+  Accessibility, ArrowRight, Check, Download, Loader2,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
-import { Button, PageHero } from '@/components/ui';
+import { Button } from '@/components/ui';
 import ClientPicker from '@/components/pt-os/shared/ClientPicker';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import { useAutoSaveDraft } from '@/hooks/useAutoSaveDraft';
 import { calcPostureReferrals, calcPostureRiskScore, classifyRisk } from '@/lib/posture-calculations';
 import ReferralBanner from '@/components/pt-os/shared/ReferralBanner';
-import StepperTimeline from '@/components/pt-os/shared/StepperTimeline';
 import AssessmentHistoryHub from '@/components/pt-os/shared/AssessmentHistoryHub';
+import {
+  AssessmentLoading, AssessmentWizardFrame, WizardPrimaryButton,
+} from '@/components/pt-os/shared/AssessmentWizardFrame';
 import { STEPS, initPostureForm, emptyPlanExercise, validatePostureFindings } from '@/components/pt-os/posture-assessment/types';
 import type {
   AssessmentSummary, AssessmentType, CoachNotes, CorrectivePlan, MuscleFinding, PlanExercise,
@@ -223,7 +225,7 @@ function validateStep(id: StepId, form: PostureFormData): string | undefined {
 export default function PtPostureAssessmentPage() {
   return (
     <Guard>
-      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#A33757' }} /></div>}>
+      <Suspense fallback={<AssessmentLoading />}>
         <PostureContent />
       </Suspense>
     </Guard>
@@ -317,7 +319,7 @@ function PostureHub({ clientId, toast }: PostureHubProps) {
   };
 
   if (opening && view === 'list') {
-    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#A33757' }} /></div>;
+    return <AssessmentLoading />;
   }
 
   if (view === 'wizard') {
@@ -467,6 +469,22 @@ function PostureWizard({ clientId, clientName, editing, previous, toast, onDone 
     if (saved) toast.success(localOk ? 'Draft saved.' : 'Draft saved to the server.');
   };
 
+  const handleDelete = async () => {
+    if (!recordId) return;
+    if (!window.confirm('Delete this assessment? This cannot be undone.')) return;
+    setSaving(true);
+    try {
+      await api.progress.postureAssessments.delete(recordId);
+      clear();
+      toast.success('Assessment deleted.');
+      onDone(true);
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Failed to delete assessment.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleComplete = async () => {
     const allErrors: Partial<Record<StepId, string>> = {};
     for (const s of STEPS) {
@@ -523,90 +541,78 @@ function PostureWizard({ clientId, clientName, editing, previous, toast, onDone 
   };
 
   return (
-    <div className="pb-32">
-      <div className="mx-auto max-w-3xl pt-1">
-        <PageHero
-          icon={<Accessibility size={18} />}
-          title={recordId ? 'Edit Assessment' : 'New Assessment'}
-          subtitle={[clientName, form.assessmentType.replace('_', ' '), form.status].filter(Boolean).join(' · ')}
+    <AssessmentWizardFrame
+      icon={<Accessibility size={18} />}
+      title={recordId ? 'Edit Assessment' : 'New Assessment'}
+      subtitle={[clientName, form.assessmentType.replace('_', ' '), form.status].filter(Boolean).join(' · ')}
+      steps={STEPS}
+      current={step}
+      onStep={handleStepClick}
+      onBack={handleBack}
+      onSaveDraft={handleSaveDraft}
+      onDelete={recordId ? handleDelete : undefined}
+      deleteDisabled={saving}
+      saveDraftLoading={saving && form.status === 'draft'}
+      saveDraftDisabled={saving}
+      actions={step < STEPS.length ? (
+        <WizardPrimaryButton size="sm" iconLeft={<ArrowRight size={14} />} onClick={handleNext}>
+          Next
+        </WizardPrimaryButton>
+      ) : (
+        <WizardPrimaryButton
+          size="sm"
+          iconLeft={!saving ? <Check size={14} /> : undefined}
+          loading={saving}
+          disabled={saving}
+          onClick={handleComplete}
         >
-          <StepperTimeline steps={STEPS} current={step} onStep={handleStepClick} />
-        </PageHero>
-      </div>
-
-      <div className="mx-auto max-w-3xl space-y-5 py-5">
-        <ReferralBanner referrals={analysis.referrals} />
-        <m.div key={step} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: EASE }}>
-          {step === 1 && (
-            <StepAssessmentOverview
+          Complete Assessment
+        </WizardPrimaryButton>
+      )}
+    >
+      <ReferralBanner referrals={analysis.referrals} />
+      <m.div key={step} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: EASE }}>
+        {step === 1 && (
+          <StepAssessmentOverview
+            form={form}
+            set={set}
+            clientName={clientName}
+            previous={previous}
+            assessmentNumber={editing?.assessment_number ? Number(editing.assessment_number) : null}
+          />
+        )}
+        {step === 2 && <StepPostureObservations form={form} set={set} />}
+        {step === 3 && <StepMuscleImbalance form={form} set={set} />}
+        {step === 4 && (
+          <div className="space-y-4">
+            <AiPosturalInsightsPanel
+              clientId={clientId}
               form={form}
-              set={set}
-              clientName={clientName}
-              previous={previous}
-              assessmentNumber={editing?.assessment_number ? Number(editing.assessment_number) : null}
+              onApprove={addAiExercises}
+              onUseRecommendations={useAiRecommendations}
             />
-          )}
-          {step === 2 && <StepPostureObservations form={form} set={set} />}
-          {step === 3 && <StepMuscleImbalance form={form} set={set} />}
-          {step === 4 && (
-            <div className="space-y-4">
-              <AiPosturalInsightsPanel
-                clientId={clientId}
-                form={form}
-                onApprove={addAiExercises}
-                onUseRecommendations={useAiRecommendations}
-              />
-              <StepCorrectivePlan form={form} set={set} />
-            </div>
-          )}
-          {step === 5 && <StepReview form={form} set={set} previous={previous} />}
-        </m.div>
-
-        {step === 5 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              iconLeft={downloading ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
-              onClick={handleDownload}
-              disabled={downloading || !recordId}
-            >
-              Download report
-            </Button>
-            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              {recordId ? 'The report reflects the last saved version.' : 'Save once to enable the report.'}
-            </p>
+            <StepCorrectivePlan form={form} set={set} />
           </div>
         )}
-      </div>
+        {step === 5 && <StepReview form={form} set={set} previous={previous} />}
+      </m.div>
 
-      <div className="page-action-bar" style={{ background: 'var(--bg-card)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:px-8">
-          <Button variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />} onClick={handleBack}>
-            Back
+      {step === 5 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            iconLeft={downloading ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
+            onClick={handleDownload}
+            disabled={downloading || !recordId}
+          >
+            Download report
           </Button>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={handleSaveDraft} loading={saving && form.status === 'draft'} disabled={saving}>
-              Save Draft
-            </Button>
-            {step < 5 ? (
-              <Button size="sm" iconLeft={<ArrowRight size={14} />} onClick={handleNext}>
-                Next
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                iconLeft={!saving ? <Check size={14} /> : undefined}
-                loading={saving}
-                disabled={saving}
-                onClick={handleComplete}
-              >
-                Complete Assessment
-              </Button>
-            )}
-          </div>
+          <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            {recordId ? 'The report reflects the last saved version.' : 'Save once to enable the report.'}
+          </p>
         </div>
-      </div>
-    </div>
+      )}
+    </AssessmentWizardFrame>
   );
 }

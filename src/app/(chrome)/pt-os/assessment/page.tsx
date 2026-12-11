@@ -4,11 +4,11 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { useRouter, useSearchParams } from 'next/navigation';
 import { m } from 'framer-motion';
 import {
-  ArrowLeft, ArrowRight, Check, Loader2, AlertCircle, ClipboardCheck,
-  History, CheckCircle2, Plus, Download, Sparkles, Pencil, Trash2, MoreHorizontal,
+  ArrowRight, Check, AlertCircle, ClipboardCheck,
+  CheckCircle2, Plus, Download, Sparkles, Pencil, Trash2, MoreHorizontal,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
-import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, PageContainer, PageHero } from '@/components/ui';
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui';
 import { FieldSurface } from '@/components/ui/form/controls';
 import ClientPicker from '@/components/pt-os/shared/ClientPicker';
 import { api } from '@/lib/api';
@@ -29,7 +29,10 @@ import { STEPS, initAssessmentForm, formFromAssessmentRow, n } from '@/component
 import { todayISO } from '@/lib/forms/domain';
 import { rangeIssue, type Range } from '@/lib/forms/ranges';
 import type { AssessmentFormData, FormErrors, StepId } from '@/components/pt-os/fitness-testing/types';
-import StepperTimeline from '@/components/pt-os/shared/StepperTimeline';
+import {
+  AssessmentLoading, AssessmentWizardFrame, WIZARD_PRIMARY_STYLE, WizardPrimaryButton,
+} from '@/components/pt-os/shared/AssessmentWizardFrame';
+import { AssessmentHistoryList } from '@/components/pt-os/shared/AssessmentHistoryList';
 import AssessmentInfoCard from '@/components/pt-os/fitness-testing/AssessmentInfoCard';
 import StepBloodPressure from '@/components/pt-os/fitness-testing/StepBloodPressure';
 import StepAnthropometric from '@/components/pt-os/fitness-testing/StepAnthropometric';
@@ -183,7 +186,7 @@ function validateStep(id: StepId, form: AssessmentFormData, isBeginner: boolean,
 export default function PtAssessmentPage() {
   return (
     <Guard>
-      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} /></div>}>
+      <Suspense fallback={<AssessmentLoading />}>
         <AssessmentContent />
       </Suspense>
     </Guard>
@@ -634,13 +637,7 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
     setSaveWarnings([]);
   };
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} />
-      </div>
-    );
-  }
+  if (loading) return <AssessmentLoading />;
 
   if (loadError) {
     return (
@@ -663,8 +660,6 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
     const cb = String(b.created_at ?? b.id ?? '');
     return cb.localeCompare(ca);
   });
-  const initialAssessment = sortedHistory[sortedHistory.length - 1];
-  const latestAssessment = sortedHistory[0];
   const historyMenu = historyMenuId
     ? sortedHistory.find((a) => String(a.id) === historyMenuId) ?? null
     : null;
@@ -715,15 +710,34 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
   });
 
   return (
-    <PageContainer>
-      <PageHero
-        icon={<ClipboardCheck size={18} />}
-        title="Fitness Testing"
-      >
-        {!reviewMode && !lastSaved && <StepperTimeline steps={STEPS} current={step} onStep={goToStep} />}
-      </PageHero>
-
-      <div className="mx-auto max-w-3xl space-y-5">
+    <AssessmentWizardFrame
+      icon={<ClipboardCheck size={18} />}
+      title="Fitness Testing"
+      steps={STEPS}
+      current={step}
+      onStep={goToStep}
+      reviewMode={reviewMode || Boolean(lastSaved)}
+      onBack={handleBack}
+      onSaveDraft={handleSaveDraft}
+      hideFooter={Boolean(lastSaved)}
+      actions={!reviewMode ? (
+        <WizardPrimaryButton
+          iconLeft={<ArrowRight size={14} />}
+          onClick={handleNext}
+        >
+          {step === STEPS.length ? 'Review' : 'Next'}
+        </WizardPrimaryButton>
+      ) : (
+        <WizardPrimaryButton
+          iconLeft={!saving ? <Check size={14} /> : undefined}
+          loading={saving} disabled={saving}
+          onClick={handleSubmit}
+        >
+          {saving ? 'Saving...' : editingId ? 'Update Assessment' : 'Save Assessment'}
+        </WizardPrimaryButton>
+      )}
+    >
+      <div className="space-y-5">
         {lastSaved ? (
           <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="space-y-5">
             <div className="flex items-center gap-4 rounded-[20px] p-5" style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.10), rgba(16,185,129,0.04))', border: '1px solid rgba(16,185,129,0.25)' }}>
@@ -745,7 +759,7 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
               <Button
                 iconLeft={<Download size={14} />}
                 onClick={() => downloadAssessmentPdf(pdfRow(lastSaved), clientName)}
-                style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
+                style={WIZARD_PRIMARY_STYLE}
               >
                 Download PDF Report
               </Button>
@@ -785,86 +799,47 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
           </m.div>
         )}
 
-        {sortedHistory.length >= 2 && (
-          <ProgressComparison initial={initialAssessment} latest={latestAssessment} />
-        )}
-
         {sortedHistory.length > 0 && (
-          <div className="rounded-[24px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 4px 24px rgba(15,23,42,0.06)' }}>
-            <div className="p-6 sm:p-8">
-              <div className="flex items-center gap-3 mb-5">
-                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px] text-white" style={{ background: gradient(tones.indigo), boxShadow: `0 8px 18px -10px ${tones.indigo.glow}` }}>
-                  <History size={15} />
-                </span>
-                <h2 className="text-[15px] font-[760] text-[color:var(--text-primary)]">Assessment History</h2>
-              </div>
-              <div className="space-y-2 sm:max-h-[400px] sm:overflow-y-auto">
-                {sortedHistory.map((a) => {
-                  // Only a v2 row stores a denominator; a v1 component average
-                  // cannot be placed on the 100-point band scale.
-                  const overall = scoreNum(a.overall_max) == null ? null : scoreNum(a.overall_fitness_score);
-                  // A tier word is only honest when the battery measured all
-                  // 100 points; a 1-of-7 score of 100 is still partial.
-                  const rowScores = scoresFromAssessmentRow(a);
-                  const complete = scoreCoverage(rowScores).isComplete && rowScores.overallMax === 100;
-                  return (
-                  <div key={String(a.id)} className="flex items-center justify-between gap-3 rounded-[14px] px-4 py-3" style={{ background: 'var(--bg-subtle)' }}>
-                    <div>
-                      <p className="text-[13px] font-[700] text-[color:var(--text-secondary)]">{fmtDate(a.assessment_date as string)}</p>
-                      <p className="text-[11px] text-[color:var(--text-muted)] capitalize">{String(a.assessment_type ?? '').replace(/_/g, ' ')}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {overall != null && (
-                        <span className="rounded-full px-2.5 py-1 text-[11.5px] font-[700]" style={{ background: bandBg(overall), color: bandInk(overall) }}>
-                          {complete ? `${bandLabel(overall)} · ${String(a.overall_fitness_score)}` : `Partial · ${String(a.overall_fitness_score)}`}
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        aria-label={`Actions for the ${fmtDate(a.assessment_date as string)} assessment`}
-                        onClick={() => setHistoryMenuId(String(a.id))}
-                        className="flex h-11 w-11 items-center justify-center rounded-[12px] transition-colors hover:bg-[var(--bg-hover)]"
-                      >
-                        <MoreHorizontal size={18} style={{ color: 'var(--text-secondary)' }} />
-                      </button>
-                    </div>
+          <AssessmentHistoryList
+            assessments={sortedHistory}
+            onNew={handleNewAssessment}
+            emptyLabel="No assessments yet."
+            renderComparison={(initial, latest) => <ProgressComparison initial={initial} latest={latest} />}
+            renderCard={(a) => {
+              // Only a v2 row stores a denominator; a v1 component average
+              // cannot be placed on the 100-point band scale.
+              const overall = scoreNum(a.overall_max) == null ? null : scoreNum(a.overall_fitness_score);
+              // A tier word is only honest when the battery measured all
+              // 100 points; a 1-of-7 score of 100 is still partial.
+              const rowScores = scoresFromAssessmentRow(a);
+              const complete = scoreCoverage(rowScores).isComplete && rowScores.overallMax === 100;
+              return (
+                <div key={String(a.id)} className="flex items-center justify-between gap-3 rounded-[14px] px-4 py-3" style={{ background: 'var(--bg-subtle)' }}>
+                  <div>
+                    <p className="text-[13px] font-[700] text-[color:var(--text-secondary)]">{fmtDate(a.assessment_date as string)}</p>
+                    <p className="text-[11px] text-[color:var(--text-muted)] capitalize">{String(a.assessment_type ?? '').replace(/_/g, ' ')}</p>
                   </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+                  <div className="flex items-center gap-2">
+                    {overall != null && (
+                      <span className="rounded-full px-2.5 py-1 text-[11.5px] font-[700]" style={{ background: bandBg(overall), color: bandInk(overall) }}>
+                        {complete ? `${bandLabel(overall)} · ${String(a.overall_fitness_score)}` : `Partial · ${String(a.overall_fitness_score)}`}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      aria-label={`Actions for the ${fmtDate(a.assessment_date as string)} assessment`}
+                      onClick={() => setHistoryMenuId(String(a.id))}
+                      className="flex h-11 w-11 items-center justify-center rounded-[12px] transition-colors hover:bg-[var(--bg-hover)]"
+                    >
+                      <MoreHorizontal size={18} style={{ color: 'var(--text-secondary)' }} />
+                    </button>
+                  </div>
+                </div>
+              );
+            }}
+          />
         )}
       </div>
-
-      {!lastSaved && (
-        <div className="page-action-bar" style={{ background: 'var(--bg-card)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
-          <div className="mx-auto max-w-3xl px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
-            <Button variant="outline" iconLeft={<ArrowLeft size={14} />} onClick={handleBack}>Back</Button>
-            <div className="flex items-center gap-3">
-              <Button variant="ghost" onClick={handleSaveDraft}>Save Draft</Button>
-              {!reviewMode ? (
-                <Button
-                  iconLeft={<ArrowRight size={14} />}
-                  onClick={handleNext}
-                  style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
-                >
-                  {step === 7 ? 'Review' : 'Next'}
-                </Button>
-              ) : (
-                <Button
-                  iconLeft={!saving ? <Check size={14} /> : undefined}
-                  loading={saving} disabled={saving}
-                  onClick={handleSubmit}
-                  style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
-                >
-                  {saving ? 'Saving...' : editingId ? 'Update Assessment' : 'Save Assessment'}
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       <Dialog open={!!historyMenuId} onOpenChange={(open) => { if (!open) setHistoryMenuId(null); }}>
         <DialogContent className="!max-w-sm">
@@ -914,6 +889,6 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
           {historyAiId && <AiRecommendationsPanel assessmentId={historyAiId} />}
         </DialogContent>
       </Dialog>
-    </PageContainer>
+    </AssessmentWizardFrame>
   );
 }

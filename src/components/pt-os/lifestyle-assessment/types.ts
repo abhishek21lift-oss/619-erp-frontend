@@ -3,7 +3,7 @@
 
 import { todayISO } from '@/lib/forms/domain';
 import type {
-  OccupationType, DailyStepsBracket, BreakfastHabit, SmokingStatus, AlcoholStatus, RecoveryQuality,
+  OccupationType, DailyStepsBracket, SmokingStatus, AlcoholStatus, RecoveryQuality,
   StressManagementTechnique,
 } from '@/lib/lifestyle-calculations';
 
@@ -30,44 +30,23 @@ export interface LifestyleFormData {
   mentalHealthPerception: string;
   stressManagementTechniques: StressManagementTechnique[];
 
-  // Step 3 — Water
-  waterIntakeLiters: string;
-
-  // Step 4 — Occupation & Activity
+  // Step 3 — Occupation & Activity
   occupationType: OccupationType | '';
   dailyStepsBracket: DailyStepsBracket | '';
 
-  // Workout Experience is no longer a step in this wizard (it's collected on
-  // the client Enrollment page instead), but the fields stay here so older
-  // submitted assessments — and the Fitness Testing "skip 1RM for beginners"
-  // convenience, which reads workoutExperienceLevel off the most recent
-  // lifestyle assessment — keep working. Nothing sets them anymore.
-  workoutExperienceLevel: 'beginner' | 'intermediate' | 'advanced' | 'athlete' | '';
-  yearsOfExperience: string;
-
-  // Step 6 — Food Preference
-  foodPreferences: string[];
-  foodPreferenceOther: string;
-
-  // Step 7 — Meal Frequency
-  mealFrequency: string;
-  breakfastHabit: BreakfastHabit | '';
-  lateNightEating: boolean | null;
-
-  // Step 8 — Smoking & Alcohol
+  // Smoking & Alcohol
   smokingStatus: SmokingStatus | '';
   cigarettesPerDay: string;
   yearsSmoking: string;
   alcoholStatus: AlcoholStatus | '';
   drinksPerWeek: string;
 
-  // Step 9 — Additional Lifestyle Factors
+  // Step 5 — Additional Lifestyle Factors
   screenTimeBracket: '<2' | '2_4' | '4_6' | '6_8' | '8_plus' | '';
   sittingHours: string;
   mealRegularity: 'regular' | 'irregular' | 'inconsistent' | '';
   travelFrequency: 'rarely' | 'monthly' | 'weekly' | 'daily' | '';
   energyLevel: string;
-  motivationToExercise: string;
   recoveryQuality: RecoveryQuality | '';
 
   coachNotes: CoachNotes;
@@ -76,18 +55,17 @@ export interface LifestyleFormData {
 export interface FormErrors {
   sleep?: string;
   stress?: string;
-  water?: string;
   occupationActivity?: string;
-  foodPreference?: string;
   smokingAlcohol?: string;
   additionalFactors?: string;
 }
 
-// Water and food preference are asked in Nutrition, and motivation in Goal:
-// asking them here as well gave the client two answers to one question, and
-// the two could disagree. Lifestyle's hydration and nutrition scores read the
-// latest Nutrition answers instead (the API does this on save). The fields
-// stay on the form so older assessments keep displaying them.
+// Water, meals and food preference are asked in Nutrition, and motivation in
+// Goal: asking them here as well gave the client two answers to one question,
+// and the two could disagree. Lifestyle's hydration and nutrition scores read
+// the latest Nutrition answers instead (the API does this on save; this page
+// does the same in its live preview, falling back to an older record's own
+// answers when Nutrition has none).
 export const STEPS = [
   { id: 1, key: 'sleep', label: 'Sleep' },
   { id: 2, key: 'stress', label: 'Stress & Mental Health' },
@@ -114,12 +92,6 @@ export function unsetSliders(step: StepId, form: LifestyleFormData): string[] {
   return [];
 }
 
-/** Food preferences an older Lifestyle assessment may hold (the question now
- *  lives in Nutrition); kept so those records still read back correctly. */
-export const FOOD_PREFERENCE_OPTIONS = [
-  'Vegetarian', 'Eggetarian', 'Non-Vegetarian', 'Vegan', 'Jain', 'Lactose-Free', 'Mixed',
-].map((value) => ({ value, label: value }));
-
 export function initLifestyleForm(): LifestyleFormData {
   return {
     // The studio's calendar day, not UTC's. Sliders start unset: a default
@@ -127,14 +99,10 @@ export function initLifestyleForm(): LifestyleFormData {
     assessmentDate: todayISO(),
     sleepDurationHours: '', bedTime: '', wakeTime: '', sleepQuality: '',
     stressLevel: '', mentalHealthPerception: '', stressManagementTechniques: [],
-    waterIntakeLiters: '',
     occupationType: '', dailyStepsBracket: '',
-    workoutExperienceLevel: '', yearsOfExperience: '',
-    foodPreferences: [], foodPreferenceOther: '',
-    mealFrequency: '', breakfastHabit: '', lateNightEating: null,
     smokingStatus: '', cigarettesPerDay: '', yearsSmoking: '',
     alcoholStatus: '', drinksPerWeek: '',
-    screenTimeBracket: '', sittingHours: '', mealRegularity: '', travelFrequency: '', energyLevel: '', motivationToExercise: '', recoveryQuality: '',
+    screenTimeBracket: '', sittingHours: '', mealRegularity: '', travelFrequency: '', energyLevel: '', recoveryQuality: '',
     coachNotes: { recovery: '', nutrition: '', lifestyle: '', stress: '', sleep: '', special_instructions: '' },
   };
 }

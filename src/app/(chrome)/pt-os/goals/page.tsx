@@ -3,11 +3,8 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { m } from 'framer-motion';
-import {
-  ArrowLeft, ArrowRight, Check, Loader2, AlertCircle, Target, Plus,
-} from 'lucide-react';
+import { ArrowRight, Check, Target } from 'lucide-react';
 import Guard from '@/components/Guard';
-import { Button, PageActions, PageContainer, PageHero } from '@/components/ui';
 import ClientPicker from '@/components/pt-os/shared/ClientPicker';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast';
@@ -43,7 +40,10 @@ import GoalAnalysisDashboard from '@/components/pt-os/goal-assessment/GoalAnalys
 import GoalSummaryCard from '@/components/pt-os/goal-assessment/GoalSummaryCard';
 import GoalTimeline from '@/components/pt-os/goal-assessment/GoalTimeline';
 import GoalCard from '@/components/pt-os/goal-assessment/GoalCard';
-import StepperTimeline from '@/components/pt-os/shared/StepperTimeline';
+import AssessmentHistoryHub from '@/components/pt-os/shared/AssessmentHistoryHub';
+import {
+  AssessmentLoading, AssessmentWizardFrame, WizardPrimaryButton,
+} from '@/components/pt-os/shared/AssessmentWizardFrame';
 import { parqBaselineState } from '@/components/pt-os/goal-assessment/BaselineScreeningCard';
 import type { BaselineMetric, BaselineSource } from '@/components/pt-os/goal-assessment/BaselineScreeningCard';
 import { errorMessage } from '@/lib/forms/errors';
@@ -172,7 +172,7 @@ function measureForForm(form: GoalFormData, currentWeight: number | null, curren
 export default function PtGoalsPage() {
   return (
     <Guard>
-      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} /></div>}>
+      <Suspense fallback={<AssessmentLoading />}>
         <GoalsContent />
       </Suspense>
     </Guard>
@@ -396,6 +396,8 @@ function GoalsHub({ clientId, toast }: GoalsHubProps) {
   // archived goal can be made the active one again. There was no way to do
   // either, so every goal ever set stayed "active".
   const setStatus = async (goalId: string, status: 'active' | 'paused' | 'completed' | 'archived') => {
+    const action = { active: 'Reactivate', paused: 'Pause', completed: 'Mark completed', archived: 'Archive' }[status];
+    if (!window.confirm(`${action} this goal?`)) return;
     try {
       await api.progress.goals.update(goalId, { status, is_active: status === 'active' });
       toast.success(`Goal ${status}.`);
@@ -410,19 +412,6 @@ function GoalsHub({ clientId, toast }: GoalsHubProps) {
     setEditingGoalId(null);
     if (refresh) loadData();
   };
-
-  if (loading) {
-    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} /></div>;
-  }
-  if (loadError) {
-    return (
-      <div className="mx-auto max-w-md py-24 text-center">
-        <AlertCircle size={32} style={{ color: '#ef4444', margin: '0 auto 12px' }} />
-        <p className="text-[14px] font-[600] text-[color:var(--text-secondary)]">{loadError}</p>
-        <Button variant="outline" className="mt-4" onClick={loadData}>Retry</Button>
-      </div>
-    );
-  }
 
   if (view === 'wizard') {
     const editingGoal = editingGoalId ? goals.find((g) => String(g.id) === editingGoalId) : null;
@@ -443,32 +432,27 @@ function GoalsHub({ clientId, toast }: GoalsHubProps) {
   }
 
   return (
-    <PageContainer>
-      <PageHero
-        icon={<Target size={20} />}
-        title={`${clientName}'s Goals`}
-      />
-      <PageActions>
-        <Button onClick={() => openWizard(null)} iconLeft={<Plus size={16} />}>
-          New Goal
-        </Button>
-      </PageActions>
-
-      <div className="mx-auto w-full max-w-3xl space-y-3">
-        {goals.length === 0 && (
-          <div className="rounded-[20px] p-10 text-center" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-            <p className="text-[14px] font-[600] text-[color:var(--text-muted)]">No goals set yet.</p>
-            <Button className="mt-4" iconLeft={<Plus size={14} />} onClick={() => openWizard(null)} style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}>
-              Set First Goal
-            </Button>
-          </div>
-        )}
-        {goals.map((g) => (
+    <AssessmentHistoryHub
+      title={`${clientName}'s Goals`}
+      icon={<Target size={20} />}
+      emptyLabel="No goals set yet."
+      loading={loading}
+      loadError={loadError}
+      onRetry={loadData}
+      onNew={() => openWizard(null)}
+      newLabel="New Goal"
+      historyLabel="Goals"
+      emptyActionLabel="Set First Goal"
+      assessments={goals as unknown as Record<string, unknown>[]}
+      renderCard={(a) => {
+        const g = a as unknown as Record<string, unknown>;
+        return (
           <div key={String(g.id)} className="space-y-1.5">
             <GoalCard goal={g} latestWeight={latestWeight} onClick={() => openWizard(String(g.id))} />
             <div className="flex justify-end gap-2 px-1">
-              {(['active','paused','completed','archived'] as const).map((st) => (
-                <button key={st} type="button" onClick={() => setStatus(String(g.id), st)}
+              {(['active', 'paused', 'completed', 'archived'] as const).map((st) => (
+                <button key={st} type="button"
+                  onClick={() => { if (g.status !== st) setStatus(String(g.id), st); }}
                   className="rounded-full px-3 py-1.5 text-[11px] font-[700]"
                   style={{ border: '1px solid var(--border)', color: g.status === st ? '#852E4E' : 'var(--text-secondary)', background: g.status === st ? 'rgba(163,55,87,0.08)' : 'transparent' }}>
                   {st}
@@ -476,15 +460,14 @@ function GoalsHub({ clientId, toast }: GoalsHubProps) {
               ))}
             </div>
           </div>
-        ))}
-        {/* Once a goal is set, the next intake step (usually PT Enrolment). */}
-        {goals.length > 0 && (
-          <div className="flex justify-end pt-2">
-            <JourneyNextButton clientId={clientId} current="goals" />
-          </div>
-        )}
-      </div>
-    </PageContainer>
+        );
+      }}
+      afterList={goals.length > 0 ? (
+        <div className="flex justify-end pt-2">
+          <JourneyNextButton clientId={clientId} current="goals" />
+        </div>
+      ) : null}
+    />
   );
 }
 
@@ -601,6 +584,13 @@ function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editing
     if (err) { toast.error(err); return; }
     if (step === LAST_STEP) { setReviewMode(true); return; }
     setStep((s) => (s + 1) as StepId);
+  };
+
+  // The stepper can offer one forward jump; route it through handleNext so
+  // it cannot skip that step's validation.
+  const handleStepClick = (id: StepId) => {
+    if (id === step + 1) { handleNext(); return; }
+    setStep(id);
   };
 
   const handleBack = () => {
@@ -800,108 +790,90 @@ function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editing
   const measure = measureForForm(form, currentWeight, currentBodyFat);
 
   return (
-    <PageContainer>
-      <PageHero
-        icon={<Target size={18} />}
-        title={goalId ? 'Edit Goal' : 'New Goal'}
-
-      >
-        {/* No Cancel action here — the sticky footer's Back button already
-            exits the wizard at step 1 with the same discard-confirm guard,
-            so a second escape hatch in the hero was redundant chrome. */}
-        {!reviewMode && <StepperTimeline steps={STEPS} current={step} onStep={setStep} />}
-      </PageHero>
-
-      <div className="mx-auto max-w-3xl space-y-5">
-        {!reviewMode ? (
-          <m.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
-            {step === 1 && <StepPrimaryGoal form={form} set={set} step={step} error={errors.primaryGoal} />}
-            {step === 2 && <StepSmartGoal form={form} set={set} step={step} error={errors.smartGoal} />}
-            {step === 3 && (
-              <StepMeasureTarget
-                form={form} set={set} step={step}
-                currentWeight={currentWeight} currentBodyFat={currentBodyFat}
-                measuredWeight={latestWeight != null} measuredBodyFat={latestBodyFat != null}
-                error={errors.measureTarget}
-              />
-            )}
-            {step === 4 && <StepDeadline form={form} set={set} step={step} error={errors.deadline} />}
-            {step === 5 && <StepMilestones form={form} set={set} step={step} today={today} error={errors.milestones} />}
-            {step === 6 && <StepPriority form={form} set={set} step={step} error={errors.priority} />}
-            {step === 7 && <StepMotivationCommitment form={form} set={set} step={step} />}
-            {step === 8 && <StepChallenges form={form} set={set} step={step} error={errors.challenges} />}
-            {step === 9 && <StepLifestyle form={form} set={set} step={step} context={context} clientId={clientId} error={errors.lifestyle} />}
-            {step === 10 && <StepSchedule form={form} set={set} step={step} />}
-          </m.div>
-        ) : (
-          <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="space-y-5">
-            <GoalAnalysisDashboard
-              difficulty={analysis.difficulty} estimatedDurationWeeks={analysis.estimatedWeeks}
-              recommendedPtDurationMonths={analysis.recommendedMonths} requiredWeeklyRate={analysis.requiredRate}
-              safeWeeklyRate={analysis.safeRate} riskFactors={analysis.riskFactors} metric={analysis.metric}
-              rateUnit={analysis.metric === 'body_fat' ? '%/wk' : analysis.metric === 'lift' ? `${measure?.unit || 'kg'}/wk` : 'kg/wk'}
+    <AssessmentWizardFrame
+      icon={<Target size={18} />}
+      title={goalId ? 'Edit Goal' : 'New Goal'}
+      steps={STEPS}
+      current={step}
+      onStep={handleStepClick}
+      reviewMode={reviewMode}
+      onBack={handleBack}
+      onSaveDraft={handleSaveDraft}
+      actions={!reviewMode ? (
+        <WizardPrimaryButton iconLeft={<ArrowRight size={14} />} onClick={handleNext}>
+          {step === LAST_STEP ? 'Review' : 'Next'}
+        </WizardPrimaryButton>
+      ) : (
+        <WizardPrimaryButton
+          iconLeft={!saving ? <Check size={14} /> : undefined}
+          loading={saving} disabled={saving}
+          onClick={handleSubmit}
+        >
+          {saving ? 'Saving...' : goalId ? 'Update Goal' : 'Save Goal'}
+        </WizardPrimaryButton>
+      )}
+    >
+      {!reviewMode ? (
+        <m.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+          {step === 1 && <StepPrimaryGoal form={form} set={set} step={step} error={errors.primaryGoal} />}
+          {step === 2 && <StepSmartGoal form={form} set={set} step={step} error={errors.smartGoal} />}
+          {step === 3 && (
+            <StepMeasureTarget
+              form={form} set={set} step={step}
+              currentWeight={currentWeight} currentBodyFat={currentBodyFat}
+              measuredWeight={latestWeight != null} measuredBodyFat={latestBodyFat != null}
+              error={errors.measureTarget}
             />
-            {form.targetDate && <GoalTimeline targetDate={form.targetDate} />}
-            <GoalSummaryCard
-              primaryGoalLabel={form.goalType === 'custom' ? (form.goalName || 'Custom Goal') : labelFor(GOAL_TYPE_META, form.goalType)}
-              statement={form.goalDescription}
-              successMetric={form.successMetric}
-              measure={measure}
-              currentWeight={currentWeight} targetWeight={measure?.metric === 'weight' ? n(form.targetWeight) : null}
-              currentBodyFat={currentBodyFat} targetBodyFat={measure?.metric === 'body_fat' ? n(form.targetBodyFat) : null}
-              targetDate={form.targetDate} priorityLabel={labelFor(PRIORITY_META, form.priorityGoal)}
-              clientAgreed={form.clientAgreed}
-              clientExpectation={form.clientExpectation}
-              motivationLevel={n(form.motivationLevel) ?? 0}
-              confidenceLevel={n(form.confidenceLevel) ?? 0}
-              commitmentLevel={n(form.commitmentLevel) ?? 0}
-              barriers={barrierPayload(form.barrierPlans)}
-              availability={{
-                commitment: `${form.trainingDays || '—'} day${form.trainingDays === '1' ? '' : 's'} × ${form.sessionMinutes || '—'} min · ${formatWeeklyCommitment(commitmentMinutes)}`,
-                preferredDays: form.preferredDays,
-                timeOfDayLabel,
-              }}
-              milestones={form.milestones}
-              reviewDate={form.reviewDate}
-            />
-            <StepAssessmentReview
-              form={form} set={set}
-              sources={baselineSources} metrics={baselineMetrics}
-              retest={retest} clientId={clientId} error={errors.assessmentReview}
-            />
-            <TrainingSchedulePreview trainingDays={form.trainingDays} goal={form.goalType} experience={form.experienceLevel} preferredDays={form.preferredDays} />
-            <MilestoneTracker startDate={today} targetDate={form.targetDate || null} milestones={form.milestones} />
-            <ReviewSignOff form={form} set={set} error={errors.agreement} />
-          </m.div>
-        )}
-      </div>
-
-      <div className="page-action-bar" style={{ background: 'var(--bg-card)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
-        <div className="mx-auto max-w-3xl px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
-          <Button variant="outline" iconLeft={<ArrowLeft size={14} />} onClick={handleBack}>Back</Button>
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" onClick={handleSaveDraft}>Save Draft</Button>
-            {!reviewMode ? (
-              <Button
-                iconLeft={<ArrowRight size={14} />}
-                onClick={handleNext}
-                style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
-              >
-                {step === LAST_STEP ? 'Review' : 'Next'}
-              </Button>
-            ) : (
-              <Button
-                iconLeft={!saving ? <Check size={14} /> : undefined}
-                loading={saving} disabled={saving}
-                onClick={handleSubmit}
-                style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
-              >
-                {saving ? 'Saving...' : goalId ? 'Update Goal' : 'Save Goal'}
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
-    </PageContainer>
+          )}
+          {step === 4 && <StepDeadline form={form} set={set} step={step} error={errors.deadline} />}
+          {step === 5 && <StepMilestones form={form} set={set} step={step} today={today} error={errors.milestones} />}
+          {step === 6 && <StepPriority form={form} set={set} step={step} error={errors.priority} />}
+          {step === 7 && <StepMotivationCommitment form={form} set={set} step={step} />}
+          {step === 8 && <StepChallenges form={form} set={set} step={step} error={errors.challenges} />}
+          {step === 9 && <StepLifestyle form={form} set={set} step={step} context={context} clientId={clientId} error={errors.lifestyle} />}
+          {step === 10 && <StepSchedule form={form} set={set} step={step} />}
+        </m.div>
+      ) : (
+        <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="space-y-5">
+          <GoalAnalysisDashboard
+            difficulty={analysis.difficulty} estimatedDurationWeeks={analysis.estimatedWeeks}
+            recommendedPtDurationMonths={analysis.recommendedMonths} requiredWeeklyRate={analysis.requiredRate}
+            safeWeeklyRate={analysis.safeRate} riskFactors={analysis.riskFactors} metric={analysis.metric}
+            rateUnit={analysis.metric === 'body_fat' ? '%/wk' : analysis.metric === 'lift' ? `${measure?.unit || 'kg'}/wk` : 'kg/wk'}
+          />
+          {form.targetDate && <GoalTimeline targetDate={form.targetDate} />}
+          <GoalSummaryCard
+            primaryGoalLabel={form.goalType === 'custom' ? (form.goalName || 'Custom Goal') : labelFor(GOAL_TYPE_META, form.goalType)}
+            statement={form.goalDescription}
+            successMetric={form.successMetric}
+            measure={measure}
+            currentWeight={currentWeight} targetWeight={measure?.metric === 'weight' ? n(form.targetWeight) : null}
+            currentBodyFat={currentBodyFat} targetBodyFat={measure?.metric === 'body_fat' ? n(form.targetBodyFat) : null}
+            targetDate={form.targetDate} priorityLabel={labelFor(PRIORITY_META, form.priorityGoal)}
+            clientAgreed={form.clientAgreed}
+            clientExpectation={form.clientExpectation}
+            motivationLevel={n(form.motivationLevel) ?? 0}
+            confidenceLevel={n(form.confidenceLevel) ?? 0}
+            commitmentLevel={n(form.commitmentLevel) ?? 0}
+            barriers={barrierPayload(form.barrierPlans)}
+            availability={{
+              commitment: `${form.trainingDays || '—'} day${form.trainingDays === '1' ? '' : 's'} × ${form.sessionMinutes || '—'} min · ${formatWeeklyCommitment(commitmentMinutes)}`,
+              preferredDays: form.preferredDays,
+              timeOfDayLabel,
+            }}
+            milestones={form.milestones}
+            reviewDate={form.reviewDate}
+          />
+          <StepAssessmentReview
+            form={form} set={set}
+            sources={baselineSources} metrics={baselineMetrics}
+            retest={retest} clientId={clientId} error={errors.assessmentReview}
+          />
+          <TrainingSchedulePreview trainingDays={form.trainingDays} goal={form.goalType} experience={form.experienceLevel} preferredDays={form.preferredDays} />
+          <MilestoneTracker startDate={today} targetDate={form.targetDate || null} milestones={form.milestones} />
+          <ReviewSignOff form={form} set={set} error={errors.agreement} />
+        </m.div>
+      )}
+    </AssessmentWizardFrame>
   );
 }

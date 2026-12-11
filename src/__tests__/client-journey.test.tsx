@@ -182,8 +182,13 @@ describe('JourneyNextButton', () => {
 
 describe('the screens that end a step point at the next one', () => {
   it('PAR-Q, assessment, goals and enrolment end with the server-driven next step', () => {
-    expect(read('parq/page.tsx')).toMatch(/<JourneyNextButton className="mt-8" clientId=\{clientId\} current="parq" \/>/);
+    expect(read('parq/page.tsx')).toMatch(/<AssessmentSubmitSuccess[\s\S]*?current="parq"/);
     expect(read('parq/page.tsx')).not.toMatch(/Continue to Goal Setting/);
+    // The next-step button itself lives in the shared success screen.
+    const submitSuccess = fs.readFileSync(
+      path.join(__dirname, '..', 'components', 'pt-os', 'shared', 'AssessmentSubmitSuccess.tsx'), 'utf8',
+    );
+    expect(submitSuccess).toMatch(/<JourneyNextButton[^>]*clientId=\{clientId\}[^>]*current=\{current\}/);
     expect(read('assessment/page.tsx')).toMatch(/current="assessment"/);
     expect(read('goals/page.tsx')).toMatch(/current="goals"/);
     expect(read('clients/[id]/enroll/page.tsx')).toMatch(/current="enrolment"/);

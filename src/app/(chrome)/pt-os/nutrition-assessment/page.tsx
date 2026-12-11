@@ -3,11 +3,8 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { m } from 'framer-motion';
-import {
-  ArrowLeft, ArrowRight, Check, Loader2, Salad,
-} from 'lucide-react';
+import { ArrowRight, Check, Salad } from 'lucide-react';
 import Guard from '@/components/Guard';
-import { Button, PageHero } from '@/components/ui';
 import ClientPicker from '@/components/pt-os/shared/ClientPicker';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast';
@@ -19,8 +16,10 @@ import {
 } from '@/lib/nutrition-calculations';
 import { STEPS, initNutritionForm, n, COACH_NOTE_FIELDS } from '@/components/pt-os/nutrition-assessment/types';
 import type { NutritionFormData, FormErrors, StepId, CoachNotes } from '@/components/pt-os/nutrition-assessment/types';
-import StepperTimeline from '@/components/pt-os/shared/StepperTimeline';
 import AssessmentHistoryHub from '@/components/pt-os/shared/AssessmentHistoryHub';
+import {
+  AssessmentLoading, AssessmentWizardFrame, WizardPrimaryButton,
+} from '@/components/pt-os/shared/AssessmentWizardFrame';
 import StepDietPreference from '@/components/pt-os/nutrition-assessment/StepDietPreference';
 import StepFoodRestrictions, { FOOD_ALLERGY_OPTIONS, FOODS_TO_AVOID_OPTIONS } from '@/components/pt-os/nutrition-assessment/StepFoodRestrictions';
 import StepFavouriteFoods, { FAVOURITE_FOOD_OPTIONS } from '@/components/pt-os/nutrition-assessment/StepFavouriteFoods';
@@ -121,7 +120,7 @@ function formFromRow(row: Record<string, unknown>): NutritionFormData {
 export default function PtNutritionAssessmentPage() {
   return (
     <Guard>
-      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} /></div>}>
+      <Suspense fallback={<AssessmentLoading />}>
         <NutritionContent />
       </Suspense>
     </Guard>
@@ -319,6 +318,22 @@ function NutritionWizard({ clientId, clientName, editing, parq, toast, onDone }:
     toast[ok ? 'success' : 'error'](ok ? 'Draft saved.' : 'Could not save draft — storage unavailable.');
   };
 
+  const handleDelete = async () => {
+    if (!assessmentId) return;
+    if (!window.confirm('Delete this assessment? This cannot be undone.')) return;
+    setSaving(true);
+    try {
+      await api.progress.nutritionAssessments.delete(assessmentId);
+      clear();
+      toast.success('Assessment deleted.');
+      onDone(true);
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Failed to delete assessment.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSubmit = async () => {
     // Back-navigation can leave an earlier step unanswered; check every step
     // before posting rather than trusting the one the user happens to be on.
@@ -397,82 +412,67 @@ function NutritionWizard({ clientId, clientName, editing, parq, toast, onDone }:
   };
 
   return (
-    <div className="pb-28">
-      {/* The shared hero, as on Consent, PAR-Q, Fitness and Goal. This page
-          had its own plain header, and a Cancel that discarded the wizard
-          without the "Discard changes?" check Back makes; Back on the first
-          step is the way out now. */}
-      <div className="mx-auto max-w-3xl pt-1">
-        <PageHero icon={<Salad size={18} />} title={assessmentId ? 'Edit Assessment' : 'New Assessment'}>
-          {!reviewMode && <StepperTimeline steps={STEPS} current={step} onStep={handleStepClick} />}
-        </PageHero>
-      </div>
-
-      <div className="mx-auto max-w-3xl py-6 space-y-5">
-        {!reviewMode ? (
-          <m.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
-            {step === 1 && (
-              <div className="space-y-6">
-                <AssessmentDateField value={form.assessmentDate} onChange={(v) => set('assessmentDate', v)} />
-                <StepDietPreference form={form} set={set} error={errors.dietPreference} />
-              </div>
-            )}
-            {step === 2 && <StepFoodRestrictions form={form} set={set} error={errors.foodRestrictions} />}
-            {step === 3 && <StepFavouriteFoods form={form} set={set} error={errors.favouriteFoods} />}
-            {step === 4 && <StepSupplements form={form} set={set} error={errors.supplements} />}
-            {step === 5 && <StepDigestiveHealth form={form} set={set} />}
-            {step === 6 && <StepMealPatternBehaviour form={form} set={set} error={errors.mealPatternBehaviour} />}
-            {step === 7 && <StepHydrationCravings form={form} set={set} error={errors.hydrationCravings} />}
-            {step === 8 && (
-              <StepContext
-                form={form}
-                set={set}
-                clientId={clientId}
-                parq={parq}
-                legacyMedicalConditions={Array.isArray(editing?.medical_conditions)
-                  ? editing.medical_conditions as string[] : []}
-              />
-            )}
-          </m.div>
-        ) : (
-          <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="space-y-5">
-            <NutritionDashboard scores={analysis} />
-            <NutritionRiskBadges riskFactors={analysis.riskFactors} />
-            <CoachNotesPanel
-                fields={COACH_NOTE_FIELDS}
-                notes={form.coachNotes}
-                onChange={(key, value) => set('coachNotes', { ...form.coachNotes, [key]: value })}
-              />
-          </m.div>
-        )}
-      </div>
-
-      <div className="page-action-bar" style={{ background: 'var(--bg-card)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
-        <div className="mx-auto max-w-3xl px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
-          <Button variant="outline" iconLeft={<ArrowLeft size={14} />} onClick={handleBack}>Back</Button>
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" onClick={handleSaveDraft}>Save Draft</Button>
-            {!reviewMode ? (
-              <Button
-                iconLeft={<ArrowRight size={14} />}
-                onClick={handleNext}
-                style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
-              >
-                {step === 8 ? 'Review' : 'Next'}
-              </Button>
-            ) : (
-              <Button
-                iconLeft={!saving ? <Check size={14} /> : undefined}
-                loading={saving} disabled={saving}
-                onClick={handleSubmit}
-                style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
-              >
-                {saving ? 'Saving...' : assessmentId ? 'Update Assessment' : 'Save Assessment'}
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+    <AssessmentWizardFrame
+      icon={<Salad size={18} />}
+      title={assessmentId ? 'Edit Assessment' : 'New Assessment'}
+      steps={STEPS}
+      current={step}
+      onStep={handleStepClick}
+      reviewMode={reviewMode}
+      onBack={handleBack}
+      onSaveDraft={handleSaveDraft}
+      onDelete={assessmentId ? handleDelete : undefined}
+      deleteDisabled={saving}
+      actions={!reviewMode ? (
+        <WizardPrimaryButton iconLeft={<ArrowRight size={14} />} onClick={handleNext}>
+          {step === STEPS.length ? 'Review' : 'Next'}
+        </WizardPrimaryButton>
+      ) : (
+        <WizardPrimaryButton
+          iconLeft={!saving ? <Check size={14} /> : undefined}
+          loading={saving} disabled={saving}
+          onClick={handleSubmit}
+        >
+          {saving ? 'Saving...' : assessmentId ? 'Update Assessment' : 'Save Assessment'}
+        </WizardPrimaryButton>
+      )}
+    >
+      {!reviewMode ? (
+        <m.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+          {step === 1 && (
+            <div className="space-y-6">
+              <AssessmentDateField value={form.assessmentDate} onChange={(v) => set('assessmentDate', v)} />
+              <StepDietPreference form={form} set={set} error={errors.dietPreference} />
+            </div>
+          )}
+          {step === 2 && <StepFoodRestrictions form={form} set={set} error={errors.foodRestrictions} />}
+          {step === 3 && <StepFavouriteFoods form={form} set={set} error={errors.favouriteFoods} />}
+          {step === 4 && <StepSupplements form={form} set={set} error={errors.supplements} />}
+          {step === 5 && <StepDigestiveHealth form={form} set={set} />}
+          {step === 6 && <StepMealPatternBehaviour form={form} set={set} error={errors.mealPatternBehaviour} />}
+          {step === 7 && <StepHydrationCravings form={form} set={set} error={errors.hydrationCravings} />}
+          {step === 8 && (
+            <StepContext
+              form={form}
+              set={set}
+              clientId={clientId}
+              parq={parq}
+              legacyMedicalConditions={Array.isArray(editing?.medical_conditions)
+                ? editing.medical_conditions as string[] : []}
+            />
+          )}
+        </m.div>
+      ) : (
+        <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="space-y-5">
+          <NutritionDashboard scores={analysis} />
+          <NutritionRiskBadges riskFactors={analysis.riskFactors} />
+          <CoachNotesPanel
+              fields={COACH_NOTE_FIELDS}
+              notes={form.coachNotes}
+              onChange={(key, value) => set('coachNotes', { ...form.coachNotes, [key]: value })}
+            />
+        </m.div>
+      )}
+    </AssessmentWizardFrame>
   );
 }

@@ -86,6 +86,7 @@ export const progress = {
       http<{ data: unknown }>(`/api/progress/lifestyle-assessments/${id}`, {
         method: 'PATCH', body: JSON.stringify(data),
       }),
+    delete: (id: string) => http(`/api/progress/lifestyle-assessments/${id}`, { method: 'DELETE' }),
   },
   nutritionAssessments: {
     list: (params?: Record<string, string | number>) =>
@@ -98,6 +99,7 @@ export const progress = {
       http<{ data: unknown }>(`/api/progress/nutrition-assessments/${id}`, {
         method: 'PATCH', body: JSON.stringify(data),
       }),
+    delete: (id: string) => http(`/api/progress/nutrition-assessments/${id}`, { method: 'DELETE' }),
   },
   mobilityPerformanceAssessments: {
     list: (params?: Record<string, string | number>) =>
@@ -110,6 +112,7 @@ export const progress = {
       http<{ data: unknown }>(`/api/progress/mobility-performance-assessments/${id}`, {
         method: 'PATCH', body: JSON.stringify(data),
       }),
+    delete: (id: string) => http(`/api/progress/mobility-performance-assessments/${id}`, { method: 'DELETE' }),
   },
   postureAssessments: {
     list: (params?: Record<string, string | number>) =>
@@ -124,6 +127,7 @@ export const progress = {
       http<{ data: unknown }>(`/api/progress/posture-assessments/${id}`, {
         method: 'PATCH', body: JSON.stringify(data),
       }),
+    delete: (id: string) => http(`/api/progress/posture-assessments/${id}`, { method: 'DELETE' }),
   },
   parqForms: {
     list: (params?: { client_id?: string }) =>

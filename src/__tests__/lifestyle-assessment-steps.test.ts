@@ -49,9 +49,12 @@ describe('the lifestyle wizard asks each question once', () => {
     expect(page).toContain('STRESS_MANAGEMENT_OPTIONS.some');
   });
 
-  it('scores water and meals from the latest Nutrition assessment', () => {
+  it('scores water and meals from the latest Nutrition assessment, then the record', () => {
     expect(page).toMatch(/api\.progress\.nutritionAssessments\.list/);
-    expect(page).toMatch(/waterIntakeLiters=\{n\(withNutrition\(form, nutritionHabits\)\.waterIntakeLiters\)\}/);
+    expect(page).toMatch(/withNutrition\(nutritionHabits, legacyHabits\(editing\)\)/);
+    expect(page).toMatch(/waterIntakeLiters=\{n\(habits\.waterIntakeLiters\)\}/);
+    // Nutrition owns the answer; an older Lifestyle record is the fallback.
+    expect(page).toMatch(/waterIntakeLiters: nutrition\?\.waterIntakeLiters \|\| legacy\.waterIntakeLiters/);
   });
 });
 
