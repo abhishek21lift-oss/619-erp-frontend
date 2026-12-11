@@ -2794,7 +2794,12 @@ export default function PtOsDashboard() {
                 xl, not lg: at 1024 the sidebar leaves ~760px, and a 7/12
                 column is too narrow for a session row. */}
             {!firstRun && (
-              <div className={cn('grid gap-3.5 sm:gap-4 xl:items-start', !noClientsYet && 'xl:grid-cols-12')}>
+              <div className={cn('grid grid-cols-1 gap-3.5 sm:gap-4 xl:items-start', !noClientsYet && 'xl:grid-cols-12')}>
+                {/* grid-cols-1 above is load-bearing below xl: a bare `grid`
+                    gets one auto track, which sizes to the widest card's
+                    min-content (~448px) and pushes the column past a 390px
+                    screen, where the shell clips it. minmax(0,1fr) pins the
+                    track to the viewport and the cards truncate inside. */}
                 <div className={cn('space-y-3.5 sm:space-y-4', !noClientsYet && 'xl:col-span-7')}>
                   {/* Today's sessions. First card under the header: it is the
                       only section whose answer changes what happens in the
