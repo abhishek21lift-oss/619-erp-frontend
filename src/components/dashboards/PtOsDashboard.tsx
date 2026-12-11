@@ -2371,23 +2371,36 @@ function RenewalsDue({ ops, loading, failed, onRetry }: {
           {renewals.map((r, i) => {
             const urgent = r.days_left <= 2;
             const color = urgent ? C.danger : r.days_left <= 5 ? C.warningText : C.primary;
+            // One tap to the client, one to the conversation. A renewal list
+            // that only opens a profile makes the trainer take three taps for
+            // the thing the list is for.
+            const contact = { id: r.id, name: r.name, mobile: r.mobile };
+            const tel = telLink(contact);
+            const wa = whatsappLink(contact,
+              `Hi ${r.name.split(' ')[0]} — your PT package is due for renewal ${
+                r.days_left === 0 ? 'today' : `in ${r.days_left} day${r.days_left === 1 ? '' : 's'}`
+              }. Shall we plan the next block?`);
             return (
-              <MotionLink key={r.id} href={`/pt-os/clients/${r.id}`}
+              <m.div key={r.id}
                 initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="flex items-center gap-2.5 rounded-[13px] p-2.5 cursor-pointer transition active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{ background: `${color}09`, border: `1px solid ${color}1f`, outlineColor: color }}>
-                <ClientAvatar
-                  name={r.name}
-                  photoUrl={r.photo_url}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-[10px] font-[820] text-white"
-                  style={{ background: `linear-gradient(135deg, ${color}, ${color}cc)` }} />
-                <div className="flex-1 min-w-0">
-                  <p className="text-[11.5px] font-[720] truncate" style={{ color: C.ink }}>{r.name}</p>
-                  <p className="text-[10.5px] font-[500] truncate" style={{ color: C.muted }}>
-                    {r.trainer_name ?? '—'} · {r.package_type ?? 'PT'}
-                  </p>
-                </div>
+                className="flex items-center gap-1.5 rounded-[13px] p-2.5"
+                style={{ background: `${color}09`, border: `1px solid ${color}1f` }}>
+                <Link href={`/pt-os/clients/${r.id}`}
+                  className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{ outlineColor: color }}>
+                  <ClientAvatar
+                    name={r.name}
+                    photoUrl={r.photo_url}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-[10px] font-[820] text-white"
+                    style={{ background: `linear-gradient(135deg, ${color}, ${color}cc)` }} />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[11.5px] font-[720] truncate" style={{ color: C.ink }}>{r.name}</p>
+                    <p className="text-[10.5px] font-[500] truncate" style={{ color: C.muted }}>
+                      {r.trainer_name ?? '—'} · {r.package_type ?? 'PT'}
+                    </p>
+                  </div>
+                </Link>
                 <div className="flex flex-col items-end shrink-0">
                   <span className="text-[11px] font-[800] tabular-nums" style={{ color }}>
                     {r.days_left === 0 ? 'Today!' : `${r.days_left}d`}
@@ -2396,7 +2409,23 @@ function RenewalsDue({ ops, loading, failed, onRetry }: {
                     <span className="text-[10.5px] font-[640]" style={{ color: C.danger }}>{fmtCompact(r.balance_amount)} due</span>
                   )}
                 </div>
-              </MotionLink>
+                {wa && (
+                  <a href={wa} target="_blank" rel="noopener noreferrer"
+                    aria-label={`WhatsApp ${r.name} about renewal`}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-[0.96]"
+                    style={{ background: rgba(palette.emerald[500], 0.12), color: 'var(--success-text)' }}>
+                    <MessageCircle size={16} aria-hidden />
+                  </a>
+                )}
+                {tel && (
+                  <a href={tel}
+                    aria-label={`Call ${r.name} about renewal`}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-[0.96]"
+                    style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}>
+                    <Phone size={15} aria-hidden />
+                  </a>
+                )}
+              </m.div>
             );
           })}
         </div>
