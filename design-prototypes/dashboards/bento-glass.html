@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MY PT STUDIO — Bento × Glass Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #241a20;
+    --muted: #6b5a63;
+    --faint: #8b7680;
+    --rose: #a33757;
+    --rose-deep: #7c2742;
+    --gold: #b07d3f;
+    --green: #3d7a5c;
+    --indigo: #55648e;
+    --glass: rgba(255, 255, 255, 0.52);
+    --stroke: rgba(255, 255, 255, 0.78);
+    --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background-color: #f3e8ec;
+    background-image:
+      radial-gradient(880px 620px at 6% -8%, #f9c6d3 0%, rgba(249, 198, 211, 0) 62%),
+      radial-gradient(780px 600px at 98% 2%, #d5c1f0 0%, rgba(213, 193, 240, 0) 64%),
+      radial-gradient(720px 560px at 82% 96%, #f7d9b6 0%, rgba(247, 217, 182, 0) 62%),
+      radial-gradient(680px 540px at 6% 92%, #bde6d5 0%, rgba(189, 230, 213, 0) 60%),
+      radial-gradient(1000px 720px at 52% 40%, #fff6f8 0%, rgba(255, 246, 248, 0) 70%),
+      linear-gradient(158deg, #fbf4f6 0%, #f3e8ec 52%, #eee0e7 100%);
+    background-attachment: fixed;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: var(--noise); opacity: 0.045; mix-blend-mode: multiply;
+  }
+  a { color: inherit; }
+  button, input { font: inherit; }
+  ::selection { background: rgba(163, 55, 87, 0.18); }
+  :focus-visible { outline: 3px solid rgba(163, 55, 87, 0.42); outline-offset: 3px; border-radius: 8px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .display { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -0.01em; }
+
+  svg[aria-hidden="true"], .brand-mark svg, .nav-icon svg, .kpi-icon svg,
+  .key-icon svg, .att-icon svg, .avatar svg, .trend svg {
+    fill: none; stroke: currentColor; stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  /* ── Floating glass app bar ──────────────────────────────────────────── */
+  .bar-wrap { position: sticky; top: 0; z-index: 40; padding: 12px 20px 0; }
+  .appbar {
+    position: relative; max-width: 1396px; margin: 0 auto;
+    display: flex; align-items: center; gap: 14px;
+    min-height: 60px; padding: 9px 14px 9px 16px; border-radius: 20px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.82), rgba(255, 246, 249, 0.56));
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.45),
+      0 18px 40px -26px rgba(92, 36, 60, 0.5),
+      0 2px 8px rgba(92, 36, 60, 0.07);
+  }
+  .appbar::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0.55) 0%, transparent 32%, transparent 68%, rgba(255, 255, 255, 0.3) 100%);
+    opacity: 0.6;
+  }
+  .appbar > * { position: relative; z-index: 1; }
+
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex: none; }
+  .brand-mark {
+    width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; flex: none;
+    color: #fff;
+    background: linear-gradient(150deg, #c05a79 0%, #a33757 48%, #7c2742 100%);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 14px -6px rgba(124, 39, 66, 0.7);
+  }
+  .brand-mark svg { width: 19px; height: 19px; }
+  .brand-mono { font-family: "Instrument Serif", Georgia, serif; font-size: 23px; font-style: italic; line-height: 1; margin-top: -2px; }
+  .brand-word { display: flex; flex-direction: column; gap: 1px; }
+  .brand-name {
+    font-family: "Instrument Serif", Georgia, serif; font-size: 17px; letter-spacing: 0.02em; color: #33222b; white-space: nowrap;
+  }
+  .brand-sub { font-size: 8px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: #7a5d6a; white-space: nowrap; }
+
+  .topnav { display: flex; align-items: center; gap: 3px; margin-left: 6px; }
+  .topnav a {
+    text-decoration: none; padding: 7px 11px; border-radius: 9px;
+    font-size: 11.5px; font-weight: 600; color: #7c6570; border: 1px solid transparent;
+  }
+  .topnav a:hover { color: #4a323d; background: rgba(255, 255, 255, 0.55); }
+  .topnav a[aria-current="page"] {
+    color: #42212e; background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 6px 16px -10px rgba(92, 36, 60, 0.4), inset 0 1px 0 #fff;
+  }
+
+  .search {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+    height: 36px; width: clamp(180px, 20vw, 280px); padding: 0 9px 0 12px; border-radius: 11px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 2px rgba(92, 36, 60, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.6);
+  }
+  .search svg { width: 14px; height: 14px; color: #866d79; flex: none; }
+  .search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; font-size: 11.5px; font-weight: 500; color: #3a2831; }
+  .search input::placeholder { color: #866d79; }
+  .keycap {
+    flex: none; padding: 3px 6px 2px; border-radius: 5px; font-size: 9px; font-weight: 700; color: #7a5d6a;
+    background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(160, 130, 145, 0.3);
+    box-shadow: 0 1px 0 rgba(160, 130, 145, 0.25);
+  }
+
+  .topactions { display: flex; align-items: center; gap: 8px; flex: none; }
+  .icon-btn {
+    position: relative; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    cursor: pointer; color: #6d4c59;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(255, 244, 248, 0.65));
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 6px 14px -10px rgba(92, 36, 60, 0.5), inset 0 1px 0 #fff;
+  }
+  .icon-btn:hover { color: var(--rose); }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .icon-btn .badge {
+    position: absolute; top: 4px; right: 5px; width: 8px; height: 8px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #e37c96, #b54567 62%, #842a47);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95);
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px;
+    border-radius: 11px; cursor: pointer; color: #fff; font-size: 11.5px; font-weight: 700;
+    background: linear-gradient(160deg, #bb4f6f 0%, #a33757 52%, #822843 100%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 20px -12px rgba(124, 39, 66, 0.85);
+  }
+  .btn-primary:hover { filter: brightness(1.05); }
+  .btn-primary svg { width: 14px; height: 14px; }
+  .user-btn { display: flex; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; cursor: pointer; color: #7f6470; }
+  .user-btn > svg { width: 12px; height: 12px; }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.02em; color: #fff;
+    background: radial-gradient(circle at 32% 26%, #c9647f, #a33757 56%, #74203a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 10px -6px rgba(124, 39, 66, 0.8);
+  }
+
+  /* ── Canvas ──────────────────────────────────────────────────────────── */
+  .canvas { position: relative; z-index: 1; max-width: 1460px; margin: 0 auto; padding: 20px 24px 40px; }
+  .pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 4px 4px 16px; }
+  .overline {
+    display: flex; align-items: center; gap: 7px; margin: 0 0 6px;
+    font-size: 9px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #7f6570;
+  }
+  .overline .dot { width: 6px; height: 6px; border-radius: 50%; background: #3d7a5c; box-shadow: 0 0 0 3px rgba(61, 122, 92, 0.14); }
+  .pagehead h1 { margin: 0; font-family: "Instrument Serif", Georgia, serif; font-size: 34px; font-weight: 400; letter-spacing: -0.005em; color: #33222b; }
+  .pagehead h1 em { font-style: italic; color: var(--rose); }
+  .pagehead-actions { display: flex; align-items: center; gap: 10px; padding-bottom: 4px; }
+  .live-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 600; color: #755c68; }
+  .live-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: #3d7a5c; box-shadow: 0 0 0 3px rgba(61, 122, 92, 0.14); }
+  .chip-btn {
+    display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border-radius: 10px; cursor: pointer;
+    font-size: 10.5px; font-weight: 600; color: #5a414d; white-space: nowrap;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 6px 16px -12px rgba(92, 36, 60, 0.5), inset 0 1px 0 #fff;
+  }
+  .chip-btn svg { width: 12px; height: 12px; color: #a33757; }
+
+/* ===== PART2 ===== */
+
+  /* ── Bento grid ──────────────────────────────────────────────────────── */
+  .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .tile {
+    position: relative; border-radius: 26px; overflow: hidden;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.44) 58%, rgba(255, 248, 251, 0.5) 100%);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.4),
+      0 22px 50px -32px rgba(92, 36, 60, 0.42),
+      0 2px 8px rgba(92, 36, 60, 0.06);
+  }
+  .tile::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 34%);
+  }
+  .tile > * { position: relative; z-index: 1; }
+  .tile-hero { grid-column: span 2; grid-row: span 2; min-height: 356px; }
+  .tile-kpi { min-height: 168px; }
+  .tile-sessions { grid-column: span 2; }
+  .tile-target, .tile-actions { grid-column: span 1; }
+  .tile-revenue { grid-column: span 2; }
+  .tile-attention, .tile-note { grid-column: span 1; }
+
+  .tile-label {
+    display: flex; align-items: center; gap: 7px; margin: 0;
+    font-size: 9px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #755c68;
+  }
+  .tile-label .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--rose); }
+
+  /* ── Hero ────────────────────────────────────────────────────────────── */
+  .tile-hero { display: flex; flex-direction: column; padding: 26px 28px; }
+  .hero-aurora {
+    position: absolute; z-index: 0; inset: -30% -30% auto auto; width: 480px; height: 460px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(224, 137, 168, 0.5) 0%, rgba(224, 137, 168, 0) 66%);
+    filter: blur(6px); pointer-events: none;
+  }
+  .hero-aurora.two {
+    inset: auto auto -40% -20%; width: 420px; height: 420px;
+    background: radial-gradient(circle, rgba(186, 156, 231, 0.42) 0%, rgba(186, 156, 231, 0) 66%);
+  }
+  .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; position: relative; z-index: 2; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+    font-size: 9px; font-weight: 700; letter-spacing: 0.06em; color: #6f2740;
+    background: rgba(255, 255, 255, 0.66); border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 4px 12px -8px rgba(92, 36, 60, 0.5), inset 0 1px 0 #fff;
+  }
+  .hero-badge svg { width: 11px; height: 11px; }
+  .hero-copy { position: relative; z-index: 2; margin-top: auto; padding-top: 34px; }
+  .hero-copy h2 {
+    margin: 0; font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+    font-size: 56px; line-height: 0.98; letter-spacing: -0.015em; color: #2e1c26;
+  }
+  .hero-copy h2 em { font-style: italic; color: var(--rose); }
+  .hero-sub {
+    margin: 14px 0 0; max-width: 34ch; font-size: 12px; line-height: 1.6; font-weight: 500; color: #7c6570;
+  }
+  .hero-stats {
+    position: relative; z-index: 2; display: flex; gap: 0; margin-top: 24px;
+    border-radius: 16px; overflow: hidden;
+    background: rgba(255, 255, 255, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .hero-stat { flex: 1; padding: 12px 14px; }
+  .hero-stat + .hero-stat { border-left: 1px solid rgba(163, 55, 87, 0.12); }
+  .hero-stat b {
+    display: block; font-family: "Instrument Serif", Georgia, serif; font-size: 24px; font-weight: 400; line-height: 1;
+    color: #3a2130; font-variant-numeric: lining-nums tabular-nums;
+  }
+  .hero-stat b em { font-style: normal; font-size: 15px; color: #7a5d6a; }
+  .hero-stat small {
+    display: block; margin-top: 5px; font-size: 8px; font-weight: 800; letter-spacing: 0.12em;
+    text-transform: uppercase; color: #7f6470; white-space: nowrap;
+  }
+  .hero-orb {
+    position: absolute; right: 26px; top: 50%; transform: translateY(-58%); z-index: 1;
+    width: 168px; height: 168px; border-radius: 50%; pointer-events: none;
+    background:
+      radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.1) 28%),
+      radial-gradient(circle at 60% 68%, rgba(240, 168, 190, 0.65) 0%, rgba(200, 120, 160, 0.35) 48%, rgba(255, 255, 255, 0.14) 78%),
+      linear-gradient(160deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.05));
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.9), inset 0 -12px 30px rgba(150, 70, 110, 0.2),
+      0 30px 50px -30px rgba(124, 39, 66, 0.55);
+    backdrop-filter: blur(2px);
+  }
+  .hero-orb::after {
+    content: ""; position: absolute; inset: 26px; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: inset 0 0 0 18px rgba(255, 255, 255, 0.08), inset 0 0 0 19px rgba(255, 255, 255, 0.3);
+  }
+  .hero-orb svg {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 44px; height: 44px; color: rgba(124, 39, 66, 0.4); stroke-width: 1.2;
+  }
+
+  /* ── KPI tiles ───────────────────────────────────────────────────────── */
+  .tile-kpi { display: flex; flex-direction: column; padding: 16px 17px 0; }
+  .tile-kpi.tint-rose { background: linear-gradient(160deg, rgba(255, 238, 243, 0.82), rgba(255, 255, 255, 0.4)); }
+  .tile-kpi.tint-peach { background: linear-gradient(160deg, rgba(255, 243, 230, 0.85), rgba(255, 255, 255, 0.4)); }
+  .tile-kpi.tint-lilac { background: linear-gradient(160deg, rgba(244, 239, 255, 0.85), rgba(255, 255, 255, 0.4)); }
+  .tile-kpi.tint-mint { background: linear-gradient(160deg, rgba(235, 250, 244, 0.85), rgba(255, 255, 255, 0.4)); }
+  .kpi-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .kpi-label { padding-top: 3px; font-size: 9px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: #755c68; }
+  .kpi-icon {
+    width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 16px -10px rgba(92, 36, 60, 0.65);
+  }
+  .kpi-icon svg { width: 16px; height: 16px; }
+  .tone-rose { background: linear-gradient(150deg, #c05a79, #a33757 55%, #7c2742); }
+  .tone-peach { background: linear-gradient(150deg, #e3a86a, #c98a45 55%, #a06a2c); }
+  .tone-lilac { background: linear-gradient(150deg, #9a86c9, #7763ad 55%, #584680); }
+  .tone-mint { background: linear-gradient(150deg, #67a98a, #47876a 55%, #316a50); }
+  .kpi-value-row { margin-top: 12px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .kpi-value {
+    font-family: "Instrument Serif", Georgia, serif; font-size: 42px; line-height: 1; font-weight: 400;
+    letter-spacing: -0.01em; color: #2e1c26; font-variant-numeric: lining-nums tabular-nums;
+  }
+  .kpi-value .unit { font-size: 22px; color: #7c6570; }
+  .trend {
+    display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 999px;
+    font-size: 9px; font-weight: 700; color: #2f6a4c;
+    background: rgba(232, 247, 238, 0.9); border: 1px solid rgba(150, 200, 175, 0.55);
+  }
+  .trend svg { width: 9px; height: 9px; }
+  .trend.warm { color: #8a4a1c; background: rgba(255, 241, 226, 0.92); border-color: rgba(214, 168, 122, 0.55); }
+  .kpi-foot {
+    margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 8px 0 9px; font-size: 9px; font-weight: 500; color: #7f6470;
+    border-top: 1px solid rgba(163, 55, 87, 0.1);
+  }
+  .kpi-foot strong { color: #5f4451; font-weight: 700; }
+  .spark { width: 64px; height: 20px; flex: none; overflow: visible; }
+  .spark path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .spark.rose { color: var(--rose); } .spark.green { color: var(--green); }
+  .spark.brass { color: var(--gold); } .spark.indigo { color: var(--indigo); }
+
+  /* ── Sessions ────────────────────────────────────────────────────────── */
+  .tile-sessions { display: flex; flex-direction: column; padding: 20px 18px 4px; }
+  .sess-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .sess-title { margin: 5px 0 0; font-family: "Instrument Serif", Georgia, serif; font-size: 24px; font-weight: 400; color: #2e1c26; }
+  .sess-sub { margin: 3px 0 0; font-size: 10px; font-weight: 500; color: #7f6470; }
+  .ghost-btn {
+    display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 9px; cursor: pointer;
+    font-size: 10px; font-weight: 700; color: #6f2740; white-space: nowrap;
+    background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 4px 12px -8px rgba(92, 36, 60, 0.5), inset 0 1px 0 #fff;
+  }
+  .ghost-btn:hover { background: #fff; }
+  .ghost-btn svg { width: 11px; height: 11px; }
+  .session-list { list-style: none; margin: 10px 0 0; padding: 0; }
+  .session {
+    display: grid; grid-template-columns: 48px 34px minmax(0, 1fr) auto auto;
+    align-items: center; gap: 10px; padding: 9px 4px;
+    border-bottom: 1px solid rgba(163, 55, 87, 0.09);
+  }
+  .session:last-child { border-bottom: 0; }
+  .session:hover { background: rgba(255, 255, 255, 0.55); border-radius: 10px; }
+  .s-time { font-size: 9.5px; font-weight: 800; color: #7a5d6a; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .s-time small { display: block; font-size: 8px; font-weight: 600; color: #8f7783; letter-spacing: 0.05em; }
+  .s-avatar {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none;
+    font-size: 10px; font-weight: 700; color: #fff;
+    background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.35), transparent 48%), var(--av, #8a6a55);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 3px 8px -4px rgba(92, 36, 60, 0.5);
+  }
+  .s-main { min-width: 0; }
+  .s-name { display: block; font-size: 12px; font-weight: 700; color: #33222b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-meta { display: block; margin-top: 1px; font-size: 9.5px; font-weight: 500; color: #7f6470; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px;
+    font-size: 8.5px; font-weight: 700; white-space: nowrap;
+  }
+  .pill .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .pill.done { color: #2f6a4c; background: rgba(226, 245, 234, 0.92); border: 1px solid rgba(150, 200, 175, 0.55); }
+  .pill.live { color: #fff; background: linear-gradient(150deg, #bb4f6f, #a33757 60%, #822843); border: 1px solid rgba(255, 255, 255, 0.3); box-shadow: 0 4px 10px -6px rgba(124, 39, 66, 0.7); }
+  .pill.soon { color: #6b5a63; background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(255, 255, 255, 0.95); }
+  .pill.warn { color: #8a5216; background: rgba(255, 242, 224, 0.95); border: 1px solid rgba(219, 177, 122, 0.6); }
+  .row-go {
+    width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; cursor: pointer; color: #7a5d6a;
+    background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: inset 0 1px 0 #fff;
+  }
+  .row-go:hover { color: var(--rose); background: #fff; }
+  .row-go svg { width: 11px; height: 11px; }
+  .sess-foot {
+    margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 4px; border-top: 1px solid rgba(163, 55, 87, 0.1);
+  }
+  .sess-foot p { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 600; color: #7f6470; }
+  .sess-foot p .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(61, 122, 92, 0.13); }
+  .text-link { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: var(--rose); text-decoration: none; }
+  .text-link:hover { text-decoration: underline; }
+  .text-link svg { width: 11px; height: 11px; }
+
+  /* ── Target ring ─────────────────────────────────────────────────────── */
+  .tile-target { display: flex; flex-direction: column; padding: 18px 18px 15px; }
+  .target-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .target-title { margin: 5px 0 0; font-family: "Instrument Serif", Georgia, serif; font-size: 22px; font-weight: 400; color: #2e1c26; }
+  .target-sub { margin: 2px 0 0; font-size: 9px; font-weight: 500; color: #7f6470; }
+  .target-pill {
+    padding: 4px 8px; border-radius: 999px; font-size: 9px; font-weight: 700; color: #6f2740;
+    background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: inset 0 1px 0 #fff;
+  }
+  .ring-wrap { position: relative; flex: 1; display: grid; place-items: center; margin-top: 6px; min-height: 150px; }
+  .ring-wrap svg { width: 100%; max-width: 190px; height: auto; overflow: visible; }
+  .ring-center {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -52%); text-align: center;
+  }
+  .ring-center b {
+    display: block; font-family: "Instrument Serif", Georgia, serif; font-size: 34px; font-weight: 400; line-height: 1;
+    color: #2e1c26; font-variant-numeric: lining-nums tabular-nums;
+  }
+  .ring-center b span { font-size: 18px; color: #7a5d6a; }
+  .ring-center small { display: block; margin-top: 3px; font-size: 8px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #7f6470; }
+  .target-foot {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 12px;
+    border-top: 1px solid rgba(163, 55, 87, 0.1);
+  }
+  .target-stat small { display: flex; align-items: center; gap: 5px; font-size: 7.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #7f6470; }
+  .target-stat small .dot { width: 5px; height: 5px; border-radius: 50%; }
+  .target-stat b { display: block; margin-top: 3px; font-size: 12px; font-weight: 700; color: #4a2f3c; font-variant-numeric: tabular-nums; }
+
+  /* ── Quick actions ───────────────────────────────────────────────────── */
+  .tile-actions { display: flex; flex-direction: column; padding: 18px 18px 15px; }
+  .actions-title { margin: 5px 0 0; font-family: "Instrument Serif", Georgia, serif; font-size: 22px; font-weight: 400; color: #2e1c26; }
+  .actions-sub { margin: 2px 0 0; font-size: 9px; font-weight: 500; color: #7f6470; }
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+  .action {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 7px;
+    min-height: 72px; padding: 10px 11px; border-radius: 14px; cursor: pointer; text-align: left;
+    background: rgba(255, 255, 255, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 18px -14px rgba(92, 36, 60, 0.5);
+  }
+  .action:hover { background: rgba(255, 255, 255, 0.85); }
+  .action-icon {
+    width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex: none; color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 12px -8px rgba(92, 36, 60, 0.6);
+  }
+  .action-icon svg { width: 14px; height: 14px; }
+  .action-label { font-size: 10px; font-weight: 700; color: #443039; line-height: 1.2; }
+  .actions-foot { margin-top: auto; padding-top: 11px; text-align: center; }
+  .actions-foot a { font-size: 9px; font-weight: 700; letter-spacing: 0.03em; color: #7a5d6a; text-decoration: none; }
+  .actions-foot a:hover { color: var(--rose); text-decoration: underline; }
+
+  /* ── Revenue ─────────────────────────────────────────────────────────── */
+  .tile-revenue { display: flex; flex-direction: column; padding: 18px 18px 14px; }
+  .rev-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .rev-title { margin: 5px 0 0; font-family: "Instrument Serif", Georgia, serif; font-size: 22px; font-weight: 400; color: #2e1c26; }
+  .rev-sub { margin: 2px 0 0; font-size: 9px; font-weight: 500; color: #7f6470; }
+  .seg {
+    display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px;
+    background: rgba(255, 255, 255, 0.45); border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 2px rgba(92, 36, 60, 0.06);
+  }
+  .seg button { border: 0; background: transparent; cursor: pointer; border-radius: 6px; padding: 4px 9px; font-size: 9px; font-weight: 700; color: #7f6470; }
+  .seg button[aria-pressed="true"] {
+    color: #42212e; background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 6px -4px rgba(92, 36, 60, 0.5), inset 0 1px 0 #fff;
+  }
+  .rev-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 9px 1px; }
+  .rev-value {
+    font-family: "Instrument Serif", Georgia, serif; font-size: 34px; font-weight: 400; line-height: 1;
+    letter-spacing: -0.01em; color: #2e1c26; font-variant-numeric: lining-nums tabular-nums;
+  }
+  .chart-well {
+    position: relative; flex: 1; border-radius: 14px; padding: 8px 8px 0;
+    background: rgba(255, 255, 255, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 1px 3px rgba(92, 36, 60, 0.05);
+  }
+  .chart-well svg { display: block; width: 100%; height: 100%; min-height: 148px; }
+  .chart-grid-line { stroke: rgba(163, 55, 87, 0.16); stroke-width: 1; stroke-dasharray: 2 5; }
+  .chart-axis { fill: #866d79; font-family: "Inter Tight", sans-serif; font-size: 8px; font-weight: 700; letter-spacing: 0.07em; }
+
+  /* ── Attention ───────────────────────────────────────────────────────── */
+  .tile-attention { display: flex; flex-direction: column; padding: 18px; }
+  .att-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .att-title { margin: 5px 0 0; font-family: "Instrument Serif", Georgia, serif; font-size: 22px; font-weight: 400; color: #2e1c26; }
+  .att-sub { margin: 2px 0 0; font-size: 9px; font-weight: 500; color: #7f6470; }
+  .wax {
+    width: 40px; height: 40px; flex: none; display: grid; place-items: center;
+    border-radius: 13px; font-family: "Instrument Serif", Georgia, serif; font-size: 17px; color: #fff;
+    background: linear-gradient(150deg, #c05a79, #a33757 58%, #7c2742);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 16px -10px rgba(124, 39, 66, 0.8);
+  }
+  .att-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .att-row {
+    display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+  .att-icon {
+    width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex: none;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+  .att-icon svg { width: 13px; height: 13px; }
+  .att-icon.warn { background: linear-gradient(160deg, #fbf0d9, #f6e2c0); color: #9a6415; }
+  .att-icon.rose { background: linear-gradient(160deg, #fbeaee, #f5d9e1); color: var(--rose-deep); }
+  .att-icon.blue { background: linear-gradient(160deg, #e9eef8, #dde5f2); color: #4d5f8a; }
+  .att-main { min-width: 0; flex: 1; }
+  .att-label { display: block; font-size: 10.5px; font-weight: 700; color: #3a2831; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .att-meta { display: block; margin-top: 1px; font-size: 8.5px; font-weight: 500; color: #7f6470; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .count-pill {
+    min-width: 22px; height: 22px; padding: 0 6px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: #fff;
+    background: linear-gradient(150deg, #bb4f6f, #a33757 60%, #822843);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  .count-pill.amber { background: linear-gradient(150deg, #d9a457, #bd7f2c 60%, #94601a); }
+  .count-pill.blue { background: linear-gradient(150deg, #7d8db5, #55648e 60%, #3e4b70); }
+  .att-foot { margin-top: auto; padding-top: 12px; }
+  .att-foot a { font-size: 9px; font-weight: 700; letter-spacing: 0.03em; color: #7a5d6a; text-decoration: none; }
+  .att-foot a:hover { color: var(--rose); text-decoration: underline; }
+
+  /* ── Next action note ────────────────────────────────────────────────── */
+  .tile-note {
+    display: flex; flex-direction: column; padding: 18px;
+    background: linear-gradient(155deg, rgba(255, 250, 252, 0.8), rgba(252, 240, 246, 0.55));
+  }
+  .note-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .note-kicker {
+    display: flex; align-items: center; gap: 6px; margin: 0;
+    font-size: 8px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #7a5d6a;
+  }
+  .note-kicker svg { width: 11px; height: 11px; color: var(--rose); }
+  .ai-chip {
+    padding: 3px 7px; border-radius: 999px; font-size: 8px; font-weight: 800; letter-spacing: 0.06em; color: #6f2740;
+    background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(255, 255, 255, 0.95);
+  }
+  .note-quote {
+    margin: 16px 0 0; font-family: "Instrument Serif", Georgia, serif; font-size: 21px; line-height: 1.28; color: #33222b;
+  }
+  .note-quote strong { font-style: italic; font-weight: 400; color: var(--rose); }
+  .note-meta { margin: 10px 0 0; display: flex; align-items: center; gap: 6px; font-size: 8.5px; font-weight: 600; color: #7f6470; }
+  .note-meta .dot { width: 5px; height: 5px; border-radius: 50%; background: #3d7a5c; }
+  .note-insight { display: flex; gap: 8px; margin-top: 14px; }
+  .note-insight > div {
+    flex: 1; padding: 9px 10px; border-radius: 11px;
+    background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+  .note-insight small { display: block; font-size: 7.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #7a5d6a; }
+  .note-insight b { display: block; margin-top: 3px; font-family: "Instrument Serif", Georgia, serif; font-size: 17px; font-weight: 400; color: #3a2130; }
+  .note-cta { margin-top: auto; padding-top: 16px; display: flex; gap: 8px; align-items: center; }
+  .note-cta button {
+    display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 9px; cursor: pointer;
+    font-size: 9.5px; font-weight: 700; color: #fff;
+    background: linear-gradient(150deg, #bb4f6f, #a33757 58%, #822843);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 16px -10px rgba(124, 39, 66, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+  .note-cta svg { width: 10px; height: 10px; }
+  .note-cta .skip { font-size: 9px; font-weight: 600; color: #7f6470; }
+
+  .sync-note {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin: 18px 6px 0; font-size: 9.5px; font-weight: 500; color: #7f6470;
+  }
+  .sync-note span { display: inline-flex; align-items: center; gap: 6px; }
+  .sync-note .dot { width: 6px; height: 6px; border-radius: 50%; background: #3d7a5c; box-shadow: 0 0 0 3px rgba(61, 122, 92, 0.13); }
+
+  .bottom-nav { display: none; }
+
+  /* ── Responsive ──────────────────────────────────────────────────────── */
+  @media (max-width: 1180px) {
+    .topnav { display: none; }
+    .keycap { display: none; }
+    .search { width: clamp(190px, 24vw, 250px); }
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tile-hero { grid-row: auto; min-height: 320px; }
+    .tile-sessions, .tile-revenue { grid-column: span 2; }
+    .tile-target, .tile-actions, .tile-attention, .tile-note { grid-column: span 1; }
+    .hero-copy h2 { font-size: 48px; }
+  }
+  @media (max-width: 880px) {
+    .search { display: none; }
+    .topactions { margin-left: auto; }
+    .canvas { padding: 16px 18px 32px; }
+  }
+  @media (max-width: 720px) {
+    .bar-wrap { padding: 8px 10px 0; }
+    .appbar { min-height: 54px; padding: 7px 10px 7px 12px; border-radius: 16px; gap: 9px; }
+    .brand-mark { width: 33px; height: 33px; border-radius: 11px; }
+    .brand-mark svg { width: 16px; height: 16px; }
+    .brand-name { font-size: 15px; }
+    .brand-sub { display: none; }
+    .btn-primary { width: 34px; height: 34px; padding: 0; justify-content: center; }
+    .btn-primary span { display: none; }
+    .icon-btn { width: 34px; height: 34px; }
+    .user-btn > svg { display: none; }
+    .avatar { width: 31px; height: 31px; font-size: 10px; }
+    .canvas { padding: 12px 12px 88px; }
+    .pagehead { align-items: flex-start; margin-bottom: 12px; }
+    .pagehead h1 { font-size: 26px; }
+    .overline { font-size: 8px; letter-spacing: 0.14em; }
+    .live-tag, .chip-btn { display: none; }
+    .bento { gap: 10px; }
+    .tile { border-radius: 20px; }
+    .tile-hero { min-height: 300px; padding: 20px; }
+    .hero-copy h2 { font-size: 40px; }
+    .hero-sub { font-size: 11px; margin-top: 10px; }
+    .hero-copy { padding-top: 26px; }
+    .hero-orb { width: 120px; height: 120px; right: 16px; top: 34%; opacity: 0.8; }
+    .hero-orb::after { inset: 18px; }
+    .hero-orb svg { width: 32px; height: 32px; }
+    .hero-stats { margin-top: 18px; }
+    .hero-stat { padding: 10px 11px; }
+    .hero-stat b { font-size: 20px; }
+    .hero-stat small { font-size: 7px; letter-spacing: 0.08em; }
+    .tile-kpi { min-height: 146px; padding: 13px 13px 0; }
+    .kpi-value { font-size: 33px; }
+    .kpi-value .unit { font-size: 18px; }
+    .kpi-label { font-size: 8px; letter-spacing: 0.09em; }
+    .kpi-icon { width: 29px; height: 29px; border-radius: 9px; }
+    .kpi-icon svg { width: 14px; height: 14px; }
+    .kpi-foot { font-size: 8px; }
+    .spark { width: 48px; height: 17px; }
+    .tile-sessions { padding: 16px 12px 2px; }
+    .sess-title, .target-title, .actions-title, .rev-title, .att-title { font-size: 20px; }
+    .session { grid-template-columns: 40px 30px minmax(0, 1fr) auto; gap: 8px; padding: 8px 2px; }
+    .s-avatar { width: 30px; height: 30px; font-size: 9px; }
+    .s-name { font-size: 11px; }
+    .s-meta { font-size: 8.5px; }
+    .pill { font-size: 7.5px; padding: 3px 6px; }
+    .row-go { display: none; }
+    .tile-target, .tile-actions, .tile-attention, .tile-note { padding: 15px 14px 13px; }
+    .ring-wrap { min-height: 138px; }
+    .ring-wrap svg { max-width: 165px; }
+    .ring-center b { font-size: 29px; }
+    .action-grid { gap: 8px; margin-top: 12px; }
+    .action { min-height: 64px; padding: 9px; }
+    .action-label { font-size: 9.5px; }
+    .tile-revenue { padding: 15px 13px 12px; }
+    .rev-value { font-size: 29px; }
+    .chart-well svg { min-height: 136px; }
+    .bottom-nav {
+      display: flex; position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 50;
+      padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); gap: 2px; border-radius: 18px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(255, 242, 248, 0.72));
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: inset 0 1px 0 #fff, 0 18px 40px -22px rgba(92, 36, 60, 0.55);
+    }
+    .bn-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 5px 2px 4px; text-decoration: none; border-radius: 11px;
+      font-size: 8px; font-weight: 700; letter-spacing: 0.03em; color: #7f6470;
+    }
+    .bn-item svg { width: 18px; height: 18px; }
+    .bn-item[aria-current="page"] { color: #7c2742; background: rgba(255, 255, 255, 0.85); box-shadow: inset 0 1px 0 #fff, 0 4px 10px -8px rgba(92, 36, 60, 0.5); }
+    .sync-note { margin-top: 14px; font-size: 8.5px; }
+  }
+  @media (max-width: 560px) {
+    .tile-target, .tile-actions, .tile-attention, .tile-note { grid-column: span 2; }
+    .ring-wrap svg { max-width: 200px; }
+    .action-grid { gap: 9px; }
+    .action { min-height: 68px; }
+  }
+  @media (max-width: 390px) {
+    .kpi-value { font-size: 29px; }
+    .kpi-value .unit { font-size: 16px; }
+    .kpi-foot .spark { display: none; }
+    .hero-copy h2 { font-size: 35px; }
+    .hero-stat b { font-size: 18px; }
+    .session { grid-template-columns: 37px 28px minmax(0, 1fr); }
+    .session .pill { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="g-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="g-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.5-3.4 3-5.4 6.2-5.4s5.7 2 6.2 5.4"/><path d="M16.2 5.2a3.2 3.2 0 0 1 0 6.1"/><path d="M18 14.8c2.1.5 3.4 2.2 3.7 4.5"/></symbol>
+    <symbol id="g-calendar" viewBox="0 0 24 24"><rect x="3" y="4.6" width="18" height="16.4" rx="2.2"/><path d="M3 9.4h18M8 2.8v3.4M16 2.8v3.4"/><path d="M7.5 13h2M11 13h2M14.5 13h2M7.5 16.6h2M11 16.6h2"/></symbol>
+    <symbol id="g-dumbbell" viewBox="0 0 24 24"><path d="M6.6 6.6v10.8M3.4 9v6M17.4 6.6v10.8M20.6 9v6M6.6 12h10.8"/></symbol>
+    <symbol id="g-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.6 4.6"/></symbol>
+    <symbol id="g-bell" viewBox="0 0 24 24"><path d="M18 9.4a6 6 0 1 0-12 0c0 6-2.4 7.4-2.4 7.4h16.8S18 15.4 18 9.4Z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/></symbol>
+    <symbol id="g-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="g-chev" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+    <symbol id="g-up" viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/></symbol>
+    <symbol id="g-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></symbol>
+    <symbol id="g-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></symbol>
+    <symbol id="g-wallet" viewBox="0 0 24 24"><path d="M4.4 7.4A2.4 2.4 0 0 1 6.8 5h10.8"/><rect x="3" y="7.4" width="18" height="12.6" rx="2.4"/><path d="M16 12.4h5v3.8h-5a1.9 1.9 0 0 1 0-3.8Z"/></symbol>
+    <symbol id="g-userplus" viewBox="0 0 24 24"><circle cx="9.4" cy="8" r="3.4"/><path d="M2.8 20c.5-3.4 3-5.4 6.6-5.4 1.5 0 2.8.3 3.9 1"/><path d="M18 13.4v6M15 16.4h6"/></symbol>
+    <symbol id="g-card" viewBox="0 0 24 24"><rect x="2.6" y="5" width="18.8" height="14" rx="2.4"/><path d="M2.6 9.6h18.8M6.4 15h3.2"/></symbol>
+    <symbol id="g-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.7-3.8L3 10"/><path d="M3 4.6V10h5.4"/><path d="M4 13a8 8 0 0 0 14.7 3.8L21 14"/><path d="M21 19.4V14h-5.4"/></symbol>
+    <symbol id="g-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4.6c3.4-1.8 6.2 1.4 9.4 0V14c-3.2 1.4-6-1.8-9.4 0"/></symbol>
+    <symbol id="g-spark" viewBox="0 0 24 24"><path d="M12 3.2l1.8 5.2 5.2 1.8-5.2 1.8L12 17.2l-1.8-5.2L5 10.2l5.2-1.8z"/><path d="M19 16.6l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+    <symbol id="g-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+    <symbol id="g-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.2"/></symbol>
+  </defs>
+</svg>
+
+<div class="bar-wrap">
+  <header class="appbar">
+    <a class="brand" href="#" aria-label="MY PT STUDIO home">
+      <span class="brand-mark" aria-hidden="true"><span class="brand-mono">M</span></span>
+      <span class="brand-word">
+        <span class="brand-name">MY PT STUDIO</span>
+        <span class="brand-sub">K11 Fitness</span>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#" aria-current="page">Dashboard</a>
+      <a href="#">Clients</a>
+      <a href="#">Schedule</a>
+      <a href="#">Money</a>
+      <a href="#">Insights</a>
+    </nav>
+    <div class="search">
+      <svg aria-hidden="true"><use href="#g-search"/></svg>
+      <label class="sr-only" for="glass-search">Search</label>
+      <input id="glass-search" type="search" placeholder="Search clients, sessions…" autocomplete="off" />
+      <span class="keycap" aria-hidden="true">⌘K</span>
+    </div>
+    <div class="topactions">
+      <button class="icon-btn" type="button" aria-label="Notifications">
+        <svg aria-hidden="true"><use href="#g-bell"/></svg><span class="badge" aria-hidden="true"></span>
+      </button>
+      <button class="btn-primary" type="button">
+        <svg aria-hidden="true"><use href="#g-plus"/></svg><span>New client</span>
+      </button>
+      <button class="user-btn" type="button" aria-label="Account menu: Abhishek, studio owner">
+        <span class="avatar" aria-hidden="true">AS</span>
+        <svg aria-hidden="true"><use href="#g-chev"/></svg>
+      </button>
+    </div>
+  </header>
+</div>
+
+<main class="canvas">
+  <div class="pagehead">
+    <div>
+      <p class="overline"><span class="dot" aria-hidden="true"></span> Wednesday, 10 December · Studio cockpit</p>
+      <h1>Good morning, <em>Abhishek</em></h1>
+    </div>
+    <div class="pagehead-actions">
+      <span class="live-tag"><span class="dot" aria-hidden="true"></span> Live · synced 2m ago</span>
+      <button class="chip-btn" type="button"><svg aria-hidden="true"><use href="#g-calendar"/></svg> December 2026</button>
+    </div>
+  </div>
+
+  <div class="bento">
+    <section class="tile tile-hero" aria-labelledby="studio-name">
+      <span class="hero-aurora" aria-hidden="true"></span>
+      <span class="hero-aurora two" aria-hidden="true"></span>
+      <span class="hero-orb" aria-hidden="true"><svg><use href="#g-dumbbell"/></svg></span>
+      <div class="hero-top">
+        <span class="hero-badge"><svg aria-hidden="true"><use href="#g-spark"/></svg> Studio cockpit</span>
+        <span class="hero-badge" style="color:#5f4451"><svg aria-hidden="true" style="color:#3d7a5c"><use href="#g-check"/></svg> All systems live</span>
+      </div>
+      <div class="hero-copy">
+        <h2 id="studio-name">K11<br /><em>Fitness Studio</em></h2>
+        <p class="hero-sub">Wednesday&rsquo;s book is nearly full. Four sessions left, two renewals warm, and the month is tracking ahead of target.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>8<em> / 12</em></b><small>Sessions today</small></div>
+        <div class="hero-stat"><b>₹18.4k</b><small>Collected today</small></div>
+        <div class="hero-stat"><b>2</b><small>Renewals due</small></div>
+      </div>
+    </section>
+
+    <article class="tile tile-kpi tint-rose">
+      <div class="kpi-head">
+        <span class="kpi-label">Active clients</span>
+        <span class="kpi-icon tone-rose" aria-hidden="true"><svg><use href="#g-users"/></svg></span>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-value">42</span>
+        <span class="trend"><svg aria-hidden="true"><use href="#g-up"/></svg>12%</span>
+      </div>
+      <div class="kpi-foot">
+        <span><strong>3 new</strong> this week</span>
+        <svg class="spark rose" viewBox="0 0 66 20" aria-hidden="true"><path d="M1 16 10 14 19 15 28 10 37 12 46 6 55 7 65 2"/></svg>
+      </div>
+    </article>
+
+    <article class="tile tile-kpi tint-peach">
+      <div class="kpi-head">
+        <span class="kpi-label">Monthly revenue</span>
+        <span class="kpi-icon tone-peach" aria-hidden="true"><svg><use href="#g-wallet"/></svg></span>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-value"><span class="unit">₹</span>1,84,500</span>
+        <span class="trend"><svg aria-hidden="true"><use href="#g-up"/></svg>8.2%</span>
+      </div>
+      <div class="kpi-foot">
+        <span>Target <strong>₹2,40,000</strong></span>
+        <svg class="spark brass" viewBox="0 0 66 20" aria-hidden="true"><path d="M1 15 10 16 19 12 28 13 37 8 46 9 55 5 65 3"/></svg>
+      </div>
+    </article>
+
+    <article class="tile tile-kpi tint-mint">
+      <div class="kpi-head">
+        <span class="kpi-label">Sessions today</span>
+        <span class="kpi-icon tone-mint" aria-hidden="true"><svg><use href="#g-dumbbell"/></svg></span>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-value">8<span class="unit"> / 12</span></span>
+        <span class="trend warm">4 left</span>
+      </div>
+      <div class="kpi-foot">
+        <span>Next <strong>10:30 · Aarav</strong></span>
+        <svg class="spark green" viewBox="0 0 66 20" aria-hidden="true"><path d="M1 16 10 11 19 13 28 7 37 9 46 5 55 8 65 4"/></svg>
+      </div>
+    </article>
+
+    <article class="tile tile-kpi tint-lilac">
+      <div class="kpi-head">
+        <span class="kpi-label">Retention</span>
+        <span class="kpi-icon tone-lilac" aria-hidden="true"><svg><use href="#g-target"/></svg></span>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-value">87<span class="unit">%</span></span>
+        <span class="trend"><svg aria-hidden="true"><use href="#g-up"/></svg>3 pts</span>
+      </div>
+      <div class="kpi-foot">
+        <span><strong>37 of 42</strong> active</span>
+        <svg class="spark indigo" viewBox="0 0 66 20" aria-hidden="true"><path d="M1 16 10 16 19 13 28 14 37 10 46 11 55 7 65 6"/></svg>
+      </div>
+    </article>
+
+    <section class="tile tile-sessions" aria-labelledby="sessions-title">
+      <div class="sess-head">
+        <div>
+          <p class="tile-label"><span class="dot" aria-hidden="true"></span> Schedule</p>
+          <h2 class="sess-title" id="sessions-title">Today&rsquo;s sessions</h2>
+          <p class="sess-sub">Wednesday, 10 December · 4 booked</p>
+        </div>
+        <button class="ghost-btn" type="button"><svg aria-hidden="true"><use href="#g-plus"/></svg> Add session</button>
+      </div>
+      <ul class="session-list">
+        <li class="session">
+          <span class="s-time">09:00<small>AM</small></span>
+          <span class="s-avatar" style="--av:linear-gradient(150deg,#93a87c,#6f8557)" aria-hidden="true">AM</span>
+          <span class="s-main"><span class="s-name">Aarav Mehta</span><span class="s-meta">Strength · Upper body · Studio 1</span></span>
+          <span class="pill done"><span class="dot" aria-hidden="true"></span>Completed</span>
+          <button class="row-go" type="button" aria-label="Open Aarav Mehta's session"><svg aria-hidden="true"><use href="#g-chev"/></svg></button>
+        </li>
+        <li class="session">
+          <span class="s-time">10:30<small>AM</small></span>
+          <span class="s-avatar" style="--av:linear-gradient(150deg,#c05a79,#8f2e4c)" aria-hidden="true">MK</span>
+          <span class="s-main"><span class="s-name">Meera Kapoor</span><span class="s-meta">Fat loss · Full body · Studio 2</span></span>
+          <span class="pill live"><span class="dot" aria-hidden="true"></span>In progress</span>
+          <button class="row-go" type="button" aria-label="Open Meera Kapoor's session"><svg aria-hidden="true"><use href="#g-chev"/></svg></button>
+        </li>
+        <li class="session">
+          <span class="s-time">12:00<small>PM</small></span>
+          <span class="s-avatar" style="--av:linear-gradient(150deg,#a08696,#7c6570)" aria-hidden="true">RI</span>
+          <span class="s-main"><span class="s-name">Rohan Iyer</span><span class="s-meta">Mobility &amp; posture · Assessment</span></span>
+          <span class="pill soon"><span class="dot" aria-hidden="true"></span>Upcoming</span>
+          <button class="row-go" type="button" aria-label="Open Rohan Iyer's session"><svg aria-hidden="true"><use href="#g-chev"/></svg></button>
+        </li>
+        <li class="session">
+          <span class="s-time">05:30<small>PM</small></span>
+          <span class="s-avatar" style="--av:linear-gradient(150deg,#8b7ba6,#665680)" aria-hidden="true">KS</span>
+          <span class="s-main"><span class="s-name">Kabir Shah</span><span class="s-meta">Strength · Lower body · Studio 1</span></span>
+          <span class="pill warn"><span class="dot" aria-hidden="true"></span>Payment due</span>
+          <button class="row-go" type="button" aria-label="Open Kabir Shah's session"><svg aria-hidden="true"><use href="#g-chev"/></svg></button>
+        </li>
+      </ul>
+      <div class="sess-foot">
+        <p><span class="dot" aria-hidden="true"></span> 8 today · 4 remaining</p>
+        <a class="text-link" href="#">View all <svg aria-hidden="true"><use href="#g-chev"/></svg></a>
+      </div>
+    </section>
+
+    <section class="tile tile-target" aria-labelledby="target-title">
+      <div class="target-head">
+        <div>
+          <p class="tile-label"><span class="dot" aria-hidden="true"></span> Target</p>
+          <h2 class="target-title" id="target-title">Monthly goal</h2>
+          <p class="target-sub">December · PT &amp; memberships</p>
+        </div>
+        <span class="target-pill">On track</span>
+      </div>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 180 180" role="img" aria-label="Monthly target 72 percent complete">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#d98da6"/><stop offset="0.55" stop-color="#a33757"/><stop offset="1" stop-color="#c9a05c"/>
+            </linearGradient>
+            <filter id="ringGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <circle cx="90" cy="90" r="66" fill="none" stroke="rgba(163,55,87,0.10)" stroke-width="16"/>
+          <circle cx="90" cy="90" r="66" fill="none" stroke="url(#ringGrad)" stroke-width="16" stroke-linecap="round"
+            stroke-dasharray="298.5 414.7" transform="rotate(-90 90 90)" filter="url(#ringGlow)"/>
+          <circle cx="90" cy="90" r="50" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1"/>
+          <circle cx="25.2" cy="102.4" r="5.2" fill="#fff" stroke="#a33757" stroke-width="2.5"/>
+        </svg>
+        <div class="ring-center"><b>72<span>%</span></b><small>of goal</small></div>
+      </div>
+      <div class="target-foot">
+        <div class="target-stat"><small><span class="dot" style="background:#a33757"></span> Collected</small><b>₹1,84,500</b></div>
+        <div class="target-stat"><small><span class="dot" style="background:#c9a05c"></span> Remaining</small><b>₹55,500</b></div>
+      </div>
+    </section>
+
+    <section class="tile tile-actions" aria-labelledby="actions-title">
+      <p class="tile-label"><span class="dot" aria-hidden="true"></span> Shortcuts</p>
+      <h2 class="actions-title" id="actions-title">Quick actions</h2>
+      <p class="actions-sub">Everyday studio tasks</p>
+      <div class="action-grid">
+        <button class="action" type="button">
+          <span class="action-icon tone-rose" aria-hidden="true"><svg><use href="#g-userplus"/></svg></span>
+          <span class="action-label">Add client</span>
+        </button>
+        <button class="action" type="button">
+          <span class="action-icon tone-mint" aria-hidden="true"><svg><use href="#g-calendar"/></svg></span>
+          <span class="action-label">Book session</span>
+        </button>
+        <button class="action" type="button">
+          <span class="action-icon tone-peach" aria-hidden="true"><svg><use href="#g-card"/></svg></span>
+          <span class="action-label">Record payment</span>
+        </button>
+        <button class="action" type="button">
+          <span class="action-icon tone-lilac" aria-hidden="true"><svg><use href="#g-dumbbell"/></svg></span>
+          <span class="action-label">New programme</span>
+        </button>
+      </div>
+      <div class="actions-foot"><a href="#">All actions →</a></div>
+    </section>
+
+    <section class="tile tile-revenue" aria-labelledby="revenue-title">
+      <div class="rev-head">
+        <div>
+          <p class="tile-label"><span class="dot" aria-hidden="true"></span> Money</p>
+          <h2 class="rev-title" id="revenue-title">Revenue</h2>
+          <p class="rev-sub">Collected · PT packages</p>
+        </div>
+        <div class="seg" role="group" aria-label="Revenue range">
+          <button type="button">Wk</button>
+          <button type="button" aria-pressed="true">Month</button>
+          <button type="button">Year</button>
+        </div>
+      </div>
+      <div class="rev-top">
+        <span class="rev-value">₹1,84,500</span>
+        <span class="trend"><svg aria-hidden="true"><use href="#g-up"/></svg>8.2% vs last month</span>
+      </div>
+      <div class="chart-well">
+        <svg viewBox="0 0 560 178" role="img" aria-label="Monthly revenue rose from 1.24 lakh in July to 1.84 lakh in December">
+          <defs>
+            <linearGradient id="gRevFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a33757" stop-opacity="0.26"/>
+              <stop offset="0.65" stop-color="#a33757" stop-opacity="0.07"/>
+              <stop offset="1" stop-color="#a33757" stop-opacity="0.01"/>
+            </linearGradient>
+            <linearGradient id="gRevStroke" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#b04a69"/><stop offset="1" stop-color="#7c2742"/>
+            </linearGradient>
+          </defs>
+          <g class="chart-grid-line">
+            <line x1="34" y1="20" x2="540" y2="20"/><line x1="34" y1="55" x2="540" y2="55"/>
+            <line x1="34" y1="90" x2="540" y2="90"/><line x1="34" y1="125" x2="540" y2="125"/>
+          </g>
+          <g class="chart-axis" text-anchor="end">
+            <text x="26" y="23">2.0L</text><text x="26" y="58">1.7L</text><text x="26" y="93">1.4L</text><text x="26" y="128">1.1L</text>
+          </g>
+          <path d="M40 150 L40 110 C70 102 96 94 136 93 C176 92 196 104 232 101 C268 98 296 84 328 77 C360 69 392 63 424 58 C456 53 488 46 520 40 L520 150 Z" fill="url(#gRevFill)"/>
+          <path d="M40 110 C70 102 96 94 136 93 C176 92 196 104 232 101 C268 98 296 84 328 77 C360 69 392 63 424 58 C456 53 488 46 520 40" fill="none" stroke="url(#gRevStroke)" stroke-width="2.6" stroke-linecap="round"/>
+          <g fill="#fff" stroke="#8f2e4c" stroke-width="2">
+            <circle cx="136" cy="93" r="3"/><circle cx="232" cy="101" r="3"/><circle cx="328" cy="77" r="3"/>
+            <circle cx="424" cy="58" r="3"/><circle cx="520" cy="40" r="3.8"/>
+          </g>
+          <line x1="520" y1="40" x2="520" y2="150" stroke="#8f2e4c" stroke-width="1" stroke-dasharray="2 4" opacity="0.4"/>
+          <g class="chart-axis" text-anchor="middle">
+            <text x="40" y="166">JUL</text><text x="136" y="166">AUG</text><text x="232" y="166">SEP</text>
+            <text x="328" y="166">OCT</text><text x="424" y="166">NOV</text><text x="520" y="166">DEC</text>
+          </g>
+          <g>
+            <rect x="457" y="7" width="72" height="21" rx="7" fill="rgba(255,255,255,0.9)" stroke="rgba(255,255,255,1)"/>
+            <text x="493" y="21" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" font-weight="700" fill="#7c2742">₹1.84 L</text>
+            <line x1="520" y1="28" x2="520" y2="36" stroke="#8f2e4c" stroke-width="1.3"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="tile tile-attention" aria-labelledby="attention-title">
+      <div class="att-head">
+        <div>
+          <p class="tile-label"><span class="dot" aria-hidden="true"></span> Attention</p>
+          <h2 class="att-title" id="attention-title">Needs a look</h2>
+          <p class="att-sub">Before the day ends</p>
+        </div>
+        <span class="wax" aria-hidden="true">!</span>
+      </div>
+      <div class="att-list">
+        <div class="att-row">
+          <span class="att-icon warn" aria-hidden="true"><svg><use href="#g-refresh"/></svg></span>
+          <span class="att-main"><span class="att-label">Renewals due</span><span class="att-meta">Membership ends this week</span></span>
+          <span class="count-pill amber">3</span>
+        </div>
+        <div class="att-row">
+          <span class="att-icon rose" aria-hidden="true"><svg><use href="#g-card"/></svg></span>
+          <span class="att-main"><span class="att-label">Payments pending</span><span class="att-meta">₹12,400 across 2 invoices</span></span>
+          <span class="count-pill">2</span>
+        </div>
+        <div class="att-row">
+          <span class="att-icon blue" aria-hidden="true"><svg><use href="#g-flag"/></svg></span>
+          <span class="att-main"><span class="att-label">Reassessments due</span><span class="att-meta">K11 retest window closing</span></span>
+          <span class="count-pill blue">4</span>
+        </div>
+      </div>
+      <div class="att-foot"><a href="#">Review all →</a></div>
+    </section>
+
+    <section class="tile tile-note" aria-labelledby="note-title">
+      <div class="note-head">
+        <p class="note-kicker" id="note-title"><svg aria-hidden="true"><use href="#g-spark"/></svg> Next best action</p>
+        <span class="ai-chip">AI</span>
+      </div>
+      <p class="note-quote">&ldquo;<strong>Meera&rsquo;s</strong> payment is 6 days late — a friendly nudge keeps the streak alive.&rdquo;</p>
+      <p class="note-meta"><span class="dot" aria-hidden="true"></span> Suggested from payment history</p>
+      <div class="note-insight">
+        <div><small>At risk</small><b>₹12,400</b></div>
+        <div><small>Effort</small><b>2 min</b></div>
+      </div>
+      <div class="note-cta">
+        <button type="button">Send reminder <svg aria-hidden="true"><use href="#g-chev"/></svg></button>
+        <span class="skip">Dismiss</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="sync-note">
+    <span><span class="dot" aria-hidden="true"></span> Live · all data synced 2 minutes ago</span>
+    <span>MY PT STUDIO · Bento glass</span>
+  </div>
+</main>
+
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <a class="bn-item" href="#" aria-current="page"><svg aria-hidden="true"><use href="#g-home"/></svg>Home</a>
+  <a class="bn-item" href="#"><svg aria-hidden="true"><use href="#g-users"/></svg>Clients</a>
+  <a class="bn-item" href="#"><svg aria-hidden="true"><use href="#g-calendar"/></svg>Schedule</a>
+  <a class="bn-item" href="#"><svg aria-hidden="true"><use href="#g-wallet"/></svg>Money</a>
+  <a class="bn-item" href="#"><svg aria-hidden="true"><use href="#g-more"/></svg>More</a>
+</nav>
+</body>
+</html>
