@@ -34,7 +34,9 @@ import { PremiumBarChart } from '@/components/visualizations';
 import { useAsync } from '@/lib/use-async';
 import MonthlyTargetHero from '@/components/revenue/MonthlyTargetHero';
 import { fmtMoney } from '@/lib/format';
+import { csvCell } from '@/lib/csv';
 import http from '@/lib/http';
+import { todayISO } from '@/lib/forms/domain';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Numeric = string | number | null | undefined;
@@ -67,7 +69,6 @@ function fmtCompact(v: number): string {
   return fmtMoney(v);
 }
 
-const isoToday = () => new Date().toISOString().slice(0, 10);
 const isoYearStart = (y: number) => `${y}-01-01`;
 
 // ─── Layout primitives ────────────────────────────────────────────────────────
@@ -166,7 +167,7 @@ function RevenueAnalytics() {
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(currentYear);
   const [from, setFrom] = useState(isoYearStart(currentYear));
-  const [to, setTo] = useState(isoToday());
+  const [to, setTo] = useState(todayISO());
 
   // Canonical sources (ONE engine behind both URL families). Monthly + range
   // share the same {year}/{from,to} so KPIs, bars and the donut read one dataset.
@@ -230,7 +231,7 @@ function RevenueAnalytics() {
   /** The year's months as CSV — the export the old Reports dashboard had. */
   const exportCsv = () => {
     const lines = ['Month,Payments,Revenue,Incentives,Net',
-      ...months.map((r) => `${r.month} ${year},${r.payments},${r.revenue},${r.incentives},${r.revenue - r.incentives}`)];
+      ...months.map((r) => [ `${r.month} ${year}`, r.payments, r.revenue, r.incentives, r.revenue - r.incentives ].map(csvCell).join(','))];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
     a.download = `revenue_${year}.csv`;
@@ -326,7 +327,7 @@ function RevenueAnalytics() {
               to
             </span>
             <input
-              type="date" value={to} min={from} max={isoToday()}
+              type="date" value={to} min={from} max={todayISO()}
               onChange={(e) => setTo(e.target.value)}
               className="h-9 rounded-lg px-2.5 text-[13px] font-semibold outline-none border"
               style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)', borderColor: 'var(--border)' }}

@@ -31,8 +31,9 @@ import { Wallet, TrendingUp, AlertCircle, CheckCircle, Search, Download, Users, 
 import Guard from '@/components/Guard';
 import { useRouter } from 'next/navigation';
 import { PageActions, PageContainer, PageHero, PullToRefresh, KpiCard, Button } from '@/components/ui';
-import { useAsync } from '@/lib/use-async';
+import { refetchQuietly, useAsync } from '@/lib/use-async';
 import { api, PtClientBase } from '@/lib/api';
+import { csvCell } from '@/lib/csv';
 
 type BalanceItem = PtClientBase & {
   due_status: string;
@@ -68,17 +69,13 @@ const itemVariants = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 
 
 function exportCSV(rows: BalanceItem[]) {
   const headers = ['Name', 'Mobile', 'Trainer', 'Package', 'Final Amount', 'Paid Amount', 'Balance', 'Status', 'Days Left', 'PT End Date'];
-  const escape = (v: unknown) => {
-    const s = String(v ?? '');
-    return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g, '""')}"` : s;
-  };
   const lines = [
     headers.join(','),
     ...rows.map(r => [
       r.name, r.mobile ?? '', r.trainer_name ?? '', r.package_type ?? '',
       Number(r.final_amount), Number(r.paid_amount), Number(r.balance_amount),
       r.due_status, r.days_left ?? '', r.pt_end_date ?? '',
-    ].map(escape).join(',')),
+    ].map(csvCell).join(',')),
   ];
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -141,7 +138,7 @@ export default function BalanceSheetPage() {
 
   const refresh = () => {
     setAsOf(new Date());
-    return bs.refetch();
+    refetchQuietly(bs);
   };
 
   return (

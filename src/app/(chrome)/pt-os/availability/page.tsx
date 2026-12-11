@@ -163,6 +163,7 @@ function Editor({ data, onSaved }: { data: TrainerAvailability; onSaved: () => P
   }
 
   async function removeTimeOff(id: string) {
+    if (!window.confirm('Remove this time off? The slots it blocked reopen for booking.')) return;
     setBusy('timeoff');
     try {
       await api.pt.removeTimeOff(id);

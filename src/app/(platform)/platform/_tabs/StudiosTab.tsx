@@ -30,6 +30,7 @@ import { fmtDate, fmtINR, fmtWhen } from '../_shared/format';
 import type { StudioFilter, StudioRow, StudioSort } from '../_shared/types';
 import { Center, ErrorState, IconBtn, MiniStat } from '../_shared/ui';
 import { errorMessage } from '@/lib/forms/errors';
+import { csvCell } from '@/lib/csv';
 import ImpersonationStartModal from '@/components/platform/impersonation-start-modal';
 import { checkFile, acceptAttribute, LOGO_RULES } from '@/lib/forms/files';
 import { clampNumericText } from '@/components/ui/FloatInput';
@@ -37,17 +38,13 @@ import { FormField, SearchField, SelectInput, TextArea, TextInput } from '@/comp
 
 export function exportStudiosCsv(rows: StudioRow[]): void {
   const headers = ['Name', 'Slug', 'Status', 'Plan', 'Revenue', 'Active Clients', 'Total Clients', 'Coaches', 'Accounts', 'Last Active', 'Created'];
-  const escape = (v: unknown) => {
-    const s = String(v ?? '');
-    return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g, '""')}"` : s;
-  };
   const lines = [
     headers.join(','),
     ...rows.map((r) => [
       r.org.name, r.org.slug, r.org.status, r.sub?.plan_name || '', r.revenue,
       r.activeClients, r.totalClients, r.org.trainer_count ?? 0, r.org.user_count ?? 0,
       r.lastLogin ? fmtDate(r.lastLogin) : '', fmtDate(r.org.created_at),
-    ].map(escape).join(',')),
+    ].map(csvCell).join(',')),
   ];
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);

@@ -131,6 +131,7 @@ function CampaignContent() {
   }, [refreshStats]);
 
   async function deleteCampaign(id: string) {
+    if (!window.confirm('Delete this campaign? Its sent history goes too, and this cannot be undone.')) return;
     try {
       await api.campaigns.delete(id);
       setCampaigns(p => p.filter(x => x.id !== id));

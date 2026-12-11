@@ -77,6 +77,7 @@ function OffersContent() {
   }
 
   async function handleDelete(id: string) {
+    if (!window.confirm('Delete this offer? Clients will no longer see it.')) return;
     try { await api.offers.delete(id); setOffers(p => p.filter(x => x.id !== id)); toast.success('Offer deleted'); }
     catch (err: unknown) { toast.error(errorMessage(err, 'Failed to delete offer')); }
   }
