@@ -1,10 +1,10 @@
 // The cockpit's section order, and what survives when the roster sweep fails.
 //
-// Order is the design: the month's target in the hero, then the day's schedule,
-// then the one thing to do, then the client signals, then the month's KPIs,
-// renewals and money, then the secondary board behind one disclosure. A reorder
-// here is a product decision, so it is pinned in one place rather than inferred
-// from source.
+// Order is the design: the day's schedule, then the one thing to do, then the
+// client signals, then the month's KPIs, renewals and money (beside the day
+// from lg, stacked in the same order on a phone), then the secondary board
+// behind one disclosure. A reorder here is a product decision, so it is pinned
+// in one place rather than inferred from source.
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 
@@ -96,6 +96,27 @@ describe('cockpit section order', () => {
       'AI Coach',
       'Progress Radar',
     ]);
+  }, 30_000);
+
+  it('puts the four daily actions above the day and keeps no second fixed layer', async () => {
+    const { container } = render(<PtOsDashboard />);
+    const nav = await screen.findByRole('navigation', { name: 'Daily actions' });
+    // Labels and routes come from nav-config's QUICK_ACTIONS; the order is the
+    // one the search palette shows: money, booking, check-in, new client.
+    expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
+      '/finance/record-payment',
+      '/pt-os/schedule-session',
+      '/checkin/qr-scanner',
+      '/pt-os/new-client',
+    ]);
+    const today = await screen.findByText(/Today.s Sessions/i);
+    expect(
+      nav.compareDocumentPosition(today) & Node.DOCUMENT_POSITION_FOLLOWING,
+      'Daily actions should render before the day',
+    ).toBeTruthy();
+    // Only the ambient wash is fixed. The old eleven-tile dock was a second
+    // fixed layer that floated over the cards and swallowed clicks.
+    expect(container.querySelectorAll('.fixed')).toHaveLength(1);
   }, 30_000);
 
   it('keeps the secondary board behind one closed disclosure and mounts it on open', async () => {
