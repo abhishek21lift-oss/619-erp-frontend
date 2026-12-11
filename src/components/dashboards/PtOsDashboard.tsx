@@ -2703,10 +2703,13 @@ export default function PtOsDashboard() {
       </div>
 
       {/* Scroll container — pb accounts for mobile bottom nav (h-16=64px) + safe area.
+          lg:pb-28 is not dock space any more; page-shell.test.ts pins this
+          container to PageContainer's classes character for character, so
+          changing the shared bottom padding is its own decision.
           The ambient wash above stays outside PullToRefresh: it is position:fixed,
           which breaks once an ancestor gets a transform. */}
       <PullToRefresh onRefresh={refreshAll}>
-      <div className="relative mx-auto w-full max-w-7xl pt-1 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-10 space-y-3.5 sm:space-y-4"
+      <div className="relative mx-auto w-full max-w-7xl pt-1 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-28 space-y-3.5 sm:space-y-4"
         style={{
           zIndex: 1,
           // This screen's cards read neutral rather than rosé — the 21st half
