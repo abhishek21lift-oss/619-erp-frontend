@@ -119,6 +119,17 @@ describe('cockpit section order', () => {
     expect(container.querySelectorAll('.fixed')).toHaveLength(1);
   }, 30_000);
 
+  it('pins the bento to one column before xl', async () => {
+    const { container } = render(<PtOsDashboard />);
+    await screen.findByText(/Today.s Sessions/i);
+    const grid = container.querySelector('[class*="xl:grid-cols-12"]');
+    expect(grid).toBeTruthy();
+    // A bare `grid` below xl gets one auto track, sized to the widest card's
+    // min-content (~448px) — wider than a 390px phone, so the shell clipped
+    // the whole column. jsdom cannot measure that, so the class is pinned.
+    expect(grid!.className).toContain('grid-cols-1');
+  }, 30_000);
+
   it('keeps the secondary board behind one closed disclosure and mounts it on open', async () => {
     render(<PtOsDashboard />);
     const summary = await screen.findByText('More today');
