@@ -1,23 +1,23 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { m } from 'framer-motion';
-import {
-  ArrowLeft, ArrowRight, Check, Loader2, AlertCircle, FileSignature, Plus,
-  CheckCircle2, Download, Printer, Mail,
-} from 'lucide-react';
+import { ArrowRight, Check, AlertCircle, FileSignature, Plus } from 'lucide-react';
 import Guard from '@/components/Guard';
 import { Button, EmptyState, PageActions, PageContainer, PageHero } from '@/components/ui';
 import ClientPicker from '@/components/pt-os/shared/ClientPicker';
-import JourneyNextButton from '@/components/pt-os/client/JourneyNextButton';
+import { AssessmentSubmitSuccess } from '@/components/pt-os/shared/AssessmentSubmitSuccess';
+import { downloadPdf, viewPdf } from '@/lib/pdf-actions';
 import ConsentSummary from '@/components/pt-os/informed-consent/ConsentSummary';
 import { api } from '@/lib/api';
 import type { InformedConsent } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import { useAutoSaveDraft } from '@/hooks/useAutoSaveDraft';
 import { restoreKeepingIdentity } from '@/lib/draft-identity';
-import StepperTimeline from '@/components/pt-os/shared/StepperTimeline';
+import {
+  AssessmentLoading, AssessmentWizardFrame, WizardPrimaryButton,
+} from '@/components/pt-os/shared/AssessmentWizardFrame';
 import {
   STEPS, type StepId, type InformedConsentFormData,
   initInformedConsentForm, formFromRecord, amendFormFromRecord, nextStepId, prevStepId, validateStep, firstIncompleteStep,
@@ -34,32 +34,10 @@ interface FormErrors { [key: string]: string | undefined; }
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Force a real download of the generated PDF (rather than an inline preview,
- *  which on mobile Safari offers no save option). Fetches the file as a blob
- *  and saves it with a friendly filename; falls back to opening inline if the
- *  blob fetch is blocked (e.g. a cross-origin storage URL). */
-async function downloadPdf(url: string, filename: string) {
-  try {
-    const res = await fetch(url, { credentials: 'include' });
-    if (!res.ok) throw new Error(String(res.status));
-    const blob = await res.blob();
-    const objUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = objUrl;
-    a.download = filename.replace(/[/\\?%*:|"<>]/g, '-');
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
-  } catch {
-    window.open(url, '_blank', 'noopener');
-  }
-}
-
 export default function InformedConsentPage() {
   return (
     <Guard>
-      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} /></div>}>
+      <Suspense fallback={<AssessmentLoading />}>
         <InformedConsentContent />
       </Suspense>
     </Guard>
@@ -67,19 +45,17 @@ export default function InformedConsentPage() {
 }
 
 function InformedConsentContent() {
-  const router = useRouter();
   const sp = useSearchParams();
   const { toast } = useToast();
   const clientId = sp.get('client_id') || '';
 
   if (!clientId) return <ClientPicker title="Informed Consent" icon={<FileSignature size={20} color="#fff" />} basePath="/pt-os/informed-consent" />;
-  return <ConsentHub key={clientId} clientId={clientId} router={router} toast={toast} />;
+  return <ConsentHub key={clientId} clientId={clientId} toast={toast} />;
 }
 
 /* ─────────────────────────────────────────────────────── HUB */
 interface ConsentHubProps {
   clientId: string;
-  router: ReturnType<typeof useRouter>;
   toast: ReturnType<typeof useToast>['toast'];
 }
 
@@ -122,9 +98,7 @@ function ConsentHub({ clientId, toast }: ConsentHubProps) {
   const openWizard = () => setView('wizard');
   const closeWizard = (refresh: boolean) => { setView('summary'); if (refresh) loadData(); };
 
-  if (loading) {
-    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} /></div>;
-  }
+  if (loading) return <AssessmentLoading />;
   if (loadError) {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
@@ -196,7 +170,7 @@ function ConsentHub({ clientId, toast }: ConsentHubProps) {
       onDownload={() => {
         if (record.pdf_url) downloadPdf(record.pdf_url, `Informed Consent - ${clientName || 'client'}.pdf`);
       }}
-      onPrint={() => { if (record.pdf_url) window.open(record.pdf_url, '_blank', 'noopener'); }}
+      onPrint={() => { if (record.pdf_url) viewPdf(record.pdf_url, `Informed Consent - ${clientName || 'client'}`); }}
     />
   );
 }
@@ -432,96 +406,51 @@ function ConsentWizard({ clientId, clientName, record, toast, onDone }: ConsentW
     toast[ok ? 'success' : 'error'](ok ? 'Draft saved.' : 'Could not save draft — storage unavailable.');
   };
 
-  if (detailLoading) {
-    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} /></div>;
-  }
+  if (detailLoading) return <AssessmentLoading />;
 
   if (submitResult) {
-    return <SubmitSuccess clientId={clientId} clientName={clientName} result={submitResult} />;
+    return (
+      <AssessmentSubmitSuccess
+        heading="Consent Completed"
+        message={`Signed and recorded for ${clientName}.`}
+        clientId={clientId}
+        current="consent"
+        pdfUrl={submitResult.pdfUrl}
+        pdfTitle={`Informed Consent - ${clientName || 'client'}`}
+        pdfFilename={`Informed Consent - ${clientName || 'client'}.pdf`}
+        mailSubject={`Informed Consent — ${clientName}`}
+        mailIntro={`Personal Training Informed Consent for ${clientName}.`}
+        pendingNote="The signed PDF will appear here once it finishes generating — check back shortly."
+      />
+    );
   }
 
   return (
-    <PageContainer>
-      {/* No Cancel action — Back, in the sticky footer, already exits the
-          wizard at step 1 with the same discard-confirm guard. */}
-      <PageHero
-        icon={<FileSignature size={18} />}
-        title={mode === 'amend' ? 'Amend Consent' : mode === 'resume' ? 'Continue Consent' : 'New Informed Consent'}
-
-      >
-        <StepperTimeline steps={stepperSteps} current={step} onStep={(id) => handleStepClick(id as StepId)} />
-      </PageHero>
-
-      <div className="mx-auto max-w-3xl space-y-5">
-        <m.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
-          {step === 1 && <StepExerciseProgrammeConsent form={form} set={set} error={errors.step1} />}
-          {step === 2 && <StepAgreements form={form} set={set} error={errors.step2} />}
-          {step === 3 && <StepSignatures form={form} set={set} error={errors.step3} />}
-        </m.div>
-      </div>
-
-      <div className="page-action-bar" style={{ background: 'var(--bg-card)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
-        <div className="mx-auto max-w-3xl px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
-          <Button variant="outline" iconLeft={<ArrowLeft size={14} />} onClick={handleBack} disabled={saving || creatingDraft}>Back</Button>
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" onClick={handleSaveDraft} disabled={saving}>Save Draft</Button>
-            <Button
-              iconLeft={!(saving || creatingDraft) ? (isLastStep ? <Check size={14} /> : <ArrowRight size={14} />) : undefined}
-              loading={saving || creatingDraft} disabled={saving || creatingDraft}
-              onClick={handleNext}
-              style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
-            >
-              {saving ? 'Finishing...' : creatingDraft ? 'Saving...' : isLastStep ? 'Finish' : 'Next'}
-            </Button>
-          </div>
-        </div>
-      </div>
-    </PageContainer>
-  );
-}
-
-/* ─────────────────────────────────────────────────────── POST-SUBMIT */
-function SubmitSuccess({ clientId, clientName, result }: { clientId: string; clientName: string; result: SubmitResult }) {
-  const mailBody = encodeURIComponent(
-    `Personal Training Informed Consent for ${clientName}.${result.pdfUrl ? `\n\nSigned consent PDF: ${result.pdfUrl}` : ''}`,
-  );
-
-  return (
-    <div className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center py-10 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: 'rgba(16,185,129,0.12)' }}>
-        <CheckCircle2 size={32} style={{ color: '#10b981' }} />
-      </div>
-      <h1 className="mt-5 text-[24px] font-[860] tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>Consent Completed</h1>
-      <p className="mt-2 text-[13.5px]" style={{ color: 'var(--text-muted)' }}>
-        Signed and recorded for {clientName}.
-      </p>
-
-      <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-        <Button
-          iconLeft={<Download size={14} />} disabled={!result.pdfUrl}
-          onClick={() => { if (result.pdfUrl) downloadPdf(result.pdfUrl, `Informed Consent - ${clientName || 'client'}.pdf`); }}
+    <AssessmentWizardFrame
+      icon={<FileSignature size={18} />}
+      title={mode === 'amend' ? 'Amend Consent' : mode === 'resume' ? 'Continue Consent' : 'New Informed Consent'}
+      steps={stepperSteps}
+      current={step}
+      onStep={(id) => handleStepClick(id as StepId)}
+      onBack={handleBack}
+      backDisabled={saving || creatingDraft}
+      onSaveDraft={handleSaveDraft}
+      saveDraftDisabled={saving}
+      actions={(
+        <WizardPrimaryButton
+          iconLeft={!(saving || creatingDraft) ? (isLastStep ? <Check size={14} /> : <ArrowRight size={14} />) : undefined}
+          loading={saving || creatingDraft} disabled={saving || creatingDraft}
+          onClick={handleNext}
         >
-          Download PDF
-        </Button>
-        <Button
-          variant="outline" iconLeft={<Printer size={14} />} disabled={!result.pdfUrl}
-          onClick={() => { if (result.pdfUrl) window.open(result.pdfUrl, '_blank', 'noopener'); }}
-        >
-          Print
-        </Button>
-        <Button variant="outline" iconLeft={<Mail size={14} />} onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent(`Informed Consent — ${clientName}`)}&body=${mailBody}`; }}>
-          Email
-        </Button>
-      </div>
-      {!result.pdfUrl && (
-        <p className="mt-3 text-[11.5px]" style={{ color: 'var(--text-disabled)' }}>The signed PDF will appear here once it finishes generating — check back shortly.</p>
+          {saving ? 'Finishing...' : creatingDraft ? 'Saving...' : isLastStep ? 'Finish' : 'Next'}
+        </WizardPrimaryButton>
       )}
-
-      {/* The same server-read handoff as every other journey step. PAR-Q is
-          next for a client going through intake in order, but the button
-          skips anything already done (and reports a blocked step) instead of
-          forcing a fixed page. */}
-      <JourneyNextButton className="mt-8" clientId={clientId} current="consent" />
-    </div>
+    >
+      <m.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+        {step === 1 && <StepExerciseProgrammeConsent form={form} set={set} error={errors.step1} />}
+        {step === 2 && <StepAgreements form={form} set={set} error={errors.step2} />}
+        {step === 3 && <StepSignatures form={form} set={set} error={errors.step3} />}
+      </m.div>
+    </AssessmentWizardFrame>
   );
 }

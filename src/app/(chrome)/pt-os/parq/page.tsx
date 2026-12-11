@@ -1,21 +1,21 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { m } from 'framer-motion';
-import {
-  ArrowLeft, ArrowRight, Check, Loader2, AlertCircle, ShieldCheck, Plus,
-  History, CheckCircle2, Download, Printer, Mail,
-} from 'lucide-react';
+import { ArrowRight, Check, ShieldCheck, Plus } from 'lucide-react';
 import Guard from '@/components/Guard';
-import { Button, PageActions, PageContainer, PageHero } from '@/components/ui';
+import { Button } from '@/components/ui';
 import ClientPicker from '@/components/pt-os/shared/ClientPicker';
 import { api } from '@/lib/api';
 import type { ParqForm, ParqFormDetail, ParqDocument } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import { useAutoSaveDraft } from '@/hooks/useAutoSaveDraft';
 import { computeParqRisk, clearanceApprovalProblem } from '@/lib/parq-calculations';
-import StepperTimeline from '@/components/pt-os/shared/StepperTimeline';
+import AssessmentHistoryHub from '@/components/pt-os/shared/AssessmentHistoryHub';
+import {
+  AssessmentLoading, AssessmentWizardFrame, WizardPrimaryButton,
+} from '@/components/pt-os/shared/AssessmentWizardFrame';
 import {
   STEPS, type StepId, type ParqFormData, type FormErrors,
   initParqForm, visibleSteps, stepPositionLabel, nextStepId, prevStepId,
@@ -32,7 +32,7 @@ import ParqCard from '@/components/pt-os/parq/ParqCard';
 import ScreeningNotice, { latestScreened, screeningIssues } from '@/components/pt-os/parq/ScreeningNotice';
 import { errorMessage } from '@/lib/forms/errors';
 import { restoreKeepingIdentity } from '@/lib/draft-identity';
-import JourneyNextButton from '@/components/pt-os/client/JourneyNextButton';
+import { AssessmentSubmitSuccess } from '@/components/pt-os/shared/AssessmentSubmitSuccess';
 import { dbDay } from '@/lib/format';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -63,7 +63,7 @@ function validateStep(
 export default function PtParqPage() {
   return (
     <Guard>
-      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} /></div>}>
+      <Suspense fallback={<AssessmentLoading />}>
         <ParqContent />
       </Suspense>
     </Guard>
@@ -71,19 +71,17 @@ export default function PtParqPage() {
 }
 
 function ParqContent() {
-  const router = useRouter();
   const sp = useSearchParams();
   const { toast } = useToast();
   const clientId = sp.get('client_id') || '';
 
   if (!clientId) return <ClientPicker title="PAR-Q" icon={<ShieldCheck size={20} color="#fff" />} basePath="/pt-os/parq" />;
-  return <ParqHub key={clientId} clientId={clientId} router={router} toast={toast} />;
+  return <ParqHub key={clientId} clientId={clientId} toast={toast} />;
 }
 
 /* ─────────────────────────────────────────────────────── HUB (list + wizard) */
 interface ParqHubProps {
   clientId: string;
-  router: ReturnType<typeof useRouter>;
   toast: ReturnType<typeof useToast>['toast'];
 }
 
@@ -133,64 +131,39 @@ function ParqHub({ clientId, toast }: ParqHubProps) {
   };
   const closeWizard = (refresh: boolean) => { setView('list'); setEditingId(null); if (refresh) loadData(); };
 
-  if (loading) {
-    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} /></div>;
-  }
-  if (loadError) {
-    return (
-      <div className="mx-auto max-w-md py-24 text-center">
-        <AlertCircle size={32} style={{ color: '#ef4444', margin: '0 auto 12px' }} />
-        <p className="text-[14px] font-[600] text-[color:var(--text-secondary)]">{loadError}</p>
-        <Button variant="outline" className="mt-4" onClick={loadData}>Retry</Button>
-      </div>
-    );
-  }
-
   if (view === 'wizard') {
     return <ParqWizard clientId={clientId} clientName={clientName} formId={editingId} toast={toast} onDone={closeWizard} />;
   }
 
   return (
-    <PageContainer>
-      <PageHero
-        icon={<ShieldCheck size={20} />}
-        title={`${clientName}'s PAR-Q`}
-      />
-      <PageActions>
-        <Button onClick={() => openWizard(null)} iconLeft={<Plus size={16} />}>
-          New Screening
-        </Button>
-      </PageActions>
-
-
-      <div className="mx-auto w-full max-w-3xl space-y-3">
-        {latest && (
-          <ScreeningNotice
-            form={latest} issues={issues}
-            onOpen={() => openWizard(String(latest.id))}
-            onNewScreening={() => openWizard(null)}
-            onMarkReviewed={markReviewed}
-          />
-        )}
-        {forms.length === 0 && (
-          <div className="rounded-[20px] p-10 text-center" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-            <p className="text-[14px] font-[600] text-[color:var(--text-muted)]">No PAR-Q screenings yet.</p>
-            <Button className="mt-4" iconLeft={<Plus size={14} />} onClick={() => openWizard(null)} style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}>
-              Start First Screening
-            </Button>
-          </div>
-        )}
-        {forms.length > 0 && (
-          <div className="flex items-center gap-2 px-1">
-            <History size={14} style={{ color: 'var(--text-muted)' }} />
-            <p className="text-[12.5px] font-[700] text-[color:var(--text-muted)]">Screening History</p>
-          </div>
-        )}
-        {forms.map((f) => (
-          <ParqCard key={String(f.id)} form={f} onClick={() => openWizard(String(f.id))} />
-        ))}
-      </div>
-    </PageContainer>
+    <AssessmentHistoryHub
+      title={`${clientName}'s PAR-Q`}
+      icon={<ShieldCheck size={20} />}
+      emptyLabel="No PAR-Q screenings yet."
+      loading={loading}
+      loadError={loadError}
+      onRetry={loadData}
+      onNew={() => openWizard(null)}
+      newLabel="New Screening"
+      historyLabel="Screening History"
+      emptyActionLabel="Start First Screening"
+      assessments={forms as unknown as Record<string, unknown>[]}
+      beforeList={latest ? (
+        <ScreeningNotice
+          form={latest} issues={issues}
+          onOpen={() => openWizard(String(latest.id))}
+          onNewScreening={() => openWizard(null)}
+          onMarkReviewed={markReviewed}
+        />
+      ) : null}
+      renderCard={(a) => (
+        <ParqCard
+          key={String(a.id)}
+          form={a as unknown as ParqForm}
+          onClick={() => openWizard(String(a.id))}
+        />
+      )}
+    />
   );
 }
 
@@ -422,7 +395,7 @@ function ParqWizard({ clientId, clientName, formId, toast, onDone }: ParqWizardP
   // Deep-audit finding: the stepper's own click handler used to call
   // setStep(id) directly, so clicking the next node in the timeline (which
   // StepperTimeline already limits to at most one step ahead) skipped the
-  // validation handleNext() runs — a user could reach Digital Consent
+  // validation handleNext() runs — a user could reach the Client Declaration
   // having answered none of the PAR-Q questions. The one forward jump the
   // stepper can ever offer is exactly nextStepId(step, riskLevel), so
   // routing it through handleNext() reuses its validation and draft-
@@ -446,120 +419,64 @@ function ParqWizard({ clientId, clientName, formId, toast, onDone }: ParqWizardP
     toast[ok ? 'success' : 'error'](ok ? 'Draft saved.' : 'Could not save draft — storage unavailable.');
   };
 
-  if (detailLoading) {
-    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} /></div>;
-  }
+  if (detailLoading) return <AssessmentLoading />;
 
   if (submitResult) {
     return (
-      <SubmitSuccess
+      <AssessmentSubmitSuccess
+        heading="PAR-Q Submitted"
+        message={`Recorded for ${clientName}.`}
         clientId={clientId}
-        clientName={clientName}
-        result={submitResult}
+        current="parq"
+        pdfUrl={submitResult.pdfUrl}
+        pdfTitle={`PAR-Q - ${clientName}`}
+        pdfFilename={`PAR-Q - ${clientName}.pdf`}
+        mailSubject={`PAR-Q — ${clientName}`}
+        mailIntro={`PAR-Q + Health Screening for ${clientName}.`}
+        pendingNote="The signed PDF will appear here once it finishes generating — check the screening history shortly."
       />
     );
   }
 
   return (
-    <PageContainer>
-      {/* No Cancel action — Back, in the sticky footer, already exits the
-          wizard at step 1 with the same discard-confirm guard. */}
-      <PageHero
-        icon={<ShieldCheck size={18} />}
-        title={currentFormId ? 'Edit Screening' : 'New Screening'}
-
-      >
-        <StepperTimeline steps={stepperSteps} current={step} onStep={(id) => handleStepClick(id as StepId)} />
-      </PageHero>
-
-      <div className="mx-auto max-w-3xl space-y-5">
-        <m.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
-          {step === 1 && (
-            <div className="space-y-5">
-              <StepParqQuestionnaire form={form} set={set} error={errors.parqQuestionnaire} stepLabel={stepPositionLabel('parqQuestionnaire', riskLevel)} />
-            </div>
-          )}
-          {step === 2 && riskLevel === 'high' && (
-            <StepMedicalClearance
-              form={form} set={set} error={errors.medicalClearance}
-              formId={currentFormId} documents={documents}
-              onDocumentUploaded={(doc) => setDocuments((d) => [...d, doc])}
-              stepLabel={stepPositionLabel('medicalClearance', riskLevel)}
-            />
-          )}
-          {step === 3 && <StepPastHistory form={form} set={set} error={errors.pastHistory} stepLabel={stepPositionLabel('pastHistory', riskLevel)} />}
-          {step === 4 && <StepCurrentHealth form={form} set={set} error={errors.currentHealth} stepLabel={stepPositionLabel('currentHealth', riskLevel)} />}
-          {step === 5 && <StepConsent form={form} set={set} error={errors.consent} stepLabel={stepPositionLabel('consent', riskLevel)} resignRequired={resignRequired} />}
-        </m.div>
-      </div>
-
-      <div className="page-action-bar" style={{ background: 'var(--bg-card)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
-        <div className="mx-auto max-w-3xl px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
-          <Button variant="outline" iconLeft={<ArrowLeft size={14} />} onClick={handleBack} disabled={saving || creatingDraft}>Back</Button>
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" onClick={handleSaveDraft} disabled={saving}>Save Draft</Button>
-            <Button
-              iconLeft={!(saving || creatingDraft) ? (isLastStep ? <Check size={14} /> : <ArrowRight size={14} />) : undefined}
-              loading={saving || creatingDraft} disabled={saving || creatingDraft}
-              onClick={handleNext}
-              style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
-            >
-              {saving ? 'Submitting...' : creatingDraft ? 'Starting...' : isLastStep ? 'Submit' : 'Next'}
-            </Button>
-          </div>
-        </div>
-      </div>
-    </PageContainer>
-  );
-}
-
-/* ─────────────────────────────────────────────────────── POST-SUBMIT */
-function SubmitSuccess({ clientId, clientName, result }: { clientId: string; clientName: string; result: SubmitResult }) {
-  const router = useRouter();
-  const mailBody = encodeURIComponent(
-    `PAR-Q + Health Screening for ${clientName}.${result.pdfUrl ? `\n\nSigned consent PDF: ${result.pdfUrl}` : ''}`,
-  );
-
-  // Opens the PDF through our own viewer (pt-os/pdf-viewer) rather than the
-  // raw file URL directly. A bare window.open(pdfUrl, '_blank') hands the
-  // page entirely to whatever PDF chrome the browser/OS happens to supply —
-  // on several real devices that has no visible Share or Download control at
-  // all. The viewer always renders its own.
-  const viewPdf = () => {
-    if (!result.pdfUrl) return;
-    const href = `/pt-os/pdf-viewer?url=${encodeURIComponent(result.pdfUrl)}&title=${encodeURIComponent(`PAR-Q - ${clientName}`)}`;
-    window.open(href, '_blank', 'noopener');
-  };
-
-  return (
-    <div className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center py-10 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: 'rgba(16,185,129,0.12)' }}>
-        <CheckCircle2 size={32} style={{ color: '#10b981' }} />
-      </div>
-      <h1 className="mt-5 text-[24px] font-[860] tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>PAR-Q Submitted</h1>
-      <p className="mt-2 text-[13.5px]" style={{ color: 'var(--text-muted)' }}>
-        Recorded for {clientName}.
-      </p>
-
-      <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-        <Button iconLeft={<Download size={14} />} disabled={!result.pdfUrl} onClick={viewPdf}>
-          Download PDF
-        </Button>
-        <Button variant="outline" iconLeft={<Printer size={14} />} disabled={!result.pdfUrl} onClick={viewPdf}>
-          Print
-        </Button>
-        <Button variant="outline" iconLeft={<Mail size={14} />} onClick={() => { window.location.href = `mailto:?subject=${encodeURIComponent(`PAR-Q — ${clientName}`)}&body=${mailBody}`; }}>
-          Email
-        </Button>
-      </div>
-      {!result.pdfUrl && (
-        <p className="mt-3 text-[11.5px]" style={{ color: 'var(--text-disabled)' }}>The signed PDF will appear here once it finishes generating — check the screening history shortly.</p>
+    <AssessmentWizardFrame
+      icon={<ShieldCheck size={18} />}
+      title={currentFormId ? 'Edit Screening' : 'New Screening'}
+      steps={stepperSteps}
+      current={step}
+      onStep={(id) => handleStepClick(id as StepId)}
+      onBack={handleBack}
+      backDisabled={saving || creatingDraft}
+      onSaveDraft={handleSaveDraft}
+      saveDraftDisabled={saving}
+      actions={(
+        <WizardPrimaryButton
+          iconLeft={!(saving || creatingDraft) ? (isLastStep ? <Check size={14} /> : <ArrowRight size={14} />) : undefined}
+          loading={saving || creatingDraft} disabled={saving || creatingDraft}
+          onClick={handleNext}
+        >
+          {saving ? 'Submitting...' : creatingDraft ? 'Starting...' : isLastStep ? 'Submit' : 'Next'}
+        </WizardPrimaryButton>
       )}
-
-      {/* Continue to the next journey step, read from the server (the Client
-          Interview, for a client going through intake in order), not back to
-          the screening history. The client carries through by id. */}
-      <JourneyNextButton className="mt-8" clientId={clientId} current="parq" />
-    </div>
+    >
+      <m.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+        {step === 1 && (
+          <div className="space-y-5">
+            <StepParqQuestionnaire form={form} set={set} error={errors.parqQuestionnaire} stepLabel={stepPositionLabel('parqQuestionnaire', riskLevel)} />
+          </div>
+        )}
+        {step === 2 && riskLevel === 'high' && (
+          <StepMedicalClearance
+            form={form} set={set} error={errors.medicalClearance}
+            formId={currentFormId} documents={documents}
+            onDocumentUploaded={(doc) => setDocuments((d) => [...d, doc])}
+            stepLabel={stepPositionLabel('medicalClearance', riskLevel)}
+          />
+        )}
+        {step === 3 && <StepPastHistory form={form} set={set} error={errors.pastHistory} stepLabel={stepPositionLabel('pastHistory', riskLevel)} />}
+        {step === 4 && <StepCurrentHealth form={form} set={set} error={errors.currentHealth} stepLabel={stepPositionLabel('currentHealth', riskLevel)} />}
+        {step === 5 && <StepConsent form={form} set={set} error={errors.consent} stepLabel={stepPositionLabel('consent', riskLevel)} resignRequired={resignRequired} />}
+      </m.div>
+    </AssessmentWizardFrame>
   );
 }

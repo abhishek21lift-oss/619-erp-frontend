@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { STEPS, visibleSteps, nextStepId } from '@/components/pt-os/parq/types';
 
-// The PAR-Q intake flow: questionnaire → … → Digital Consent → submitted →
+// The PAR-Q intake flow: questionnaire → … → Client Declaration → submitted →
 // Goal Setting.
 //
 // Two of these are easy to undo by accident and would not fail anything else:
 //
-//   · re-adding a step after Digital Consent silently turns its "Submit"
+//   · re-adding a step after Client Declaration silently turns its "Submit"
 //     button back into "Next", because the label is derived from
 //     `nextStepId(step) == null` rather than written out. Nothing about the
 //     button would look wrong in the diff.
@@ -33,8 +33,11 @@ const parqPageRaw = fs.readFileSync(
   path.join(SRC, 'app/(chrome)/pt-os/parq/page.tsx'), 'utf8',
 );
 const parqPage = stripComments(parqPageRaw);
+const submitSuccess = stripComments(fs.readFileSync(
+  path.join(SRC, 'components/pt-os/shared/AssessmentSubmitSuccess.tsx'), 'utf8',
+));
 
-describe('Digital Consent is the last step, so its button says Submit', () => {
+describe('Client Declaration is the last step, so its button says Submit', () => {
   it('has no step after consent', () => {
     const last = STEPS[STEPS.length - 1];
     expect(last.key).toBe('consent');
@@ -94,7 +97,8 @@ describe('the submitted screen continues to the next journey step', () => {
     // Phase 2: after the PAR-Q comes the Client Interview, then the Fitness
     // Assessment; which of them is outstanding is the server's answer
     // (GET …/journey), so the button is JourneyNextButton for this client.
-    expect(parqPage).toMatch(/<JourneyNextButton[^>]*clientId=\{clientId\}[^>]*current="parq"/);
+    expect(submitSuccess).toMatch(/<JourneyNextButton[^>]*clientId=\{clientId\}[^>]*current=\{current\}/);
+    expect(parqPage).toMatch(/<AssessmentSubmitSuccess[\s\S]*?current="parq"/);
     expect(parqPage).not.toMatch(/Continue to Goal Setting/);
   });
 
@@ -105,8 +109,7 @@ describe('the submitted screen continues to the next journey step', () => {
   it('passes the client id into the success screen', () => {
     // The button cannot build its link without it, and the wizard is the only
     // thing that knows it.
-    expect(parqPage).toMatch(/function SubmitSuccess\(\{ clientId, clientName, result \}/);
-    expect(parqPage).toMatch(/<SubmitSuccess\s+clientId=\{clientId\}/);
+    expect(parqPage).toMatch(/<AssessmentSubmitSuccess[\s\S]*?clientId=\{clientId\}/);
   });
 });
 

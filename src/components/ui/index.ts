@@ -5,7 +5,7 @@
 
 export { cn } from './cn';
 
-export { Button } from './Button';
+export { Button, type ButtonProps } from './Button';
 
 export { Card, CardHeader, CardTitle, CardDescription, CardBody, cardSurfaceGlow } from './Card';
 

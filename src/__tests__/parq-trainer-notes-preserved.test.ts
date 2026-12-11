@@ -88,7 +88,7 @@ describe('the PAR-Q wizard no longer offers a Trainer Notes step', () => {
     }
   });
 
-  it('Digital Consent is last, so its button reads Submit', () => {
+  it('Client Declaration is last, so its button reads Submit', () => {
     // `isLastStep` is `nextStepId(...) == null` with no special-casing, so the
     // button label depends on consent being last. Asserted because dropping a
     // step from the middle is exactly how that quietly stops being true.

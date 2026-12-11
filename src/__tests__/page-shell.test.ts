@@ -121,6 +121,11 @@ describe('no page draws a container box around its own title', () => {
 
   it.each(pages)('%s/%s/%s uses the shared hero and container', (...p) => {
     const s = src(...p);
+    // The assessment modules now get both from the shared chrome; every other
+    // page still uses PageContainer/PageHero directly.
+    const shared = s.includes('<AssessmentWizardFrame') || s.includes('<AssessmentHistoryHub')
+      || s.includes('<AssessmentSubmitSuccess');
+    if (shared) return;
     expect(s).toContain('<PageContainer>');
     expect(s).toContain('<PageHero');
   });
@@ -532,13 +537,13 @@ describe('the client-scoped PT pages (enroll, renew, goals, sessions, strength t
     expect(enroll).not.toContain('<ClientAvatar');
   });
 
-  it('the goals list and goal wizard headers both use PageHero', () => {
+  it('the goals list and goal wizard both use the shared assessment chrome', () => {
     // Two return paths in one file — the client's goal list and the
     // multi-step wizard for creating/editing one — each had its own ad-hoc
-    // header. Both convert, not just the one the screenshot showed.
+    // header. Both now share the assessment hero/container.
     const goals = src('app', 'pt-os', 'goals', 'page.tsx');
-    expect((goals.match(/<PageHero/g) ?? []).length).toBeGreaterThanOrEqual(2);
-    expect((goals.match(/<PageContainer>/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect(goals).toContain('<AssessmentHistoryHub');
+    expect(goals).toContain('<AssessmentWizardFrame');
   });
 
   it('sessions keeps refresh in the row below the hero', () => {
@@ -726,16 +731,16 @@ describe('informed consent, PAR-Q and fitness testing wizards', () => {
     expect(consent).not.toContain('Cancel');
   });
 
-  it('the PAR-Q hub and wizard both use PageHero, and the wizard drops Cancel', () => {
+  it('the PAR-Q hub and wizard both use the shared assessment chrome, and the wizard drops Cancel', () => {
     const parq = src('app', 'pt-os', 'parq', 'page.tsx');
-    expect((parq.match(/<PageHero/g) ?? []).length).toBeGreaterThanOrEqual(2);
-    expect((parq.match(/<PageContainer>/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect(parq).toContain('<AssessmentHistoryHub');
+    expect(parq).toContain('<AssessmentWizardFrame');
     expect(parq).not.toContain('Cancel');
   });
 
   it('the fitness testing hero drops Change client — one less control in a shorter hero', () => {
     const assessment = src('app', 'pt-os', 'assessment', 'page.tsx');
-    expect(assessment).toContain('<PageHero');
+    expect(assessment).toContain('<AssessmentWizardFrame');
     expect(assessment).not.toContain('Change client');
   });
 
@@ -757,7 +762,9 @@ describe('informed consent, PAR-Q and fitness testing wizards', () => {
       ['pt-os', 'mobility-assessment'],
       ['pt-os', 'posture-assessment'],
     ]) {
-      expect(src('app', ...page, 'page.tsx')).toContain("import StepperTimeline from '@/components/pt-os/shared/StepperTimeline'");
+      // The stepper now lives in the shared frame, so the page imports the
+      // frame rather than StepperTimeline itself.
+      expect(src('app', ...page, 'page.tsx')).toContain('AssessmentWizardFrame');
     }
   });
 });
