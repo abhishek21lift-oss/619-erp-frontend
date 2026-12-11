@@ -63,6 +63,7 @@ import {
 import {
   tones, gradient, attendanceMesh, ringStops, barGradient, type ToneName,
 } from '@/components/attendance/attendanceTheme';
+import { csvCell } from '@/lib/csv';
 import { dbDay } from '@/lib/format';
 
 /* ────────────────────────────────────────────────────────────────
@@ -518,9 +519,8 @@ function hhmm(iso?: string | null): string | undefined {
 
 /** The range CSV: one row per record in the window. */
 function rangeCsv(records: Attendance[]): string {
-  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const rows = records.map((r) => [dbDay(r.date), r.ref_name ?? r.ref_id, r.status, clockTime(r.check_in) ?? '', clockTime(r.check_out) ?? '', r.method ?? '']);
-  return [['Date', 'Member', 'Status', 'Check-in', 'Check-out', 'Method'], ...rows].map((row) => row.map(esc).join(',')).join('\n');
+  return [['Date', 'Member', 'Status', 'Check-in', 'Check-out', 'Method'], ...rows].map((row) => row.map(csvCell).join(',')).join('\n');
 }
 
 /** The day's rate ring: the share of the roster that came in. */

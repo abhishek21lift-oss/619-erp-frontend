@@ -16,6 +16,7 @@
  */
 
 import type { Attendance, Client } from '@/lib/api';
+import { csvCell } from '@/lib/csv';
 import { dbDay } from '@/lib/format';
 
 type DayStatus = 'present' | 'late' | 'absent';
@@ -172,13 +173,12 @@ export function peakHours(records: Attendance[]): { label: string; count: number
 /** The day's register as CSV: every active member, marked or not. */
 export function dayCsv(clients: Client[], records: Attendance[], day: string): string {
   const byId = new Map(records.map((r) => [String(r.ref_id), r]));
-  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const rows = clients.map((c) => {
     const r = byId.get(String(c.id));
     return [day, c.name, c.client_id ?? '', r?.status ?? 'unmarked', clockTime(r?.check_in) ?? '', clockTime(r?.check_out) ?? '', r?.method ?? ''];
   });
   return [['Date', 'Member', 'Member ID', 'Status', 'Check-in', 'Check-out', 'Method'], ...rows]
-    .map((row) => row.map(esc).join(','))
+    .map((row) => row.map(csvCell).join(','))
     .join('\n');
 }
 

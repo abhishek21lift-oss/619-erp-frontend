@@ -73,6 +73,7 @@ function NContent() {
   const audienceHint = AUDIENCE_OPTIONS.find((a) => a.value === chosenAudience)?.hint ?? '';
 
   async function handleDelete(id: string) {
+    if (!window.confirm('Delete this notification? This cannot be undone.')) return;
     try { await api.communication.delete(id); setItems(p => p.filter(x => x.id !== id)); toast.success('Notification deleted'); }
     catch (err: unknown) { toast.error(errorMessage(err, 'Failed to delete notification')); }
   }
