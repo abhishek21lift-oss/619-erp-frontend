@@ -8,8 +8,9 @@ it('the fitness page uses the full shared header, like the goal wizard, and keep
   // consent) opens on the dark house hero with the stepper on the slab.
   expect(page).not.toMatch(/<PageHero[\s\S]{0,60}\bcompact\b/);
   expect(page).not.toContain('Seven-step fitness assessment');
-  expect(page).toMatch(/<PageHero[\s\S]{0,200}title="Fitness Testing"/);
+  // The hero and stepper now live in the shared assessment frame.
+  expect(page).toMatch(/<AssessmentWizardFrame[\s\S]{0,400}title="Fitness Testing"/);
   expect(page).not.toContain('variant="path"');
   expect(page).not.toContain('chapterAccents');
-  expect(page).toMatch(/<StepperTimeline[\s\S]{0,160}onStep=\{goToStep\}/);
+  expect(page).toMatch(/<AssessmentWizardFrame[\s\S]{0,600}onStep=\{goToStep\}/);
 });
