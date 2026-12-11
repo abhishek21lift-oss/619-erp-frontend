@@ -8,8 +8,9 @@
  *     signals), then the month (target, KPIs, renewals, money), then the
  *     secondary board behind one disclosure.
  *   • Touch-friendly targets: min 44px tap areas throughout
- *   • Single-column stacking on mobile, expanding to multi-column on tablet/desktop
- *   • Mobile quick-actions strip lives in the secondary disclosure; desktop uses the dock
+ *   • One column until xl, then a 7/5 day/month split
+ *   • Four daily actions under the header; the onboarding strip lives in the
+ *     secondary disclosure
  *   • Bottom padding clears the MobileBottomNav (h-16 + safe area)
  *   • No horizontal overflow — all containers use min-w-0, truncate, flex-wrap
  *
@@ -37,7 +38,7 @@ import {
   CalendarClock, CheckCircle2,
   FileSignature, HeartPulse, Apple, PersonStanding, MessageCircle, Phone,
   AlertTriangle, Clock, IndianRupee,
-  Accessibility, Dumbbell, MessagesSquare,
+  Accessibility, Dumbbell, MessagesSquare, ScanFace,
   PartyPopper, TrendingUp, ClipboardCheck,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -48,8 +49,7 @@ import NextBestActionCard from '@/components/dashboards/cockpit/NextBestActionCa
 import RosterSignalsCard from '@/components/pt-os/RosterSignalsCard';
 import ProgressRadarCard from '@/components/dashboards/cockpit/ProgressRadarCard';
 import { useAuth } from '@/lib/auth-context';
-import FounderBadge from '@/components/FounderBadge';
-import { useFounder } from '@/lib/use-founder';
+import { QUICK_ACTIONS as NAV_QUICK_ACTIONS } from '@/lib/nav-config';
 import http from '@/lib/http';
 import dynamic from 'next/dynamic';
 import { fmtDate, fmtTime12 } from '@/lib/format';
@@ -461,14 +461,15 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
   );
 }
 
-// ─── Section 1 — Hero Welcome Header ───────────────────────────────────────────
-function HeroHeader({ coach, studioName, founderNumber }: {
-  coach: string; studioName: string; founderNumber: number | null;
-}) {
+// ─── Section 1 — Hero header ──────────────────────────────────────────────────
+// One row: who is working and what day it is. This used to be a centered
+// 180px billboard — crest, 32–44px wordmark, founder badge, date pill — on the
+// screen a trainer opens twenty times a day. The brand already sits in the
+// sidebar; the dashboard's first job is the day, not the studio name.
+function HeroHeader({ coach, studioName }: { coach: string; studioName: string }) {
   const now = new Date();
   // One date format on the screen: the weekday for orientation, then the
-  // app's DD-MM-YYYY. The long "Sunday, 22 November 2026" was the only date
-  // on the dashboard written a different way from every card below it.
+  // app's DD-MM-YYYY.
   const dateStr = `${now.toLocaleDateString('en-IN', { weekday: 'long' })} · ${fmtDate(now)}`;
 
   return (
@@ -477,9 +478,7 @@ function HeroHeader({ coach, studioName, founderNumber }: {
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       className="relative isolate overflow-hidden rounded-[20px] sm:rounded-[24px]"
       style={{
-        // The same arrival slab every other page wears. The dashboard used to
-        // be the one light hero; keeping its own paint made the screen you land
-        // on look like a different product from the screen you open next.
+        // The same arrival slab every other page wears.
         background: heroBackground(),
         boxShadow: heroShadow(),
       }}
@@ -496,62 +495,29 @@ function HeroHeader({ coach, studioName, founderNumber }: {
       <span aria-hidden className="hero-hair-b" />
       <span aria-hidden className="hero-bevel" />
 
-      {/* ── Two passes of trimming, measured off the CSS, not eyeballed ─────
-          It started at ~224px on a phone and ~248px from sm up. The first pass
-          took 10% out of the padding and the vertical gaps in proportion,
-          leaving ~202/~226.
-
-          A further 20% is ~41px and ~45px, and that is more than the remaining
-          gaps hold — they total about 30. So the second pass could not come
-          from air alone, and the choice was to squash the crest and the
-          wordmark or to drop something.
-
-          The flourish divider went: 19px of pure decoration, and the only
-          thing in the stack carrying no information. Everything that says
-          something — the crest, the greeting, the wordmark, the founder badge,
-          the date — is still here, and the wordmark's type size is untouched.
-
-          The rest: py 12→8 / 14→8, crest 36→32, and one step off each
-          remaining gap. 41px and 45px, or 20.3% and 19.9%. */}
-      <div className="relative z-10 flex flex-col items-center justify-center py-2 px-6 text-center">
-        {/* Crest */}
-        <div className="hero-coin mb-1.5 flex h-8 w-8 items-center justify-center rounded-full"
+      <div className="relative z-10 flex items-center gap-2.5 px-4 py-3 sm:px-5">
+        <div className="hero-coin flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
           style={{ background: heroCrest }}>
           <Crown size={15} style={{ color: palette.amber[900] }} />
         </div>
 
-        {/* Greeting eyebrow */}
-        <p className="mb-0.5 text-[9.5px] sm:text-[10.5px] font-[700] uppercase tracking-[0.28em]"
-          style={{ color: palette.indigo[300] }}>
-          {greeting()} · {coach}
-        </p>
-
-        <h1
-          className="text-[32px] sm:text-[44px] font-[900] tracking-[0.14em] leading-[0.98] uppercase"
-          style={{
-            // Cream on the shared plum slab, like every other page's hero.
-            color: palette.gray[0],
-          }}
-        >
-          {studioName}
-        </h1>
-
-        {/* Under the wordmark rather than beside it: the hero name is a
-            fluid-size headline, and an inline badge would ride its baseline
-            differently at every breakpoint. */}
-        {founderNumber != null && (
-          <div className="mt-2 flex justify-center">
-            <FounderBadge number={founderNumber} size="lg" />
+        <div className="min-w-0 flex-1">
+          <p className="text-[9.5px] sm:text-[10px] font-[700] uppercase tracking-[0.22em]"
+            style={{ color: palette.indigo[300] }}>
+            {greeting()} · {coach}
+          </p>
+          <div className="flex flex-wrap items-baseline gap-x-2.5">
+            <h1 className="truncate text-[19px] sm:text-[22px] font-[900] uppercase tracking-[0.10em] leading-[1.15]"
+              style={{ color: palette.gray[0] }}>
+              {studioName}
+            </h1>
+            <p className="whitespace-nowrap text-[10px] sm:text-[10.5px] font-[680] uppercase tracking-[0.14em]"
+              style={{ color: 'rgba(255,255,255,0.72)' }}>
+              {dateStr}
+            </p>
           </div>
-        )}
-
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-[700] uppercase tracking-[0.18em]"
-          style={{ background: 'rgba(255,255,255,0.10)', color: 'rgba(255,255,255,0.82)', border: '1px solid rgba(255,255,255,0.16)' }}>
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: palette.indigo[300] }} />
-          {dateStr}
-        </p>
+        </div>
       </div>
-
     </m.div>
   );
 }
@@ -679,7 +645,44 @@ export function ScreeningGaps() {
   );
 }
 
-// ─── Section 2 — Mobile Quick Actions (visible on mobile only) ─────────────────
+// ─── Section 2 — Daily actions ────────────────────────────────────────────────
+// The four things a trainer does between clients, lifted out of the eleven-tile
+// onboarding dock that used to float over the bottom of the page. Labels and
+// routes come from nav-config's QUICK_ACTIONS — the same list the search palette
+// uses — so a renamed route cannot drift here. Order is nav-config's: money,
+// booking, check-in, new client.
+const DAILY_ACTION_ICONS: Record<string, React.ElementType> = {
+  Wallet, CalendarPlus, ScanFace, UserPlus,
+};
+const DAILY_ACTIONS = NAV_QUICK_ACTIONS
+  .filter((a) => DAILY_ACTION_ICONS[a.icon])
+  .map((a) => ({ ...a, Icon: DAILY_ACTION_ICONS[a.icon] }));
+
+function DailyActions() {
+  return (
+    <nav aria-label="Daily actions">
+      <ul className="grid grid-cols-4 gap-2">
+        {DAILY_ACTIONS.map((a) => (
+          <li key={a.href} className="min-w-0">
+            <Link href={a.href}
+              className="flex min-h-[66px] flex-col items-center justify-center gap-1.5 rounded-[16px] px-1 py-2 text-center transition active:scale-[0.97]"
+              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+              <span className="flex h-8 w-8 items-center justify-center rounded-[10px] text-white"
+                style={{ background: C.primary }}>
+                <a.Icon size={16} aria-hidden />
+              </span>
+              <span className="text-[10.5px] font-[680] leading-tight" style={{ color: 'var(--text-primary)' }}>
+                {a.label}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+// ─── Section 2.5 — Mobile Quick Actions (visible on mobile only) ──────────────
 function MobileQuickActions() {
   const actions = QUICK_ACTIONS;
   return (
@@ -2532,58 +2535,6 @@ function SessionActivity({ ops, loading }: { ops: OpsData | null | undefined; lo
   );
 }
 
-// ─── Desktop Quick Dock ─────────────────────────────────────────────────────────
-export function QuickDock() {
-  const actions = QUICK_ACTIONS;
-  return (
-    // Positioning lives on the wrapper, the animation on the child, and they
-    // must not be the same element. They used to be: this was one m.div with
-    // `left-1/2 -translate-x-1/2`, and framer-motion writes `transform` inline
-    // on every animated element — `translateY(0px)` here — which silently
-    // replaced the class's `translateX(-50%)`. The dock's left edge therefore
-    // sat at exactly 50% of the viewport and its full 900px ran off the right
-    // of the screen, at every desktop width. Posture and Strength, being
-    // last, were simply never reachable.
-    //
-    // Centering on the viewport would not have been right either: the sidebar
-    // is z-50 against this z-40, so the leading items would have slid under it
-    // instead. The wrapper clears the sidebar the same way the topbar does
-    // (lg:pl-64 xl:pl-72) and centers the dock in the space that is left.
-    //
-    // flex-wrap plus max-w-full is the guarantee: at widths where the tiles
-    // cannot sit on one line they form a second row rather than overflowing.
-    // Nothing here is ever off-screen again, whatever gets added to
-    // QUICK_ACTIONS next.
-    <div className="hidden lg:flex pointer-events-none fixed inset-x-0 bottom-6 z-40 justify-center px-4 lg:pl-64 xl:pl-72">
-      <m.div
-        initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-auto flex max-w-full flex-wrap items-end justify-center gap-1 rounded-[22px] px-3 py-2.5"
-        style={{
-          // The Glassy half of the mix: a milky pane that lifts colour off
-          // whatever scrolls under it. 0.78 stays high enough for the dark
-          // labels to clear AA over it in both themes.
-          background: 'rgba(255,255,255,0.78)',
-          backdropFilter: 'blur(30px) saturate(180%)', WebkitBackdropFilter: 'blur(30px) saturate(180%)',
-          border: '1px solid rgba(255,255,255,0.9)',
-          boxShadow: '0 26px 60px -30px rgba(15,23,42,0.45), inset 0 1px 0 rgba(255,255,255,0.95)',
-        }}>
-        {actions.map(a => (
-          <Link key={a.label} href={a.href}
-            className="group flex shrink-0 flex-col items-center gap-1 rounded-[14px] px-3 py-2 transition-all duration-200 hover:-translate-y-1"
-            aria-label={a.label}>
-            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] text-white transition-transform duration-200 group-hover:scale-110"
-              style={{ background: `linear-gradient(135deg, ${a.color}, ${a.color}cc)`, boxShadow: `0 5px 14px ${a.color}45` }}>
-              <a.icon size={17} />
-            </span>
-            <span className="text-[10.5px] font-[650] whitespace-nowrap" style={{ color: C.ink }}>{a.label}</span>
-          </Link>
-        ))}
-      </m.div>
-    </div>
-  );
-}
-
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 function SkeletonDash() {
   return (
@@ -2625,7 +2576,7 @@ export default function PtOsDashboard() {
     (signal) => http<{ data: WorkoutPendingReview[] }>('/api/pt-os/workout-log/pending-review', { signal }),
     [],
   );
-  // One read, two consumers: the hero dock and Today's Sessions. The server
+  // One read, two consumers: the header and Today's Sessions. The server
   // orders the day; both screens render the same first row from it.
   const roster = useAsync<TodayRoster>(
     (signal) => http<{ data: TodayRoster }>('/api/pt-os/workout-log/today', { signal })
@@ -2655,7 +2606,6 @@ export default function PtOsDashboard() {
     () => (Array.isArray(reviews.data?.data) ? reviews.data.data : []),
     [reviews.data],
   );
-  const founderNumber = useFounder();
 
   // Destructured so the callback depends on the stable refetch functions
   // rather than the state objects, which are new on every render.
@@ -2753,8 +2703,11 @@ export default function PtOsDashboard() {
       </div>
 
       {/* Scroll container — pb accounts for mobile bottom nav (h-16=64px) + safe area.
-          QuickDock and the ambient wash above stay outside PullToRefresh: both use
-          position:fixed, which breaks once an ancestor gets a transform. */}
+          lg:pb-28 is not dock space any more; page-shell.test.ts pins this
+          container to PageContainer's classes character for character, so
+          changing the shared bottom padding is its own decision.
+          The ambient wash above stays outside PullToRefresh: it is position:fixed,
+          which breaks once an ancestor gets a transform. */}
       <PullToRefresh onRefresh={refreshAll}>
       <div className="relative mx-auto w-full max-w-7xl pt-1 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-28 space-y-3.5 sm:space-y-4"
         style={{
@@ -2789,8 +2742,8 @@ export default function PtOsDashboard() {
 
         {d && (
           <>
-            {/* 1 — Hero header */}
-            <HeroHeader coach={coach} studioName={studioName} founderNumber={founderNumber} />
+            {/* 1 — Hero header. One row: greeting, studio, date. */}
+            <HeroHeader coach={coach} studioName={studioName} />
 
             {/* 1.5 — First run. A studio with no active or expired clients
                 is not a dashboard of zeros; it is a setup screen. This sits
@@ -2799,127 +2752,127 @@ export default function PtOsDashboard() {
                 session for a pending client: real work outranks onboarding. */}
             {firstRun && <NewStudioCard setup={d.setup} />}
 
-            {/* 2 — Today's sessions.
-                Directly under the hero, above revenue and retention: it is the
-                only section whose answer changes what happens in the next hour.
-                It replaces the half-width "Today" card that used to sit in the
-                Operations row further down — that card showed the session's
-                own title rather than the client's programme, and could only
-                ever see the appointment book.
+            {/* 2 — Daily actions. Four things done between clients, above the
+                schedule rather than floating over it. The eleven onboarding
+                assessments are still one tap deeper, in "More today". */}
+            <DailyActions />
 
-                No SectionLabel here. "TODAY" sat directly above a card whose
-                own header reads "Today's Sessions" — the
-                label said the word twice and cost 23px to do it. Every other
-                section keeps its label, because none of them repeat their
-                heading the way this one did.
-
-                The remaining gap is inline rather than a margin class because
-                the parent's space-y utility targets `> * ~ *` and outranks a
-                plain mt-* on specificity; a class here would simply lose. */}
+            {/* 3 — The day, then the month. The day owns the wide column and
+                the month sits beside it from xl; on a phone the same order
+                stacks. Before this the page was one 1140px column at every
+                width, so the month target and money sat below three screens of
+                content on a laptop and the right half of the page was empty.
+                xl, not lg: at 1024 the sidebar leaves ~760px, and a 7/12
+                column is too narrow for a session row. */}
             {!firstRun && (
-              <div style={{ marginTop: 8 }}>
-                <TodaySchedule
-                  pendingReviews={pendingReviews}
-                  reviewsSettled={reviews.hasResolved}
-                  reviewsFailed={!!reviews.error && !reviews.data}
-                  roster={roster}
-                />
+              <div className={cn('grid gap-3.5 sm:gap-4 xl:items-start', !noClientsYet && 'xl:grid-cols-12')}>
+                <div className={cn('space-y-3.5 sm:space-y-4', !noClientsYet && 'xl:col-span-7')}>
+                  {/* Today's sessions. First card under the header: it is the
+                      only section whose answer changes what happens in the
+                      next hour, and the widest information on the page
+                      (client, programme, time, state) belongs in the wide
+                      column.
+
+                      No SectionLabel here. "TODAY" sat directly above a card
+                      whose own header reads "Today's Sessions" — the label
+                      said the word twice and cost 23px to do it. */}
+                  <TodaySchedule
+                    pendingReviews={pendingReviews}
+                    reviewsSettled={reviews.hasResolved}
+                    reviewsFailed={!!reviews.error && !reviews.data}
+                    roster={roster}
+                  />
+
+                  {/* Clients not cleared to train. Next to today's sessions
+                      because that is when it matters: before someone is
+                      trained. */}
+                  <ScreeningGaps />
+
+                  {/* Do this next. The single highest-ranked result of the same
+                      prioritisation the AI Coach board runs, promoted to its
+                      own card with the actions the board keeps one tap deep.
+                      Placed with the schedule because both answer "what happens
+                      next" — one is what is booked, this is what should be. It
+                      derives from data already on this screen; no request of
+                      its own. */}
+                  <NextBestActionCard d={d} ops={o} birthdays={birthdayList} studioName={studioName} reviews={pendingReviews} />
+
+                  {/* Client signals. The one list on this screen that changes
+                      what a trainer does in the next hour: who stopped coming,
+                      who is paying but absent. A failed check says so in place
+                      rather than rendering an empty, reassuring list.
+
+                      Withheld on a first run: the sweep can only answer "no
+                      clients on the roster yet", which the setup card already
+                      said. */}
+                  <RosterSignalsCard />
+                </div>
+
+                {!noClientsYet && (
+                  <div className="space-y-3.5 sm:space-y-4 xl:col-span-5">
+                    {/* This Month, then Key Metrics. One block: the target
+                        frames the revenue figure, and the three tiles answer
+                        what the month has actually done. */}
+                    <div>
+                      <SectionLabel icon={<Target size={10} />} tone={palette.amber[700]}>This Month</SectionLabel>
+                      <MonthlyTarget />
+
+                      <div className="mt-3">
+                        <SectionLabel icon={<Gauge size={10} />} tone={palette.indigo[500]}>Key Metrics</SectionLabel>
+                        {/* Two up on a phone for Revenue and Active Share, with
+                            Active Clients spanning the row above them; three
+                            across from lg. The old grid-cols-2 lg:grid-cols-3
+                            left the third card orphaned on its own mobile row. */}
+                        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
+                          {/* No sparkline and no percentage. The only series
+                              this endpoint carries is revenue, and revenue is
+                              not a client count — putting it here is what made
+                              this card claim revenue's growth as its own. A
+                              number with nothing under it is the honest
+                              render. */}
+                          <StatCard icon={<Users size={17} />} label="Active Clients" value={d.active_pt_clients.toLocaleString()}
+                            sub={`${d.expired_clients} expired`} delay={0} href="/pt-os/clients?status=active"
+                            tone={{ wash: palette.indigo[500], ink: 'var(--text-brand)', chart: 'var(--text-brand)' }}
+                            className="col-span-2 aspect-auto lg:col-span-1" />
+                          <StatCard icon={<Wallet size={17} />} label="PT Revenue" value={fmtCompact(d.total_monthly_pt_revenue)}
+                            sub="this month" delay={0.05} href="/insights/revenue" trend={revTrend} pct={revMoM} format={fmtINR}
+                            tone={{ wash: palette.amber[500], ink: 'var(--warning-text)', chart: 'var(--warning-text)' }} />
+                          {/* The Commission card (coach payouts) went with the
+                              multi-coach model; a studio is one trainer, so
+                              there is no one to pay. */}
+                          <StatCard icon={<Gauge size={17} />} label="Active Share" value={activeSharePct !== null ? `${activeSharePct.toFixed(0)}%` : '—'}
+                            sub={`${d.active_pt_clients} of ${d.active_pt_clients + d.expired_clients} still active · true renewal on Insights`} delay={0.15} href="/insights/renewal"
+                            tone={{ wash: palette.emerald[500], ink: 'var(--success-text)', chart: 'var(--success-text)' }} />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Renewals due. Full width of the month column: a name,
+                        a term and a phone number need the room. */}
+                    <RenewalsDue ops={o} loading={ops.loading}
+                      failed={!!ops.error && !ops.data}
+                      onRetry={() => refetchQuietly(ops)} />
+
+                    {/* Today's Revenue. Was "Revenue Intelligence": this
+                        month, a linear-regression projection, average per
+                        client, six-month total. All true and none of it
+                        answerable — you could read it for a minute and still
+                        not know whether to pick up the phone. This asks the
+                        question the day actually has: what came in, what is
+                        still out, who do I call. */}
+                    <div>
+                      <SectionLabel icon={<IndianRupee size={10} />} tone={palette.emerald[700]}>Money</SectionLabel>
+                      <TodayRevenue d={d} loading={dash.loading} />
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
-            {/* 2.5 — Clients not cleared to train. Next to today's sessions
-                because that is when it matters: before someone is trained. */}
-            <ScreeningGaps />
-
-            {/* 2.75 — Do this next.
-                The single highest-ranked result of the same prioritisation the
-                AI Coach board runs, promoted to its own card with the actions
-                the board keeps one tap deep. Placed with the schedule because
-                both answer "what happens next" — one is what is booked, this
-                is what should be. It derives from data already on this screen;
-                no request of its own. */}
-            <NextBestActionCard d={d} ops={o} birthdays={birthdayList} studioName={studioName} reviews={pendingReviews} />
-
-            {/* 3 — Client signals. Above quick actions and the AI board: it is
-                the one list on this screen that changes what a trainer does in
-                the next hour, and below those two it never got seen. The roster
-                sweep's own section, heading included: who stopped coming, who
-                is paying but absent. A failed check says so in place rather
-                than rendering an empty, reassuring list.
-
-                Withheld on a first run: the sweep can only answer "no clients
-                on the roster yet", which the setup card already said. */}
-            {!firstRun && <RosterSignalsCard />}
-
-            {!noClientsYet && (
-              <>
-                {/* 4 — This Month, then Key Metrics. One block: the target
-                    frames the revenue figure, and the three tiles answer what
-                    the month has actually done. */}
-                <div>
-                  <SectionLabel icon={<Target size={10} />} tone={palette.amber[700]}>This Month</SectionLabel>
-                  <MonthlyTarget />
-
-                  <div className="mt-3">
-                    <SectionLabel icon={<Gauge size={10} />} tone={palette.indigo[500]}>Key Metrics</SectionLabel>
-                    {/* Two up on a phone for Revenue and Active Share, with
-                        Active Clients spanning the row above them; three across
-                        from lg. The old grid-cols-2 lg:grid-cols-3 left the
-                        third card orphaned on its own mobile row. */}
-                    <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
-                      {/* No sparkline and no percentage. The only series this
-                          endpoint carries is revenue, and revenue is not a
-                          client count — putting it here is what made this card
-                          claim revenue's growth as its own. A number with
-                          nothing under it is the honest render. */}
-                      <StatCard icon={<Users size={17} />} label="Active Clients" value={d.active_pt_clients.toLocaleString()}
-                        sub={`${d.expired_clients} expired`} delay={0} href="/pt-os/clients?status=active"
-                        tone={{ wash: palette.indigo[500], ink: 'var(--text-brand)', chart: 'var(--text-brand)' }}
-                        className="col-span-2 aspect-auto lg:col-span-1" />
-                      <StatCard icon={<Wallet size={17} />} label="PT Revenue" value={fmtCompact(d.total_monthly_pt_revenue)}
-                        sub="this month" delay={0.05} href="/insights/revenue" trend={revTrend} pct={revMoM} format={fmtINR}
-                        tone={{ wash: palette.amber[500], ink: 'var(--warning-text)', chart: 'var(--warning-text)' }} />
-                      {/* The Commission card (coach payouts) went with the
-                          multi-coach model; a studio is one trainer, so there
-                          is no one to pay. */}
-                      <StatCard icon={<Gauge size={17} />} label="Active Share" value={activeSharePct !== null ? `${activeSharePct.toFixed(0)}%` : '—'}
-                        sub={`${d.active_pt_clients} of ${d.active_pt_clients + d.expired_clients} still active · true renewal on Insights`} delay={0.15} href="/insights/renewal"
-                        tone={{ wash: palette.emerald[500], ink: 'var(--success-text)', chart: 'var(--success-text)' }} />
-                    </div>
-                  </div>
-                </div>
-
-                {/* 5 — Renewals due.
-                    Was a two-column row with a "Today" card beside it. That
-                    card is now the full-width section under the hero, where it
-                    can show the programme and the clients who are due but
-                    unbooked — so keeping it here as well would have been the
-                    same list twice, one of them worse. Renewals is full width
-                    now that it is alone. */}
-                <div>
-                  <RenewalsDue ops={o} loading={ops.loading}
-                    failed={!!ops.error && !ops.data}
-                    onRetry={() => refetchQuietly(ops)} />
-                </div>
-
-                {/* 6 — Today's Revenue.
-                    Was "Revenue Intelligence": this month, a linear-regression
-                    projection, average per client, six-month total. All true
-                    and none of it answerable — you could read it for a minute
-                    and still not know whether to pick up the phone. This asks
-                    the question the day actually has: what came in, what is
-                    still out, who do I call. */}
-                <div>
-                  <SectionLabel icon={<IndianRupee size={10} />} tone={palette.emerald[700]}>Money</SectionLabel>
-                  <TodayRevenue d={d} loading={dash.loading} />
-                </div>
-              </>
-            )}
-
-            {/* 7 — The secondary board. AI Coach, Progress Radar, session
-                history and the mobile quick-action strip are useful, but they
-                are not what the trainer needs in the next hour. One native
-                disclosure keeps the page opening on the day.
+            {/* 4 — The secondary board. AI Coach, Progress Radar, session
+                history and the onboarding quick-action strip are useful, but
+                they are not what the trainer needs in the next hour. One
+                native disclosure keeps the page opening on the day.
 
                 Screening is deliberately NOT in here. The Disclosure rule is
                 that a warning never hides, and a client who is not cleared to
@@ -2957,9 +2910,6 @@ export default function PtOsDashboard() {
         )}
       </div>
       </PullToRefresh>
-
-      {/* Desktop floating dock — hidden on mobile */}
-      {d && <QuickDock />}
     </>
   );
 }
