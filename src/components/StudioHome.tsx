@@ -166,11 +166,14 @@ export default function StudioHome({
   // home, scoped by the API to whichever tenant they have pinned.
   return (
     <Guard>
-      {/* Offers the installable app on phones; renders nothing where it cannot. */}
-      <div className="relative z-[1] mx-auto w-full max-w-7xl pt-3">
+      <PtOsDashboard />
+      {/* Offers the installable app on phones; renders nothing where it cannot.
+          Below the day, not above it: on a 390px screen the card took the first
+          ~190px and pushed Today's Sessions to ~400px, which is the opposite of
+          the today-first order the dashboard itself is built around. */}
+      <div className="relative z-[1] mx-auto w-full max-w-7xl py-3">
         <InstallAppCard title="Get the MY PT STUDIO app" />
       </div>
-      <PtOsDashboard />
     </Guard>
   );
 }
