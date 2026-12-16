@@ -24,7 +24,7 @@ import ClientAvatar from '@/components/pt-os/ClientAvatar';
 import { PullToRefresh } from '@/components/ui';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { cn } from '@/components/ui/cn';
-import { heroBackground, heroCrest, heroShadow } from '@/components/ui/heroTheme';
+import { heroBackground, heroCrest, heroGold, heroShadow } from '@/components/ui/heroTheme';
 import { palette, identity, rgba } from '@/lib/palette';
 import {
   buildCoachInsights, reachable, whatsappLink, telLink,
@@ -462,15 +462,16 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
 }
 
 // ─── Section 1 — Hero header ──────────────────────────────────────────────────
-// One row: who is working and what day it is. This used to be a centered
-// 180px billboard — crest, 32–44px wordmark, founder badge, date pill — on the
-// screen a trainer opens twenty times a day. The brand already sits in the
-// sidebar; the dashboard's first job is the day, not the studio name.
+// The centered billboard: the gold crest crowns the studio name and the date
+// sits in a glass pill below. It is the one tall moment on the page — 130px on
+// a phone, 186px on desktop — and everything under it is the compact working
+// day. One row of small text at the top of the screen read as a toolbar, not
+// as the studio's arrival slab.
 function HeroHeader({ coach, studioName }: { coach: string; studioName: string }) {
   const now = new Date();
   // One date format on the screen: the weekday for orientation, then the
   // app's DD-MM-YYYY.
-  const dateStr = `${now.toLocaleDateString('en-IN', { weekday: 'long' })} · ${fmtDate(now)}`;
+  const weekday = now.toLocaleDateString('en-IN', { weekday: 'long' });
 
   return (
     <m.div
@@ -495,28 +496,35 @@ function HeroHeader({ coach, studioName }: { coach: string; studioName: string }
       <span aria-hidden className="hero-hair-b" />
       <span aria-hidden className="hero-bevel" />
 
-      <div className="relative z-10 flex items-center gap-2.5 px-4 py-3 sm:px-5">
-        <div className="hero-coin flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-          style={{ background: heroCrest }}>
-          <Crown size={15} style={{ color: palette.amber[900] }} />
+      <div className="relative z-10 flex flex-col items-center px-4 pt-[14px] pb-3 sm:px-6 sm:pt-[22px] sm:pb-5">
+        <div
+          className="hero-coin mb-1.5 flex h-[34px] w-[34px] items-center justify-center rounded-full sm:mb-[9px] sm:h-12 sm:w-12"
+          style={{ background: heroCrest }}
+        >
+          <Crown className="h-4 w-4 sm:h-[22px] sm:w-[22px]" style={{ color: palette.amber[900] }} />
         </div>
 
-        <div className="min-w-0 flex-1">
-          <p className="text-[9.5px] sm:text-[10px] font-[700] uppercase tracking-[0.22em]"
-            style={{ color: palette.indigo[300] }}>
-            {greeting()} · {coach}
-          </p>
-          <div className="flex flex-wrap items-baseline gap-x-2.5">
-            <h1 className="truncate text-[19px] sm:text-[22px] font-[900] uppercase tracking-[0.10em] leading-[1.15]"
-              style={{ color: palette.gray[0] }}>
-              {studioName}
-            </h1>
-            <p className="whitespace-nowrap text-[10px] sm:text-[10.5px] font-[680] uppercase tracking-[0.14em]"
-              style={{ color: 'rgba(255,255,255,0.72)' }}>
-              {dateStr}
-            </p>
-          </div>
-        </div>
+        <p className="text-center text-[9px] font-[700] uppercase leading-[1.2] tracking-[0.2em] sm:text-[10px]"
+          style={{ color: palette.indigo[300] }}>
+          {greeting()} · {coach}
+        </p>
+        <h1 className="mt-1 w-full truncate text-center text-[clamp(18px,5.85vw,21px)] font-[900] uppercase leading-[1.04] tracking-[0.065em] sm:mt-[5px] sm:text-[36px] sm:tracking-[0.08em]"
+          style={{ color: palette.gray[0] }}>
+          {studioName}
+        </h1>
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-[700] uppercase leading-none tracking-[0.16em] sm:mt-[11px] sm:gap-[9px] sm:px-[15px] sm:py-[5px] sm:text-[10px]"
+          style={{
+            background: 'rgba(255,255,255,0.07)',
+            borderColor: 'rgba(255,255,255,0.15)',
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)',
+            color: 'rgba(255,255,255,0.86)',
+          }}>
+          <span>{weekday}</span>
+          <span aria-hidden className="h-[3px] w-[3px] shrink-0 rounded-full"
+            style={{ background: heroGold, boxShadow: `0 0 6px ${heroGold}` }} />
+          <span className="sr-only">·</span>
+          <span>{fmtDate(now)}</span>
+        </p>
       </div>
     </m.div>
   );
