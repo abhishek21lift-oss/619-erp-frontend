@@ -75,20 +75,23 @@ async function assertOrder(labels: (string | RegExp)[]) {
 }
 
 describe('hero billboard', () => {
-  it('centers the crest, studio name and date pill in one column', async () => {
+  it('centers the onyx black-card column around a gold Cinzel name and hairline date', async () => {
     render(<PtOsDashboard />);
     const h1 = await screen.findByRole(
       'heading', { level: 1, name: 'MY PT STUDIO' }, { timeout: 3000 },
     );
     const stack = h1.parentElement!;
-    // One centered column — crest, greeting, studio name, then the date pill.
+    // One centered column — crest, greeting, studio name, then the date line.
     expect(stack.className).toContain('flex-col');
     expect(stack.className).toContain('items-center');
-    expect(stack.firstElementChild!.className).toContain('hero-coin');
+    expect(stack.querySelector('.hero-coin')).toBeTruthy();
     expect(h1.className).toContain('text-center');
-    expect(h1.className).toContain('sm:text-[36px]');
-    const pill = h1.nextElementSibling as HTMLElement;
-    expect(pill.textContent).toMatch(/^[A-Za-z]+·\d{2}-\d{2}-\d{4}$/);
+    // The onyx billboard's one serif: Cinzel gold foil.
+    expect(h1.style.fontFamily).toContain('--font-cinzel');
+    expect(h1.style.backgroundImage).toContain('linear-gradient');
+    const date = h1.nextElementSibling as HTMLElement;
+    expect(date.textContent).toMatch(/^[A-Za-z]+·\d{2}-\d{2}-\d{4}$/);
+    expect(date.querySelector('.rotate-45')).toBeTruthy();
   }, 30_000);
 });
 

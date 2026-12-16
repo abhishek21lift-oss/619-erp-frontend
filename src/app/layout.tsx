@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
+import { Bricolage_Grotesque, Cinzel, Inter, JetBrains_Mono } from 'next/font/google';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import { PortalAuthProvider } from '@/lib/auth-context';
 import { ToastProvider } from '@/lib/toast';
@@ -32,6 +32,15 @@ const jetBrainsMono = JetBrains_Mono({
 const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
   variable: '--font-bricolage',
+  display: 'swap',
+});
+
+// The dashboard hero's wordmark is the one serif in the app: a Cinzel gold
+// inscription on the onyx billboard, deliberately not a second UI family.
+const cinzel = Cinzel({
+  subsets: ['latin'],
+  weight: '600',
+  variable: '--font-cinzel',
   display: 'swap',
 });
 
@@ -170,7 +179,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // hydrates, so the client element legitimately has an attribute the server
     // markup did not. This suppresses the warning for THIS element's attributes
     // only — it does not silence mismatches anywhere else in the tree.
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetBrainsMono.variable} ${bricolage.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetBrainsMono.variable} ${bricolage.variable} ${cinzel.variable}`}>
       <head>
         {/*
           Theme must be resolved BEFORE first paint. ThemeProvider applies the
