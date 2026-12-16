@@ -75,21 +75,29 @@ async function assertOrder(labels: (string | RegExp)[]) {
 }
 
 describe('hero billboard', () => {
-  it('centers the onyx black-card column around a gold Cinzel name and hairline date', async () => {
+  it('centers the onyx 3D column around an app-font gold name and hairline date', async () => {
     render(<PtOsDashboard />);
     const h1 = await screen.findByRole(
       'heading', { level: 1, name: 'MY PT STUDIO' }, { timeout: 3000 },
     );
-    const stack = h1.parentElement!;
+    const tilt = h1.parentElement!;
+    const stack = tilt.parentElement!;
     // One centered column — crest, greeting, studio name, then the date line.
     expect(stack.className).toContain('flex-col');
     expect(stack.className).toContain('items-center');
-    expect(stack.querySelector('.hero-coin')).toBeTruthy();
+    const coin = stack.querySelector('.hero-coin');
+    expect(coin).toBeTruthy();
+    expect(coin!.className).toContain('hero-onyx-coin');
     expect(h1.className).toContain('text-center');
-    // The onyx billboard's one serif: Cinzel gold foil.
-    expect(h1.style.fontFamily).toContain('--font-cinzel');
+    // The onyx billboard's wordmark: the app's own display font (Bricolage
+    // Grotesque), extruded in 3D gold foil and tilted in perspective.
+    expect(h1.style.fontFamily).toContain('--font-bricolage');
+    expect(h1.style.fontFamily).not.toContain('--font-cinzel');
+    expect(h1.className).toContain('font-[800]');
     expect(h1.style.backgroundImage).toContain('linear-gradient');
-    const date = h1.nextElementSibling as HTMLElement;
+    expect(h1.getAttribute('style')).toContain('drop-shadow');
+    expect(tilt.className).toContain('hero-onyx-tilt');
+    const date = tilt.nextElementSibling as HTMLElement;
     expect(date.textContent).toMatch(/^[A-Za-z]+·\d{2}-\d{2}-\d{4}$/);
     expect(date.querySelector('.rotate-45')).toBeTruthy();
   }, 30_000);
