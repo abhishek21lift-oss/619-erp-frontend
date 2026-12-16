@@ -151,8 +151,8 @@ const KNOWN = [
   // expires at its TTL and auth.js refuses the token. The fire-and-forget
   // shape is the point — an unload handler must not block or surface an error.
   'lib/http.ts:381',
-  'components/pt-os/builder/NewProgrammeForm.tsx:135',
-  'components/pt-os/builder/NewProgrammeForm.tsx:138',
+  'components/pt-os/builder/NewProgrammeForm.tsx:137',
+  'components/pt-os/builder/NewProgrammeForm.tsx:140',
   'components/pt-os/analytics/LandmarkEditor.tsx:82',
   'components/pt-os/workout-log/ExercisePicker.tsx:283',
   'components/pt-os/workout-log/ExercisePicker.tsx:297',
