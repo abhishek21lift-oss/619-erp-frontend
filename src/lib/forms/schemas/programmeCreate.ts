@@ -32,7 +32,8 @@ export function programmeCreateDefaults(clientId?: string | null): ProgrammeCrea
 
 export function programmeCreateSchema(maxWeeks: number) {
   return programmeDetailsSchema(maxWeeks).extend({
-    client_id: textField({ label: 'Client', required: true }),
+    // Optional: a programme can be created unassigned and given to a client later.
+    client_id: textField({ label: 'Client' }),
     // A new programme cannot omit these; only legacy plans can.
     goal: textField({ label: 'Goal', required: true }),
     difficulty: textField({ label: 'Difficulty', required: true }),

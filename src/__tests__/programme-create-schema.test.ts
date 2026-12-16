@@ -45,8 +45,12 @@ describe('programme create schema', () => {
     expect(programmeCreateDefaults()).toMatchObject({ client_id: '' });
   });
 
-  it('requires a client, a name, a goal and a difficulty', () => {
-    expect(message(parse({ ...BASE, client_id: ' ' }))).toBe('Client is required.');
+  it('allows a programme without a client', () => {
+    expect(parse({ ...BASE, client_id: '' }).success).toBe(true);
+    expect(values({ client_id: ' ' }).client_id).toBeNull();
+  });
+
+  it('requires a name, a goal and a difficulty', () => {
     expect(message(parse({ ...BASE, name: ' ' }))).toBe('Programme name is required.');
     expect(message(parse({ ...BASE, goal: '' }))).toBe('Goal is required.');
     expect(message(parse({ ...BASE, difficulty: ' ' }))).toBe('Difficulty is required.');
