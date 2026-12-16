@@ -116,25 +116,16 @@ describe('cockpit section order', () => {
     ]);
   }, 30_000);
 
-  it('puts the four daily actions above the day and keeps no second fixed layer', async () => {
+  it('starts the day under the hero and keeps no second fixed layer', async () => {
     const { container } = render(<PtOsDashboard />);
-    const nav = await screen.findByRole('navigation', { name: 'Daily actions' });
-    // Labels and routes come from nav-config's QUICK_ACTIONS; the order is the
-    // one the search palette shows: money, booking, check-in, new client.
-    expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
-      '/finance/record-payment',
-      '/pt-os/schedule-session',
-      '/checkin/qr-scanner',
-      '/pt-os/new-client',
-    ]);
-    const today = await screen.findByText(/Today.s Sessions/i);
-    expect(
-      nav.compareDocumentPosition(today) & Node.DOCUMENT_POSITION_FOLLOWING,
-      'Daily actions should render before the day',
-    ).toBeTruthy();
+    const today = await screen.findByText(/Today.s Sessions/i, undefined, { timeout: 3000 });
+    // The four-action strip that sat between the hero and the day is gone.
+    expect(screen.queryByRole('navigation', { name: 'Daily actions' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Record payment/i })).toBeNull();
     // Only the ambient wash is fixed. The old eleven-tile dock was a second
     // fixed layer that floated over the cards and swallowed clicks.
     expect(container.querySelectorAll('.fixed')).toHaveLength(1);
+    expect(today).toBeTruthy();
   }, 30_000);
 
   it('pins the bento to one column before xl', async () => {

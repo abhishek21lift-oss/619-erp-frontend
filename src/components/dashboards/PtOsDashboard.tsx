@@ -9,8 +9,8 @@
  *     secondary board behind one disclosure.
  *   • Touch-friendly targets: min 44px tap areas throughout
  *   • One column until xl, then a 7/5 day/month split
- *   • Four daily actions under the header; the onboarding strip lives in the
- *     secondary disclosure
+ *   • The day starts right under the hero; the onboarding quick-action strip
+ *     lives in the secondary disclosure
  *   • Bottom padding clears the MobileBottomNav (h-16 + safe area)
  *   • No horizontal overflow — all containers use min-w-0, truncate, flex-wrap
  *
@@ -38,7 +38,7 @@ import {
   CalendarClock, CheckCircle2,
   FileSignature, HeartPulse, Apple, PersonStanding, MessageCircle, Phone,
   AlertTriangle, Clock, IndianRupee,
-  Accessibility, Dumbbell, MessagesSquare, ScanFace,
+  Accessibility, Dumbbell, MessagesSquare,
   PartyPopper, TrendingUp, ClipboardCheck,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -49,7 +49,6 @@ import NextBestActionCard from '@/components/dashboards/cockpit/NextBestActionCa
 import RosterSignalsCard from '@/components/pt-os/RosterSignalsCard';
 import ProgressRadarCard from '@/components/dashboards/cockpit/ProgressRadarCard';
 import { useAuth } from '@/lib/auth-context';
-import { QUICK_ACTIONS as NAV_QUICK_ACTIONS } from '@/lib/nav-config';
 import http from '@/lib/http';
 import dynamic from 'next/dynamic';
 import { fmtDate, fmtTime12 } from '@/lib/format';
@@ -650,43 +649,6 @@ export function ScreeningGaps() {
         )}
       </Glass>
     </section>
-  );
-}
-
-// ─── Section 2 — Daily actions ────────────────────────────────────────────────
-// The four things a trainer does between clients, lifted out of the eleven-tile
-// onboarding dock that used to float over the bottom of the page. Labels and
-// routes come from nav-config's QUICK_ACTIONS — the same list the search palette
-// uses — so a renamed route cannot drift here. Order is nav-config's: money,
-// booking, check-in, new client.
-const DAILY_ACTION_ICONS: Record<string, React.ElementType> = {
-  Wallet, CalendarPlus, ScanFace, UserPlus,
-};
-const DAILY_ACTIONS = NAV_QUICK_ACTIONS
-  .filter((a) => DAILY_ACTION_ICONS[a.icon])
-  .map((a) => ({ ...a, Icon: DAILY_ACTION_ICONS[a.icon] }));
-
-function DailyActions() {
-  return (
-    <nav aria-label="Daily actions">
-      <ul className="grid grid-cols-4 gap-2">
-        {DAILY_ACTIONS.map((a) => (
-          <li key={a.href} className="min-w-0">
-            <Link href={a.href}
-              className="flex min-h-[66px] flex-col items-center justify-center gap-1.5 rounded-[16px] px-1 py-2 text-center transition active:scale-[0.97]"
-              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-              <span className="flex h-8 w-8 items-center justify-center rounded-[10px] text-white"
-                style={{ background: C.primary }}>
-                <a.Icon size={16} aria-hidden />
-              </span>
-              <span className="text-[10.5px] font-[680] leading-tight" style={{ color: 'var(--text-primary)' }}>
-                {a.label}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
 
@@ -2779,7 +2741,7 @@ export default function PtOsDashboard() {
 
         {d && (
           <>
-            {/* 1 — Hero header. One row: greeting, studio, date. */}
+            {/* 1 — Hero header. Centered billboard: greeting, studio, date. */}
             <HeroHeader coach={coach} studioName={studioName} />
 
             {/* 1.5 — First run. A studio with no active or expired clients
@@ -2789,12 +2751,7 @@ export default function PtOsDashboard() {
                 session for a pending client: real work outranks onboarding. */}
             {firstRun && <NewStudioCard setup={d.setup} />}
 
-            {/* 2 — Daily actions. Four things done between clients, above the
-                schedule rather than floating over it. The eleven onboarding
-                assessments are still one tap deeper, in "More today". */}
-            <DailyActions />
-
-            {/* 3 — The day, then the month. The day owns the wide column and
+            {/* 2 — The day, then the month. The day owns the wide column and
                 the month sits beside it from xl; on a phone the same order
                 stacks. Before this the page was one 1140px column at every
                 width, so the month target and money sat below three screens of
