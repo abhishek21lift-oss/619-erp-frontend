@@ -25,7 +25,9 @@ import { PullToRefresh } from '@/components/ui';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { cn } from '@/components/ui/cn';
 import {
-  heroOnyxBackground, heroOnyxCrest, heroOnyxDiamond, heroOnyxShadow, heroOnyxWordmark,
+  heroOnyxBackground, heroOnyxCoinShadow, heroOnyxCoinShadowSmall, heroOnyxCrest,
+  heroOnyxDiamond, heroOnyxDiamondShadow, heroOnyxShadow, heroOnyxWordmark,
+  heroOnyxWordmarkFilter, heroOnyxWordmarkFilterSmall,
 } from '@/components/ui/heroTheme';
 import { palette, identity, rgba } from '@/lib/palette';
 import {
@@ -463,12 +465,14 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
 }
 
 // ─── Section 1 — Hero header ──────────────────────────────────────────────────
-// The dashboard's onyx black-card billboard: a black satin slab with engraved
-// champagne guilloché arcs, a double champagne hairline frame, the gold Cinzel
-// wordmark and a hairline date with a gold diamond. ~133px on a phone, ~182px
-// on desktop; everything under it is the compact working day. It is the one
-// hero that leaves the shared plum slab — PageHero and the client profile keep
-// that — so its paint lives in heroTheme.ts beside the shared hero tokens.
+// The dashboard's onyx black-card billboard, V2 (Levitation · Deep Relief):
+// a floating onyx slab with engraved champagne guilloché arcs, a raised
+// double frame, recessed halo and medallion, and the app's own display font
+// (Bricolage Grotesque 800) extruded in gold foil and tilted back in
+// perspective. ~150px on a phone, ~218px on desktop. Everything under it is
+// the compact working day. It is the one hero that leaves the shared plum
+// slab — PageHero and the client profile keep that — so its paint lives in
+// heroTheme.ts beside the shared hero tokens.
 function HeroHeader({ coach, studioName }: { coach: string; studioName: string }) {
   const now = new Date();
   // One date format on the screen: the weekday for orientation, then the
@@ -485,114 +489,150 @@ function HeroHeader({ coach, studioName }: { coach: string; studioName: string }
         boxShadow: heroOnyxShadow,
       }}
     >
-      {/* Onyx black card: engraved champagne guilloché arcs, a soft top light,
-          grain and a double champagne hairline frame. `isolate` on the root
-          keeps the grain's overlay blend inside the card. */}
+      {/* Floating onyx slab: engraved guilloché arcs, a diagonal sheen, grain,
+          a recessed inner plate and two champagne hairline frames. `isolate`
+          on the root keeps the grain's overlay blend inside the card. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <span
           className="absolute inset-0"
           style={{
-            opacity: 0.8,
+            opacity: 0.95,
             backgroundImage:
-              'repeating-radial-gradient(ellipse at 50% 138%, transparent 0 10px, rgba(214,178,122,0.075) 10px 11px)',
-            WebkitMaskImage: 'radial-gradient(115% 130% at 50% 0%, black 8%, transparent 78%)',
-            maskImage: 'radial-gradient(115% 130% at 50% 0%, black 8%, transparent 78%)',
+              'repeating-radial-gradient(ellipse at 50% 140%, transparent 0 10px, rgba(0,0,0,0.52) 10px 11px, rgba(222,188,134,0.11) 11px 12px, transparent 12px 14px)',
+            WebkitMaskImage: 'radial-gradient(115% 130% at 50% 0%, black 6%, transparent 78%)',
+            maskImage: 'radial-gradient(115% 130% at 50% 0%, black 6%, transparent 78%)',
           }}
         />
         <span
           className="hero-spec"
           style={{
-            background: 'linear-gradient(180deg, rgba(255,240,215,0.08), transparent 34%)',
-            opacity: 0.8,
+            background:
+              'linear-gradient(108deg, transparent 28%, rgba(255,244,224,0.15) 41%, rgba(255,255,255,0.03) 46%, transparent 56%)',
+            opacity: 1,
           }}
         />
         <span className="hero-grain" style={{ opacity: 0.1 }} />
         <span
+          className="absolute inset-[17px] rounded-[13px] border"
+          style={{
+            borderColor: 'rgba(236,211,173,0.13)',
+            boxShadow: 'inset 0 2px 9px rgba(0,0,0,0.46), inset 0 -1px 0 rgba(255,240,215,0.16)',
+          }}
+        />
+        <span
           className="absolute inset-[8px] rounded-[12px] border sm:inset-[10px] sm:rounded-[15px]"
-          style={{ borderColor: 'rgba(214,178,122,0.55)' }}
+          style={{
+            borderColor: 'rgba(222,188,134,0.38)',
+            boxShadow:
+              '0 0 0 1px rgba(0,0,0,0.40), 0 1px 0 rgba(0,0,0,0.55),'
+              + ' inset 0 0 20px rgba(163,55,87,0.10)',
+          }}
         />
         <span
           className="absolute inset-[11px] rounded-[9px] border sm:inset-[14px] sm:rounded-[11px]"
-          style={{ borderColor: 'rgba(214,178,122,0.18)' }}
+          style={{ borderColor: 'rgba(222,188,134,0.14)' }}
         />
       </div>
 
-      <div className="relative z-10 flex flex-col items-center px-4 pt-5 pb-4 sm:px-7 sm:pt-[27px] sm:pb-[22px]">
-        <div className="relative mb-[9px] flex items-center justify-center sm:mb-3">
+      <div className="relative z-10 flex flex-col items-center px-4 pt-[22px] pb-[19px] sm:px-7 sm:pt-8 sm:pb-[27px]">
+        <div className="relative mb-3 flex items-center justify-center sm:mb-[17px]">
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-[-5px] rounded-full border sm:inset-[-6px]"
-            style={{ borderColor: 'rgba(222,188,134,0.55)' }}
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[104px] w-[150px] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[150px] sm:w-[210px]"
+            style={{
+              background:
+                'radial-gradient(closest-side, rgba(222,188,134,0.28) 0%, rgba(163,55,87,0.16) 42%, transparent 72%)',
+              filter: 'blur(3px)',
+            }}
           />
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-[-9px] rounded-full border sm:inset-[-11px]"
-            style={{ borderColor: 'rgba(222,188,134,0.18)' }}
+            className="pointer-events-none absolute inset-[-6px] rounded-full border sm:inset-[-10px]"
+            style={{
+              borderColor: 'rgba(236,211,173,0.46)',
+              boxShadow:
+                '0 2px 0 rgba(0,0,0,0.65), inset 0 2px 4px rgba(0,0,0,0.55),'
+                + ' 0 0 22px rgba(214,178,122,0.16)',
+            }}
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-[-10px] rounded-full border sm:inset-[-18px]"
+            style={{ borderColor: 'rgba(214,178,122,0.15)' }}
           />
           <div
-            className="hero-coin flex h-9 w-9 items-center justify-center rounded-full sm:h-[46px] sm:w-[46px]"
+            className="hero-coin hero-onyx-coin flex h-10 w-10 items-center justify-center rounded-full sm:h-[54px] sm:w-[54px]"
             style={{
               background: heroOnyxCrest,
-              boxShadow:
-                '0 0 0 1px rgba(246,231,203,0.55), 0 8px 18px -6px rgba(0,0,0,0.85),'
-                + ' 0 2px 5px rgba(0,0,0,0.55), inset 0 2px 2px rgba(255,255,255,0.80),'
-                + ' inset 0 -4px 8px rgba(48,28,10,0.80)',
-            }}
+              ['--coin-shadow-phone' as string]: heroOnyxCoinShadowSmall,
+              ['--coin-shadow' as string]: heroOnyxCoinShadow,
+            } as React.CSSProperties}
           >
-            <Crown className="h-4 w-4 sm:h-[21px] sm:w-[21px]" style={{ color: palette.amber[900] }} />
+            <Crown
+              className="h-[18px] w-[18px] sm:h-6 sm:w-6"
+              style={{
+                color: palette.amber[900],
+                filter:
+                  'drop-shadow(0 1px 0 rgba(255,240,215,0.45))'
+                  + ' drop-shadow(0 -1px 0 rgba(30,16,4,0.70))',
+              }}
+            />
           </div>
         </div>
 
         <p
-          className="flex max-w-full items-center gap-[7px] text-center text-[8px] font-[600] uppercase leading-[1.2] tracking-[0.22em] sm:gap-[9px] sm:text-[9.5px] sm:tracking-[0.24em]"
-          style={{ color: 'rgba(236,211,173,0.80)' }}
+          className="mb-[5px] flex max-w-full items-center gap-[7px] text-center text-[8px] font-[600] uppercase leading-[1.2] tracking-[0.22em] sm:mb-2 sm:gap-[9px] sm:text-[9.5px] sm:tracking-[0.24em]"
+          style={{ color: 'rgba(240,216,178,0.88)', textShadow: '0 1px 1px rgba(0,0,0,0.75)' }}
         >
           <span
             aria-hidden
             className="h-px w-[14px] shrink-0 sm:w-[22px]"
-            style={{ background: 'linear-gradient(90deg, transparent, rgba(214,178,122,0.55))' }}
+            style={{ background: 'linear-gradient(90deg, transparent, rgba(222,188,134,0.68))' }}
           />
           <span className="truncate">{greeting()} · {coach}</span>
           <span
             aria-hidden
             className="h-px w-[14px] shrink-0 sm:w-[22px]"
-            style={{ background: 'linear-gradient(90deg, rgba(214,178,122,0.55), transparent)' }}
+            style={{ background: 'linear-gradient(90deg, rgba(222,188,134,0.68), transparent)' }}
           />
         </p>
 
-        <h1
-          className="mt-1 w-full truncate text-center text-[19px] font-[600] uppercase leading-[1.05] tracking-[0.09em] sm:mt-[5px] sm:text-[33px] sm:tracking-[0.15em]"
-          style={{
-            fontFamily: 'var(--font-cinzel), "Cinzel", Georgia, serif',
-            backgroundImage: heroOnyxWordmark,
-            WebkitBackgroundClip: 'text',
-            backgroundClip: 'text',
-            color: 'transparent',
-            WebkitTextFillColor: 'transparent',
-            filter: 'drop-shadow(0 1px 0 rgba(0,0,0,0.55))',
-          }}
-        >
-          {studioName}
-        </h1>
+        <div className="hero-onyx-tilt w-full">
+          <h1
+            className="hero-onyx-word w-full truncate text-center text-[22px] font-[800] uppercase leading-[1.05] tracking-[0.02em] sm:text-[41px] sm:tracking-[0.015em]"
+            style={{
+              fontFamily: 'var(--font-bricolage), "Bricolage Grotesque", "Inter", system-ui, sans-serif',
+              backgroundImage: heroOnyxWordmark,
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+              WebkitTextFillColor: 'transparent',
+              ['--wm-filter-phone' as string]: heroOnyxWordmarkFilterSmall,
+              ['--wm-filter' as string]: heroOnyxWordmarkFilter,
+            } as React.CSSProperties}
+          >
+            {studioName}
+          </h1>
+        </div>
 
         <p
-          className="mt-[10px] inline-flex items-center gap-[7px] text-center text-[8px] font-[600] uppercase leading-none tracking-[0.14em] sm:mt-[13px] sm:gap-[10px] sm:text-[9.5px] sm:tracking-[0.17em]"
-          style={{ color: 'rgba(246,231,203,0.82)' }}
+          className="mt-[12px] inline-flex items-center gap-[7px] text-center text-[8px] font-[600] uppercase leading-none tracking-[0.14em] sm:mt-[18px] sm:gap-[10px] sm:text-[9.5px] sm:tracking-[0.17em]"
+          style={{ color: 'rgba(246,231,203,0.90)', textShadow: '0 1px 1px rgba(0,0,0,0.70)' }}
         >
           <span
             aria-hidden
             className="h-px w-4 shrink-0 sm:w-[26px]"
-            style={{ background: 'linear-gradient(90deg, transparent, rgba(214,178,122,0.55))' }}
+            style={{ background: 'linear-gradient(90deg, transparent, rgba(222,188,134,0.66))' }}
           />
           <span>{weekday}</span>
-          <span aria-hidden className="h-[5px] w-[5px] shrink-0 rotate-45"
-            style={{ background: heroOnyxDiamond }} />
+          <span aria-hidden className="h-[7px] w-[7px] shrink-0 rotate-45"
+            style={{ background: heroOnyxDiamond, boxShadow: heroOnyxDiamondShadow }} />
           <span className="sr-only">·</span>
           <span>{fmtDate(now)}</span>
           <span
             aria-hidden
             className="h-px w-4 shrink-0 sm:w-[26px]"
-            style={{ background: 'linear-gradient(90deg, rgba(214,178,122,0.55), transparent)' }}
+            style={{ background: 'linear-gradient(90deg, rgba(222,188,134,0.66), transparent)' }}
           />
         </p>
       </div>

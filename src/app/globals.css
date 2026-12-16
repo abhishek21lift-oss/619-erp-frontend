@@ -2328,3 +2328,19 @@ a[href="/pt-os"], button[data-href="/pt-os"] { font-weight:900; letter-spacing:.
   pointer-events: none;
   box-shadow: inset 0 1px 1px rgba(255,255,255,0.50), inset 0 -2px 4px rgba(60,34,10,0.55);
 }
+
+/* The studio dashboard's onyx 3D billboard (only that hero): the wordmark's
+   extrusion, its perspective tilt and the medallion's side wall switch at the
+   sm breakpoint. The values themselves are paint from heroTheme.ts, passed
+   in as custom properties so no colour is declared here. */
+.hero-onyx-tilt { transform: none; }
+.hero-onyx-word { filter: var(--wm-filter-phone); }
+.hero-onyx-coin { box-shadow: var(--coin-shadow-phone); }
+@media (min-width: 640px) {
+  .hero-onyx-tilt {
+    transform: perspective(720px) rotateX(7deg);
+    transform-origin: 50% 100%;
+  }
+  .hero-onyx-word { filter: var(--wm-filter); }
+  .hero-onyx-coin { box-shadow: var(--coin-shadow); }
+}

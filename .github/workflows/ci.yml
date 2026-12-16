@@ -169,7 +169,13 @@ jobs:
       postgres:
         # pgvector, because migration 046 installs the extension and the chain
         # aborts without it.
-        image: pgvector/pgvector:pg16
+        #
+        # Pulled through Google's public Docker Hub mirror, not Docker Hub
+        # directly: anonymous auth.docker.io pulls from GitHub-hosted runner
+        # IPs get 429 Too Many Requests and the runner then fails the job in
+        # "Initialize containers" before any test runs. The mirror serves the
+        # same image manifest with no auth.
+        image: mirror.gcr.io/pgvector/pgvector:pg16
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: erp_e2e
