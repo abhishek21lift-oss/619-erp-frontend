@@ -78,7 +78,7 @@ export function NewProgrammeForm({ presetClientId }: NewProgrammeFormProps) {
     defaultValues,
     onSubmit: async (values) => {
       const { plan } = await api.workouts.plans.create(toProgrammeCreatePayload(values));
-      const clientId = values.client_id as string;
+      const clientId = values.client_id;
 
       // Assign before navigating. A failure here must not swallow the plan —
       // it exists either way, so report and continue rather than roll back.
@@ -86,13 +86,15 @@ export function NewProgrammeForm({ presetClientId }: NewProgrammeFormProps) {
       // PARQ_BLOCKED client gets the same persistent, actionable toast here
       // that it gets there, rather than one generic line that can vanish
       // before it's read on the way to the builder.
-      const clientName = clients.find((c) => c.id === clientId)?.name ?? 'the client';
-      await assignWorkoutPlan(
-        plan as WorkoutPlan,
-        { id: clientId, name: clientName },
-        toast,
-        (path) => router.push(path),
-      );
+      if (clientId) {
+        const clientName = clients.find((c) => c.id === clientId)?.name ?? 'the client';
+        await assignWorkoutPlan(
+          plan as WorkoutPlan,
+          { id: clientId, name: clientName },
+          toast,
+          (path) => router.push(path),
+        );
+      }
 
       router.push(`/pt-os/workout-plans/${plan.id}/builder`);
     },
@@ -206,8 +208,11 @@ export function NewProgrammeForm({ presetClientId }: NewProgrammeFormProps) {
                 <RadioField
                   field={field}
                   legend="Client"
-                  options={filtered.map((c) => ({ value: c.id, label: c.name }))}
-                  required
+                  options={[
+                    { value: '', label: 'No client (create unassigned)' },
+                    ...filtered.map((c) => ({ value: c.id, label: c.name })),
+                  ]}
+                  description="Optional — pick a client to assign the programme, or leave it unassigned."
                   serverError={errors.fieldErrors.client_id}
                   className="mb-3"
                   optionsClassName="max-h-44 overflow-y-auto overscroll-contain pr-1"

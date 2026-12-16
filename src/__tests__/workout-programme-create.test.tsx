@@ -93,11 +93,17 @@ describe('NewProgrammeForm — the replacement for the deleted wizard', () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  it('refuses to create without a client', async () => {
+  it('creates an unassigned plan without a client and skips assignment', async () => {
     render(<NewProgrammeForm />);
+    await waitFor(() => expect(clients).toHaveBeenCalled());
+    expect(screen.getByRole('radio', { name: /No client/i })).toBeChecked();
     await fillAndSubmit();
-    expect(await screen.findByText('Client is required.')).toBeInTheDocument();
-    expect(create).not.toHaveBeenCalled();
+
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create.mock.calls[0][0]).toMatchObject({ name: 'Upper / Lower' });
+    expect(assign).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith('/pt-os/workout-plans/plan-99/builder'));
   });
 
   it('still opens the builder when assignment fails', async () => {
