@@ -24,7 +24,9 @@ import ClientAvatar from '@/components/pt-os/ClientAvatar';
 import { PullToRefresh } from '@/components/ui';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { cn } from '@/components/ui/cn';
-import { heroBackground, heroCrest, heroGold, heroShadow } from '@/components/ui/heroTheme';
+import {
+  heroOnyxBackground, heroOnyxCrest, heroOnyxDiamond, heroOnyxShadow, heroOnyxWordmark,
+} from '@/components/ui/heroTheme';
 import { palette, identity, rgba } from '@/lib/palette';
 import {
   buildCoachInsights, reachable, whatsappLink, telLink,
@@ -461,11 +463,12 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
 }
 
 // ─── Section 1 — Hero header ──────────────────────────────────────────────────
-// The centered billboard: the gold crest crowns the studio name and the date
-// sits in a glass pill below. It is the one tall moment on the page — 130px on
-// a phone, 186px on desktop — and everything under it is the compact working
-// day. One row of small text at the top of the screen read as a toolbar, not
-// as the studio's arrival slab.
+// The dashboard's onyx black-card billboard: a black satin slab with engraved
+// champagne guilloché arcs, a double champagne hairline frame, the gold Cinzel
+// wordmark and a hairline date with a gold diamond. ~133px on a phone, ~182px
+// on desktop; everything under it is the compact working day. It is the one
+// hero that leaves the shared plum slab — PageHero and the client profile keep
+// that — so its paint lives in heroTheme.ts beside the shared hero tokens.
 function HeroHeader({ coach, studioName }: { coach: string; studioName: string }) {
   const now = new Date();
   // One date format on the screen: the weekday for orientation, then the
@@ -478,51 +481,119 @@ function HeroHeader({ coach, studioName }: { coach: string; studioName: string }
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       className="relative isolate overflow-hidden rounded-[20px] sm:rounded-[24px]"
       style={{
-        // The same arrival slab every other page wears.
-        background: heroBackground(),
-        boxShadow: heroShadow(),
+        background: heroOnyxBackground,
+        boxShadow: heroOnyxShadow,
       }}
     >
-      {/* Shared depth layers, identical to PageHero's: sweep, vignette, grain,
-          rim hairlines and bevel. `isolate` on the root keeps the grain's
-          overlay blend inside the card. */}
+      {/* Onyx black card: engraved champagne guilloché arcs, a soft top light,
+          grain and a double champagne hairline frame. `isolate` on the root
+          keeps the grain's overlay blend inside the card. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <span className="hero-spec" />
-        <span className="hero-vignette" />
-        <span className="hero-grain" />
+        <span
+          className="absolute inset-0"
+          style={{
+            opacity: 0.8,
+            backgroundImage:
+              'repeating-radial-gradient(ellipse at 50% 138%, transparent 0 10px, rgba(214,178,122,0.075) 10px 11px)',
+            WebkitMaskImage: 'radial-gradient(115% 130% at 50% 0%, black 8%, transparent 78%)',
+            maskImage: 'radial-gradient(115% 130% at 50% 0%, black 8%, transparent 78%)',
+          }}
+        />
+        <span
+          className="hero-spec"
+          style={{
+            background: 'linear-gradient(180deg, rgba(255,240,215,0.08), transparent 34%)',
+            opacity: 0.8,
+          }}
+        />
+        <span className="hero-grain" style={{ opacity: 0.1 }} />
+        <span
+          className="absolute inset-[8px] rounded-[12px] border sm:inset-[10px] sm:rounded-[15px]"
+          style={{ borderColor: 'rgba(214,178,122,0.55)' }}
+        />
+        <span
+          className="absolute inset-[11px] rounded-[9px] border sm:inset-[14px] sm:rounded-[11px]"
+          style={{ borderColor: 'rgba(214,178,122,0.18)' }}
+        />
       </div>
-      <span aria-hidden className="hero-hair-t" />
-      <span aria-hidden className="hero-hair-b" />
-      <span aria-hidden className="hero-bevel" />
 
-      <div className="relative z-10 flex flex-col items-center px-4 pt-[14px] pb-3 sm:px-6 sm:pt-[22px] sm:pb-5">
-        <div
-          className="hero-coin mb-1.5 flex h-[34px] w-[34px] items-center justify-center rounded-full sm:mb-[9px] sm:h-12 sm:w-12"
-          style={{ background: heroCrest }}
-        >
-          <Crown className="h-4 w-4 sm:h-[22px] sm:w-[22px]" style={{ color: palette.amber[900] }} />
+      <div className="relative z-10 flex flex-col items-center px-4 pt-5 pb-4 sm:px-7 sm:pt-[27px] sm:pb-[22px]">
+        <div className="relative mb-[9px] flex items-center justify-center sm:mb-3">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-[-5px] rounded-full border sm:inset-[-6px]"
+            style={{ borderColor: 'rgba(222,188,134,0.55)' }}
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-[-9px] rounded-full border sm:inset-[-11px]"
+            style={{ borderColor: 'rgba(222,188,134,0.18)' }}
+          />
+          <div
+            className="hero-coin flex h-9 w-9 items-center justify-center rounded-full sm:h-[46px] sm:w-[46px]"
+            style={{
+              background: heroOnyxCrest,
+              boxShadow:
+                '0 0 0 1px rgba(246,231,203,0.55), 0 8px 18px -6px rgba(0,0,0,0.85),'
+                + ' 0 2px 5px rgba(0,0,0,0.55), inset 0 2px 2px rgba(255,255,255,0.80),'
+                + ' inset 0 -4px 8px rgba(48,28,10,0.80)',
+            }}
+          >
+            <Crown className="h-4 w-4 sm:h-[21px] sm:w-[21px]" style={{ color: palette.amber[900] }} />
+          </div>
         </div>
 
-        <p className="text-center text-[9px] font-[700] uppercase leading-[1.2] tracking-[0.2em] sm:text-[10px]"
-          style={{ color: palette.indigo[300] }}>
-          {greeting()} · {coach}
+        <p
+          className="flex max-w-full items-center gap-[7px] text-center text-[8px] font-[600] uppercase leading-[1.2] tracking-[0.22em] sm:gap-[9px] sm:text-[9.5px] sm:tracking-[0.24em]"
+          style={{ color: 'rgba(236,211,173,0.80)' }}
+        >
+          <span
+            aria-hidden
+            className="h-px w-[14px] shrink-0 sm:w-[22px]"
+            style={{ background: 'linear-gradient(90deg, transparent, rgba(214,178,122,0.55))' }}
+          />
+          <span className="truncate">{greeting()} · {coach}</span>
+          <span
+            aria-hidden
+            className="h-px w-[14px] shrink-0 sm:w-[22px]"
+            style={{ background: 'linear-gradient(90deg, rgba(214,178,122,0.55), transparent)' }}
+          />
         </p>
-        <h1 className="mt-1 w-full truncate text-center text-[clamp(18px,5.85vw,21px)] font-[900] uppercase leading-[1.04] tracking-[0.065em] sm:mt-[5px] sm:text-[36px] sm:tracking-[0.08em]"
-          style={{ color: palette.gray[0] }}>
+
+        <h1
+          className="mt-1 w-full truncate text-center text-[19px] font-[600] uppercase leading-[1.05] tracking-[0.09em] sm:mt-[5px] sm:text-[33px] sm:tracking-[0.15em]"
+          style={{
+            fontFamily: 'var(--font-cinzel), "Cinzel", Georgia, serif',
+            backgroundImage: heroOnyxWordmark,
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            color: 'transparent',
+            WebkitTextFillColor: 'transparent',
+            filter: 'drop-shadow(0 1px 0 rgba(0,0,0,0.55))',
+          }}
+        >
           {studioName}
         </h1>
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-[700] uppercase leading-none tracking-[0.16em] sm:mt-[11px] sm:gap-[9px] sm:px-[15px] sm:py-[5px] sm:text-[10px]"
-          style={{
-            background: 'rgba(255,255,255,0.07)',
-            borderColor: 'rgba(255,255,255,0.15)',
-            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)',
-            color: 'rgba(255,255,255,0.86)',
-          }}>
+
+        <p
+          className="mt-[10px] inline-flex items-center gap-[7px] text-center text-[8px] font-[600] uppercase leading-none tracking-[0.14em] sm:mt-[13px] sm:gap-[10px] sm:text-[9.5px] sm:tracking-[0.17em]"
+          style={{ color: 'rgba(246,231,203,0.82)' }}
+        >
+          <span
+            aria-hidden
+            className="h-px w-4 shrink-0 sm:w-[26px]"
+            style={{ background: 'linear-gradient(90deg, transparent, rgba(214,178,122,0.55))' }}
+          />
           <span>{weekday}</span>
-          <span aria-hidden className="h-[3px] w-[3px] shrink-0 rounded-full"
-            style={{ background: heroGold, boxShadow: `0 0 6px ${heroGold}` }} />
+          <span aria-hidden className="h-[5px] w-[5px] shrink-0 rotate-45"
+            style={{ background: heroOnyxDiamond }} />
           <span className="sr-only">·</span>
           <span>{fmtDate(now)}</span>
+          <span
+            aria-hidden
+            className="h-px w-4 shrink-0 sm:w-[26px]"
+            style={{ background: 'linear-gradient(90deg, rgba(214,178,122,0.55), transparent)' }}
+          />
         </p>
       </div>
     </m.div>

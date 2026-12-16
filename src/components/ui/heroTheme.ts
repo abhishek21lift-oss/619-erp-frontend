@@ -1,6 +1,6 @@
 /**
- * The app hero's paint — the arrival slab PageHero, the studio dashboard and
- * the client profile all wear.
+ * The app hero's paint — the plum slab PageHero and the client profile wear,
+ * plus the studio dashboard's onyx black-card billboard (`heroOnyx*`).
  *
  * ── Why this is its own file ───────────────────────────────────────────────
  *
@@ -43,9 +43,30 @@ export const heroRimWarm =
 export const heroCrest =
   'radial-gradient(circle at 34% 24%, #FFF6E4 0%, #F4D6B0 24%, #D9AE79 50%, #8A5A2B 76%, #2E1C0C 100%)';
 
-/** The one decorative gold. Same value as the founder badge's 400 gold step;
- *  declared here because that gold is confined to its badge by palette.test.ts. */
-export const heroGold = '#E3B94A';
+/**
+ * The studio dashboard's onyx black-card billboard. Its own deck: a black
+ * satin ground rather than the shared plum, with engraved champagne arcs laid
+ * over it in PtOsDashboard. Kept here because palette.test.ts exempts this
+ * file's hexes and confines them to the three heroes.
+ */
+export const heroOnyxBackground =
+  'radial-gradient(120% 150% at 50% -28%, #2C2126 0%, #1A1418 36%, #110D10 72%, #0A0709 100%)';
+
+/** The champagne-gold seal that crowns the onyx billboard. */
+export const heroOnyxCrest =
+  'radial-gradient(circle at 34% 24%, #FFF2D9 0%, #E8C894 26%, #C79A5C 52%, #8A5E30 78%, #3A2410 100%)';
+
+/** Gold foil for the billboard's Cinzel wordmark. */
+export const heroOnyxWordmark =
+  'linear-gradient(180deg, #FBF0D8 0%, #E6C793 40%, #C79C66 72%, #A87A48 100%)';
+
+/** The diamond that separates weekday and date on the onyx billboard. */
+export const heroOnyxDiamond = 'linear-gradient(135deg, #F6E3C2, #B68D5A)';
+
+/** Lift and rim for the onyx billboard: deep black drop, champagne inner rim. */
+export const heroOnyxShadow =
+  '0 34px 70px -34px rgba(0,0,0,0.72), 0 14px 28px -18px rgba(0,0,0,0.48),'
+  + ' inset 0 0 0 1px rgba(212,175,122,0.24), inset 0 1px 0 rgba(255,240,215,0.12)';
 
 /**
  * The full hero's background. `spot` replaces the amber spotlight with a
