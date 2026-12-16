@@ -483,7 +483,7 @@ function HeroHeader({ coach, studioName }: { coach: string; studioName: string }
     <m.div
       initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-      className="relative isolate overflow-hidden rounded-[20px] sm:rounded-[26px]"
+      className="relative isolate overflow-hidden rounded-[20px] sm:rounded-[24px]"
       style={{
         background: heroOnyxBackground,
         boxShadow: heroOnyxShadow,
