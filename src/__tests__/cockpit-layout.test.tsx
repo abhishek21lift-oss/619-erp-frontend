@@ -18,6 +18,7 @@ vi.mock('@/components/ui', () => ({
   PullToRefresh: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('@/lib/api', () => ({ api: { pt: { signals: signalsMock } } }));
+vi.mock('@/lib/use-founder', () => ({ useFounder: () => 7 }));
 
 const dashData = {
   active_pt_clients: 12, expired_clients: 3, clients_with_balance: 2,
@@ -75,20 +76,25 @@ async function assertOrder(labels: (string | RegExp)[]) {
 }
 
 describe('hero header', () => {
-  it('wears the shared plum slab as a compact one-row header', async () => {
+  it('centers the studio welcome stack on the shared plum slab', async () => {
     const { container } = render(<PtOsDashboard />);
     const h1 = await screen.findByRole(
       'heading', { level: 1, name: 'MY PT STUDIO' }, { timeout: 3000 },
     );
-    // One row: gold crest, then the greeting/coach eyebrow, studio name and
-    // date — not a centered billboard.
-    const row = h1.parentElement!.parentElement!.parentElement!;
-    expect(row.className).toContain('flex');
-    expect(row.className).toContain('items-center');
-    const coin = row.querySelector('.hero-coin');
+    // Centered welcome stack: crest, greeting eyebrow, wordmark, founder
+    // badge, date pill.
+    const stack = h1.parentElement!;
+    expect(stack.className).toContain('flex-col');
+    expect(stack.className).toContain('items-center');
+    expect(stack.className).toContain('text-center');
+    const coin = stack.querySelector('.hero-coin');
     expect(coin).toBeTruthy();
     expect((coin as HTMLElement).style.background).toContain('radial-gradient');
-    expect(screen.getByText(/^[A-Za-z]+ · \d{2}-\d{2}-\d{4}$/)).toBeTruthy();
+    expect(h1.className).toContain('text-[32px]');
+    expect(h1.className).toContain('sm:text-[44px]');
+    expect(stack.querySelector('.founder-badge')).toBeTruthy();
+    const date = screen.getByText(/^[A-Za-z]+ · \d{2}-\d{2}-\d{4}$/);
+    expect(date.className).toContain('rounded-full');
     // Shared PageHero depth layers, and none of the retired onyx billboard.
     for (const layer of ['hero-spec', 'hero-vignette', 'hero-grain', 'hero-hair-t', 'hero-hair-b', 'hero-bevel']) {
       expect(container.querySelector(`.${layer}`), layer).toBeTruthy();

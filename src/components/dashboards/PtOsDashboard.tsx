@@ -49,6 +49,8 @@ import NextBestActionCard from '@/components/dashboards/cockpit/NextBestActionCa
 import RosterSignalsCard from '@/components/pt-os/RosterSignalsCard';
 import ProgressRadarCard from '@/components/dashboards/cockpit/ProgressRadarCard';
 import { useAuth } from '@/lib/auth-context';
+import FounderBadge from '@/components/FounderBadge';
+import { useFounder } from '@/lib/use-founder';
 import http from '@/lib/http';
 import dynamic from 'next/dynamic';
 import { fmtDate, fmtTime12 } from '@/lib/format';
@@ -460,15 +462,14 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
   );
 }
 
-// ─── Section 1 — Hero header ──────────────────────────────────────────────────
-// One row: who is working and what day it is. This used to be a centered
-// 180px billboard — crest, 32–44px wordmark, founder badge, date pill — on the
-// screen a trainer opens twenty times a day. The brand already sits in the
-// sidebar; the dashboard's first job is the day, not the studio name.
-function HeroHeader({ coach, studioName }: { coach: string; studioName: string }) {
+// ─── Section 1 — Hero Welcome Header ───────────────────────────────────────────
+function HeroHeader({ coach, studioName, founderNumber }: {
+  coach: string; studioName: string; founderNumber: number | null;
+}) {
   const now = new Date();
   // One date format on the screen: the weekday for orientation, then the
-  // app's DD-MM-YYYY.
+  // app's DD-MM-YYYY. The long "Sunday, 22 November 2026" was the only date
+  // on the dashboard written a different way from every card below it.
   const dateStr = `${now.toLocaleDateString('en-IN', { weekday: 'long' })} · ${fmtDate(now)}`;
 
   return (
@@ -477,7 +478,9 @@ function HeroHeader({ coach, studioName }: { coach: string; studioName: string }
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       className="relative isolate overflow-hidden rounded-[20px] sm:rounded-[24px]"
       style={{
-        // The same arrival slab every other page wears.
+        // The same arrival slab every other page wears. The dashboard used to
+        // be the one light hero; keeping its own paint made the screen you land
+        // on look like a different product from the screen you open next.
         background: heroBackground(),
         boxShadow: heroShadow(),
       }}
@@ -494,29 +497,62 @@ function HeroHeader({ coach, studioName }: { coach: string; studioName: string }
       <span aria-hidden className="hero-hair-b" />
       <span aria-hidden className="hero-bevel" />
 
-      <div className="relative z-10 flex items-center gap-2.5 px-4 py-3 sm:px-5">
-        <div className="hero-coin flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+      {/* ── Two passes of trimming, measured off the CSS, not eyeballed ─────
+          It started at ~224px on a phone and ~248px from sm up. The first pass
+          took 10% out of the padding and the vertical gaps in proportion,
+          leaving ~202/~226.
+
+          A further 20% is ~41px and ~45px, and that is more than the remaining
+          gaps hold — they total about 30. So the second pass could not come
+          from air alone, and the choice was to squash the crest and the
+          wordmark or to drop something.
+
+          The flourish divider went: 19px of pure decoration, and the only
+          thing in the stack carrying no information. Everything that says
+          something — the crest, the greeting, the wordmark, the founder badge,
+          the date — is still here, and the wordmark's type size is untouched.
+
+          The rest: py 12→8 / 14→8, crest 36→32, and one step off each
+          remaining gap. 41px and 45px, or 20.3% and 19.9%. */}
+      <div className="relative z-10 flex flex-col items-center justify-center py-2 px-6 text-center">
+        {/* Crest */}
+        <div className="hero-coin mb-1.5 flex h-8 w-8 items-center justify-center rounded-full"
           style={{ background: heroCrest }}>
           <Crown size={15} style={{ color: palette.amber[900] }} />
         </div>
 
-        <div className="min-w-0 flex-1">
-          <p className="text-[9.5px] sm:text-[10px] font-[700] uppercase tracking-[0.22em]"
-            style={{ color: palette.indigo[300] }}>
-            {greeting()} · {coach}
-          </p>
-          <div className="flex flex-wrap items-baseline gap-x-2.5">
-            <h1 className="truncate text-[19px] sm:text-[22px] font-[900] uppercase tracking-[0.10em] leading-[1.15]"
-              style={{ color: palette.gray[0] }}>
-              {studioName}
-            </h1>
-            <p className="whitespace-nowrap text-[10px] sm:text-[10.5px] font-[680] uppercase tracking-[0.14em]"
-              style={{ color: 'rgba(255,255,255,0.72)' }}>
-              {dateStr}
-            </p>
+        {/* Greeting eyebrow */}
+        <p className="mb-0.5 text-[9.5px] sm:text-[10.5px] font-[700] uppercase tracking-[0.28em]"
+          style={{ color: palette.indigo[300] }}>
+          {greeting()} · {coach}
+        </p>
+
+        <h1
+          className="text-[32px] sm:text-[44px] font-[900] tracking-[0.14em] leading-[0.98] uppercase"
+          style={{
+            // Cream on the shared plum slab, like every other page's hero.
+            color: palette.gray[0],
+          }}
+        >
+          {studioName}
+        </h1>
+
+        {/* Under the wordmark rather than beside it: the hero name is a
+            fluid-size headline, and an inline badge would ride its baseline
+            differently at every breakpoint. */}
+        {founderNumber != null && (
+          <div className="mt-2 flex justify-center">
+            <FounderBadge number={founderNumber} size="lg" />
           </div>
-        </div>
+        )}
+
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-[700] uppercase tracking-[0.18em]"
+          style={{ background: 'rgba(255,255,255,0.10)', color: 'rgba(255,255,255,0.82)', border: '1px solid rgba(255,255,255,0.16)' }}>
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: palette.indigo[300] }} />
+          {dateStr}
+        </p>
       </div>
+
     </m.div>
   );
 }
@@ -2597,6 +2633,7 @@ export default function PtOsDashboard() {
     () => (Array.isArray(reviews.data?.data) ? reviews.data.data : []),
     [reviews.data],
   );
+  const founderNumber = useFounder();
 
   // Destructured so the callback depends on the stable refetch functions
   // rather than the state objects, which are new on every render.
@@ -2733,8 +2770,8 @@ export default function PtOsDashboard() {
 
         {d && (
           <>
-            {/* 1 — Hero header. One row: greeting, studio, date. */}
-            <HeroHeader coach={coach} studioName={studioName} />
+            {/* 1 — Hero header */}
+            <HeroHeader coach={coach} studioName={studioName} founderNumber={founderNumber} />
 
             {/* 1.5 — First run. A studio with no active or expired clients
                 is not a dashboard of zeros; it is a setup screen. This sits
