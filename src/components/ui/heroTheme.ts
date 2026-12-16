@@ -1,6 +1,6 @@
 /**
- * The app hero's paint — the plum slab PageHero and the client profile wear,
- * plus the studio dashboard's onyx black-card billboard (`heroOnyx*`).
+ * The app hero's paint — the arrival slab PageHero, the studio dashboard and
+ * the client profile all wear.
  *
  * ── Why this is its own file ───────────────────────────────────────────────
  *
@@ -43,62 +43,9 @@ export const heroRimWarm =
 export const heroCrest =
   'radial-gradient(circle at 34% 24%, #FFF6E4 0%, #F4D6B0 24%, #D9AE79 50%, #8A5A2B 76%, #2E1C0C 100%)';
 
-/**
- * The studio dashboard's onyx 3D billboard (V2 — Levitation / Deep Relief).
- * Its own deck: a black satin ground lifted by a plum bloom, with engraved
- * champagne arcs laid over it in PtOsDashboard. Kept here because
- * palette.test.ts exempts this file's hexes and confines them to the three
- * heroes.
- */
-export const heroOnyxBackground =
-  'radial-gradient(86% 120% at 50% -12%, rgba(128,50,78,0.44) 0%, transparent 58%), '
-  + 'radial-gradient(120% 150% at 50% -28%, #2E2228 0%, #1A1418 38%, #110D10 74%, #080608 100%)';
-
-/** The popped gold medallion that crowns the onyx billboard. */
-export const heroOnyxCrest =
-  'radial-gradient(circle at 32% 22%, #FFFBF0 0%, #F6DBA9 22%, #DFAF6E 48%, #9E6C33 76%, #422810 100%)';
-
-/** Medallion rim: stacked gold side wall, deep lift shadow and inner bevel. */
-export const heroOnyxCoinShadow =
-  '0 0 0 1px rgba(255,246,228,0.70), 0 3px 0 #704B24, 0 6px 0 #4D3115, 0 9px 0 #2E1C0A,'
-  + ' 0 22px 24px -6px rgba(0,0,0,0.88), 0 6px 10px rgba(0,0,0,0.55),'
-  + ' 0 0 28px rgba(222,188,134,0.28), inset 0 2px 2px rgba(255,255,255,0.90),'
-  + ' inset 0 -6px 10px rgba(48,28,10,0.85)';
-
-/** The phone-scale medallion rim — shorter side wall and cast shadow. */
-export const heroOnyxCoinShadowSmall =
-  '0 0 0 1px rgba(255,246,228,0.70), 0 2px 0 #704B24, 0 4px 0 #4D3115, 0 6px 0 #2E1C0A,'
-  + ' 0 14px 16px -4px rgba(0,0,0,0.88), 0 4px 7px rgba(0,0,0,0.55),'
-  + ' 0 0 18px rgba(222,188,134,0.24), inset 0 2px 2px rgba(255,255,255,0.90),'
-  + ' inset 0 -4px 7px rgba(48,28,10,0.85)';
-
-/** Gold foil for the billboard's Bricolage Grotesque wordmark. */
-export const heroOnyxWordmark =
-  'linear-gradient(180deg, #FFFCF2 0%, #FFF0D0 18%, #EFCB90 44%, #CE9650 66%, #8C5A26 100%)';
-
-/** The extruded shadow stack that lifts the wordmark off the onyx. */
-export const heroOnyxWordmarkFilter =
-  'drop-shadow(0.5px 1px 0 #D3A265) drop-shadow(0.5px 1px 0 #B08048)'
-  + ' drop-shadow(0.5px 1px 0 #8A5F2F) drop-shadow(0.5px 1px 0 #653F1A)'
-  + ' drop-shadow(0.5px 1px 0 #44280E) drop-shadow(0.5px 1px 0 #2A1708)'
-  + ' drop-shadow(0 11px 12px rgba(0,0,0,0.58))';
-
-/** Phone-scale wordmark extrusion: fewer steps, shallower drop. */
-export const heroOnyxWordmarkFilterSmall =
-  'drop-shadow(0.5px 1px 0 #CD9B5E) drop-shadow(0.5px 1px 0 #A2733D)'
-  + ' drop-shadow(0.5px 1px 0 #76502A) drop-shadow(0.5px 1px 0 #4E3215)'
-  + ' drop-shadow(0 5px 6px rgba(0,0,0,0.55))';
-
-/** The faceted diamond that separates weekday and date on the onyx billboard. */
-export const heroOnyxDiamond =
-  'linear-gradient(135deg, #FFF4DA 0%, #E8C48A 42%, #B57E45 72%, #7A4E22 100%)';
-export const heroOnyxDiamondShadow = '0 2px 0 #5F3F1D, 0 4px 6px rgba(0,0,0,0.55)';
-
-/** Lift and rim for the floating onyx billboard: plum glow, deep black drop. */
-export const heroOnyxShadow =
-  '0 1px 0 rgba(255,244,220,0.30) inset, 0 0 0 1px rgba(236,211,173,0.22) inset,'
-  + ' 0 -2px 0 rgba(0,0,0,0.65) inset, 0 14px 22px -12px rgba(0,0,0,0.62),'
-  + ' 0 28px 46px -16px rgba(163,55,87,0.38), 0 44px 72px -30px rgba(0,0,0,0.86)';
+/** The one decorative gold. Same value as the founder badge's 400 gold step;
+ *  declared here because that gold is confined to its badge by palette.test.ts. */
+export const heroGold = '#E3B94A';
 
 /**
  * The full hero's background. `spot` replaces the amber spotlight with a
