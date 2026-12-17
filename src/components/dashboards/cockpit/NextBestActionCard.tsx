@@ -21,13 +21,17 @@ import {
   buildCoachInsights, reachable, whatsappLink,
   type CoachBirthday, type CoachReview, type Urgency,
 } from '@/lib/coach-insights';
-import { palette, rgba } from '@/lib/palette';
+import { palette } from '@/lib/palette';
+import {
+  obsidianSurface, iridescentBorder, obsidianInk, obsidianTones, obsidianPanel,
+  aiAction, greenAction, enamelFill, type EnamelTone,
+} from '@/components/dashboards/vividTheme';
 import type { DashData, OpsData } from '@/components/dashboards/PtOsDashboard';
 
-const TONE: Record<Urgency, { fg: string; wash: string; label: string; Icon: typeof AlertTriangle }> = {
-  critical: { fg: palette.red[600], wash: rgba(palette.red[600], 0.07), label: 'Urgent', Icon: AlertTriangle },
-  warning: { fg: palette.amber[600], wash: rgba(palette.amber[600], 0.09), label: 'Soon', Icon: Clock },
-  info: { fg: palette.blue[500], wash: rgba(palette.blue[500], 0.06), label: 'Nice to do', Icon: Sparkles },
+const TONE: Record<Urgency, { fg: string; bg: string; border: string; label: string; enamel: EnamelTone; Icon: typeof AlertTriangle }> = {
+  critical: { ...obsidianTones.critical, Icon: AlertTriangle },
+  warning: { ...obsidianTones.warning, Icon: Clock },
+  info: { ...obsidianTones.info, Icon: Sparkles },
 };
 
 export default function NextBestActionCard({ d, ops, birthdays, studioName, reviews = [] }: {
@@ -97,59 +101,57 @@ export default function NextBestActionCard({ d, ops, birthdays, studioName, revi
   } as const;
 
   return (
-    <section className="glass-panel relative overflow-hidden p-4 sm:p-5" aria-label="Do this next">
-      {/* Urgency wash — decoration over the glass, never the surface itself. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0"
-        style={{ background: `radial-gradient(120% 90% at 100% 0%, ${rgba(t.fg, 0.20)}, transparent 62%), linear-gradient(160deg, ${rgba(t.fg, 0.15)} 0%, ${rgba(t.fg, 0.04)} 70%)` }} />
+    <section className="relative overflow-hidden rounded-[20px] p-4 sm:rounded-[24px] sm:p-5"
+      aria-label="Do this next" style={obsidianSurface}>
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={iridescentBorder} />
 
       <div className="relative">
         <div className="mb-3 flex items-center gap-2.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] text-white"
-            style={{ background: t.fg, boxShadow: `0 6px 18px ${rgba(palette.gray[900], 0.18)}` }}>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
+            style={enamelFill(t.enamel)}>
             <t.Icon size={17} />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-[15px] font-[800] tracking-[-0.015em] sm:text-[16px]" style={{ color: 'var(--text-primary)' }}>
+            <h3 className="text-[15px] font-[800] tracking-[-0.015em] sm:text-[16px]" style={{ color: obsidianInk.primary }}>
               Do this next
             </h3>
           </div>
           {/* Urgency in words as well as colour. */}
           <span className="shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-[800]"
-            style={{ background: t.wash, color: t.fg }}>
+            style={{ background: t.bg, color: t.fg, border: `1px solid ${t.border}` }}>
             {t.label}
           </span>
         </div>
 
-        <p className="text-[17px] font-[820] leading-tight tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>
+        <p className="text-[17px] font-[820] leading-tight tracking-[-0.02em]" style={{ color: obsidianInk.primary }}>
           {top.title}
         </p>
-        <p className="mt-1 text-[12.5px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-1 text-[12.5px] leading-snug" style={{ color: obsidianInk.soft }}>
           {top.detail}
         </p>
 
         <div className="mt-4">
           {next ? (
             <>
-              <p role="status" className="mb-2.5 truncate text-[11.5px] font-[600]" style={{ color: 'var(--text-primary)' }}>
+              <p role="status" className="mb-2.5 truncate text-[11.5px] font-[600]" style={{ color: obsidianInk.soft }}>
                 {remaining > 0
-                  ? <>Next: <span style={{ color: palette.blue[600] }}>{next.name}</span> · {remaining} of {targets.length} left</>
+                  ? <>Next: <span style={{ color: obsidianInk.highlight }}>{next.name}</span> · {remaining} of {targets.length} left</>
                   : 'Everyone on this list has been contacted.'}
               </p>
               {confirming ? (
-                <div role="group" aria-label="Confirm contact" className="rounded-[12px] p-2.5"
-                  style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-                  <p className="text-[11.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>
+                <div role="group" aria-label="Confirm contact" className="rounded-[12px] p-2.5" style={obsidianPanel}>
+                  <p className="text-[11.5px] font-[650]" style={{ color: obsidianInk.primary }}>
                     Did you contact {next.name}?
                   </p>
                   <div className="mt-2 flex gap-2">
                     <button type="button" onClick={() => { advance(); setConfirmFor(null); }}
                       className="flex min-h-[44px] flex-1 items-center justify-center rounded-[10px] text-[12.5px] font-[780] text-white transition active:scale-[0.98]"
-                      style={{ background: 'var(--action)' }}>
+                      style={aiAction}>
                       Yes, next
                     </button>
                     <button type="button" onClick={() => setConfirmFor(null)}
                       className="flex min-h-[44px] flex-1 items-center justify-center rounded-[10px] text-[12.5px] font-[750] transition active:scale-[0.98]"
-                      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
+                      style={{ background: obsidianInk.chip, border: `1px solid ${obsidianInk.chipBorder}`, color: obsidianInk.soft }}>
                       Not yet
                     </button>
                   </div>
@@ -161,7 +163,7 @@ export default function NextBestActionCard({ d, ops, birthdays, studioName, revi
                       onClick={() => setConfirmFor(cohortKey)}
                       aria-label={`Send WhatsApp to ${next.name}`}
                       className="transition active:scale-[0.98]"
-                      style={{ ...primary, background: palette.emerald[700], boxShadow: `0 6px 16px ${rgba(palette.emerald[500], 0.34)}` }}>
+                      style={{ ...primary, ...greenAction }}>
                       <MessageCircle size={15} /> Send WhatsApp
                     </a>
                   )}
@@ -169,7 +171,7 @@ export default function NextBestActionCard({ d, ops, birthdays, studioName, revi
               )}
             </>
           ) : (
-            <p className="mb-2.5 text-[11.5px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+            <p className="mb-2.5 text-[11.5px] leading-snug" style={{ color: obsidianInk.soft }}>
               {top.openHint ?? (top.contacts.length === 0
                 ? 'No individual contacts for this one — open the list to see who is behind it.'
                 : 'No reachable mobile on file for these clients — open the list to see who they are.')}
@@ -178,7 +180,7 @@ export default function NextBestActionCard({ d, ops, birthdays, studioName, revi
 
           <Link href={top.href}
             className="mt-2.5 flex h-11 items-center justify-center gap-1.5 rounded-[12px] text-[12.5px] font-[750] transition active:scale-[0.98]"
-            style={{ background: rgba(palette.blue[500], 0.10), color: palette.blue[600] }}>
+            style={aiAction}>
             {top.openLabel ?? (top.id === 'unbooked' ? 'Book a session' : 'Open list')} <ChevronRight size={14} />
           </Link>
         </div>
