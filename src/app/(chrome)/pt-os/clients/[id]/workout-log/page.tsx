@@ -646,16 +646,20 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
               );
             })}
             <div className="flex items-center gap-1.5">
-              <input aria-label="Or search exercise"
-                type="text" value={chartSearch} placeholder="Search exercise…"
-                onChange={(e) => setChartSearch(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') applyChartSearch(); }}
-                className="rounded-full px-3 py-1.5 text-[11.5px] outline-none"
-                style={{
-                  background: 'var(--bg-subtle)', border: '1px solid var(--border)',
-                  color: 'var(--text-primary)', width: 160,
-                }}
-              />
+              <div className="relative">
+                <Search size={12} aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
+                  style={{ color: 'var(--text-disabled)' }} />
+                <input aria-label="Or search exercise"
+                  type="text" value={chartSearch}
+                  onChange={(e) => setChartSearch(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') applyChartSearch(); }}
+                  className="rounded-full py-1.5 pl-7 pr-3 text-[11.5px] outline-none"
+                  style={{
+                    background: 'var(--bg-subtle)', border: '1px solid var(--border)',
+                    color: 'var(--text-primary)', width: 160,
+                  }}
+                />
+              </div>
               {chartSearch.trim() && (
                 <button type="button" onClick={applyChartSearch}
                   className="rounded-full px-3 py-1.5 text-[11.5px] font-[700]"
@@ -782,7 +786,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
               <div className="relative min-w-[180px] flex-1">
                 <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-disabled)' }} />
                 <input aria-label="Search by date, exercise, notes"
-                  type="text" value={search} placeholder="Search by date, exercise, notes"
+                  type="text" value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="w-full rounded-[11px] py-2.5 pl-8 pr-3 text-[12.5px] outline-none transition-colors focus:border-[var(--brand)]"
                   style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
