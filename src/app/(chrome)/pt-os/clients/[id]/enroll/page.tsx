@@ -477,10 +477,14 @@ function EnrollForm({ clientId }: { clientId: string }) {
     [form.finalAmount, form.amountPaid],
   );
   const isPaidInFull = (money(form.finalAmount) ?? 0) > 0 && balanceDue === 0;
-  const totalWeeks = form.duration ? Number(form.duration) * 4 : 0;
-  const estimatedSessions = totalWeeks && form.sessionsPerWeek ? totalWeeks * Number(form.sessionsPerWeek) : 0;
-  // D7: months × 4 × sessions/week is only a suggested default; the explicit
-  // session entitlement is what the custom term is granted.
+  // D7: months × 4 × sessions/week is the ledger's default session grant and
+  // the suggested default for a custom term. Total Weeks is the calendar span
+  // to the end date instead, so a 3-month term reads ~13 weeks, not 12.
+  const fourWeekMonths = form.duration ? Number(form.duration) * 4 : 0;
+  const estimatedSessions = fourWeekMonths && form.sessionsPerWeek ? fourWeekMonths * Number(form.sessionsPerWeek) : 0;
+  const totalWeeks = form.startDate && endDate
+    ? Math.max(1, Math.round(daysBetween(form.startDate, endDate) / 7))
+    : fourWeekMonths;
   const customSessionSuggestion = estimatedSessions > 0 ? estimatedSessions : 0;
   const customSessionCount = form.sessionCount.trim() !== ''
     ? Number(form.sessionCount)
@@ -889,7 +893,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
             className="rounded-[16px] px-4 py-3.5"
             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border-2)' }}
           >
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <p id="existing-enrolment-title" className="text-[10.5px] font-[750] uppercase tracking-[0.12em]"
                   style={{ color: 'var(--text-muted)' }}>
@@ -897,7 +901,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                 </p>
                 <p className="mt-1 text-[13.5px] font-[720]" style={{ color: 'var(--text-primary)' }}>
                   {fmtDateLong(termStart)} → {fmtDateLong(termEnd)}
-                  {form.duration ? ` · ${form.duration} month${form.duration === '1' ? '' : 's'}` : ''}
+                  {termDuration ? ` · ${termDuration} month${termDuration === '1' ? '' : 's'}` : ''}
                 </p>
                 <p className="mt-0.5 text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                   Fee {fmtINR(termMoney.fee)} · Paid {fmtINR(termMoney.paid)} · Balance {fmtINR(renewalBalance(termMoney.fee, termMoney.paid))}
@@ -915,7 +919,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                 type="button"
                 onClick={downloadPdf}
                 disabled={downloading}
-                className="inline-flex h-[40px] shrink-0 items-center gap-1.5 rounded-[12px] px-3.5 text-[12px] font-[700] transition-opacity disabled:opacity-60"
+                className="inline-flex h-[40px] w-full shrink-0 items-center justify-center gap-1.5 rounded-[12px] px-3.5 text-[12px] font-[700] transition-opacity disabled:opacity-60 sm:w-auto"
                 style={{ background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border-2)' }}
               >
                 {downloading ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
@@ -1017,7 +1021,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
               </div>
 
               <div>
-                <FloatInput label="PT End Date" value={fmtDateLong(endDate)} onChange={() => {}} disabled />
+                <FloatInput label="PT End Date" upperLifted value={fmtDateLong(endDate)} onChange={() => {}} disabled />
               </div>
 
               {!editing && (
@@ -1309,7 +1313,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                     fixed list of slots. */}
                 <div ref={bindFieldRef('workoutTime')} className="mt-5">
                   <FloatInput
-                    label="Preferred Workout Time" required
+                    label="Preferred Workout Time" upperLifted required
                     type="time" value={form.workoutTime}
                     onChange={(v) => { set('workoutTime', v); setErrors((e) => ({ ...e, workoutTime: undefined })); }}
                     onBlur={() => validateOnBlur('workoutTime')}
@@ -1470,6 +1474,9 @@ function EnrollForm({ clientId }: { clientId: string }) {
                   </div>
                 ))}
               </div>
+              <p className="mt-4 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                Estimated Sessions uses a 4-week month (months × 4 × sessions/week), matching the session ledger; Total Weeks is the calendar span to the end date.
+              </p>
             </m.div>
           )}
         </AnimatePresence>
