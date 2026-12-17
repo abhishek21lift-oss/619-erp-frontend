@@ -176,11 +176,12 @@ describe('being public is not accidentally contagious', () => {
     }
   });
 
-  it('does not let an anonymous request reach the root or /pt-os', () => {
-    // Both used to be public marketing pages. The domain now opens on the
-    // unified sign-in form, so neither may pass the edge without a session.
-    expect(isPublic('/')).toBe(false);
-    expect(isPublic('/pt-os')).toBe(false);
+  it('lets anonymous visitors open the public landing pages, but not the app', () => {
+    // `/` and /pt-os are the public marketing site; the authenticated routes
+    // beneath /pt-os stay behind the edge gate.
+    expect(isPublic('/')).toBe(true);
+    expect(isPublic('/pt-os')).toBe(true);
+    expect(isPublic('/pt-os/clients')).toBe(false);
   });
 
   it('does not open all of /auth', () => {

@@ -20,9 +20,9 @@ const SRC = join(process.cwd(), 'src');
 const read = (p: string) => readFileSync(srcPath(...p.split('/')), 'utf8');
 
 describe('<PublicNav />', () => {
-  it('always links the wordmark to the sign-in door', () => {
+  it('always links the wordmark back to the marketing site', () => {
     render(<PublicNav action="sign-in" />);
-    expect(screen.getByRole('link', { name: 'Sign in to MY PT STUDIO' })).toHaveAttribute('href', '/login');
+    expect(screen.getByLabelText('MY PT STUDIO home')).toHaveAttribute('href', '/');
   });
 
   it('offers Sign in when it sits on the signup page', () => {
