@@ -67,7 +67,7 @@ export const metadata: Metadata = {
   // inherited — so each URL told a crawler it was really the homepage. That is
   // inert while the whole origin is noindex and actively harmful the moment
   // any of it is not. Canonical is a per-URL statement; it is now declared by
-  // the two routes that are actually indexable, beside their `robots` opt-in.
+  // the three routes that are actually indexable, beside their `robots` opt-in.
   // The PWA manifest, declared through the Metadata API rather than as a
   // <link> in the <head> below.
   //

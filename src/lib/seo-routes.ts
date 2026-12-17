@@ -8,23 +8,26 @@
 // inherits the root layout's `noindex, nofollow` default and is never
 // sitemap-listed.
 //
-// The product now opens on the unified sign-in form, so the old public
-// landing pages (`/` and `/pt-os`) are private dashboards. Start Free is the
-// only page a crawler is invited to, because it is the only one a person with
-// no account can act on.
+// Before this file the list was written out separately in sitemap.ts,
+// robots.ts and the proxy's sessionless pages, and the copies drifted: the
+// sitemap advertised /pt-os and its page declared itself canonical, while
+// next.config.js 308-redirected it to / — so the URL search engines were
+// invited to was one they could never reach. publicRoutes.seo.test.ts holds
+// every surface to this list.
 
 /** The canonical origin. Matches `metadataBase` in the root layout. */
 export const SITE_URL = 'https://myptstudio.com';
 
 /** Every indexable route, by pathname. Order is the sitemap's order. */
-export const PUBLIC_SEO_ROUTES = ['/start-free'] as const;
+export const PUBLIC_SEO_ROUTES = ['/', '/pt-os', '/start-free'] as const;
 
 export type PublicSeoRoute = (typeof PUBLIC_SEO_ROUTES)[number];
 
 /**
  * The absolute URL Next emits for a route's `alternates.canonical`, resolved
- * against `metadataBase`.
+ * against `metadataBase`. The root is emitted without a trailing slash, so the
+ * sitemap uses the same spelling and the two can be compared as strings.
  */
 export function canonicalUrl(route: PublicSeoRoute): string {
-  return `${SITE_URL}${route}`;
+  return route === '/' ? SITE_URL : `${SITE_URL}${route}`;
 }

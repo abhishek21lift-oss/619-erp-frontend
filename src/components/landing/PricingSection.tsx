@@ -125,7 +125,7 @@ export default function PricingSection({
                       )}
 
                       <Link
-                        href="/login"
+                        href="/start-free"
                         className="mt-6 inline-flex items-center justify-center gap-1 rounded-full px-4 py-2.5 text-[14px] font-[500] transition-colors"
                         style={
                           highlight

@@ -9,6 +9,7 @@ import { isPlatformAppPage } from './portals';
 
 /** Exact pathnames reachable with no session. */
 export const SESSIONLESS_PAGES = [
+  '/',
   '/login',
   '/member-login',
   '/platform-login',
@@ -20,8 +21,9 @@ export const SESSIONLESS_PAGES = [
   // string, and the page has no session by design — the client may not have
   // a login yet.
   '/sign',
-  // The only public marketing page left: trainer onboarding.
   '/start-free',
+  // Public PT OS marketing page. `/pt-os/clients` remains authenticated.
+  '/pt-os',
 ] as const;
 
 /** True when `pathname` is one of the sessionless pages. */

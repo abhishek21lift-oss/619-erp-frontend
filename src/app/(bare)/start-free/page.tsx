@@ -160,6 +160,8 @@ export default function StartFreePage() {
             <p className="mt-5 text-center text-[13px]" style={{ color: C.muted }}>
               Already have an account?{' '}
               <Link href="/login" className="font-[500] hover:underline" style={{ color: C.blueHi }}>Log in</Link>
+              {' · '}
+              <Link href="/#pricing" className="font-[500] hover:underline" style={{ color: C.blueHi }}>See plans</Link>
             </p>
           }
         >
