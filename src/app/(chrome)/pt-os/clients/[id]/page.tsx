@@ -16,7 +16,7 @@ import {
   QrCode, Printer, ScrollText, ChevronDown, Mail, Sparkles, FileBarChart,
   Gauge, PersonStanding, Accessibility, MessagesSquare, Send,
   Cake, UserPlus, Megaphone, CalendarRange, Flag, Ruler,
-  Route,
+  Route, CalendarPlus,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
 
@@ -32,6 +32,7 @@ import ClientLoginCard from '@/components/pt-os/ClientLoginCard';
 import ScreeningLinkCard from '@/components/pt-os/ScreeningLinkCard';
 import ClientAiGenerateCard from '@/components/pt-os/ClientAiGenerateCard';
 import RenewalOfferSheet from '@/components/pt-os/RenewalOfferSheet';
+import ExtendTermSheet from '@/components/pt-os/ExtendTermSheet';
 import {
   ClientTabs, TabPanel, LinkPanel, TAB_COLOR, TABS, type TabKey,
 } from '@/components/pt-os/client/ClientTabs';
@@ -546,6 +547,7 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
   /** Which section of the workspace is open. Overview is where you land. */
   const [tab, setTab] = useState<TabKey>('overview');
   const [offerOpen, setOfferOpen] = useState(false);
+  const [extendOpen, setExtendOpen] = useState(false);
   const searchParams = useSearchParams();
   // Notifications deep-link a section (a weekly check-in lands on Check-ins).
   // Reactive params, not window.location read once: a notification that
@@ -922,15 +924,27 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
                     term yet — that client is still waiting to be enrolled.
                     Once they have renewed, the server answers USE_RENEW and
                     this link would lead to a form that cannot save. */}
-                {hasTerm && client.days_left != null && !termEnded(client.days_left, client.pt_end_date)
-                  && subscriptionsReady && !hasRenewed && (
-                  <Link
-                    href={`/pt-os/clients/${id}/enroll`}
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-[12px] px-3 py-2 text-[12.5px] font-[700]"
-                    style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}
-                  >
-                    <Pencil size={13} aria-hidden /> Edit enrolment
-                  </Link>
+                {hasTerm && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {client.days_left != null && !termEnded(client.days_left, client.pt_end_date)
+                      && subscriptionsReady && !hasRenewed && (
+                      <Link
+                        href={`/pt-os/clients/${id}/enroll`}
+                        className="inline-flex items-center gap-1.5 rounded-[12px] px-3 py-2 text-[12.5px] font-[700]"
+                        style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}
+                      >
+                        <Pencil size={13} aria-hidden /> Edit enrolment
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setExtendOpen(true)}
+                      className="inline-flex items-center gap-1.5 rounded-[12px] px-3 py-2 text-[12.5px] font-[700]"
+                      style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}
+                    >
+                      <CalendarPlus size={13} aria-hidden /> Extend period
+                    </button>
+                  </div>
                 )}
               </SectionCard>
 
@@ -1196,6 +1210,17 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
         <RenewalOfferSheet
           client={{ id: String(id), name: client.name, mobile: client.mobile, duration_months: client.duration_months, final_amount: client.final_amount }}
           onClose={() => setOfferOpen(false)} />
+      )}
+
+      {extendOpen && client && (
+        <ExtendTermSheet
+          client={{
+            id: String(client.id ?? id),
+            name: client.name,
+            pt_end_date: client.pt_end_date ?? null,
+          }}
+          onClose={() => setExtendOpen(false)}
+          onExtended={() => { void loadData(); }} />
       )}
 
       {aiOpen && client && (

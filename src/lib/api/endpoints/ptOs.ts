@@ -14,6 +14,7 @@ import type {
   ChurnInsight, ChurnRiskResult, ChurnRiskRow,
   FormCheckComment, TrainerFormCheck,
   SessionFeedback, SessionFeedbackFilters, SessionFeedbackSummary,
+  PtTermExtension, PtGymClosure, PtClosurePreview, PtGymClosureApplyResult,
 } from '../types';
 import type { ClientInterview, ClientJourney } from '../../journey';
 
@@ -174,6 +175,27 @@ export const pt = {
     http<{ message: string }>(`/api/pt-os/clients/${id}`, { method: 'DELETE' }),
   subscriptions: (id: string) =>
     http<{ data: unknown[]; total: number }>(`/api/pt-os/clients/${id}/subscriptions`),
+  /** Extension history for one client, newest first. */
+  termExtensions: (id: string) =>
+    http<{ data: PtTermExtension[] }>(`/api/pt-os/clients/${id}/pt-extensions`),
+  /** Give one client their term days back (a closure or a manual correction). */
+  extendTerm: (id: string, data: { days: number; reason: string }) =>
+    http<{ data: unknown }>(`/api/pt-os/clients/${id}/pt-extensions`, {
+      method: 'POST', body: JSON.stringify(data),
+    }),
+  /** Every closure the studio has recorded, newest first. */
+  gymClosures: () =>
+    http<{ data: PtGymClosure[] }>('/api/pt-os/pt-extensions/gym-closures'),
+  /** Who a closure would affect and by how many days. Read-only. */
+  previewGymClosure: (data: { start_date: string; end_date: string }) =>
+    http<{ data: PtClosurePreview }>('/api/pt-os/pt-extensions/gym-closure/preview', {
+      method: 'POST', body: JSON.stringify(data),
+    }),
+  /** Apply a closure: extends every affected client in one transaction. */
+  applyGymClosure: (data: { start_date: string; end_date: string; reason?: string }) =>
+    http<{ data: PtGymClosureApplyResult }>('/api/pt-os/pt-extensions/gym-closure', {
+      method: 'POST', body: JSON.stringify(data),
+    }),
   /** Every intake-journey step's state and the next one (lib/journey.ts). */
   journey: (id: string) =>
     http<{ data: ClientJourney }>(`/api/pt-os/clients/${id}/journey`),

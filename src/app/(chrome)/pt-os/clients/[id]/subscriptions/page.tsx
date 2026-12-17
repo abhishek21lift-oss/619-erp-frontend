@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation';
 import { m } from 'framer-motion';
 import {
   ArrowLeft, Repeat, Layers, PiggyBank, IndianRupee, AlertTriangle,
-  CheckCircle, RefreshCw, User, Dumbbell, Calendar, UserPlus,
+  CheckCircle, RefreshCw, User, Dumbbell, Calendar, UserPlus, CalendarPlus,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
 import { hasPtTerm } from '@/lib/pt-term';
 import { Button, DonutChart, HeroChip, PageActions, PageHero } from '@/components/ui';
-import { api } from '@/lib/api';
+import { api, type PtTermExtension } from '@/lib/api';
 
 interface PtSubscriptionTerm {
   id: string;
@@ -105,6 +105,8 @@ export default function PtClientSubscriptionsPage({ params }: { params: Promise<
 
   const [client, setClient] = useState<PtClientDetail | null>(null);
   const [terms, setTerms] = useState<PtSubscriptionTerm[]>([]);
+  const [extensions, setExtensions] = useState<PtTermExtension[]>([]);
+  const [extensionsError, setExtensionsError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -112,12 +114,17 @@ export default function PtClientSubscriptionsPage({ params }: { params: Promise<
     try {
       setLoading(true);
       setError('');
-      const [clientRes, subsRes] = await Promise.all([
+      const [clientRes, subsRes, extRes] = await Promise.all([
         api.pt.client(id),
         api.pt.subscriptions(id),
+        api.pt.termExtensions(id)
+          .then((r) => ({ data: Array.isArray(r?.data) ? r.data : [] }))
+          .catch(() => null),
       ]);
       setClient((clientRes as any)?.data ?? null);
       setTerms(Array.isArray((subsRes as any)?.data) ? (subsRes as any).data : []);
+      setExtensions(extRes?.data ?? []);
+      setExtensionsError(extRes === null);
     } catch (err: any) {
       setError(err?.message || 'Failed to load subscription history');
     } finally {
@@ -350,6 +357,66 @@ export default function PtClientSubscriptionsPage({ params }: { params: Promise<
                 </p>
               </m.div>
             </div>
+
+            {(extensions.length > 0 || extensionsError) && (
+              <m.div
+                initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
+                className="mt-5 rounded-[18px] p-6"
+                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}
+              >
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-[11px]"
+                    style={{ background: 'rgba(163,55,87,0.12)', border: '1px solid rgba(163,55,87,0.2)' }}>
+                    <CalendarPlus size={15} style={{ color: '#852E4E' }} />
+                  </div>
+                  <div>
+                    <h3 className="text-[14px] font-[740]" style={{ color: 'var(--text-primary)' }}>Period Extensions</h3>
+                    <p className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                      {extensionsError
+                        ? 'Extension history could not be loaded'
+                        : `${extensions.length} extension${extensions.length !== 1 ? 's' : ''} · days given back when the studio was closed`}
+                    </p>
+                  </div>
+                </div>
+                {extensionsError ? (
+                  <div role="alert" className="rounded-[12px] p-4"
+                    style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)' }}>
+                    <p className="text-[12.5px]" style={{ color: 'var(--danger-text)' }}>
+                      We could not load this client&apos;s extension history.
+                    </p>
+                    <Button variant="secondary" onClick={fetchAll} className="!mt-3">Try again</Button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {extensions.map((e) => (
+                      <div key={e.id} className="flex flex-wrap items-start justify-between gap-2 rounded-[12px] p-3"
+                        style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-[700]" style={{ color: 'var(--text-primary)' }}>
+                            +{e.days} day{e.days === 1 ? '' : 's'}
+                            <span className="ml-2 rounded-[5px] px-1.5 py-0.5 text-[9.5px] font-[800] uppercase tracking-wider"
+                              style={{ background: 'rgba(163,55,87,0.12)', color: '#852E4E' }}>
+                              {e.source === 'gym_closure' ? 'Gym closure' : 'Manual'}
+                            </span>
+                          </p>
+                          <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                            {fmtDate(e.old_end_date)} → {fmtDate(e.new_end_date)}
+                            {e.closure_start_date && e.closure_end_date
+                              ? ` · closure ${fmtDate(e.closure_start_date)}–${fmtDate(e.closure_end_date)}` : ''}
+                          </p>
+                          {e.reason && (
+                            <p className="mt-1 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>{e.reason}</p>
+                          )}
+                        </div>
+                        <span className="shrink-0 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+                          {fmtDate(e.created_at)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </m.div>
+            )}
           </div>
         ) : null}
       </div>
