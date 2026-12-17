@@ -41,6 +41,15 @@ function fmtINR(n: number | string | null | undefined) {
   return '₹' + Number(n ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
 }
 
+async function fetchExtensionHistory(clientId: string): Promise<{ data: PtTermExtension[]; failed: boolean }> {
+  try {
+    const res = await api.pt.termExtensions(clientId);
+    return { data: Array.isArray(res?.data) ? res.data : [], failed: false };
+  } catch {
+    return { data: [], failed: true };
+  }
+}
+
 function fmtDate(d?: string) {
   if (!d) return '—';
   const dt = new Date(d);
@@ -117,14 +126,12 @@ export default function PtClientSubscriptionsPage({ params }: { params: Promise<
       const [clientRes, subsRes, extRes] = await Promise.all([
         api.pt.client(id),
         api.pt.subscriptions(id),
-        api.pt.termExtensions(id)
-          .then((r) => ({ data: Array.isArray(r?.data) ? r.data : [] }))
-          .catch(() => null),
+        fetchExtensionHistory(id),
       ]);
       setClient((clientRes as any)?.data ?? null);
       setTerms(Array.isArray((subsRes as any)?.data) ? (subsRes as any).data : []);
-      setExtensions(extRes?.data ?? []);
-      setExtensionsError(extRes === null);
+      setExtensions(extRes.data);
+      setExtensionsError(extRes.failed);
     } catch (err: any) {
       setError(err?.message || 'Failed to load subscription history');
     } finally {
