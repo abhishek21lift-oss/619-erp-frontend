@@ -1,6 +1,6 @@
-// The twelve path-based decorative surfaces the palette scan sanctions, each
-// confined to its own token file by palette.test.ts. The thirteenth exemption,
-// founderGold, lives in lib/palette.ts, which both scans skip separately.
+// The path-based decorative surfaces the palette scan sanctions, each
+// confined to its own token file by palette.test.ts. founderGold lives in
+// lib/palette.ts, which both scans skip separately.
 // Paths are relative to src/, with forward slashes. Both scans import this
 // list so they cannot drift apart.
 
@@ -10,6 +10,7 @@ export const DECORATIVE_THEME_PATHS = [
   'components/member/memberTheme.ts',
   'components/pt-os/exercise-library/libraryTheme.ts',
   'components/dashboards/todayTheme.ts',
+  'components/dashboards/vividTheme.ts',
   'components/profile/profileTheme.ts',
   'components/attendance/attendanceTheme.ts',
   'components/platform/ccTheme.ts',
