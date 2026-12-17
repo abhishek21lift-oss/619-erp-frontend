@@ -350,6 +350,28 @@ function SchedulePageContent() {
     }
   };
 
+  /** Undo a completed session explicitly; the server compensates ledger use. */
+  const reverseSessionCompletion = async (id: string) => {
+    const reason = window.prompt(
+      'Why is this completion being reversed? The session returns to scheduled and any session credit used is restored.',
+      '',
+    );
+    if (reason === null) return;
+    if (reason.trim().length > 500) {
+      toast.error('Keep the reason to 500 characters.');
+      return;
+    }
+    const prevSessions = sessions;
+    try {
+      await api.pt.reverseSessionCompletion(id, { reason: reason.trim() });
+      setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, status: 'scheduled' } : s)));
+      toast.success('Completion reversed.');
+    } catch (err: unknown) {
+      setSessions(prevSessions);
+      toast.error(errorMessage(err, 'Could not reverse this completion.'));
+    }
+  };
+
   return (
     <div>
       {/* ── HEADER ── */}
@@ -759,6 +781,7 @@ function SchedulePageContent() {
         sessions={sessions}
         onClose={() => setShowSessionPanel(null)}
         onUpdateStatus={updateSessionStatus}
+        onReverseCompletion={reverseSessionCompletion}
       />
     </div>
   );
@@ -1062,10 +1085,11 @@ function CreateSessionModal({
    SESSION DETAIL PANEL
 ──────────────────────────────────────────────────────────────────── */
 function SessionDetailPanel({
-  sessionId, sessions, onClose, onUpdateStatus,
+  sessionId, sessions, onClose, onUpdateStatus, onReverseCompletion,
 }: {
   sessionId: string | null; sessions: PTSession[]; onClose: () => void;
   onUpdateStatus: (id: string, status: SessionStatus) => void;
+  onReverseCompletion: (id: string) => void | Promise<void>;
 }) {
   const session = sessions.find((s) => s.id === sessionId);
 
@@ -1121,31 +1145,49 @@ function SessionDetailPanel({
         )}
 
         {/* Actions */}
-        <div>
-          <p className="text-[10px] font-[700] uppercase tracking-wider mb-2" style={{ color: 'var(--text-disabled)' }}>Update Status</p>
-          <div className="flex gap-2">
-            {(['scheduled', 'completed', 'cancelled'] as const).map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => { onUpdateStatus(session.id, status); onClose(); }}
-                className={cn(
-                  'flex-1 rounded-[10px] px-3 py-2 text-[11px] font-[700] transition-all',
-                  session.status === status && 'ring-2',
-                )}
-                style={{
-                  background: status === 'completed' ? 'var(--success-bg)' : status === 'cancelled' ? 'var(--danger-bg)' : 'var(--brand-soft)',
-                  color: status === 'completed' ? 'var(--success-text)' : status === 'cancelled' ? 'var(--danger-text)' : 'var(--text-brand)',
-                  borderColor: status === 'completed' ? 'var(--success)' : status === 'cancelled' ? 'var(--danger)' : 'var(--brand)',
-                  border: '1.5px solid transparent',
-                  ...(session.status === status ? { borderColor: status === 'completed' ? 'var(--success)' : status === 'cancelled' ? 'var(--danger)' : 'var(--brand)' } : {}),
-                }}
-              >
-                {status === 'completed' ? 'Complete' : status === 'cancelled' ? 'Cancel' : 'Schedule'}
-              </button>
-            ))}
+        {session.status === 'completed' ? (
+          <div>
+            <p className="text-[10px] font-[700] uppercase tracking-wider mb-2" style={{ color: 'var(--text-disabled)' }}>Completed Session</p>
+            <p className="mb-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+              A completed session is final. If it was marked complete by mistake, reverse the completion —
+              any session credit consumed is restored on the ledger.
+            </p>
+            <button
+              type="button"
+              onClick={() => { void onReverseCompletion(session.id); onClose(); }}
+              className="w-full rounded-[10px] px-3 py-2 text-[11.5px] font-[700]"
+              style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)', border: '1.5px solid var(--warning-border)' }}
+            >
+              Reverse completion
+            </button>
           </div>
-        </div>
+        ) : (
+          <div>
+            <p className="text-[10px] font-[700] uppercase tracking-wider mb-2" style={{ color: 'var(--text-disabled)' }}>Update Status</p>
+            <div className="flex gap-2">
+              {(['scheduled', 'completed', 'cancelled'] as const).map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => { onUpdateStatus(session.id, status); onClose(); }}
+                  className={cn(
+                    'flex-1 rounded-[10px] px-3 py-2 text-[11px] font-[700] transition-all',
+                    session.status === status && 'ring-2',
+                  )}
+                  style={{
+                    background: status === 'completed' ? 'var(--success-bg)' : status === 'cancelled' ? 'var(--danger-bg)' : 'var(--brand-soft)',
+                    color: status === 'completed' ? 'var(--success-text)' : status === 'cancelled' ? 'var(--danger-text)' : 'var(--text-brand)',
+                    borderColor: status === 'completed' ? 'var(--success)' : status === 'cancelled' ? 'var(--danger)' : 'var(--brand)',
+                    border: '1.5px solid transparent',
+                    ...(session.status === status ? { borderColor: status === 'completed' ? 'var(--success)' : status === 'cancelled' ? 'var(--danger)' : 'var(--brand)' } : {}),
+                  }}
+                >
+                  {status === 'completed' ? 'Complete' : status === 'cancelled' ? 'Cancel' : 'Schedule'}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </FloatingPanel>
   );

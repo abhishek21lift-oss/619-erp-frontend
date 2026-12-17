@@ -14,6 +14,7 @@ import type {
   ChurnInsight, ChurnRiskResult, ChurnRiskRow,
   FormCheckComment, TrainerFormCheck,
   SessionFeedback, SessionFeedbackFilters, SessionFeedbackSummary,
+  PtLedgerPolicy, PtLedgerClientOverview, PtLedgerTerm, PtLedgerEntry, PtLedgerCorrectionResult,
 } from '../types';
 import type { ClientInterview, ClientJourney } from '../../journey';
 
@@ -21,6 +22,65 @@ import type { ClientInterview, ClientJourney } from '../../journey';
 export const pt = {
   dashboard: () =>
     http<{ data: unknown }>('/api/pt-os/dashboard'),
+  /** Org-level PT session ledger policy (migration 311). */
+  ledgerPolicy: () =>
+    http<{ data: PtLedgerPolicy }>('/api/pt-os/pt-ledger/policy'),
+  saveLedgerPolicy: (body: Partial<PtLedgerPolicy>) =>
+    http<{ data: PtLedgerPolicy }>('/api/pt-os/pt-ledger/policy', {
+      method: 'PUT', body: JSON.stringify(body),
+    }),
+  /** One client's ledger authority, balances, terms and append-only history. */
+  ledger: (clientId: string) =>
+    http<{ data: PtLedgerClientOverview }>(`/api/pt-os/clients/${encodeURIComponent(clientId)}/pt-ledger`),
+  correctLedgerTerm: (clientId: string, termId: string, body: {
+    valid_until?: string; session_delta?: number; reason: string; idempotency_key?: string;
+  }) =>
+    http<{ data: PtLedgerCorrectionResult }>(
+      `/api/pt-os/clients/${encodeURIComponent(clientId)}/pt-ledger/terms/${encodeURIComponent(termId)}/correct`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+  pauseLedgerTerm: (clientId: string, termId: string) =>
+    http<{ data: PtLedgerTerm }>(
+      `/api/pt-os/clients/${encodeURIComponent(clientId)}/pt-ledger/terms/${encodeURIComponent(termId)}/pause`,
+      { method: 'POST' },
+    ),
+  resumeLedgerTerm: (clientId: string, termId: string) =>
+    http<{ data: PtLedgerTerm }>(
+      `/api/pt-os/clients/${encodeURIComponent(clientId)}/pt-ledger/terms/${encodeURIComponent(termId)}/resume`,
+      { method: 'POST' },
+    ),
+  manualCredit: (clientId: string, body: {
+    quantity: number; valid_until?: string; note?: string; idempotency_key?: string;
+  }) =>
+    http<{ data: PtLedgerEntry | null; duplicate?: boolean }>(
+      `/api/pt-os/clients/${encodeURIComponent(clientId)}/pt-ledger/manual-credit`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+  useManualCredit: (clientId: string, body?: { quantity?: number; note?: string; idempotency_key?: string }) =>
+    http<{ data: PtLedgerEntry | null; duplicate?: boolean }>(
+      `/api/pt-os/clients/${encodeURIComponent(clientId)}/pt-ledger/manual-credit/use`,
+      { method: 'POST', body: JSON.stringify(body ?? {}) },
+    ),
+  adjustLedgerCredit: (clientId: string, body: {
+    term_id?: string | null; quantity: number; note?: string; idempotency_key?: string;
+  }) =>
+    http<{ data: PtLedgerEntry | null; duplicate?: boolean }>(
+      `/api/pt-os/clients/${encodeURIComponent(clientId)}/pt-ledger/adjust`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+  reverseLedgerEntry: (clientId: string, body: {
+    ledger_id: string; reason?: string; idempotency_key?: string;
+  }) =>
+    http<{ data: { reversed: boolean; duplicate?: boolean; ledger_id?: string; term_id?: string } }>(
+      `/api/pt-os/clients/${encodeURIComponent(clientId)}/pt-ledger/reverse`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+  /** Undo a completed appointment; compensates its ledger consumption. */
+  reverseSessionCompletion: (sessionId: string, body?: { reason?: string }) =>
+    http<{ data: PtSession }>(
+      `/api/pt-os/sessions/${encodeURIComponent(sessionId)}/reverse-completion`,
+      { method: 'POST', body: JSON.stringify(body ?? {}) },
+    ),
   clients: (params?: { search?: string; status?: string; dues?: string; term?: 'ended'; limit?: number; offset?: number }) =>
     http<{ data: unknown[]; total: number }>(`/api/pt-os/clients${buildQs(params)}`),
   /** Each active client's first and latest recorded weight. */

@@ -14,6 +14,7 @@ import type {
   FeatureOverrideRow, ImpersonationSession, ImpersonationSessionRecord, ImpersonationAction, Invitation, InvitationDetail, RevenueForecast,
   ClientActivationPreview, ClientLoginStatus,
   MeProfile, MeCoach, MeMembership, MeSessionBalance, MePayment, MeAttendance, MeMeasurement, MeSession,
+  PtLedgerOverview,
   MeExerciseProgress, MeWorkoutState, MeWorkoutSession, MeDietPlan, MeCheckin, MeCheckinInput, MeContact, MeContactInput, MeForms, MeAchievements, MeMessageThread, ChatMessage, MePhoto, MePhotoType,
   MeAiHistory,
   MeLastPerformance, MeWorkoutLogInput, MeWorkoutSummary, MeGoals, MeGoal, MeGoalInput, MeRecap, MeRenewal,
@@ -1055,6 +1056,8 @@ export const me = {
   membership: () => http<{ data: MeMembership }>('/api/me/membership'),
   /** PT session packages the member still holds. Empty when the studio does not track them. */
   sessionBalance: () => http<{ data: MeSessionBalance[] }>('/api/me/session-balance'),
+  /** The member's own session ledger: authority, balances, terms and history. */
+  ptLedger: () => http<{ data: PtLedgerOverview }>('/api/me/pt-ledger'),
   payments: () => http<{ data: MePayment[] }>('/api/me/payments'),
   attendance: () => http<{ data: MeAttendance[] }>('/api/me/attendance'),
   measurements: () => http<{ data: MeMeasurement[] }>('/api/me/measurements'),

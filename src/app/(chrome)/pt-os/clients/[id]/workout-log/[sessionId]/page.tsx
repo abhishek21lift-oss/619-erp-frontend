@@ -113,6 +113,31 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
   const [deleting, setDeleting] = useState(false);
 
   const [voiding, setVoiding] = useState(false);
+  const [reversing, setReversing] = useState(false);
+
+  /** Undo a trainer-confirmed completion; the server compensates any ledger use. */
+  const handleReverseCompletion = async () => {
+    if (reversing) return;
+    const reason = window.prompt(
+      'Why is this completion being reversed? The workout returns to In Progress and any session credit used is restored.',
+      '',
+    );
+    if (reason === null) return;
+    if (reason.trim().length > 500) {
+      toast.error('Keep the reason to 500 characters.');
+      return;
+    }
+    setReversing(true);
+    try {
+      await api.progress.workoutLog.sessions.reverseCompletion(sessionId, { reason: reason.trim() });
+      toast.success('Completion reversed.');
+      loadSession();
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, 'Could not reverse this completion.'));
+    } finally {
+      setReversing(false);
+    }
+  };
 
   /** Retire a submitted member workout: it stays on file but stops counting. */
   const handleVoidSession = async () => {
@@ -884,11 +909,20 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
               </div>
             )
           ) : (
-            <button type="button" onClick={() => void handleDeleteSession()} disabled={deleting}
-              className="w-full pt-0.5 text-center text-[11px] font-[650] disabled:opacity-50"
-              style={{ color: 'var(--danger-text)' }}>
-              {deleting ? 'Deleting…' : 'Delete this session'}
-            </button>
+            <>
+              {session.status === 'completed' && (
+                <button type="button" onClick={() => void handleReverseCompletion()} disabled={reversing}
+                  className="h-[40px] w-full rounded-[11px] text-[11.5px] font-[700] disabled:opacity-50"
+                  style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
+                  {reversing ? 'Reversing…' : 'Reverse completion'}
+                </button>
+              )}
+              <button type="button" onClick={() => void handleDeleteSession()} disabled={deleting}
+                className="w-full pt-0.5 text-center text-[11px] font-[650] disabled:opacity-50"
+                style={{ color: 'var(--danger-text)' }}>
+                {deleting ? 'Deleting…' : 'Delete this session'}
+              </button>
+            </>
           )}
         </div>
       </div>

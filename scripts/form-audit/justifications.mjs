@@ -179,16 +179,19 @@ export const JUSTIFIED = {
 
   'src/app/(chrome)/pt-os/clients/[id]/enroll/page.tsx': {
     allow: 1,
-    allowStateCoercions: 6,
+    allowStateCoercions: 7,
     reason:
-      'Six `Number(form.x)` reads, every one of them on a value that cannot be ' +
-      'blank or unparseable by the time it is read. `duration` is a <select> ' +
-      'typed `\'1\'..\'12\'`, `sessionsPerWeek` a <select> the schema also ' +
-      'bounds to 1–7, `sessionMinutes` a <select> bounded to 30–90 (and the ' +
-      'blank branch sends null rather than Number(\'\')), and `fieldErrors` ' +
-      'runs on every submit and blocks it — the save path is handleSubmit → ' +
-      'fieldErrors → agreement sheet → confirmAndSave, and nothing else calls ' +
-      'attemptSave. The two MONEY reads are not in that six: they were ' +
+      'Seven `Number(form.x)` reads, every one of them on a value that cannot be ' +
+      'blank or unparseable by the time it reaches a payload. `duration` is a ' +
+      '<select> typed `\'1\'..\'12\'`, `sessionsPerWeek` a <select> the schema ' +
+      'also bounds to 1–7, `sessionMinutes` a <select> bounded to 30–90 (and ' +
+      'the blank branch sends null rather than Number(\'\')), and `fieldErrors` ' +
+      'runs on every submit and blocks it. The seventh, `sessionCount`, is read ' +
+      'only after `trim() !== \'\'`; handleSubmit rejects anything not an integer ' +
+      '1–1000 and the payload guard only sends it when `Number.isInteger` and ' +
+      'positive. The save path is handleSubmit → fieldErrors → agreement sheet ' +
+      '→ confirmAndSave, and nothing else calls attemptSave. The two MONEY ' +
+      'reads are not in those seven: they were ' +
       '`Number(form.finalAmount)`, they are toMoneyOrNull now, and that is a ' +
       'fix rather than an exemption — `Number(\'8,000\')` is NaN, so a price ' +
       'written the way a studio owner writes one was refused as invalid while ' +
