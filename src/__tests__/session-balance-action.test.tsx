@@ -13,6 +13,7 @@ import { ApiError } from '@/lib/http';
 
 const mocks = vi.hoisted(() => ({
   clients: vi.fn(),
+  ledger: vi.fn(),
   list: vi.fn(),
   create: vi.fn(),
   useSession: vi.fn(),
@@ -36,7 +37,7 @@ vi.mock('@/lib/toast', () => ({
 }));
 vi.mock('@/lib/api', () => ({
   api: {
-    pt: { clients: mocks.clients },
+    pt: { clients: mocks.clients, ledger: mocks.ledger },
     automation: {
       sessionBalance: {
         list: mocks.list,
@@ -86,6 +87,16 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.nav.query = '';
   mocks.clients.mockResolvedValue({ data: CLIENTS });
+  mocks.ledger.mockResolvedValue({
+    data: {
+      authority: 'ledger', manual_balance: 0, term_balance: 0, terms: [], entries: [],
+      policy: {
+        carry_forward_mode: 'none', carry_forward_cap_sessions: null, grace_period_days: 0,
+        booking_reservations_enabled: false, no_show_consumption_enabled: false,
+        pause_extends_validity: false,
+      },
+    },
+  });
   // The page reads both lists: the low-balance one for the alert, and the
   // unfiltered one for the panel.
   mocks.list.mockImplementation((params?: { low_balance?: string }) =>

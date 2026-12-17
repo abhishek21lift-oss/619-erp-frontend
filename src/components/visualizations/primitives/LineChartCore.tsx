@@ -7,7 +7,8 @@ import { series as seriesPalette } from '../theme/colors';
 import { border } from '../theme/shape';
 import { chartMargin, pointLayout } from '../theme/spacing';
 import { axis } from '../theme/chartStyle';
-import { useIsCompactChart, scaleMargin } from '../theme/responsive';
+import { useChartWidth, useIsCompactChart, scaleMargin } from '../theme/responsive';
+import { fittedLeftMargin, fittedRightMargin, fittedTickValues } from '../theme/axisFit';
 import { nivoThemeFor } from '../theme/nivoTheme';
 import { defaultFormat } from '../theme/format';
 import { buildGradientFill, gradientPreset } from '../theme/gradients';
@@ -77,9 +78,35 @@ export function LineChartCore({
 }: LineChartCoreProps) {
   const motionProps = useChartMotion();
   const compact = useIsCompactChart();
+  const [wrapRef, measuredWidth] = useChartWidth();
+  const chartWidth = measuredWidth > 0 ? measuredWidth : (compact ? 320 : 520);
   const nivoData = React.useMemo(() => toNivoSeries(data, xKey, series), [data, xKey, series]);
+  const xLabels = React.useMemo(() => data.map((row) => String(row[xKey] ?? '')), [data, xKey]);
 
   const yDomain = React.useMemo(() => lineYDomain(data, series, yMin), [data, series, yMin]);
+
+  // Reserve the gutter the tick labels actually need — a fixed 32px left in
+  // compact mode cut "72.7k kg" down to "… kg" — and keep the last x label
+  // inside the SVG edge.
+  const margin = React.useMemo(() => {
+    const base = scaleMargin(chartMargin.line, compact);
+    const values = data.flatMap((row) => series
+      .map((s) => Number(row[s.key]))
+      .filter((v) => Number.isFinite(v)));
+    return {
+      ...base,
+      left: fittedLeftMargin(base.left, values, formatValue),
+      right: fittedRightMargin(
+        base.right,
+        xLabels.length ? [xLabels[0], xLabels[xLabels.length - 1]] : [],
+      ),
+    };
+  }, [compact, data, series, formatValue, xLabels]);
+
+  const tickValues = React.useMemo(
+    () => fittedTickValues(xLabels, Math.max(40, chartWidth - margin.left - margin.right)),
+    [xLabels, chartWidth, margin.left, margin.right],
+  );
 
   const gradient = React.useMemo(
     () => buildGradientFill(
@@ -90,12 +117,13 @@ export function LineChartCore({
   );
 
   return (
+    <div ref={wrapRef} style={{ width: '100%', height: '100%' }}>
     <ResponsiveLine
       data={nivoData}
       xScale={{ type: 'point' }}
       yScale={{ type: 'linear', ...yDomain, stacked: false, nice: yMin === undefined }}
       curve={curve}
-      margin={scaleMargin(chartMargin.line, compact)}
+      margin={margin}
       colors={(d) => colorByKey[String(d.id)] ?? seriesPalette[0]}
       lineWidth={border.lineWidth}
       enableArea={enableArea}
@@ -112,7 +140,7 @@ export function LineChartCore({
       enableGridY
       axisTop={null}
       axisRight={null}
-      axisBottom={{ tickSize: axis.tickSize, tickPadding: axis.tickPaddingX }}
+      axisBottom={{ tickSize: axis.tickSize, tickPadding: axis.tickPaddingX, tickValues }}
       axisLeft={{ tickSize: axis.tickSize, tickPadding: axis.tickPaddingY, format: (v) => formatValue(Number(v)) }}
       enableSlices="x"
       useMesh
@@ -133,5 +161,6 @@ export function LineChartCore({
       )}
       ariaLabel={ariaLabel}
     />
+    </div>
   );
 }

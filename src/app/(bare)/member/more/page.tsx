@@ -38,7 +38,7 @@ import ClientAvatar from '@/components/pt-os/ClientAvatar';
 import PhotoCropModal from '@/components/pt-os/PhotoCropModal';
 import StudioMark from '@/components/StudioMark';
 import { api } from '@/lib/api';
-import type { MeAchievements, MeCoach, MeMembership, MeProfile, MeSessionBalance } from '@/lib/api';
+import type { MeAchievements, MeCoach, MeMembership, MeProfile, MeSessionBalance, PtLedgerOverview } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { errorMessage } from '@/lib/forms/errors';
 import { palette, rgba } from '@/lib/palette';
@@ -111,6 +111,7 @@ function ProfileBody() {
   const [stats, setStats] = useState<MeAchievements | null>(null);
   const [plan, setPlan] = useState<MeMembership | null>(null);
   const [sessions, setSessions] = useState<MeSessionBalance[]>([]);
+  const [ledger, setLedger] = useState<PtLedgerOverview | null>(null);
   const [coach, setCoach] = useState<MeCoach | null>(null);
   const [unread, setUnread] = useState<Record<Badge, number>>({ notifications: 0, messages: 0 });
   const [profileFailed, setProfileFailed] = useState(false);
@@ -129,6 +130,11 @@ function ProfileBody() {
     api.me.sessionBalance()
       .then((r) => { if (live) setSessions(r.data); })
       .catch(() => { /* sessions are additive: the plan card stands without them */ });
+    if (typeof api.me.ptLedger === 'function') {
+      api.me.ptLedger()
+        .then((r) => { if (live) setLedger(r.data); })
+        .catch(() => { /* ledger is additive: legacy session rows still show */ });
+    }
     api.me.achievements().then((r) => { if (live) setStats(r.data); }).catch(() => { /* numbers show a dash */ });
     api.me.coach().then((r) => { if (live) setCoach(r.data); }).catch(() => { /* the card is left out */ });
     loadMemberNotifications(true)
@@ -194,7 +200,7 @@ function ProfileBody() {
         </m.div>
       )}
       {profile && (plan || profile.package_type || profile.pt_end_date) && (
-        <MembershipCard plan={plan} profile={profile} sessions={sessions} />
+        <MembershipCard plan={plan} profile={profile} sessions={sessions} ledger={ledger} />
       )}
       {coach && <CoachCard coach={coach} delay={0.08} />}
       {profile && <StudioCard profile={profile} delay={0.1} />}
@@ -436,8 +442,9 @@ function StudioCard({ profile, delay }: { profile: MeProfile; delay: number }) {
  * not say. The balance is only shown when the membership record loaded: a
  * failed read is a dash, not "Paid up".
  */
-function MembershipCard({ plan, profile, sessions }: {
+function MembershipCard({ plan, profile, sessions, ledger }: {
   plan: MeMembership | null; profile: MeProfile; sessions: MeSessionBalance[];
+  ledger: PtLedgerOverview | null;
 }) {
   const endDate = plan?.pt_end_date ?? profile.pt_end_date;
   const endsOn = longDate(endDate);
@@ -489,7 +496,30 @@ function MembershipCard({ plan, profile, sessions }: {
         )}
       </div>
 
-      {sessions.length > 0 && (
+      {ledger && (ledger.terms.length > 0 || ledger.manual_balance > 0) ? (
+        <div role="group" className="mt-3 space-y-1" aria-label="Session balance">
+          <p className="text-[12.5px]" style={{ color: MC.muted }}>
+            <span className="font-[750]" style={{ color: MC.ink }}>
+              {ledger.term_balance} available session{ledger.term_balance === 1 ? '' : 's'}
+            </span>
+            {ledger.terms.some((t) => t.reserved > 0) && (
+              <> · {ledger.terms.reduce((n, t) => n + t.reserved, 0)} reserved</>
+            )}
+          </p>
+          {ledger.terms.slice(0, 3).map((t) => (
+            <p key={t.id} className="text-[12px]" style={{ color: MC.muted }}>
+              {t.package_name || 'PT term'}: {t.remaining} left
+              {t.status !== 'active' && <> ({t.status})</>}
+              {t.valid_until && <> · valid till {longDate(t.valid_until)}</>}
+            </p>
+          ))}
+          {ledger.manual_balance > 0 && (
+            <p className="text-[12px]" style={{ color: MC.muted }}>
+              {ledger.manual_balance} manual session credit{ledger.manual_balance === 1 ? '' : 's'} (used only by your trainer)
+            </p>
+          )}
+        </div>
+      ) : sessions.length > 0 && (
         <div role="group" className="mt-3 space-y-1" aria-label="Session balance">
           {sessions.map((s, i) => (
             <p key={i} className="text-[12.5px]" style={{ color: MC.muted }}>

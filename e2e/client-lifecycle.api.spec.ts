@@ -137,7 +137,10 @@ test.describe('the PT client lifecycle, through the real API', () => {
   const enrol = (clientId: string, auth: Auth = A, dates = { from: day(-5), to: day(85) }, status = 'active') =>
     api.patch(`/api/pt-os/clients/${clientId}`, {
       ...auth,
-      data: { status, pt_start_date: dates.from, pt_end_date: dates.to, duration_months: 3, final_amount: 9000, paid_amount: 0 },
+      data: {
+        status, pt_start_date: dates.from, pt_end_date: dates.to, duration_months: 3,
+        sessions_per_week: 2, final_amount: 9000, paid_amount: 0,
+      },
     });
 
   const bookSession = (clientId: string, auth: Auth = A) =>

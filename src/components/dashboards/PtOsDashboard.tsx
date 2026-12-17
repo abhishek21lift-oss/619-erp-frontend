@@ -57,7 +57,14 @@ import { fmtDate, fmtTime12 } from '@/lib/format';
 import type { TodayClient, TodayRoster, WorkoutPendingReview } from '@/lib/api';
 import { programmeNote } from '@/lib/today-notes';
 import { gapChips, gapHref, sortGaps, type ScreeningGapsResponse } from '@/lib/screening-gaps';
-import { gradient, ringStops, ringTrack, rowTones, todayMark, type RowTone } from '@/components/dashboards/todayTheme';
+import { gradient, rowTones, type RowTone } from '@/components/dashboards/todayTheme';
+import {
+  vivid, enamelFill, kpiTone, canvasBackground, tileSurface, kpiSurface,
+  obsidianSurface, iridescentBorder, obsidianInk, obsidianTones, obsidianPanel, aiAction,
+  chipSurface, wellSurface, targetRingStops, roseAction, greenAction,
+  hairline, hairlineWarm, ringTrackSoft, softIcon, skeletonFill,
+  trendUp, trendDown, glassVars, moneyBarSurface, type EnamelTone,
+} from '@/components/dashboards/vividTheme';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 // Exported for the cockpit cards that take the same props without importing
@@ -177,10 +184,9 @@ const C = {
   warning:    palette.amber[500],
   warningText: palette.amber[700],
   danger:     palette.red[600],
-  ink:        palette.gray[900],
-  // gray[600], not 500 at 85% alpha: the old value measured ~3.5:1 on the
-  // card surface, below AA for the 10–12px labels it is used on.
-  muted:      palette.gray[600],
+  ink:        vivid.ink,
+  // Rich Edition warm plum ink, AA on the satin light cards.
+  muted:      vivid.muted,
 };
 
 // Trainers are told apart, not judged — so this walks the non-semantic ramp
@@ -247,10 +253,7 @@ function TrendBadge({ pct }: { pct: number | null }) {
   const up = pct >= 0;
   return (
     <span className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10.5px] font-[750] tabular-nums"
-      style={{
-        background: up ? 'var(--success-soft)' : 'var(--danger-soft)',
-        color: up ? 'var(--success-text)' : 'var(--danger-text)',
-      }}>
+      style={up ? trendUp : trendDown}>
       {up ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}{Math.abs(pct).toFixed(0)}%
     </span>
   );
@@ -274,28 +277,16 @@ function Glass({ children, className = '', style, onClick, wash }: {
   onClick?: () => void;
 }) {
   return (
-    <div className={`rounded-[18px] ${className}`}
+    <div className={`rounded-[20px] sm:rounded-[24px] ${className}`}
       onClick={onClick}
       data-a11y-exempt="function is reachable from an inner control"
       style={{
-        // shortcut: the dashboard body stays a light island in dark mode.
-        // Descendants must use the fixed C.ink/C.muted values, not theme
+        // shortcut: the dashboard body stays a light glass island in dark
+        // mode. Descendants must use the fixed C.ink/C.muted values, not theme
         // text tokens (cream on white is invisible). Convert to --bg-card
-        // with a full theme-aware pass before giving this screen a dark card
+        // with a full theme-aware pass before giving this screen a dark glass
         // treatment.
-        backgroundColor: palette.gray[0],
-        // The family colour IS the surface, not a hint over white. A corner
-        // bloom plus a diagonal wash keeps it pastel (and the dark ink AA)
-        // while reading as a genuinely coloured card at a glance.
-        backgroundImage: wash
-          ? `radial-gradient(125% 120% at 6% -18%, ${rgba(wash, 0.14)} 0%, transparent 58%), linear-gradient(156deg, ${rgba(wash, 0.19)} 0%, ${rgba(wash, 0.11)} 52%, ${rgba(wash, 0.06)} 100%)`
-          : undefined,
-        // Neutral hairline, one soft ambient shadow, one top sheen: the 21st
-        // card. A washed card takes a hairline of its own colour instead.
-        border: wash ? `1px solid ${rgba(wash, 0.30)}` : '1px solid rgba(15,23,42,0.08)',
-        boxShadow: wash
-          ? `0 1px 2px rgba(15,23,42,0.04), 0 18px 40px -30px ${rgba(wash, 0.6)}, inset 0 1px 0 rgba(255,255,255,0.9)`
-          : '0 1px 2px rgba(15,23,42,0.04), 0 14px 34px -30px rgba(15,23,42,0.45), inset 0 1px 0 rgba(255,255,255,0.9)',
+        ...tileSurface(wash),
         ...style,
       }}>
       {children}
@@ -312,13 +303,12 @@ function SectionLabel({ children, icon, tone = C.primary }: {
   // 18px titles, and two display sizes this close competed instead of
   // grouping. Inter, because 21st section labels are neutral UI text.
   return (
-    <h2 className="mb-2 flex items-center gap-1.5 px-1 text-[12px] font-[750] uppercase tracking-[0.14em]"
-      // Token, not C.muted: these labels sit on the canvas, which is dark in
-      // the dark theme. A fixed slate would disappear there.
-      style={{ color: 'var(--text-muted)' }}>
+    <h2 className="mb-2 flex items-center gap-1.5 px-1 text-[11.5px] font-[800] uppercase tracking-[0.15em]"
+      // Fixed warm ink: the ambient canvas is light in both themes.
+      style={{ color: C.muted }}>
       {icon && (
-        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] [&>svg]:h-3 [&>svg]:w-3"
-          style={{ background: rgba(tone, 0.13), color: tone }} aria-hidden>
+        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[7px] [&>svg]:h-3 [&>svg]:w-3"
+          style={softIcon(tone, tone)} aria-hidden>
           {icon}
         </span>
       )}
@@ -328,7 +318,7 @@ function SectionLabel({ children, icon, tone = C.primary }: {
 }
 
 function Skel({ w = 'w-full', h = 'h-4', r = 'rounded-xl' }: { w?: string; h?: string; r?: string }) {
-  return <div className={`${w} ${h} ${r} animate-pulse`} style={{ background: 'rgba(163,55,87,0.08)' }} />;
+  return <div className={`${w} ${h} ${r} animate-pulse`} style={{ background: skeletonFill }} />;
 }
 
 /**
@@ -375,16 +365,11 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
     <Glass className="overflow-hidden p-5 sm:p-6" wash={C.primary}>
       <div className="flex items-start gap-3.5">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] text-white"
-          style={{
-            background: complete
-              ? `linear-gradient(135deg, ${palette.emerald[500]}, ${palette.emerald[600]})`
-              : `linear-gradient(135deg, ${palette.indigo[500]}, ${palette.indigo[600]})`,
-            boxShadow: `0 8px 18px ${rgba(complete ? palette.emerald[500] : palette.indigo[500], 0.28)}`,
-          }}>
+          style={enamelFill(complete ? 'green' : 'rose')}>
           {complete ? <CheckCircle2 size={18} /> : <Sparkles size={18} />}
         </span>
         <div className="min-w-0">
-          <h3 className="text-[16px] font-[820] tracking-[-0.02em]" style={{ color: C.ink }}>
+          <h3 className="text-[17px] font-[850] tracking-[-0.025em]" style={{ color: C.ink }}>
             {complete ? 'Setup complete' : 'No active clients yet'}
           </h3>
           <p className="mt-1 text-[12.5px] leading-[1.55]" style={{ color: C.muted }}>
@@ -405,16 +390,17 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
           {steps.map((s, i) => (
             <li key={s.title}>
               <Link href={s.href}
-                className="flex h-full items-start gap-2.5 rounded-[14px] px-3 py-2.5 transition-colors hover:border-[var(--border-strong)]"
+                className="flex h-full items-start gap-2.5 rounded-[16px] px-3 py-2.5 transition-transform active:scale-[0.985]"
                 style={{
-                  background: s.done ? 'rgba(16,185,129,0.10)' : 'rgba(15,23,42,0.04)',
-                  border: '1px solid rgba(15,23,42,0.10)',
+                  ...wellSurface,
+                  backgroundImage: s.done
+                    ? `linear-gradient(160deg, white 0%, ${palette.emerald[500]}18 100%)`
+                    : wellSurface.backgroundImage,
                 }}>
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px]"
-                  style={{
-                    background: s.done ? rgba(palette.emerald[500], 0.14) : rgba(C.primary, 0.10),
-                    color: s.done ? palette.emerald[600] : C.primary,
-                  }}>
+                  style={s.done
+                    ? softIcon(palette.emerald[500], palette.emerald[700])
+                    : softIcon(C.primary, C.primary)}>
                   {s.done ? <CheckCircle2 size={14} /> : <s.icon size={14} />}
                 </span>
                 <div className="min-w-0">
@@ -434,26 +420,20 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
         {complete ? (
           <Link href="/pt-os/clients?status=pending"
             className="inline-flex h-[44px] items-center gap-1.5 rounded-full px-5 text-[13px] font-[750] text-white transition-transform active:scale-[0.98]"
-            style={{
-              background: `linear-gradient(135deg, ${palette.emerald[500]}, ${palette.emerald[600]})`,
-              boxShadow: `0 8px 18px ${rgba(palette.emerald[500], 0.28)}`,
-            }}>
+            style={greenAction}>
             <CheckCircle2 size={15} /> Enrol in PT
           </Link>
         ) : (
           <Link href={added ? '/pt-os/clients?status=pending' : '/pt-os/new-client'}
             className="inline-flex h-[44px] items-center gap-1.5 rounded-full px-5 text-[13px] font-[750] text-white transition-transform active:scale-[0.98]"
-            style={{
-              background: `linear-gradient(135deg, ${palette.indigo[500]}, ${palette.indigo[600]})`,
-              boxShadow: `0 8px 18px ${rgba(palette.indigo[500], 0.28)}`,
-            }}>
+            style={roseAction}>
             {added ? <><ClipboardCheck size={15} /> Finish enrolment</> : <><UserPlus size={15} /> Add your first client</>}
           </Link>
         )}
         {!added && (
           <Link href="/pt-os/clients"
             className="inline-flex h-[44px] items-center gap-1.5 rounded-full px-4 text-[13px] font-[700]"
-            style={{ background: 'rgba(15,23,42,0.05)', color: C.ink, border: '1px solid rgba(15,23,42,0.10)' }}>
+            style={{ ...chipSurface, color: C.ink }}>
             Open Clients <ChevronRight size={14} />
           </Link>
         )}
@@ -624,11 +604,11 @@ export function ScreeningGaps() {
       <Glass className="p-4 sm:p-5" wash={wash}>
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
-            style={{ background: rgba(tone, 0.12), color: tone }}>
+            style={softIcon(wash, tone)}>
             <AlertTriangle size={17} aria-hidden />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 id="screening-gaps-title" className="text-[14px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>
+            <h3 id="screening-gaps-title" className="text-[15px] font-[820] tracking-[-0.015em]" style={{ color: C.ink }}>
               {total === 1 ? '1 client is not cleared to train' : `${total} clients are not cleared to train`}
             </h3>
             <p className="mt-0.5 text-[11.5px] leading-[1.5]" style={{ color: C.muted }}>
@@ -643,20 +623,20 @@ export function ScreeningGaps() {
           {rows.slice(0, GAPS_SHOWN).map((g) => (
             <li key={g.client_id}>
               <Link href={gapHref(g)}
-                className="flex items-center gap-3 rounded-[14px] px-2.5 py-2 transition hover:bg-[rgba(15,23,42,0.04)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{ outlineColor: C.primary }}>
+                className="flex items-center gap-3 rounded-[16px] px-2.5 py-2 transition-transform active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ ...wellSurface, outlineColor: C.primary }}>
                 <ClientAvatar name={g.client_name} photoUrl={g.client_photo} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10.5px] font-[820] text-white"
-                  style={{ background: `linear-gradient(135deg, ${C.primary}, ${rgba(C.primary, 0.75)})` }} />
+                  style={{ background: `linear-gradient(135deg, ${vivid.rose}, ${vivid.roseDeep})` }} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[12.5px] font-[720]" style={{ color: C.ink }}>{g.client_name}</span>
+                  <span className="block truncate text-[12.5px] font-[750]" style={{ color: C.ink }}>{g.client_name}</span>
                   <span className="mt-1 flex flex-wrap gap-1">
                     {gapChips(g).map((chip) => {
                       const c = chip.severity === 'danger' ? C.danger : C.warningText;
                       return (
-                        <span key={chip.label} className="rounded-full px-2 py-[1px] text-[10px] font-[700]"
+                        <span key={chip.label} className="rounded-full px-2 py-[1px] text-[10px] font-[750]"
                           // Dark text on a tint, not the hue as text: amber on
                           // white is under 3:1, so the colour stays a mark.
-                          style={{ background: rgba(c, 0.12), color: C.ink, boxShadow: `inset 0 0 0 1px ${rgba(c, 0.35)}` }}>
+                          style={{ background: `${c}1f`, color: C.ink, boxShadow: `inset 0 0 0 1px ${c}4d` }}>
                           {chip.label}
                         </span>
                       );
@@ -671,7 +651,7 @@ export function ScreeningGaps() {
 
         {total > GAPS_SHOWN && (
           <Link href="/pt-os/clients"
-            className="mt-2 inline-flex items-center gap-1 px-2.5 text-[11.5px] font-[700]" style={{ color: C.primary }}>
+            className="mt-2 inline-flex items-center gap-1 px-2.5 text-[11.5px] font-[750]" style={{ color: C.primary }}>
             {total - GAPS_SHOWN} more in Clients <ChevronRight size={13} aria-hidden />
           </Link>
         )}
@@ -693,16 +673,13 @@ function MobileQuickActions() {
             initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: i * 0.04, duration: 0.3 }}>
           <Link href={a.href}
-            className="flex flex-col items-center gap-1.5 rounded-[16px] p-3 transition active:scale-95"
-            style={{ background: `${a.color}12`, border: `1px solid ${a.color}22`, minWidth: 72 }}>
+            className="flex flex-col items-center gap-1.5 rounded-[18px] p-3 transition active:scale-95"
+            style={{ ...chipSurface, minWidth: 76 }}>
             <span className="flex h-10 w-10 items-center justify-center rounded-[13px] text-white"
-              style={{ background: `linear-gradient(135deg, ${a.color}, ${a.color}cc)`, boxShadow: `0 4px 12px ${a.color}40` }}>
-              <a.icon size={16} />
+              style={enamelFill((['rose', 'amber', 'green', 'blue', 'violet'] as EnamelTone[])[i % 5])}>
+              <a.icon size={17} />
             </span>
-            {/* The theme's ink, not C.ink: this strip sits on the page canvas
-                itself, not on a light Glass card, and in dark mode C.ink is
-                the canvas colour — the labels were invisible. */}
-            <span className="text-[10.5px] font-[680] leading-tight text-center whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
+            <span className="text-[10.5px] font-[700] leading-tight text-center whitespace-nowrap" style={{ color: C.ink }}>
               {a.label}
             </span>
           </Link>
@@ -764,7 +741,7 @@ function StatCard({
   /** Responsive visibility, for cards that only belong on some screen sizes. */
   className?: string;
   /** The tile's family: a soft wash, a text-safe icon tone and its chart hue. */
-  tone?: { wash: string; ink: string; chart: string };
+  tone?: { wash: string; ink: string; chart: string; icon?: EnamelTone };
 }) {
   const reduce = useReducedMotion() ?? false;
   return (
@@ -783,32 +760,31 @@ function StatCard({
         // 6:5 on a phone; on a desktop the tile is wide enough that the same
         // ratio turns into ~330px of empty middle around one number, so the
         // three metrics sit in a compact 21st-style strip instead.
-        'group relative flex aspect-[6/5] cursor-pointer flex-col overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] lg:aspect-auto lg:min-h-[140px]',
+        'group relative flex aspect-[6/5] cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] sm:rounded-[22px] lg:aspect-auto lg:min-h-[140px]',
         className,
       )}
-      style={tone ? {
-        backgroundImage: `radial-gradient(120% 110% at 100% -10%, ${rgba(tone.wash, 0.18)} 0%, transparent 60%), linear-gradient(160deg, ${rgba(tone.wash, 0.20)} 0%, ${rgba(tone.wash, 0.10)} 62%, ${rgba(tone.wash, 0.05)} 100%)`,
-        borderColor: rgba(tone.wash, 0.32),
-      } : undefined}
+      style={tone ? kpiSurface(tone.wash) : undefined}
     >
       {/* min-h-0 is load-bearing. A flex item defaults to min-height:auto,
           so this block refused to shrink below its own content and pushed
           the foot band out through the bottom of the tile — where
           overflow-hidden sliced the sparkline in half. */}
       <div className="relative z-10 flex min-h-0 flex-1 flex-col p-3 sm:p-3.5">
-        <div className="flex items-center gap-1.5 text-[var(--text-muted)]">
+        <div className="flex items-start justify-between gap-2">
+          <p className="mt-1 text-[10.5px] font-[800] uppercase tracking-[0.1em]" style={{ color: C.muted }}>{label}</p>
           <span aria-hidden
-            className={`flex shrink-0 items-center justify-center rounded-[7px] [&>svg]:h-[13px] [&>svg]:w-[13px] ${tone ? 'h-6 w-6' : ''}`}
-            style={tone ? { background: rgba(tone.wash, 0.20), color: tone.ink } : undefined}>{icon}</span>
-          <p className="text-[10.5px] font-[800] uppercase tracking-[0.1em]">{label}</p>
+            className={`flex shrink-0 items-center justify-center [&>svg]:h-[15px] [&>svg]:w-[15px] ${tone?.icon ? 'h-8 w-8 rounded-[11px] sm:h-9 sm:w-9 sm:rounded-[12px]' : 'h-6 w-6 rounded-[8px]'}`}
+            style={tone?.icon ? enamelFill(tone.icon) : undefined}>{icon}</span>
         </div>
 
         <div className="mt-auto">
-          <div className="flex items-end justify-between gap-2">
-            <p className="text-[28px] font-[900] leading-none tracking-[-0.04em] tabular-nums text-[var(--text-primary)] sm:text-[32px]">{value}</p>
-            {pct !== undefined && <TrendBadge pct={pct ?? null} />}
-          </div>
-          {sub && <p className="mt-1 line-clamp-2 text-[10.5px] font-[600] leading-tight text-[var(--text-muted)]">{sub}</p>}
+          <p className="text-[28px] font-[900] leading-none tracking-[-0.04em] tabular-nums sm:text-[32px]" style={{ color: C.ink }}>{value}</p>
+          {(sub || (pct !== undefined && pct !== null)) && (
+            <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+              {sub && <p className="line-clamp-2 text-[10.5px] font-[650] leading-tight" style={{ color: C.muted }}>{sub}</p>}
+              {pct !== undefined && <TrendBadge pct={pct ?? null} />}
+            </div>
+          )}
         </div>
       </div>
 
@@ -829,18 +805,18 @@ function StatCard({
           passed. */}
       {trend && trend.length >= 3 ? (
         <div data-kpi-foot className="relative z-10 h-[30px] w-full border-t border-[var(--border)] px-2.5"
-          style={{ background: tone ? rgba(tone.wash, 0.10) : 'var(--bg-subtle)' }}>
+          style={{ background: tone ? `${tone.wash}14` : 'var(--bg-subtle)' }}>
           {/* Padded clear of the tile's own corner radius. Full-bleed, the
               outermost bar on each side ran into the rounded corner and came
               out as a half-bar with a diagonal bite taken out of it. */}
           <KpiSparkline
-            data={trend} color={tone?.chart ?? 'var(--action)'} metric={label} format={format} height={30}
-            trackFill={tone ? rgba(tone.wash, 0.22) : 'var(--action-soft)'}
+            data={trend} color={tone?.chart ?? palette.indigo[500]} metric={label} format={format} height={30}
+            trackFill={tone ? `${tone.wash}2e` : 'var(--action-soft)'}
           />
         </div>
       ) : (
         <div data-kpi-foot aria-hidden className="relative z-10 h-[30px] w-full border-t border-[var(--border)]"
-          style={{ background: tone ? rgba(tone.wash, 0.10) : 'var(--bg-subtle)' }} />
+          style={{ background: tone ? `${tone.wash}14` : 'var(--bg-subtle)' }} />
       )}
     </MotionLink>
   );
@@ -959,51 +935,44 @@ export function daysLeftInMonth(now = new Date()): number {
 }
 
 /**
- * The month's progress, as a ring on a dark face.
+ * The month's progress as a vivid gradient ring on a satin light face.
  *
- * ── Why it moved onto navy ────────────────────────────────────────────────
- *
- * It used to be a pale green arc on a near-white card, and the whole section
- * read as a form field rather than as the headline of the screen. The app
- * already owns a premium surface — the navy hero at the top of this same
- * dashboard — and a ring is exactly the kind of mark that only comes alive
- * against a dark ground: the stroke can actually glow, and the track can be a
- * real recess instead of a grey line that disappears.
- *
- * So the tone colour stops tinting an entire card and becomes what it should
- * always have been: the one lit thing on a dark face. Green, amber and red
- * still mean what they meant, and they are far more legible for it.
+ * The stroke runs amber → pink → violet → blue, with a dashed halo and a
+ * small marker at the tip. The status tone from `targetTone` still colours the
+ * marker, so green / amber / red keep meaning what they meant.
  */
-function TargetRing({ pct, colour, size = 132 }: { pct: number; colour: string; size?: number }) {
+function TargetRing({ pct, colour, size = 136 }: { pct: number; colour: string; size?: number }) {
   const reduce = useReducedMotion();
   const uid = useId().replace(/:/g, '');
   const gradId = `target-ring-${uid}`;
   const glowId = `target-glow-${uid}`;
-  const stroke = 12;
+  const stroke = 13;
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   // The STROKE clamps — a ring cannot draw past full. The NUMBER does not.
   // The revenue page's ring clamped both, so a studio that collected ₹20,000
   // against a ₹1,000 target read "100% OF TARGET" while the line underneath
   // said ₹20,000 of ₹1,000. The ring is decoration; the figure is the claim.
-  const dash = (Math.max(0, Math.min(100, pct)) / 100) * circ;
+  const clamped = Math.max(0, Math.min(100, pct));
+  const dash = (clamped / 100) * circ;
+  const angle = (clamped / 100) * 2 * Math.PI;
+  const markerX = size / 2 + r * Math.cos(angle);
+  const markerY = size / 2 + r * Math.sin(angle);
 
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <span aria-hidden className="pointer-events-none absolute inset-[7px] rounded-full border border-dashed"
+        style={{ borderColor: hairlineWarm }} />
       <svg width={size} height={size} className="-rotate-90">
         <defs>
-          {/* Two stops that are genuinely different colours, not two opacities
-              of one. The arc runs from a washed tint into the full tone, so it
-              reads as lit from one side rather than painted flat. */}
-          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={palette.gray[0]} stopOpacity={0.92} />
-            <stop offset="55%" stopColor={colour} stopOpacity={1} />
-            <stop offset="100%" stopColor={colour} stopOpacity={0.85} />
+          <linearGradient id={gradId} x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={targetRingStops[0]} />
+            <stop offset="0.3" stopColor={targetRingStops[1]} />
+            <stop offset="0.62" stopColor={targetRingStops[2]} />
+            <stop offset="100%" stopColor={targetRingStops[3]} />
           </linearGradient>
-          {/* A real blur, not a drop-shadow: the arc's own light spilling onto
-              the navy behind it. This is what a drop-shadow cannot do. */}
-          <filter id={glowId} x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="5" result="blur" />
+          <filter id={glowId} x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
@@ -1011,11 +980,8 @@ function TargetRing({ pct, colour, size = 132 }: { pct: number; colour: string; 
           </filter>
         </defs>
 
-        {/* The track is a recess in the dark face — light enough to read the
-            full circumference against, so the arc always has something to be
-            a fraction OF. */}
         <circle cx={size / 2} cy={size / 2} r={r} fill="none"
-          stroke="rgba(255,255,255,0.10)" strokeWidth={stroke} />
+          stroke={ringTrackSoft} strokeWidth={stroke} />
 
         <m.circle
           cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`url(#${gradId})`}
@@ -1025,21 +991,24 @@ function TargetRing({ pct, colour, size = 132 }: { pct: number; colour: string; 
           animate={{ strokeDashoffset: circ - dash }}
           transition={{ duration: reduce ? 0 : 1.2, ease: EASE }}
         />
+        {clamped > 0 && (
+          <circle cx={markerX} cy={markerY} r={5} fill="white" stroke={colour} strokeWidth={2.5} />
+        )}
       </svg>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="tabular-nums font-[900] leading-none text-white"
+        <span className="tabular-nums font-[900] leading-none"
           style={{
+            color: vivid.ink,
             letterSpacing: '-0.04em',
-            textShadow: `0 2px 18px ${colour}80`,
             // Steps down so 2000% fits the same ring 40% sits in, rather than
             // overflowing it or being truncated.
-            fontSize: pct >= 1000 ? 23 : pct >= 100 ? 28 : 32,
+            fontSize: pct >= 1000 ? 22 : pct >= 100 ? 26 : 31,
           }}>
           {Math.round(pct)}%
         </span>
-        <span className="mt-1 text-[10.5px] font-[800] uppercase tracking-[0.12em]"
-          style={{ color: 'rgba(255,255,255,0.55)' }}>
+        <span className="mt-1 text-[10px] font-[800] uppercase tracking-[0.13em]"
+          style={{ color: C.muted }}>
           of target
         </span>
       </div>
@@ -1071,9 +1040,9 @@ function MonthlyTarget() {
 
   if (t.loading) {
     return (
-      <Glass className="p-4 sm:p-5" wash={palette.amber[500]}>
+      <Glass className="p-4 sm:p-5" wash={vivid.violet}>
         <div className="flex items-center gap-4">
-          <Skel w="w-[132px]" h="h-[132px]" r="rounded-full" />
+          <Skel w="w-[136px]" h="h-[136px]" r="rounded-full" />
           <div className="flex-1 space-y-2.5">
             <Skel w="w-32" h="h-3" /><Skel w="w-40" h="h-6" /><Skel w="w-28" h="h-3" />
           </div>
@@ -1090,14 +1059,14 @@ function MonthlyTarget() {
   // for a trainer (can_set false) it explains the blank rather than hiding it.
   if (data.target_amount === null) {
     const card = (
-      <Glass className="p-4 sm:p-5" wash={palette.amber[500]}>
+      <Glass className="p-4 sm:p-5" wash={vivid.violet}>
         <div className="flex items-center gap-3.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]"
-            style={{ background: rgba(C.primary, 0.1), color: C.primary }}>
+            style={softIcon(C.primary, C.primary)}>
             <Target size={18} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[13.5px] font-[780]" style={{ color: C.ink }}>
+            <p className="text-[14px] font-[820]" style={{ color: C.ink }}>
               No target for {month}
             </p>
             <p className="mt-0.5 text-[11px] leading-[1.5]" style={{ color: C.muted }}>
@@ -1112,7 +1081,7 @@ function MonthlyTarget() {
     );
     return data.can_set ? (
       <Link href="/insights/revenue"
-        className="block rounded-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="block rounded-[20px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:rounded-[24px]"
         style={{ outlineColor: palette.indigo[300] }}>
         {card}
       </Link>
@@ -1125,85 +1094,47 @@ function MonthlyTarget() {
 
   return (
     <Link href="/insights/revenue"
-      className="block rounded-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="block rounded-[20px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:rounded-[24px]"
       style={{ outlineColor: palette.indigo[300] }}>
-    <Glass
-      className="relative overflow-hidden p-5 sm:p-6"
-      style={{
-        // The dashboard's own hero surface, borrowed deliberately. The month
-        // is the headline of this screen and it was dressed as a form field;
-        // this is the one card that earns the navy.
-        // gray[900] → gray[800] → gray[900], straight off the ramp. The mid
-        // stop started as a hand-picked navy that was in no family at all;
-        // the palette test caught it, which is what that test is for.
-        background:
-          `radial-gradient(125% 145% at 12% -10%, ${rgba(tone.ring, 0.42)} 0%, transparent 52%),`
-          + `linear-gradient(152deg, ${palette.gray[900]} 0%, ${palette.gray[800]} 46%, ${palette.gray[900]} 100%)`,
-        border: '1px solid rgba(255,255,255,0.10)',
-        boxShadow:
-          `0 20px 48px -16px rgba(15,23,42,0.62), 0 6px 20px ${rgba(tone.ring, 0.22)},`
-          + 'inset 0 1px 0 rgba(255,255,255,0.08)',
-      }}
-    >
-      {/* Decorative layers, the same three the hero header uses: a corner
-          bloom in the month's own colour, a cool counterweight, and the fine
-          grid that keeps a large dark panel from reading as a flat slab.
-          All non-interactive and all behind the content. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full opacity-40"
-          style={{ background: `radial-gradient(circle, ${tone.ring} 0%, transparent 70%)`, filter: 'blur(46px)' }} />
-        <div className="absolute -bottom-24 -left-10 h-52 w-52 rounded-full opacity-20"
-          style={{ background: `radial-gradient(circle, ${palette.indigo[300]} 0%, transparent 70%)`, filter: 'blur(52px)' }} />
-        <svg className="absolute inset-0 h-full w-full opacity-[0.05]" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="mt-grid" width="30" height="30" patternUnits="userSpaceOnUse">
-              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="white" strokeWidth="0.6" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#mt-grid)" />
-        </svg>
-      </div>
-
-      <div className="relative flex items-center gap-4 sm:gap-6">
+    <Glass className="relative overflow-hidden p-5 sm:p-6" wash={vivid.violet}>
+      <div className="relative flex items-center gap-4 sm:gap-5">
         <TargetRing pct={pct} colour={tone.ring} />
 
         <div className="min-w-0 flex-1">
           {/* Four lines, down from six.
-              The "Locked" chip and the status chip both went: the ring's
-              colour already says how the month is going, and whether the
-              target can still be edited is a fact about a form on another
-              screen, not about the month. What is left is the month, what
-              came in, what it was measured against, and the one figure that
-              follows — over, or still to go. */}
-          <p className="text-[10.5px] font-[800] uppercase tracking-[0.18em]"
-            style={{ color: 'rgba(255,255,255,0.62)' }}>
+              The "Locked" chip and a status chip both went: the ring already
+              says how the month is going and what is left is the month, what
+              came in, what it was measured against, and whether that is over
+              or still to go. */}
+          <p className="text-[10.5px] font-[800] uppercase tracking-[0.16em]"
+            style={{ color: C.muted }}>
             {month}
           </p>
 
           {/* The headline is what came IN, not the percentage — a trainer
               scanning this wants the money, and the ring already carries the
               ratio. Counted up, like every other money figure here. */}
-          <p className="mt-1.5 tabular-nums text-[34px] font-[900] leading-none text-white sm:text-[40px]"
-            style={{ letterSpacing: '-0.04em', textShadow: '0 2px 24px rgba(0,0,0,0.45)' }}>
+          <p className="mt-1.5 tabular-nums text-[34px] font-[900] leading-none sm:text-[38px]"
+            style={{ color: vivid.ink, letterSpacing: '-0.04em' }}>
             <CountUp value={Number(data.achieved)} format={fmtCompact} reduce={!!reduce} />
           </p>
-          <p className="mt-2 text-[11.5px]" style={{ color: 'rgba(255,255,255,0.52)' }}>
-            of <span className="font-[800] text-white">{fmtCompact(data.target_amount)}</span>
+          <p className="mt-2 text-[11.5px]" style={{ color: C.muted }}>
+            of <span className="font-[800]" style={{ color: C.ink }}>{fmtCompact(data.target_amount)}</span>
             {' · '}{daysLeft} day{daysLeft === 1 ? '' : 's'} left
           </p>
 
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-[6px] text-[12px] font-[850] tabular-nums"
             style={{
-              background: 'rgba(255,255,255,0.94)',
+              background: `${tone.ring}1c`,
               color: tone.ink,
-              boxShadow: `0 6px 18px ${rgba(tone.ring, 0.5)}, inset 0 0 0 1px ${rgba(tone.ring, 0.28)}`,
+              boxShadow: `inset 0 0 0 1px ${tone.ring}40`,
             }}>
             {beat ? <PartyPopper size={12} /> : <TrendingUp size={12} />}
             {beat ? `${fmtCompact(surplus)} over` : `${fmtCompact(balance)} to go`}
           </span>
         </div>
 
-        <ChevronRight size={17} className="hidden shrink-0 sm:block" style={{ color: 'rgba(255,255,255,0.4)' }} />
+        <ChevronRight size={17} className="hidden shrink-0 sm:block" style={{ color: C.muted }} />
       </div>
     </Glass>
     </Link>
@@ -1229,12 +1160,14 @@ function MonthlyTarget() {
  * numbers, same links, three lengths a reader can actually compare.
  */
 function RevenueBar({
-  icon, label, value, sub, color, accent, pct, onClick, reduce, delay,
+  icon, label, value, sub, tone, pct, onClick, reduce, delay,
 }: {
   icon: React.ReactNode; label: string; value: number; sub: string;
-  color: string; accent: string; pct: number; onClick: () => void; reduce: boolean; delay: number;
+  tone: 'green' | 'amber'; pct: number; onClick: () => void; reduce: boolean; delay: number;
 }) {
   const width = Math.max(0, Math.min(100, pct));
+  const toneInk = tone === 'green' ? vivid.greenDeep : vivid.orange;
+  const toneLight = tone === 'green' ? vivid.green : vivid.amber;
   return (
     <m.button
       type="button"
@@ -1243,15 +1176,11 @@ function RevenueBar({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 0.35, ease: EASE }}
       className="group flex flex-1 flex-col gap-2 rounded-[16px] p-3.5 text-left transition-transform active:scale-[0.985]"
-      style={{
-        background: `linear-gradient(150deg, ${color}16 0%, ${color}07 62%, transparent 100%)`,
-        border: `1px solid ${color}26`,
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.55)',
-      }}
+      style={moneyBarSurface(tone)}
     >
       <div className="flex items-center gap-2.5">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-white"
-          style={{ background: `linear-gradient(135deg, ${color}, ${accent})`, boxShadow: `0 4px 12px ${color}40` }}>
+          style={enamelFill(tone)}>
           {icon}
         </span>
         <div className="min-w-0 flex-1">
@@ -1272,10 +1201,10 @@ function RevenueBar({
 
       {/* This figure's share of the money in play today, on a track the other
           bar shares — so the two lengths are directly comparable. */}
-      <div className="h-[7px] w-full overflow-hidden rounded-full" style={{ background: `${color}1f` }}>
+      <div className="h-[7px] w-full overflow-hidden rounded-full" style={{ background: `${toneInk}24` }}>
         <m.div
           className="h-full rounded-full"
-          style={{ background: `linear-gradient(90deg, ${color}, ${accent})` }}
+          style={{ background: `linear-gradient(90deg, ${toneInk}, ${toneLight})` }}
           initial={reduce ? false : { width: 0 }}
           animate={{ width: `${width}%` }}
           transition={{ duration: reduce ? 0 : 0.85, ease: EASE, delay }}
@@ -1305,15 +1234,15 @@ function TodayRevenue({ d, loading }: { d: DashData; loading: boolean }) {
   if (!loading && collected === 0 && pending === 0) {
     return (
       <Link href="/finance/collected-payments"
-        className="block rounded-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="block rounded-[20px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:rounded-[24px]"
         style={{ outlineColor: palette.emerald[600] }}>
-        <Glass className="flex items-center gap-3 px-4 py-3" wash={C.success}>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
-            style={{ background: rgba(palette.emerald[500], 0.10), color: palette.emerald[700] }}>
+        <Glass className="flex items-center gap-3 px-4 py-3.5" wash={vivid.greenDeep}>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
+            style={enamelFill('green')}>
             <IndianRupee size={16} />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-[13px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>Today&apos;s Revenue</h3>
+            <h3 className="text-[15px] font-[820] tracking-[-0.015em]" style={{ color: C.ink }}>Today&apos;s Revenue</h3>
             <p className="mt-0.5 text-[11.5px] font-[600]" style={{ color: C.muted }}>
               No payments today · nothing pending.
             </p>
@@ -1330,7 +1259,7 @@ function TodayRevenue({ d, loading }: { d: DashData; loading: boolean }) {
     // buttons inside a button.
     <Glass
       className="cursor-pointer p-4 sm:p-5"
-      wash={C.success}
+      wash={vivid.greenDeep}
       onClick={() => router.push('/finance/collected-payments')}
     >
       {/* The header carries the card's colour, so the money below it does not
@@ -1338,47 +1267,44 @@ function TodayRevenue({ d, loading }: { d: DashData; loading: boolean }) {
           the same split the bars describe, read as one gesture. */}
       <div className="mb-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] text-white"
-              style={{
-                background: `linear-gradient(135deg, ${palette.emerald[600]}, ${palette.emerald[400]})`,
-                boxShadow: `0 5px 14px ${C.success}45`,
-              }}>
-              <IndianRupee size={15} />
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
+              style={enamelFill('green')}>
+              <IndianRupee size={16} />
             </span>
             <div>
-              <h3 className="text-[14px] font-[780] tracking-[-0.01em] sm:text-[15px]" style={{ color: C.ink }}>
+              <h3 className="text-[17px] font-[840] tracking-[-0.025em] sm:text-[18px]" style={{ color: C.ink }}>
                 Today&apos;s Revenue
               </h3>
-              <p className="mt-0.5 text-[10.5px] font-[500]" style={{ color: C.muted }}>
+              <p className="mt-0.5 text-[11px] font-[550]" style={{ color: C.muted }}>
                 {loading ? 'Refreshing…' : `${payments} payment${payments === 1 ? '' : 's'} today`}
               </p>
             </div>
           </div>
           {overdue > 0 && (
             <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-[750] uppercase tracking-[0.08em]"
-              style={{ background: `${C.danger}14`, color: C.danger }}>
+              style={{ background: `${C.danger}1c`, color: C.danger, boxShadow: `inset 0 0 0 1px ${C.danger}38` }}>
               {overdue} overdue
             </span>
           )}
         </div>
         <div className="mt-3 h-[2px] w-full rounded-full"
-          style={{ background: `linear-gradient(90deg, ${palette.emerald[500]}, ${palette.amber[400]}, transparent)` }} />
+          style={{ background: `linear-gradient(90deg, ${vivid.greenDeep}, ${vivid.orange}, transparent)` }} />
       </div>
 
       <div className="flex flex-col gap-2.5 sm:flex-row">
         <RevenueBar
           icon={<Wallet size={15} />} label="Collected Today" value={collected}
-          pct={pct}
+          pct={pct} tone="green"
           sub={payments > 0 ? `across ${payments} payment${payments === 1 ? '' : 's'}` : 'nothing yet today'}
-          color={C.success} accent={palette.emerald[400]} reduce={reduce} delay={0}
+          reduce={reduce} delay={0}
           onClick={() => router.push('/finance/collected-payments')}
         />
         <RevenueBar
           icon={<Clock size={15} />} label="Pending" value={pending}
-          pct={total > 0 ? 100 - pct : 0}
+          pct={total > 0 ? 100 - pct : 0} tone="amber"
           sub={owing > 0 ? `from ${owing} member${owing === 1 ? '' : 's'}` : 'all balances clear'}
-          color={C.warning} accent={palette.amber[400]} reduce={reduce} delay={0.07}
+          reduce={reduce} delay={0.07}
           onClick={() => router.push('/finance/dues')}
         />
       </div>
@@ -1519,10 +1445,10 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
     setConfirming(false);
   };
 
-  const TONE: Record<Urgency, { fg: string; bg: string; border: string; label: string; Icon: typeof AlertTriangle }> = {
-    critical: { fg: palette.red[600],     bg: rgba(palette.red[600], 0.08),     border: rgba(palette.red[600], 0.20),     label: 'Urgent',    Icon: AlertTriangle },
-    warning:  { fg: palette.amber[700],   bg: rgba(palette.amber[600], 0.10),   border: rgba(palette.amber[600], 0.22),   label: 'Soon',      Icon: Clock },
-    info:     { fg: palette.blue[500],    bg: rgba(palette.blue[500], 0.08),    border: rgba(palette.blue[500], 0.20),    label: 'Nice to do', Icon: Sparkles },
+  const TONE: Record<Urgency, { fg: string; bg: string; border: string; label: string; enamel: EnamelTone; Icon: typeof AlertTriangle }> = {
+    critical: { ...obsidianTones.critical, Icon: AlertTriangle },
+    warning:  { ...obsidianTones.warning, Icon: Clock },
+    info:     { ...obsidianTones.info, Icon: Sparkles },
   };
 
   const done = shown.length === 0;
@@ -1536,69 +1462,69 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
   // sentence that fits on one line, and pushed the money chapter down with it.
   if (promotedOnly || done) {
     return (
-      <Glass className="flex items-center gap-3 px-4 py-3" wash={palette.emerald[500]}>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
-          style={{ background: rgba(palette.emerald[500], 0.10), color: palette.emerald[700] }}>
-          <ShieldCheck size={16} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-[13px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>AI Coach</h3>
-          <p className="mt-0.5 truncate text-[11.5px] font-[600]" style={{ color: C.muted }}>
-            {promotedOnly
-              ? (opsFailed ? 'Some checks did not load.' : 'Nothing else to review.')
-              : (opsFailed ? 'Some checks did not load.' : 'Nothing needs you right now.')}
-          </p>
+      <div className="relative overflow-hidden rounded-[20px] sm:rounded-[24px]" style={obsidianSurface}>
+        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={iridescentBorder} />
+        <div className="relative flex items-center gap-3 px-4 py-3.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
+            style={enamelFill('green')}>
+            <ShieldCheck size={17} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[14px] font-[820] tracking-[-0.015em]" style={{ color: obsidianInk.primary }}>AI Coach</h3>
+            <p className="mt-0.5 truncate text-[11.5px] font-[600]" style={{ color: obsidianInk.soft }}>
+              {promotedOnly
+                ? (opsFailed ? 'Some checks did not load.' : 'Nothing else to review.')
+                : (opsFailed ? 'Some checks did not load.' : 'Nothing needs you right now.')}
+            </p>
+          </div>
         </div>
-      </Glass>
+      </div>
     );
   }
 
   return (
-    <Glass className="overflow-hidden p-4 sm:p-5"
-      style={{ background: `linear-gradient(155deg, ${rgba(palette.blue[500], 0.17)}, ${rgba(palette.blue[500], 0.04)})` }}>
+    <div className="relative overflow-hidden rounded-[20px] p-4 sm:rounded-[24px] sm:p-5" style={obsidianSurface}>
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={iridescentBorder} />
+      <div className="relative">
       {/* Header */}
-      <div className="mb-4 flex items-center gap-2.5">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] text-white"
-          style={{
-            background: `linear-gradient(135deg, ${palette.blue[450]}, ${palette.blue[600]})`,
-            boxShadow: `0 6px 18px ${rgba(palette.blue[500], 0.38)}`,
-          }}>
+      <div className="mb-4 flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
+          style={enamelFill('violet')}>
           <Sparkles size={17} />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] sm:text-[16px] font-[800] tracking-[-0.015em]" style={{ color: C.ink }}>
+          <h3 className="text-[15px] font-[820] tracking-[-0.015em] sm:text-[16px]" style={{ color: obsidianInk.primary }}>
             AI Coach
           </h3>
-          <p className="text-[11px] font-[600]" style={{ color: C.muted }}>
+          <p className="text-[11px] font-[600]" style={{ color: obsidianInk.soft }}>
             <span aria-hidden>💡</span> Today
           </p>
         </div>
         {!done && (
           <span className="shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-[800] tabular-nums"
-            style={{ background: rgba(palette.blue[500], 0.10), color: palette.blue[600] }}>
+            style={{ background: obsidianTones.info.bg, color: obsidianTones.info.fg, border: `1px solid ${obsidianTones.info.border}` }}>
             {shown.length} to review
           </span>
         )}
       </div>
 
       {promotedOnly ? (
-        <div className="flex items-center gap-2.5 rounded-[13px] px-3 py-2.5"
-          style={{ background: rgba(palette.emerald[500], 0.09) }}>
-          <ShieldCheck size={16} style={{ color: palette.emerald[600] }} />
-          <p className="text-[12px] font-[700]" style={{ color: C.ink }}>
+        <div className="flex items-center gap-2.5 rounded-[13px] px-3 py-2.5" style={obsidianPanel}>
+          <ShieldCheck size={16} style={{ color: vivid.green }} />
+          <p className="text-[12px] font-[700]" style={{ color: obsidianInk.primary }}>
             Nothing else to review.
           </p>
         </div>
       ) : done ? (
         <div className="flex flex-col items-center py-9 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-[15px]"
-            style={{ background: rgba(palette.emerald[500], 0.12), color: palette.emerald[600] }}>
+            style={enamelFill('green')}>
             <ShieldCheck size={22} />
           </span>
-          <p className="mt-2.5 text-[13px] font-[750]" style={{ color: C.ink }}>
+          <p className="mt-2.5 text-[13px] font-[750]" style={{ color: obsidianInk.primary }}>
             {opsFailed ? 'Some checks did not load' : 'Nothing needs you right now'}
           </p>
-          <p className="mt-0.5 text-[11.5px]" style={{ color: C.muted }}>
+          <p className="mt-0.5 text-[11.5px]" style={{ color: obsidianInk.soft }}>
             {opsFailed
               ? 'Renewals and dues could not be checked. Try again before treating the day as clear.'
               : 'No expiries, dues or birthdays in the next seven days.'}
@@ -1623,33 +1549,33 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
                   transition={{ delay: reduce ? 0 : i * 0.04, duration: 0.24, ease: EASE }}
                   className="w-full rounded-[15px] p-3 text-left transition-[background,border-color,box-shadow] duration-200 active:scale-[0.99]"
                   style={{
-                    background: isSel ? t.bg : 'rgba(255,255,255,0.55)',
-                    border: `1px solid ${isSel ? t.border : 'rgba(15,23,42,0.07)'}`,
-                    boxShadow: isSel ? `0 6px 18px ${rgba(palette.gray[900], 0.06)}` : 'none',
+                    background: isSel ? t.bg : obsidianInk.panel,
+                    border: `1px solid ${isSel ? t.border : obsidianInk.panelBorder}`,
+                    boxShadow: isSel ? obsidianInk.panelSheen : 'none',
                   }}>
                   <div className="flex items-start gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-white"
-                      style={{ background: t.fg }}>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]"
+                      style={enamelFill(t.enamel)}>
                       <t.Icon size={15} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <p className="truncate text-[12.5px] font-[760] leading-tight" style={{ color: C.ink }}>
+                        <p className="truncate text-[12.5px] font-[760] leading-tight" style={{ color: obsidianInk.primary }}>
                           {ins.title}
                         </p>
                         {/* Urgency in words as well as colour — colour alone is
                             not a signal for everyone. */}
                         <span className="shrink-0 rounded-full px-1.5 py-[1px] text-[10px] font-[800] uppercase tracking-wide"
-                          style={{ background: t.bg, color: t.fg }}>
+                          style={{ background: t.bg, color: t.fg, border: `1px solid ${t.border}` }}>
                           {t.label}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[10.5px] font-[500] leading-snug" style={{ color: C.muted }}>
+                      <p className="mt-0.5 text-[10.5px] font-[500] leading-snug" style={{ color: obsidianInk.soft }}>
                         {ins.detail}
                       </p>
                     </div>
                     <span className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-[800] tabular-nums"
-                      style={{ background: t.bg, color: t.fg }} aria-label={`${ins.count} affected`}>
+                      style={{ background: t.bg, color: t.fg, border: `1px solid ${t.border}` }} aria-label={`${ins.count} affected`}>
                       {ins.count}
                     </span>
                   </div>
@@ -1660,7 +1586,7 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
 
           {opsFailed && (
             <p className="mt-2.5 rounded-[10px] px-2.5 py-1.5 text-[10.5px] font-[650] leading-snug"
-              style={{ background: rgba(palette.amber[500], 0.12), color: palette.amber[700] }}>
+              style={{ background: obsidianTones.warning.bg, color: obsidianTones.warning.fg, border: `1px solid ${obsidianTones.warning.border}` }}>
               Renewals and dues could not be checked, so this list may be incomplete.
             </p>
           )}
@@ -1673,18 +1599,13 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.26, ease: EASE }}
               className="mt-4 rounded-[16px] p-3"
-              style={{
-                background: 'rgba(255,255,255,0.62)',
-                border: '1px solid rgba(15,23,42,0.07)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-              }}>
+              style={obsidianPanel}>
               <div className="mb-2.5 flex items-baseline justify-between gap-2">
-                <p className="text-[11px] font-[800] uppercase tracking-[0.1em]" style={{ color: C.muted }}>
+                <p className="text-[11px] font-[800] uppercase tracking-[0.1em]" style={{ color: obsidianInk.soft }}>
                   Suggested action
                 </p>
                 {targets.length > 0 && (
-                  <span className="text-[10.5px] font-[650] tabular-nums" style={{ color: C.muted }} aria-live="polite">
+                  <span className="text-[10.5px] font-[650] tabular-nums" style={{ color: obsidianInk.muted }} aria-live="polite">
                     {remaining > 0 ? `${remaining} of ${targets.length} left` : 'All contacted'}
                   </span>
                 )}
@@ -1703,38 +1624,38 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
                       An insight WITH contacts, none of them reachable, has
                       genuinely looked and found nothing. Only that one has
                       earned the original sentence. */}
-                  <p className="mb-2.5 text-[11.5px] leading-snug" style={{ color: C.muted }}>
+                  <p className="mb-2.5 text-[11.5px] leading-snug" style={{ color: obsidianInk.soft }}>
                     {selected.openHint ?? (selected.contacts.length === 0
                       ? 'Not loaded here — open the list to see who they are.'
                       : 'No mobile number on file for these clients.')}
                   </p>
                   <button type="button" onClick={() => router.push(selected.href)}
                     className="flex h-11 w-full items-center justify-center gap-2 rounded-[12px] text-[12.5px] font-[750] transition active:scale-[0.98]"
-                    style={{ background: rgba(palette.blue[500], 0.10), color: palette.blue[600] }}>
+                    style={{ background: obsidianTones.info.bg, color: obsidianTones.info.fg, border: `1px solid ${obsidianTones.info.border}` }}>
                     {selected.openLabel ?? 'Open the list'} <ChevronRight size={14} />
                   </button>
                 </>
               ) : (
                 <>
-                  <p className="mb-2.5 truncate text-[11.5px] font-[600]" style={{ color: C.ink }}>
-                    {remaining > 0 ? <>Next: <span style={{ color: palette.blue[600] }}>{next?.name}</span></> : 'Everyone on this list has been contacted.'}
+                  <p className="mb-2.5 truncate text-[11.5px] font-[600]" style={{ color: obsidianInk.soft }}>
+                    {remaining > 0 ? <>Next: <span style={{ color: obsidianInk.highlight }}>{next?.name}</span></> : 'Everyone on this list has been contacted.'}
                   </p>
                   {/* h-11 = 44px: the minimum a thumb can hit reliably. */}
                   {confirming ? (
                     <div role="group" aria-label="Confirm contact" className="rounded-[12px] p-2"
-                      style={{ background: 'rgba(15,23,42,0.04)', border: '1px solid rgba(15,23,42,0.10)' }}>
-                      <p className="text-[11.5px] font-[650]" style={{ color: C.ink }}>
+                      style={{ background: obsidianInk.secondary, border: `1px solid ${obsidianInk.panelBorder}` }}>
+                      <p className="text-[11.5px] font-[650]" style={{ color: obsidianInk.primary }}>
                         Did you contact {next?.name}?
                       </p>
                       <div className="mt-2 flex gap-2">
                         <button type="button" onClick={confirmContact}
                           className="flex min-h-[44px] flex-1 items-center justify-center rounded-[10px] text-[12.5px] font-[780] text-white transition active:scale-[0.98]"
-                          style={{ background: 'var(--action)' }}>
+                          style={aiAction}>
                           Yes, next
                         </button>
                         <button type="button" onClick={() => setConfirming(false)}
                           className="flex min-h-[44px] flex-1 items-center justify-center rounded-[10px] text-[12.5px] font-[750] transition active:scale-[0.98]"
-                          style={{ background: 'rgba(15,23,42,0.05)', border: '1px solid rgba(15,23,42,0.10)', color: C.muted }}>
+                          style={{ background: obsidianInk.chip, border: `1px solid ${obsidianInk.chipBorder}`, color: obsidianInk.soft }}>
                           Not yet
                         </button>
                       </div>
@@ -1744,19 +1665,13 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
                     <button type="button" onClick={() => act('whatsapp')} disabled={remaining === 0}
                       aria-label={next ? `Send WhatsApp to ${next.name}` : 'Send WhatsApp'}
                       className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[12px] text-[12.5px] font-[780] text-white transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
-                      style={{
-                        background: palette.emerald[700],
-                        boxShadow: remaining === 0 ? 'none' : `0 6px 16px ${rgba(palette.emerald[500], 0.34)}`,
-                      }}>
+                      style={{ ...greenAction, boxShadow: remaining === 0 ? 'none' : greenAction.boxShadow }}>
                       <MessageCircle size={15} /> Send WhatsApp
                     </button>
                     <button type="button" onClick={() => act('call')} disabled={remaining === 0}
                       aria-label={next ? `Call ${next.name}` : 'Call clients'}
                       className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[12px] text-[12.5px] font-[780] text-white transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
-                      style={{
-                        background: `linear-gradient(135deg, ${palette.blue[450]}, ${palette.blue[600]})`,
-                        boxShadow: remaining === 0 ? 'none' : `0 6px 16px ${rgba(palette.blue[500], 0.34)}`,
-                      }}>
+                      style={{ ...aiAction, boxShadow: remaining === 0 ? 'none' : aiAction.boxShadow }}>
                       <Phone size={15} /> Call Clients
                     </button>
                   </div>
@@ -1767,7 +1682,8 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
           )}
         </>
       )}
-    </Glass>
+      </div>
+    </div>
   );
 }
 
@@ -1957,7 +1873,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
   const latestReview = pendingReviews[0] ?? null;
 
   return (
-    <Glass className="overflow-hidden" wash={C.primary}>
+    <Glass className="overflow-hidden" wash={vivid.blue}>
       {/* ── Header ─────────────────────────────────────────────────────────
           A warm mark, the title, and the day's progress as an activity ring —
           nothing else. The date line and the "2 to go · 1 done" chips were
@@ -1965,18 +1881,15 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
           The old header wore the overdue red and put "3 left" in a red pill,
           which read as an error on a morning that was simply ahead. */}
       <div className="relative px-4 pb-3 pt-4 sm:px-5">
-        <span aria-hidden className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full opacity-[0.16] blur-3xl"
-          style={{ background: gradient(todayMark.from, todayMark.to) }} />
+        <span aria-hidden className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full opacity-[0.22] blur-3xl"
+          style={{ background: gradient(vivid.blue, vivid.violet) }} />
         <div className="relative flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] text-white"
-            style={{
-              background: gradient(todayMark.from, todayMark.to),
-              boxShadow: `0 8px 20px -6px ${todayMark.glow}, inset 0 1px 0 rgba(255,255,255,0.35)`,
-            }}>
-            <CalendarClock size={19} strokeWidth={2.2} />
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[15px] text-white"
+            style={enamelFill('blue')}>
+            <CalendarClock size={20} strokeWidth={2.2} />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[16px] font-[800] tracking-[-0.02em]" style={{ color: C.ink }}>
+            <h3 className="truncate text-[17px] font-[840] tracking-[-0.025em] sm:text-[18px]" style={{ color: C.ink }}>
               Today&apos;s Sessions
             </h3>
           </div>
@@ -1990,7 +1903,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
         {loading && !roster.hasResolved && (
           <div className="space-y-2">
             {[1, 2].map((i) => (
-              <div key={i} className="flex items-center gap-3 rounded-[18px] p-3" style={{ background: 'rgba(15,23,42,0.03)' }}>
+              <div key={i} className="flex items-center gap-3 rounded-[18px] p-3" style={wellSurface}>
                 <Skel w="w-11" h="h-11" r="rounded-full" />
                 <div className="flex-1 space-y-1.5"><Skel w="w-28" h="h-3" /><Skel w="w-36" h="h-2.5" /></div>
               </div>
@@ -1999,7 +1912,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
         )}
 
         {!loading && queue.length === 0 && !reviewsSettled && (
-          <div className="flex items-center gap-3 rounded-[18px] p-3" style={{ background: 'rgba(15,23,42,0.03)' }}>
+          <div className="flex items-center gap-3 rounded-[18px] p-3" style={wellSurface}>
             <Skel w="w-9" h="h-9" r="rounded-full" />
             <div className="flex-1 space-y-1.5"><Skel w="w-36" h="h-3" /><Skel w="w-24" h="h-2.5" /></div>
           </div>
@@ -2011,12 +1924,12 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                today" here would contradict it and state, as fact, something
                this read did not check. */
             <div className="flex flex-col items-center rounded-[20px] px-4 py-4 text-center"
-              style={{ background: 'rgba(15,23,42,0.025)' }}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full"
-                style={{ background: 'rgba(180,83,9,0.12)', color: palette.amber[700] }}>
+              style={wellSurface}>
+              <span className="flex h-10 w-10 items-center justify-center rounded-[13px]"
+                style={enamelFill('amber')}>
                 <AlertTriangle size={18} />
               </span>
-              <p className="mt-2 text-[14px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>
+              <p className="mt-2 text-[14px] font-[800] tracking-[-0.015em]" style={{ color: C.ink }}>
                 Today&apos;s list didn&apos;t load.
               </p>
               <p className="mt-0.5 max-w-[34ch] text-[11.5px] leading-[1.5]" style={{ color: C.muted }}>
@@ -2024,7 +1937,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
               </p>
               <Link href="/pt-os/today"
                 className="mt-3 inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-[750] text-white transition-transform active:scale-95"
-                style={{ background: gradient(rowTones.next.from, rowTones.next.to), boxShadow: `0 8px 18px -8px ${rowTones.next.glow}` }}>
+                style={roseAction}>
                 Open today <ChevronRight size={13} />
               </Link>
             </div>
@@ -2033,13 +1946,10 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                centred block was the same shape as "nothing on today", which
                made a completed day look like a screen waiting for input. */
             <div className="flex items-center gap-3 rounded-[18px] px-3.5 py-2.5"
-              style={{ background: rowTones.live.wash }}>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white"
-                style={{
-                  background: gradient(rowTones.live.from, rowTones.live.to),
-                  boxShadow: `0 8px 20px -8px ${rowTones.live.glow}`,
-                }}>
-                <CheckCircle2 size={17} />
+              style={wellSurface}>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
+                style={enamelFill('green')}>
+                <CheckCircle2 size={18} />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-[13.5px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>
@@ -2054,15 +1964,12 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
             </div>
           ) : (
             <div className="flex flex-col items-center rounded-[20px] px-4 py-4 text-center"
-              style={{ background: 'rgba(15,23,42,0.025)' }}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full text-white"
-                style={{
-                  background: gradient(todayMark.from, todayMark.to),
-                  boxShadow: `0 8px 20px -8px ${todayMark.glow}`,
-                }}>
+              style={wellSurface}>
+              <span className="flex h-10 w-10 items-center justify-center rounded-[13px] text-white"
+                style={enamelFill('blue')}>
                 <CalendarClock size={18} />
               </span>
-              <p className="mt-2 text-[14px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>
+              <p className="mt-2 text-[14px] font-[800] tracking-[-0.015em]" style={{ color: C.ink }}>
                 Nothing on today
               </p>
               <p className="mt-0.5 max-w-[34ch] text-[11.5px] leading-[1.5]" style={{ color: C.muted }}>
@@ -2077,7 +1984,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
               )}
               <button onClick={() => router.push('/pt-os/schedule-session')}
                 className="mt-3 inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-[750] text-white transition-transform active:scale-95"
-                style={{ background: gradient(rowTones.next.from, rowTones.next.to), boxShadow: `0 8px 18px -8px ${rowTones.next.glow}` }}>
+                style={roseAction}>
                 <CalendarPlus size={13} /> Schedule a session
               </button>
             </div>
@@ -2118,11 +2025,9 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: reduce ? 0 : i * 0.06, duration: 0.3, ease: EASE }}
                   className="group relative flex w-full flex-col overflow-hidden rounded-[20px] p-3 text-left transition-transform active:scale-[0.985]"
-                  style={{
-                    background: toneKey === 'waiting' ? 'rgba(15,23,42,0.025)' : tone.wash,
-                    border: `1px solid ${toneKey === 'waiting' ? 'rgba(15,23,42,0.06)' : tone.wash}`,
-                    boxShadow: r.live ? `0 10px 24px -14px ${tone.glow}` : 'none',
-                  }}
+                  style={toneKey === 'waiting'
+                    ? wellSurface
+                    : tileSurface(toneKey === 'live' ? vivid.greenDeep : vivid.blue)}
                 >
                   <span className="flex w-full items-center gap-2.5 sm:gap-3">
                   {/* Time first, the way a day is read. A due client with no
@@ -2160,9 +2065,11 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                         a phone row had room for "M" of "Myself". */}
                     {stateLabel && (
                       <span className="mb-0.5 inline-flex items-center rounded-full px-1.5 py-[1px] text-[10px] font-[820] uppercase tracking-[0.08em]"
-                        style={r.live || nextUp
-                          ? { background: tone.ink, color: palette.gray[0] }
-                          : { background: 'rgba(15,23,42,0.06)', color: C.muted, boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.10)' }}>
+                        style={r.live
+                          ? enamelFill('green')
+                          : nextUp
+                            ? enamelFill('blue')
+                            : { background: skeletonFill, color: C.muted, boxShadow: `inset 0 0 0 1px ${hairline}` }}>
                         {stateLabel}
                       </span>
                     )}
@@ -2183,11 +2090,9 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                       button: the waiting rows' old grey-on-white pill was
                       invisible. */}
                   <span className="inline-flex h-[34px] shrink-0 items-center gap-0.5 rounded-full px-3 text-[12px] font-[800] transition-transform group-hover:translate-x-0.5 sm:px-3.5"
-                    style={{
-                      background: quietAction ? 'rgba(15,23,42,0.06)' : toneKey === 'waiting' ? C.ink : tone.ink,
-                      color: quietAction ? C.ink : palette.gray[0],
-                      boxShadow: quietAction || toneKey === 'waiting' ? 'none' : `0 6px 14px -6px ${tone.glow}`,
-                    }}>
+                    style={quietAction
+                      ? { ...chipSurface, color: C.ink }
+                      : enamelFill(toneKey === 'live' ? 'green' : 'blue')}>
                     {r.live ? 'Resume' : booked ? 'Start' : 'Open'} <ChevronRight size={13} />
                   </span>
                   </span>
@@ -2196,7 +2101,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                       into the text column it read "Finished 1 we…". */}
                   {r.note && (
                     <span className="mt-2 flex w-full items-center gap-1.5 rounded-[12px] px-2.5 py-1.5 text-[11px] font-[700]"
-                      style={{ background: rgba(palette.amber[500], 0.14), color: palette.amber[700] }}>
+                      style={softIcon(vivid.orange, vivid.amberInk)}>
                       <AlertTriangle size={12} className="shrink-0" />
                       <span className="min-w-0">{r.note}</span>
                     </span>
@@ -2209,8 +2114,8 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
               <button
                 type="button"
                 onClick={() => router.push('/pt-os/today')}
-                className="mx-auto mt-1 flex items-center justify-center gap-1 rounded-full px-4 py-2 text-[12px] font-[750] transition-colors hover:bg-[rgba(15,23,42,0.05)]"
-                style={{ color: rowTones.next.ink, background: rowTones.next.wash }}
+                className="mx-auto mt-1 flex items-center justify-center gap-1 rounded-full px-4 py-2 text-[12px] font-[750] transition active:scale-[0.98]"
+                style={{ ...chipSurface, color: rowTones.next.ink }}
               >
                 +{hidden} more today <ChevronRight size={13} />
               </button>
@@ -2234,13 +2139,10 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
             type="button"
             onClick={() => router.push(`/pt-os/clients/${latestReview.client_id}/workout-log`)}
             className="mt-2 flex w-full items-center gap-2.5 rounded-[18px] px-3 py-2.5 text-left transition-transform active:scale-[0.985]"
-            style={{
-              background: rgba(palette.amber[500], 0.12),
-              border: `1px solid ${rgba(palette.amber[500], 0.24)}`,
-            }}
+            style={{ ...wellSurface, border: `1px solid ${hairlineWarm}` }}
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white"
-              style={{ background: gradient(palette.amber[400], palette.amber[600]) }}>
+              style={enamelFill('amber')}>
               <ClipboardCheck size={16} />
             </span>
             <span className="min-w-0 flex-1">
@@ -2253,7 +2155,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
               </span>
             </span>
             <span className="inline-flex h-[32px] shrink-0 items-center gap-0.5 rounded-full px-3 text-[11.5px] font-[800]"
-              style={{ background: 'rgba(180,83,9,0.10)', color: palette.amber[700], boxShadow: 'inset 0 0 0 1px rgba(180,83,9,0.22)' }}>
+              style={softIcon(vivid.orange, vivid.amberInk)}>
               Review <ChevronRight size={12} />
             </span>
           </button>
@@ -2277,11 +2179,13 @@ function DayRing({ done, total, reduce }: { done: number; total: number; reduce:
       <svg width={size} height={size} className="-rotate-90">
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={ringStops[0]} />
-            <stop offset="100%" stopColor={ringStops[1]} />
+            <stop offset="0%" stopColor={targetRingStops[0]} />
+            <stop offset="36%" stopColor={targetRingStops[1]} />
+            <stop offset="68%" stopColor={targetRingStops[2]} />
+            <stop offset="100%" stopColor={targetRingStops[3]} />
           </linearGradient>
         </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={ringTrack} strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={ringTrackSoft} strokeWidth={stroke} />
         <m.circle
           cx={size / 2} cy={size / 2} r={r} fill="none"
           stroke={`url(#${gid})`} strokeWidth={stroke} strokeLinecap="round"
@@ -2307,13 +2211,13 @@ function RenewalsDue({ ops, loading, failed, onRetry }: {
   const renewals = ops?.renewals_due ?? [];
   if (failed) {
     return (
-      <Glass className="flex items-center gap-3 px-4 py-3" wash={C.warning}>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
-          style={{ background: rgba(C.warning, 0.12), color: C.warningText }}>
+      <Glass className="flex items-center gap-3 px-4 py-3.5" wash={vivid.orange}>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
+          style={enamelFill('amber')}>
           <AlertTriangle size={16} />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[13px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>Renewals Due</h3>
+          <h3 className="text-[14px] font-[820] tracking-[-0.015em]" style={{ color: C.ink }}>Renewals Due</h3>
           <p className="mt-0.5 text-[11.5px] font-[600]" style={{ color: C.ink }}>
             Renewals didn&apos;t load — don&apos;t assume none are due.
           </p>
@@ -2321,7 +2225,7 @@ function RenewalsDue({ ops, loading, failed, onRetry }: {
         {onRetry && (
           <button type="button" onClick={onRetry}
             className="inline-flex h-9 shrink-0 items-center rounded-full px-3 text-[11.5px] font-[750] transition active:scale-[0.98]"
-            style={{ background: 'rgba(255,255,255,0.9)', color: C.warningText, border: `1px solid ${rgba(C.warning, 0.3)}` }}>
+            style={{ ...chipSurface, color: vivid.amberInk }}>
             Try again
           </button>
         )}
@@ -2331,38 +2235,38 @@ function RenewalsDue({ ops, loading, failed, onRetry }: {
   // Same rule as the AI Coach row: an empty list is one line, not a panel.
   if (!loading && renewals.length === 0) {
     return (
-      <Glass className="flex items-center gap-3 px-4 py-3" wash={C.success}>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
-          style={{ background: rgba(C.success, 0.10), color: C.successText }}>
+      <Glass className="flex items-center gap-3 px-4 py-3.5" wash={vivid.greenDeep}>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
+          style={enamelFill('green')}>
           <CheckCircle2 size={16} />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[13px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>Renewals Due</h3>
+          <h3 className="text-[14px] font-[820] tracking-[-0.015em]" style={{ color: C.ink }}>Renewals Due</h3>
           <p className="mt-0.5 text-[11.5px] font-[600]" style={{ color: C.muted }}>None in the next 7 days.</p>
         </div>
       </Glass>
     );
   }
   return (
-    <Glass className="p-4 sm:p-5 flex flex-col" wash={C.warning}>
+    <Glass className="p-4 sm:p-5 flex flex-col" wash={vivid.orange}>
       <div className="flex items-center justify-between mb-3.5">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-[12px] text-white shrink-0"
-            style={{ background: `linear-gradient(135deg, ${C.warning}, ${palette.amber[400]})`, boxShadow: `0 5px 12px ${C.warning}40` }}>
-            <CalendarClock size={14} />
+        <div className="flex items-center gap-3">
+          <span className="flex h-12 w-12 items-center justify-center rounded-[15px] shrink-0"
+            style={enamelFill('amber')}>
+            <CalendarClock size={19} />
           </span>
           <div>
-            <h3 className="text-[14px] sm:text-[15px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>Renewals Due</h3>
+            <h3 className="text-[17px] sm:text-[18px] font-[840] tracking-[-0.025em]" style={{ color: C.ink }}>Renewals Due</h3>
             <p className="text-[11px] font-[500]" style={{ color: C.muted }}>Next 7 days</p>
           </div>
         </div>
         {renewals.length > 0 && (
-          <span className="rounded-full px-2 py-0.5 text-[10.5px] font-[700]"
-            style={{ background: `${C.warning}18`, color: C.warningText }}>{renewals.length}</span>
+          <span className="rounded-full px-2.5 py-1 text-[10.5px] font-[800]"
+            style={softIcon(vivid.orange, vivid.amberInk)}>{renewals.length}</span>
         )}
       </div>
 
-      {loading && !ops && <div className="space-y-2">{[1,2,3].map(i=><div key={i} className="rounded-[13px] p-2.5" style={{ background: 'rgba(15,23,42,0.03)' }}><Skel h="h-3" w="w-28" /></div>)}</div>}
+      {loading && !ops && <div className="space-y-2">{[1,2,3].map(i=><div key={i} className="rounded-[14px] p-2.5" style={wellSurface}><Skel h="h-3" w="w-28" /></div>)}</div>}
 
       {renewals.length > 0 && (
         <div className="space-y-2" style={{ maxHeight: 280, overflowY: 'auto' }}>
@@ -2378,20 +2282,21 @@ function RenewalsDue({ ops, loading, failed, onRetry }: {
               `Hi ${r.name.split(' ')[0]} — your PT package is due for renewal ${
                 r.days_left === 0 ? 'today' : `in ${r.days_left} day${r.days_left === 1 ? '' : 's'}`
               }. Shall we plan the next block?`);
+            const tone: EnamelTone = urgent ? 'rose' : r.days_left <= 5 ? 'amber' : 'blue';
             return (
               <m.div key={r.id}
                 initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="flex items-center gap-1.5 rounded-[13px] p-2.5"
-                style={{ background: `${color}09`, border: `1px solid ${color}1f` }}>
+                className="flex items-center gap-1.5 rounded-[16px] p-2.5"
+                style={{ ...wellSurface, border: `1px solid ${color}1f` }}>
                 <Link href={`/pt-os/clients/${r.id}`}
-                  className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[12px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ outlineColor: color }}>
                   <ClientAvatar
                     name={r.name}
                     photoUrl={r.photo_url}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-[10px] font-[820] text-white"
-                    style={{ background: `linear-gradient(135deg, ${color}, ${color}cc)` }} />
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] text-[10px] font-[820] text-white"
+                    style={enamelFill(tone)} />
                   <div className="flex-1 min-w-0">
                     <p className="text-[11.5px] font-[720] truncate" style={{ color: C.ink }}>{r.name}</p>
                     <p className="text-[10.5px] font-[500] truncate" style={{ color: C.muted }}>
@@ -2456,15 +2361,15 @@ function SessionActivity({ ops, loading }: { ops: OpsData | null | undefined; lo
       && trainerSessions.length > 1);
 
   return (
-    <Glass className="p-4 sm:p-5" wash={palette.emerald[500]}>
+    <Glass className="p-4 sm:p-5" wash={vivid.greenDeep}>
       <div className="flex items-center justify-between mb-3.5">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-[12px] text-white shrink-0"
-            style={{ background: `linear-gradient(135deg, ${C.success}, ${palette.emerald[400]})`, boxShadow: `0 5px 12px ${C.success}40` }}>
-            <Activity size={14} />
+        <div className="flex items-center gap-3">
+          <span className="flex h-12 w-12 items-center justify-center rounded-[15px] shrink-0"
+            style={enamelFill('green')}>
+            <Activity size={19} />
           </span>
           <div>
-            <h3 className="text-[14px] sm:text-[15px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>Session Activity</h3>
+            <h3 className="text-[17px] sm:text-[18px] font-[840] tracking-[-0.025em]" style={{ color: C.ink }}>Session Activity</h3>
             <p className="text-[11px] font-[500]" style={{ color: C.muted }}>Workouts logged this month</p>
           </div>
         </div>
@@ -2505,7 +2410,7 @@ function SessionActivity({ ops, loading }: { ops: OpsData | null | undefined; lo
               { label: 'Done',     value: stats.this_month_completed, color: C.success },
               { label: 'Last mo. to date', value: stats.last_month_completed_to_date, color: palette.indigo[700] },
             ].map(t => (
-              <div key={t.label} className="rounded-[13px] p-2.5" style={{ background: `${t.color}0f` }}>
+              <div key={t.label} className="rounded-[16px] p-2.5" style={wellSurface}>
                 <p className="mb-0.5 flex items-center gap-1 text-[10.5px] font-[700] uppercase tracking-[0.06em]" style={{ color: C.muted }}>
                   <span className="h-[6px] w-[6px] shrink-0 rounded-full" style={{ background: t.color }} aria-hidden />
                   {t.label}
@@ -2521,8 +2426,8 @@ function SessionActivity({ ops, loading }: { ops: OpsData | null | undefined; lo
                 <span className="text-[11px] font-[650]" style={{ color: C.muted }}>Completion rate</span>
                 <span className="text-[11px] font-[750]" style={{ color: C.successText }}>{completionRate.toFixed(0)}%</span>
               </div>
-              <div className="h-2 rounded-full overflow-hidden" style={{ background: `${C.success}18` }}>
-                <m.div className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${C.success}, ${palette.emerald[400]})` }}
+              <div className="h-2 rounded-full overflow-hidden" style={{ background: `${vivid.greenDeep}26` }}>
+                <m.div className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${vivid.greenDeep}, ${vivid.green})` }}
                   initial={{ width: 0 }} animate={{ width: `${completionRate}%` }}
                   transition={{ duration: 0.8, ease: [0.16,1,0.3,1] }} />
               </div>
@@ -2725,9 +2630,8 @@ export default function PtOsDashboard() {
           Rosé, sky and a little gold at the top: the glass top bar needs
           something coloured underneath it to read as glass at all. Fades out
           well before the first card. */}
-      <div className="pointer-events-none fixed inset-0" style={{ zIndex: 0 }}>
-        <div className="absolute inset-0"
-          style={{ background: 'radial-gradient(ellipse 68% 50% at 6% -8%, rgba(163,55,87,0.20) 0%, transparent 66%), radial-gradient(ellipse 60% 46% at 94% -10%, rgba(56,189,248,0.16) 0%, transparent 68%), radial-gradient(ellipse 54% 42% at 50% 6%, rgba(245,158,11,0.12) 0%, transparent 70%), radial-gradient(ellipse 52% 42% at 88% 88%, rgba(16,185,129,0.09) 0%, transparent 62%), radial-gradient(ellipse 48% 38% at 8% 92%, rgba(163,55,87,0.08) 0%, transparent 58%)' }} />
+      <div aria-hidden className="pointer-events-none fixed inset-0" style={{ zIndex: 0 }}>
+        <div className="absolute inset-0" style={{ background: canvasBackground }} />
       </div>
 
       {/* Scroll container — pb accounts for mobile bottom nav (h-16=64px) + safe area.
@@ -2745,9 +2649,9 @@ export default function PtOsDashboard() {
           // alpha): the glass cards are always white, while the KPI tiles
           // still follow --bg-card, which is navy in the dark theme. Scoped
           // to this page; the rest of the app keeps its Pulse tokens.
-          ['--border' as string]: 'rgba(148,163,184,0.30)',
-          ['--border-2' as string]: 'rgba(148,163,184,0.42)',
-          ['--bg-subtle' as string]: 'rgba(148,163,184,0.14)',
+          ['--border' as string]: glassVars['--border'],
+          ['--border-2' as string]: glassVars['--border-2'],
+          ['--bg-subtle' as string]: glassVars['--bg-subtle'],
         }}>
 
         {dash.loading && !d && <SkeletonDash />}
@@ -2860,17 +2764,17 @@ export default function PtOsDashboard() {
                               render. */}
                           <StatCard icon={<Users size={17} />} label="Active Clients" value={d.active_pt_clients.toLocaleString()}
                             sub={`${d.expired_clients} expired`} delay={0} href="/pt-os/clients?status=active"
-                            tone={{ wash: palette.indigo[500], ink: 'var(--text-brand)', chart: 'var(--text-brand)' }}
+                            tone={kpiTone.rose}
                             className="col-span-2 aspect-auto lg:col-span-1" />
                           <StatCard icon={<Wallet size={17} />} label="PT Revenue" value={fmtCompact(d.total_monthly_pt_revenue)}
                             sub="this month" delay={0.05} href="/insights/revenue" trend={revTrend} pct={revMoM} format={fmtINR}
-                            tone={{ wash: palette.amber[500], ink: 'var(--warning-text)', chart: 'var(--warning-text)' }} />
+                            tone={kpiTone.amber} />
                           {/* The Commission card (coach payouts) went with the
                               multi-coach model; a studio is one trainer, so
                               there is no one to pay. */}
                           <StatCard icon={<Gauge size={17} />} label="Active Share" value={activeSharePct !== null ? `${activeSharePct.toFixed(0)}%` : '—'}
                             sub={`${d.active_pt_clients} of ${d.active_pt_clients + d.expired_clients} still active · true renewal on Insights`} delay={0.15} href="/insights/renewal"
-                            tone={{ wash: palette.emerald[500], ink: 'var(--success-text)', chart: 'var(--success-text)' }} />
+                            tone={kpiTone.mint} />
                         </div>
                       </div>
                     </div>

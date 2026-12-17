@@ -48,6 +48,8 @@ export interface WorkoutAnalytics {
   active_days: number;
   /** Consecutive weeks with at least one session, ending at the latest week. */
   week_streak: number;
+  /** Completed sessions with no completed sets — listed in history, not counted as workouts. */
+  empty_completed: number;
   pr_count: number;
   weeks: WeekBucket[];
   heatmap: HeatmapDay[];
@@ -111,6 +113,32 @@ function within(date: string, range: DateRange): boolean {
   return date >= range.from && date <= range.to;
 }
 
+/**
+ * A completed session with no completed working sets is an empty log, not a
+ * workout. Server-side programme progress already ignores these (workout-log
+ * service); analytics must not count them either. Only trust the two count
+ * fields when the payload has them — older responses without them stay counted.
+ */
+export function isEmptyCompletedSession(session: WorkoutSession): boolean {
+  if (session.status !== 'completed') return false;
+  if (session.completed_set_count != null) {
+    const sets = Number(session.completed_set_count);
+    if (Number.isFinite(sets)) return sets <= 0;
+  }
+  if (session.exercise_count != null) {
+    const exercises = Number(session.exercise_count);
+    if (Number.isFinite(exercises)) return exercises <= 0;
+  }
+  return false;
+}
+
+/** Sessions that count as real logs: not abandoned/voided, not empty completions. */
+function countsAsSession(session: WorkoutSession): boolean {
+  return session.status !== 'abandoned'
+    && session.status !== 'voided'
+    && !isEmptyCompletedSession(session);
+}
+
 /** Monday on or before an ISO day. */
 export function weekStart(key: string): string {
   const date = new Date(`${key}T12:00:00Z`);
@@ -128,7 +156,7 @@ export function weekBuckets(sessions: WorkoutSession[], range: DateRange): WeekB
     });
   }
   for (const session of sessions) {
-    if (session.status === 'abandoned') continue;
+    if (!countsAsSession(session)) continue;
     const day = sessionDay(session);
     if (!within(day, range)) continue;
     const bucket = byWeek.get(weekStart(day));
@@ -157,7 +185,7 @@ export function heatmapDays(sessions: WorkoutSession[], range: DateRange): Heatm
     byDay.set(day, { date: day, sessions: 0, volume: 0, in_range: within(day, range) });
   }
   for (const session of sessions) {
-    if (session.status === 'abandoned') continue;
+    if (!countsAsSession(session)) continue;
     const day = sessionDay(session);
     if (!within(day, range)) continue;
     const bucket = byDay.get(day);
@@ -173,8 +201,12 @@ export function computeWorkoutAnalytics(
   prs: WorkoutPr[],
   range: DateRange,
 ): WorkoutAnalytics {
-  // An abandoned log is an empty session the sweep closed, not training.
-  const real = sessions.filter((s) => s.status !== 'abandoned' && within(sessionDay(s), range));
+  // Abandoned/voided logs and empty completions are not training — they stay
+  // in history, not in the totals. Count empty completions so the screen can
+  // say what it left out rather than silently shrinking the numbers.
+  const inRange = sessions.filter((s) => within(sessionDay(s), range));
+  const emptyCompleted = inRange.filter(isEmptyCompletedSession).length;
+  const real = inRange.filter(countsAsSession);
   const completed = real.filter((s) => s.status === 'completed');
   const durations = real
     .map((s) => Number(s.duration_minutes))
@@ -206,10 +238,37 @@ export function computeWorkoutAnalytics(
     completed_sets: real.reduce((sum, s) => sum + Number(s.completed_set_count || 0), 0),
     active_days: days.size,
     week_streak: weekStreak,
+    empty_completed: emptyCompleted,
     pr_count: prs.filter((pr) => within(dbDay(pr.session_date), range)).length,
     weeks,
     heatmap: heatmapDays(real, range),
   };
+}
+
+/**
+ * Consecutive trained weeks ending at the latest week, independent of the
+ * selected analytics range. `computeWorkoutAnalytics` can only count the weeks
+ * its range covers — a 7-day view would report a 1-week streak for someone
+ * training every week for months. An empty current week is skipped rather than
+ * resetting the streak (Monday morning must not break Sunday's run).
+ */
+export function currentWeekStreak(
+  sessions: WorkoutSession[],
+  today = dayKey(new Date()),
+): number {
+  const trained = new Set(
+    sessions
+      .filter(countsAsSession)
+      .map((s) => weekStart(sessionDay(s))),
+  );
+  let cursor = weekStart(today);
+  if (!trained.has(cursor)) cursor = addDays(cursor, -7);
+  let streak = 0;
+  while (trained.has(cursor)) {
+    streak += 1;
+    cursor = addDays(cursor, -7);
+  }
+  return streak;
 }
 
 /** Sets per muscle, descending. Muscles with zero hard sets are not a slice. */

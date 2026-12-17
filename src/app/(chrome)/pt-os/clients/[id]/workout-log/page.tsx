@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { m } from 'framer-motion';
 import {
@@ -25,8 +25,9 @@ import type {
   WorkoutAssignmentDetail, TrainingAnalytics, WorkoutPendingReview,
 } from '@/lib/api';
 import {
-  computeWorkoutAnalytics, muscleDistribution, rangeForPreset,
-  dayKey, addDays, type DateRange, type HeatmapDay, type RangePreset,
+  computeWorkoutAnalytics, currentWeekStreak, isEmptyCompletedSession,
+  muscleDistribution, rangeForPreset, dayKey, addDays,
+  type DateRange, type HeatmapDay, type RangePreset,
 } from '@/lib/workout-log-analytics';
 import { screeningBlockOf } from '@/lib/screeningBlock';
 import { useToast } from '@/lib/toast';
@@ -307,6 +308,12 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
     [weekly],
   );
 
+  // A streak is a fact about the client, not about the selected range — the
+  // 7-day view must not cap a three-month run at one week.
+  const weekStreak = useMemo(() => currentWeekStreak(sessions), [sessions]);
+  const muscleTotal = useMemo(() => muscles.reduce((sum, m) => sum + m.value, 0), [muscles]);
+  const unattributedSets = trainingStats?.unattributed_sets ?? 0;
+
   const chartProgress = useMemo(
     () => progressData.filter((p) => {
       const day = dbDay(p.session_date);
@@ -345,16 +352,29 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
     { label: 'Completion', value: analytics.completion_pct, suffix: '%', icon: <Percent size={16} />, accent: 'emerald' },
     { label: 'Total Volume', value: analytics.total_volume, suffix: ' kg', icon: <Flame size={16} />, accent: 'orange' },
     { label: 'Avg Duration', value: analytics.avg_duration, suffix: ' min', icon: <Timer size={16} />, accent: 'amber' },
-    { label: 'Week Streak', value: analytics.week_streak, suffix: analytics.week_streak === 1 ? ' wk' : ' wks', icon: <TrendingUp size={16} />, accent: 'cyan' },
+    { label: 'Week Streak', value: weekStreak, suffix: weekStreak === 1 ? ' wk' : ' wks', icon: <TrendingUp size={16} />, accent: 'cyan' },
     { label: 'PRs', value: statsError ? null : analytics.pr_count, icon: <Trophy size={16} />, accent: 'purple' },
   ];
 
   const secondaryKpis = [
-    { label: 'Completed', value: analytics.completed },
     { label: 'Avg Volume', value: analytics.avg_volume, suffix: ' kg' },
     { label: 'Sets Done', value: analytics.completed_sets },
     { label: 'Active Days', value: analytics.active_days },
   ];
+
+  // The default chart is the client's latest PR exercise, which is often not
+  // one of the three shortcut chips — show it as the active chip instead of
+  // leaving the chart unnamed.
+  const chartChips = chartExercise && !QUICK_EXERCISES.includes(chartExercise)
+    ? [chartExercise, ...QUICK_EXERCISES]
+    : QUICK_EXERCISES;
+  const applyChartSearch = () => {
+    const name = chartSearch.trim();
+    if (!name) return;
+    setChartExercise(name);
+    setChartTouched(true);
+    setChartSearch('');
+  };
 
   return (
     <PullToRefresh onRefresh={refreshAll}>
@@ -367,7 +387,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
         <PageHero
           icon={<Dumbbell size={20} />}
           title={clientName || 'Workout Log'}
-          subtitle={activeAssignment ? `Workout Log · ${activeAssignment.plan_name}` : 'Workout Log · Freestyle sessions'}
+          subtitle={activeAssignment ? 'Workout Log · Active programme' : 'Workout Log · Freestyle sessions'}
         />
         <PageActions>
           <Button
@@ -380,25 +400,9 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
           </Button>
         </PageActions>
 
-        {/* ── Primary KPIs ──
-            Each tile carries its own accent instead of one module colour, so
-            the row stays colourful without turning a status amber into the
-            page's identity. The numbers are the server's, unchanged. */}
-        <m.div variants={containerVariants} initial="hidden" animate="visible"
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {primaryKpis.map((s) => (
-            <m.div key={s.label} variants={itemVariants}>
-              <KpiCard
-                label={s.label}
-                value={s.value == null ? '—' : <AnimatedCounter value={s.value} suffix={s.suffix} />}
-                icon={s.icon}
-                accent={s.accent}
-              />
-            </m.div>
-          ))}
-        </m.div>
-
-        {/* ── Range filter ── */}
+        {/* ── Range filter ──
+            Sits above the KPIs because every tile below it is measured for this
+            range — the numbers answer the question the picker asks. */}
         <div className="rounded-[22px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -473,25 +477,55 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
           <div className="rounded-[20px]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
             <EmptyState
               icon={<Activity size={20} />}
-              title="No sessions in this range"
-              description="Nothing was logged between these dates. Widen the range, or start a session — the recent history below is unaffected."
+              title={analytics.empty_completed > 0 ? 'No logged work in this range' : 'No sessions in this range'}
+              description={analytics.empty_completed > 0
+                ? `${analytics.empty_completed} completed ${analytics.empty_completed === 1 ? 'session had' : 'sessions had'} no working sets logged, so ${analytics.empty_completed === 1 ? 'it is' : 'they are'} not counted here. ${analytics.empty_completed === 1 ? 'It stays' : 'They stay'} in the history below marked “No work logged”.`
+                : 'Nothing was logged between these dates. Widen the range, or start a session — the recent history below is unaffected.'}
               action={<Button iconLeft={<Plus size={14} />} onClick={handleNewSession}>New Session</Button>}
             />
           </div>
         ) : (
           <>
+            {/* ── Primary KPIs ──
+                Each tile carries its own accent instead of one module colour, so
+                the row stays colourful without turning a status amber into the
+                page's identity. The numbers are the server's, unchanged; they
+                render only once the selected range has loaded. */}
+            <m.div variants={containerVariants} initial="hidden" animate="visible"
+              className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {primaryKpis.map((s) => (
+                <m.div key={s.label} variants={itemVariants}>
+                  <KpiCard
+                    label={s.label}
+                    value={s.value == null ? '—' : <AnimatedCounter value={s.value} suffix={s.suffix} />}
+                    icon={s.icon}
+                    accent={s.accent}
+                  />
+                </m.div>
+              ))}
+            </m.div>
+
             {/* Secondary measured totals, as one grouped inset strip rather
                 than four more white cards competing with the KPI row. */}
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[18px] sm:grid-cols-4"
-              style={{ background: 'var(--border)', border: '1px solid var(--border)' }}>
-              {secondaryKpis.map((s) => (
-                <div key={s.label} className="px-4 py-3.5" style={{ background: 'var(--bg-card)' }}>
-                  <p className="text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>{s.label}</p>
-                  <p className="mt-1.5 text-[19px] font-[800] tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>
-                    {s.value == null ? '—' : <AnimatedCounter value={s.value} suffix={s.suffix} />}
-                  </p>
-                </div>
-              ))}
+            <div>
+              <div className="grid grid-cols-3 gap-px overflow-hidden rounded-[18px]"
+                style={{ background: 'var(--border)', border: '1px solid var(--border)' }}>
+                {secondaryKpis.map((s) => (
+                  <div key={s.label} className="px-3 py-3.5 sm:px-4" style={{ background: 'var(--bg-card)' }}>
+                    <p className="text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>{s.label}</p>
+                    <p className="mt-1.5 text-[19px] font-[800] tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>
+                      {s.value == null ? '—' : <AnimatedCounter value={s.value} suffix={s.suffix} />}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              {analytics.empty_completed > 0 && (
+                <p className="mt-2 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                  {analytics.empty_completed} completed {analytics.empty_completed === 1 ? 'session' : 'sessions'} had no
+                  working sets logged and {analytics.empty_completed === 1 ? 'is' : 'are'} not counted above;{' '}
+                  {analytics.empty_completed === 1 ? 'it stays' : 'they stay'} in history marked “No work logged”.
+                </p>
+              )}
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
@@ -517,6 +551,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
                 title="Sessions by week"
                 subtitle="Logged sessions, completed or still open"
                 height={220}
+                integerTicks
                 emptyTitle="No sessions in this range"
                 emptyDescription="The calendar above shows what the log contains."
               />
@@ -524,9 +559,12 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
               <PremiumDonutChart
                 data={muscles}
                 title="Sets by muscle"
-                subtitle="Completed working sets in the analytics window"
+                subtitle={unattributedSets > 0
+                  ? `Hard sets on library-linked exercises · ${unattributedSets} unattributed set${unattributedSets === 1 ? '' : 's'} not shown`
+                  : 'Hard sets on library-linked exercises'}
+                centerValue={muscleTotal.toLocaleString('en-IN')}
                 centerLabel="hard sets"
-                formatValue={(v) => `${Math.round(v)} sets`}
+                formatValue={(v) => `${Math.round(v).toLocaleString('en-IN')} sets`}
                 height={240}
                 error={statsError || null}
                 onRetry={loadRange}
@@ -570,7 +608,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
                 <p className="text-[11.5px] text-white/75">Active plan &middot; {activeAssignment.progress_pct}% complete</p>
               </div>
             </div>
-            <div className="relative hidden w-28 flex-shrink-0 sm:block">
+            <div className="relative w-16 flex-shrink-0 sm:w-28">
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
                 <div className="h-full rounded-full"
                   style={{ width: `${Math.min(100, activeAssignment.progress_pct)}%`, background: '#fff' }} />
@@ -581,15 +619,21 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
 
         {/* ── Exercise progress ── */}
         <div className="rounded-[22px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-          <div className="mb-3 flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] text-white"
+          <div className="mb-3 flex flex-wrap items-center gap-2.5">
+            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px] text-white"
               style={{ background: 'var(--brand)' }}>
               <TrendingUp size={15} />
             </span>
-            <h3 className="text-[13.5px] font-[780]" style={{ color: 'var(--text-primary)' }}>Exercise Progress</h3>
+            <h3 className="flex-shrink-0 text-[13.5px] font-[780]" style={{ color: 'var(--text-primary)' }}>Exercise Progress</h3>
+            {chartExercise && (
+              <span className="ml-auto max-w-full rounded-full px-2.5 py-1 text-[10.5px] font-[750] leading-snug"
+                style={{ background: 'var(--brand-soft)', color: 'var(--text-brand)' }}>
+                {chartExercise}
+              </span>
+            )}
           </div>
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            {QUICK_EXERCISES.map((ex) => {
+            {chartChips.map((ex) => {
               const active = chartExercise === ex;
               return (
                 <button key={ex} onClick={() => { setChartExercise(ex); setChartTouched(true); setChartSearch(''); }}
@@ -601,13 +645,29 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
                 </button>
               );
             })}
-            <input aria-label="Or search exercise"
-              type="text" value={chartSearch}
-              onChange={(e) => setChartSearch(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && chartSearch.trim()) { setChartExercise(chartSearch.trim()); setChartTouched(true); } }}
-              className="rounded-full px-3 py-1.5 text-[11.5px] outline-none"
-              style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', width: 160 }}
-            />
+            <div className="flex items-center gap-1.5">
+              <div className="relative">
+                <Search size={12} aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
+                  style={{ color: 'var(--text-disabled)' }} />
+                <input aria-label="Or search exercise"
+                  type="text" value={chartSearch}
+                  onChange={(e) => setChartSearch(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') applyChartSearch(); }}
+                  className="rounded-full py-1.5 pl-7 pr-3 text-[11.5px] outline-none"
+                  style={{
+                    background: 'var(--bg-subtle)', border: '1px solid var(--border)',
+                    color: 'var(--text-primary)', width: 160,
+                  }}
+                />
+              </div>
+              {chartSearch.trim() && (
+                <button type="button" onClick={applyChartSearch}
+                  className="rounded-full px-3 py-1.5 text-[11.5px] font-[700]"
+                  style={{ background: 'var(--brand-soft)', color: 'var(--text-brand)' }}>
+                  Chart
+                </button>
+              )}
+            </div>
           </div>
           {chartProgress.length === 0 ? (
             <p className="py-8 text-center text-[12.5px]" style={{ color: 'var(--text-disabled)' }}>
@@ -678,7 +738,7 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
                       </span>
                       <span className="mt-0.5 block text-[11.5px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                         {p.exercise_count} exercises · {p.set_count} sets ·{' '}
-                        {Math.round(p.volume).toLocaleString()} kg
+                        {Math.round(p.volume).toLocaleString('en-IN')} kg
                         {p.duration_minutes ? ` · ${p.duration_minutes} min` : ''}
                       </span>
                     </span>
@@ -792,7 +852,17 @@ function WorkoutLogHub({ clientId }: { clientId: string }) {
 // Columns are Monday–Sunday, matching weekBuckets, and the padding days of the
 // first/last week are rendered but never counted.
 
+const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+/** Short month ("Nov") for an ISO day, UTC so the label never shifts a day. */
+function monthShort(iso: string): string {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+}
+
 function CalendarHeatmapPanel({ days, range }: { days: HeatmapDay[]; range: DateRange }) {
+  // Tapping a day reads it out below the grid. The old cells exposed their
+  // value only through `title`, which is hover-only — invisible on a phone.
+  const [selected, setSelected] = useState<string | null>(null);
   const weeks = useMemo(() => {
     const out: HeatmapDay[][] = [];
     for (let i = 0; i < days.length; i += 7) out.push(days.slice(i, i + 7));
@@ -816,6 +886,13 @@ function CalendarHeatmapPanel({ days, range }: { days: HeatmapDay[]; range: Date
     return Math.max(1, Math.min(5, Math.ceil(ratio * 5)));
   };
   const today = dayKey(new Date());
+  const selectedDay = selected ? days.find((d) => d.date === selected && d.in_range) ?? null : null;
+  const monthLabels = weeks.map((week, i) => {
+    const label = monthShort(week[0].date);
+    return i === 0 || label !== monthShort(weeks[i - 1][0].date) ? label : '';
+  });
+  const dayLabel = (day: HeatmapDay) =>
+    `${fmtDate(day.date)}: ${day.sessions} ${day.sessions === 1 ? 'session' : 'sessions'}${day.volume > 0 ? `, ${Math.round(day.volume)} kg` : ''}`;
 
   return (
     <section
@@ -840,39 +917,58 @@ function CalendarHeatmapPanel({ days, range }: { days: HeatmapDay[]; range: Date
         </div>
       </div>
       <div className="overflow-x-auto pb-1">
-        <div className="flex min-w-max gap-[3px]">
-          {weeks.map((week) => (
-            <div key={week[0].date} className="flex flex-col gap-[3px]">
-              {week.map((day) => {
+        <div
+          className="inline-grid gap-[3px]"
+          style={{ gridTemplateColumns: `14px repeat(${weeks.length}, 20px)` }}
+        >
+          <span />
+          {monthLabels.map((label, i) => (
+            <span key={i} className="whitespace-nowrap text-[9px] font-[700] leading-tight"
+              style={{ color: 'var(--text-disabled)' }}>
+              {label}
+            </span>
+          ))}
+          {DAY_LETTERS.map((letter, row) => (
+            <Fragment key={row}>
+              <span className="flex h-5 items-center text-[9px] font-[700]" style={{ color: 'var(--text-disabled)' }}>
+                {letter}
+              </span>
+              {weeks.map((week) => {
+                const day = week[row];
                 const tone = toneFor(day);
+                const boxStyle = {
+                  background: day.in_range ? tones[tone] : 'transparent',
+                  border: selected === day.date
+                    ? '2px solid var(--brand)'
+                    : day.date === today && day.in_range
+                      ? '1.5px solid var(--brand)'
+                      : '1px solid var(--border)',
+                  opacity: day.in_range ? 1 : 0.35,
+                };
+                if (!day.in_range) {
+                  return <span key={day.date} aria-hidden className="h-5 w-5 rounded-[3px]" style={boxStyle} />;
+                }
                 return (
-                  <span
+                  <button
                     key={day.date}
-                    role="img"
-                    aria-label={day.in_range
-                      ? `${fmtDate(day.date)}: ${day.sessions} ${day.sessions === 1 ? 'session' : 'sessions'}${day.volume > 0 ? `, ${Math.round(day.volume)} kg` : ''}`
-                      : undefined}
-                    aria-hidden={!day.in_range}
-                    title={day.in_range
-                      ? `${fmtDate(day.date)} · ${day.sessions} ${day.sessions === 1 ? 'session' : 'sessions'}${day.volume > 0 ? ` · ${Math.round(day.volume)} kg` : ''}`
-                      : undefined}
-                    className="h-3 w-3 rounded-[3px] sm:h-3.5 sm:w-3.5"
-                    style={{
-                      background: day.in_range ? tones[tone] : 'transparent',
-                      border: day.date === today && day.in_range
-                        ? '1.5px solid var(--brand)'
-                        : '1px solid var(--border)',
-                      opacity: day.in_range ? 1 : 0.35,
-                    }}
+                    type="button"
+                    onClick={() => setSelected(selected === day.date ? null : day.date)}
+                    aria-pressed={selected === day.date}
+                    aria-label={dayLabel(day)}
+                    title={dayLabel(day)}
+                    className="h-5 w-5 rounded-[3px]"
+                    style={boxStyle}
                   />
                 );
               })}
-            </div>
+            </Fragment>
           ))}
         </div>
       </div>
-      <p className="mt-2 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
-        {fmtDate(range.from)} → {fmtDate(range.to)} · {days.filter((d) => d.in_range).length} days
+      <p className="mt-2 text-[10.5px]" style={{ color: selectedDay ? 'var(--text-secondary)' : 'var(--text-disabled)' }}>
+        {selectedDay
+          ? `${fmtDate(selectedDay.date)} · ${selectedDay.sessions} ${selectedDay.sessions === 1 ? 'session' : 'sessions'}${selectedDay.volume > 0 ? ` · ${Math.round(selectedDay.volume).toLocaleString('en-IN')} kg` : ''}`
+          : `${fmtDate(range.from)} → ${fmtDate(range.to)} · ${days.filter((d) => d.in_range).length} days · tap a day for detail`}
       </p>
     </section>
   );
@@ -886,33 +982,30 @@ function SessionList({ sessions, clientId, router }: { sessions: WorkoutSession[
     <div className="space-y-2">
       {sessions.map((s) => {
         const style = statusStyle(s.status);
-        const tile = s.status === 'completed'
-          ? 'var(--success)'
-          : s.status === 'abandoned'
-            ? 'var(--text-disabled)'
-            : 'var(--warning)';
-        const [dayPart, monthPart] = fmtDayMonth(s.session_date).split(' ');
+        const noWork = isEmptyCompletedSession(s);
+        const program = [s.program_name || 'Freestyle session', s.workout_day].filter(Boolean).join(' · ');
         const facts = [
-          [s.program_name, s.workout_day].filter(Boolean).join(' · ') || 'Freestyle session',
           s.duration_minutes ? `${s.duration_minutes} min` : '',
           s.exercise_count != null ? `${s.exercise_count} ex` : '',
           s.completed_set_count != null ? `${s.completed_set_count} sets` : '',
         ].filter(Boolean).join(' · ');
         return (
           <button key={s.id} onClick={() => router.push(`/pt-os/clients/${clientId}/workout-log/${s.id}`)}
-            className="group flex w-full items-center gap-3 rounded-[16px] p-3 text-left transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]"
+            className="group flex w-full items-center gap-3 rounded-[16px] p-3.5 text-left transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]"
             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-            <span className="flex h-11 w-11 flex-shrink-0 flex-col items-center justify-center rounded-[12px] text-white"
-              style={{ background: tile }}>
-              <span className="text-[15px] font-[820] leading-none">{dayPart}</span>
-              <span className="mt-0.5 text-[9px] font-[750] uppercase tracking-[0.08em] opacity-85">{monthPart ?? ''}</span>
-            </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-[13.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{fmtDate(dbDay(s.session_date))}</p>
                 <span className="rounded-full px-2 py-0.5 text-[10px] font-[700]" style={{ background: style.bg, color: style.color }}>{style.label}</span>
+                {noWork && (
+                  <span className="rounded-full px-2 py-0.5 text-[10px] font-[700]"
+                    style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
+                    No work logged
+                  </span>
+                )}
               </div>
-              <p className="mt-1 truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{facts}</p>
+              <p className="mt-1 text-[12px] font-[600]" style={{ color: 'var(--text-secondary)' }}>{program}</p>
+              {facts && <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{facts}</p>}
             </div>
             <ChevronRight size={15} className="flex-shrink-0 opacity-40 transition-opacity group-hover:opacity-100" style={{ color: 'var(--text-disabled)' }} />
           </button>
@@ -941,10 +1034,11 @@ function SessionTimeline({ sessions, clientId, router }: { sessions: WorkoutSess
               className="flex w-full flex-col items-start rounded-[14px] px-3.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]"
               style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
               <p className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{fmtDate(dbDay(s.session_date))}</p>
-              <p className="mt-0.5 truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-                {[s.program_name, s.workout_day].filter(Boolean).join(' · ') || 'Freestyle session'}
+              <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                {[s.program_name || 'Freestyle session', s.workout_day].filter(Boolean).join(' · ')}
                 {s.completed_set_count != null ? ` · ${s.completed_set_count} sets` : ''}
                 {s.duration_minutes ? ` · ${s.duration_minutes} min` : ''}
+                {isEmptyCompletedSession(s) ? ' · No work logged' : ''}
               </p>
             </button>
           </div>

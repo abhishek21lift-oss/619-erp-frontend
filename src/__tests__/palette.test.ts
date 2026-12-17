@@ -154,6 +154,11 @@ describe('the app uses only the palette', () => {
     // Fitness Testing is the tenth: one hue per fitness domain and the score
     // ring, in components/pt-os/fitness-testing/fitnessTheme.ts. Decoration
     // only — a score band on these screens is still emerald / amber / red.
+    //
+    // The dashboard's Apple Vivid Glass pass is the next: satin tile tints,
+    // enamel icon ramps and the obsidian AI card, in
+    // components/dashboards/vividTheme.ts. Decoration only — status copy on
+    // the dashboard still reads the semantic families.
     const known = new Set(
       [...allHexes(), ...Object.values(founderGold)].map((h) => h.toUpperCase())
     );
@@ -317,6 +322,29 @@ describe('the app uses only the palette', () => {
     };
     walk(join(process.cwd(), 'src'));
     expect(users).toEqual(['components/dashboards/PtOsDashboard.tsx']);
+  });
+
+  it('confines the dashboard vivid colours to the dashboard', () => {
+    // The Rich Edition decoration (satin tints, enamel ramps, obsidian card)
+    // belongs to the dashboard and its Next Best Action card only. Everywhere
+    // else still reads the semantic families.
+    const users: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir)) {
+        const p = join(dir, entry);
+        if (statSync(p).isDirectory()) { walk(p); continue; }
+        if (!/\.tsx?$/.test(entry)) continue;
+        if (p.includes('__tests__')) continue;
+        if (/vividTheme['"]/.test(readFileSync(p, 'utf8'))) {
+          users.push(p.split(join('src') + sep)[1].replaceAll(sep, '/'));
+        }
+      }
+    };
+    walk(join(process.cwd(), 'src'));
+    expect(users.sort()).toEqual([
+      'components/dashboards/PtOsDashboard.tsx',
+      'components/dashboards/cockpit/NextBestActionCard.tsx',
+    ]);
   });
 
   it('confines the profile colours to My Profile and the client profile', () => {

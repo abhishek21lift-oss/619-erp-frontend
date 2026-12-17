@@ -26,6 +26,7 @@ import { useAuth } from '@/lib/auth-context';
 import { Button, cardSurfaceGlow, FormField, TextArea } from '@/components/ui';
 import ClientAvatar from '@/components/pt-os/ClientAvatar';
 import ClientAiPanel from '@/components/pt-os/ClientAiPanel';
+import { ClientLedgerSummaryCard } from '@/components/pt-os/SessionLedgerPanel';
 import { normaliseSnapshot, type SnapshotState } from '@/components/pt-os/ClientSnapshot';
 import Client360Dashboard, { type Client360State } from '@/components/pt-os/client/Client360Dashboard';
 import ClientLoginCard from '@/components/pt-os/ClientLoginCard';
@@ -916,6 +917,12 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
                     </div>
                   ))}
                 </div>
+
+                {hasTerm && (
+                  <div className="mt-4 border-t pt-4" style={{ borderColor: 'var(--border)' }}>
+                    <ClientLedgerSummaryCard clientId={client.id} />
+                  </div>
+                )}
 
                 {/* Editing the term, rather than enrolling them again. Only
                     while the term is running: once it has ended the server

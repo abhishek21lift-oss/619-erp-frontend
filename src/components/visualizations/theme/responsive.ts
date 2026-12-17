@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 
 /**
  * Responsive behaviour, centralised the same way everything else in this
@@ -40,6 +40,29 @@ export function useIsCompactChart(): boolean {
   }, []);
 
   return compact;
+}
+
+/**
+ * Measures the chart's wrapper so axis ticks can be thinned to what fits.
+ * Starts at 0 (unknown) and fills in after mount; callers fall back to a
+ * nominal width until then, same as useIsCompactChart.
+ */
+export function useChartWidth(): [RefObject<HTMLDivElement | null>, number] {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const update = () => setWidth(node.clientWidth);
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return [ref, width];
 }
 
 /** Scales a Nivo `{top,right,bottom,left}` margin box down for the compact layout. */
