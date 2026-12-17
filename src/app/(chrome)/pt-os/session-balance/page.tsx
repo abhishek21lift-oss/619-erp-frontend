@@ -2,10 +2,12 @@
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { m } from 'framer-motion';
+import { useStore } from '@tanstack/react-form';
 import { Gauge, Plus, Loader2, AlertTriangle } from 'lucide-react';
 import Guard from '@/components/Guard';
 import { useAsync } from '@/lib/use-async';
 import { api, Client } from '@/lib/api';
+import { SessionLedgerPanel } from '@/components/pt-os/SessionLedgerPanel';
 import { errorMessage } from '@/lib/forms/errors';
 import { useToast } from '@/lib/toast';
 import { useAppForm } from '@/lib/forms/useAppForm';
@@ -68,6 +70,9 @@ function SessionBalanceInner() {
   });
 
   const { form, isSubmitting } = f;
+  // The ledger panel follows the client picked in the legacy form (or seeded
+  // from ?client_id=) without becoming a second client picker.
+  const selectedClientId = useStore(form.store, (st) => String(st.values.client_id ?? ''));
 
   // Burning a session is irreversible — there is no "add one back" — so it
   // asks first, unlike the rest of the row.
@@ -213,6 +218,15 @@ function SessionBalanceInner() {
             </div>
           </div>
         </div>
+
+        {/* PT session ledger (migration 311): balances, terms, corrections,
+            manual credits, policy and append-only history for the selected
+            client. Legacy balances above stay untouched. */}
+        {selectedClientId && (
+          <div className="mt-6">
+            <SessionLedgerPanel clientId={selectedClientId} onChanged={reloadBalances} />
+          </div>
+        )}
       </PageContainer>
     </Guard>
   );

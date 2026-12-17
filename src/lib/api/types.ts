@@ -6498,3 +6498,63 @@ export interface AiOpsDelivery {
   provider_id: string | null;
   error: string | null;
 }
+
+// ── PT session ledger (migration 311) ───────────────────────────────────────
+export type PtLedgerAuthority = 'ledger' | 'legacy' | 'unknown';
+
+export interface PtLedgerPolicy {
+  carry_forward_mode: 'none' | 'capped' | 'full';
+  carry_forward_cap_sessions: number | null;
+  grace_period_days: number;
+  booking_reservations_enabled: boolean;
+  no_show_consumption_enabled: boolean;
+  pause_extends_validity: boolean;
+}
+
+export interface PtLedgerTerm {
+  id: string;
+  package_name: string | null;
+  status: 'scheduled' | 'active' | 'paused' | 'expired' | 'cancelled' | string;
+  session_count: number | null;
+  valid_from: string;
+  valid_until: string;
+  source: string | null;
+  catalogue_mode: boolean;
+  remaining: number;
+  reserved: number;
+  available: number;
+}
+
+export interface PtLedgerEntry {
+  id: string;
+  term_id: string | null;
+  entry_type: 'grant' | 'consumption' | 'manual_credit' | 'manual_use' | 'adjustment' | 'reversal' | 'carry_forward' | 'carry_out' | string;
+  quantity: number;
+  source_type: string | null;
+  source_id: string | null;
+  valid_until: string | null;
+  reverses_ledger_id: string | null;
+  note: string | null;
+  created_by: string | null;
+  created_at: string;
+  package_name: string | null;
+  term_status: string | null;
+}
+
+export interface PtLedgerOverview {
+  authority: PtLedgerAuthority;
+  manual_balance: number;
+  term_balance: number;
+  terms: PtLedgerTerm[];
+  entries: PtLedgerEntry[];
+}
+
+export interface PtLedgerClientOverview extends PtLedgerOverview {
+  policy: PtLedgerPolicy;
+}
+
+export interface PtLedgerCorrectionResult {
+  term?: PtLedgerTerm;
+  adjustment?: PtLedgerEntry | null;
+  [key: string]: unknown;
+}

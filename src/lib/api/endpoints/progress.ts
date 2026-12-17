@@ -240,6 +240,12 @@ export const progress = {
       /** Send a submitted member workout back for correction. */
       reopen: (id: string) =>
         http<{ data: unknown }>(`/api/pt-os/workout-log/sessions/${id}/reopen`, { method: 'POST' }),
+      /** Undo a trainer-confirmed completion; compensates its ledger consumption. */
+      reverseCompletion: (id: string, body?: { reason?: string }) =>
+        http<{ data: WorkoutSession }>(
+          `/api/pt-os/workout-log/sessions/${id}/reverse-completion`,
+          { method: 'POST', body: JSON.stringify(body ?? {}) },
+        ),
       plannedDayOptions: (id: string) =>
         http<{ data: string[] }>(`/api/pt-os/workout-log/sessions/${id}/planned-day-options`),
     },

@@ -9,6 +9,7 @@ const apiMocks = vi.hoisted(() => ({
   profile: vi.fn(),
   membership: vi.fn(),
   sessionBalance: vi.fn(),
+  ptLedger: vi.fn(),
   setPhoto: vi.fn(),
   achievements: vi.fn(),
 }));
@@ -54,6 +55,7 @@ vi.mock('@/lib/api', () => ({
       profile: (...a: unknown[]) => apiMocks.profile(...a),
       membership: (...a: unknown[]) => apiMocks.membership(...a),
       sessionBalance: (...a: unknown[]) => apiMocks.sessionBalance(...a),
+      ptLedger: (...a: unknown[]) => apiMocks.ptLedger(...a),
       achievements: (...a: unknown[]) => apiMocks.achievements(...a),
       coach: async () => ({ data: null }),
       messagesUnread: async () => ({ data: { unread: 0 } }),
@@ -89,6 +91,9 @@ beforeEach(() => {
   apiMocks.profile.mockReset().mockResolvedValue({ data: profile });
   apiMocks.membership.mockReset().mockResolvedValue({ data: membership });
   apiMocks.sessionBalance.mockReset().mockResolvedValue({ data: [] });
+  apiMocks.ptLedger.mockReset().mockResolvedValue({
+    data: { authority: 'unknown', manual_balance: 0, term_balance: 0, terms: [], entries: [] },
+  });
   apiMocks.setPhoto.mockReset().mockResolvedValue({ data: { photo_url: '/uploads/new.png' } });
   apiMocks.achievements.mockReset().mockResolvedValue({
     data: { totals: { sessions: 12, prs: 3 }, training: { current: 2 } },
@@ -161,6 +166,26 @@ describe('<MemberMorePage /> sessions and payments', () => {
     renderPage();
     const card = await screen.findByRole('region', { name: 'Your membership' });
     expect(within(card).queryByText(/sessions left/)).toBeNull();
+  });
+
+  it('shows ledger balance, reserved count and manual credits when the ledger is active', async () => {
+    apiMocks.ptLedger.mockResolvedValue({
+      data: {
+        authority: 'ledger', manual_balance: 2, term_balance: 9,
+        terms: [
+          { id: 't1', package_name: 'Catalogue 12', status: 'active', session_count: 12, valid_from: '2026-10-01', valid_until: '2026-12-31', source: 'enrollment', catalogue_mode: true, remaining: 10, reserved: 1, available: 9 },
+          { id: 't2', package_name: 'Night Pack', status: 'scheduled', session_count: 6, valid_from: '2027-01-01', valid_until: '2027-03-31', source: 'renewal', catalogue_mode: false, remaining: 6, reserved: 0, available: 0 },
+        ],
+        entries: [],
+      },
+    });
+    renderPage();
+    const card = await screen.findByRole('region', { name: 'Your membership' });
+    expect(await within(card).findByText('9 available sessions')).toBeTruthy();
+    expect(within(card).getByText(/1 reserved/)).toBeTruthy();
+    expect(within(card).getByText(/Catalogue 12: 10 left/)).toBeTruthy();
+    expect(within(card).getByText(/Night Pack: 6 left \(scheduled\)/)).toBeTruthy();
+    expect(within(card).getByText(/2 manual session credits/)).toBeTruthy();
   });
 
   it('keeps the balance and plan dates when the session read fails', async () => {

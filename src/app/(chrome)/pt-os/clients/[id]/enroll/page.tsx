@@ -18,6 +18,7 @@ import SearchableSelect from '@/components/pt-os/SearchableSelect';
 import { AGREEMENT_TEXT, PAYMENT_METHODS, ageFrom } from '@/lib/enrollment';
 import { SignaturePad } from '@/components/pt-os/shared/SignaturePad';
 import { GOAL_TYPE_META } from '@/components/pt-os/goal-assessment/types';
+import type { PtPackage } from '@/components/packages/PackageForm';
 import { api } from '@/lib/api';
 import { ApiError, apiBase, tenantAuthHeaders } from '@/lib/http';
 import { toMoneyOrNull } from '@/lib/forms/normalize';
@@ -65,6 +66,11 @@ interface EnrollFormData {
   amountPaid: string;
   /** How the enrolling payment was taken. One of PAYMENT_METHODS. */
   paymentMethod: string;
+  /** First-enrolment entitlement source: catalogue package or custom term. */
+  enrolmentMode: 'catalogue' | 'custom';
+  packageId: string;
+  /** Custom explicit session entitlement; blank means the suggested count. */
+  sessionCount: string;
 }
 
 /** What the header needs to make the page about a person rather than a form. */
@@ -200,7 +206,20 @@ function initForm(): EnrollFormData {
     previousTrainerExperience: false, workoutTime: '',
     trainingDays: [], sessionsPerWeek: '', sessionMinutes: '60', equipment: 'full_gym',
     finalAmount: '', amountPaid: '', paymentMethod: '',
+    enrolmentMode: 'custom', packageId: '', sessionCount: '',
   };
+}
+
+/** Inclusive end date from an exact day count (catalogue snapshot). */
+function addDaysIso(start: string, days: number): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !Number.isFinite(days) || days < 1) return '';
+  const d = new Date(`${start}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return '';
+  d.setDate(d.getDate() + days - 1);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 /* ─────────────────────────────────────────────────────── PAGE EXPORT */
@@ -249,6 +268,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
   // edits, so they cannot describe the current term.
   const [termStart, setTermStart] = useState('');
   const [termEnd, setTermEnd] = useState('');
+  const [termDuration, setTermDuration] = useState('');
   const [termMoney, setTermMoney] = useState({ fee: 0, paid: 0 });
   // Sent back unchanged. The server auto-promotes to 'active' whenever a term
   // is in the payload, which would flip a provisional (screening-pending)
@@ -262,6 +282,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
   // waiting on screening. Read from the PATCH response, not guessed here.
   const [activationPending, setActivationPending] = useState(false);
   const [form, setForm] = useState<EnrollFormData>(initForm);
+  const [packages, setPackages] = useState<PtPackage[]>([]);
   const [errors, setErrors] = useState<FormErrors>({});
   const [saving, setSaving] = useState(false);
   // Persistent (not auto-dismissing) save-failure banner. A toast alone was
@@ -289,15 +310,24 @@ function EnrollForm({ clientId }: { clientId: string }) {
     setLoading(true);
     setLoadError('');
     try {
-      const [clientRes, renewalsRes, goalsRes] = await Promise.all([
+      const listPackages = api.automation?.ptPackages?.list;
+      const packagesPromise: Promise<PtPackage[]> = typeof listPackages === 'function'
+        ? Promise.resolve(listPackages({ is_active: 'true' }))
+            .then((r) => (Array.isArray(r?.data) ? (r.data as PtPackage[]) : []))
+            .catch(() => [] as PtPackage[])
+        : Promise.resolve([] as PtPackage[]);
+      const [clientRes, renewalsRes, goalsRes, loadedPackages] = await Promise.all([
         api.pt.client(clientId) as Promise<{ data?: Record<string, unknown> }>,
         api.clients.renewalHistory(clientId).catch(() => ({ data: [] as unknown[] })),
         // The goal shown here is the one set on the Goals page. The profile's
         // own `goal` text was a second, older goal nothing kept in step.
         (api.progress.goals.list({ client_id: clientId }) as Promise<{ data?: Record<string, unknown>[] }>)
           .catch((err: unknown) => { console.warn('[enroll] goals unavailable', err); return { data: [] as Record<string, unknown>[] }; }),
+        packagesPromise,
       ]);
       const c = clientRes?.data;
+      const activePackages = loadedPackages.filter((p) => p && p.is_active !== false);
+      setPackages(activePackages);
       if (!c) { setLoadError('Client not found.'); setLoading(false); return; }
       // A client who has renewed is not enrolled again: their paid total is a
       // lifetime figure and this screen treats it as this term's, so saving
@@ -310,9 +340,11 @@ function EnrollForm({ clientId }: { clientId: string }) {
       // hasPtTerm also accepts a price on the row, and a package sets one at
       // creation; treating that as "already enrolled" would skip the
       // signature on somebody's first term.
-      setEditing(/^\d{4}-\d{2}-\d{2}/.test(String(c.pt_end_date ?? '').trim()));
+      const hasExistingTerm = /^\d{4}-\d{2}-\d{2}/.test(String(c.pt_end_date ?? '').trim());
+      setEditing(hasExistingTerm);
       setTermStart(dbDay(c.pt_start_date));
       setTermEnd(dbDay(c.pt_end_date));
+      setTermDuration(String(c.duration_months ?? ''));
       setTermMoney({ fee: Number(c.final_amount) || 0, paid: Number(c.paid_amount) || 0 });
       setClientStatus(String(c.status ?? ''));
       const screening = c.screening as ScreeningSummary | undefined;
@@ -368,6 +400,9 @@ function EnrollForm({ clientId }: { clientId: string }) {
         finalAmount: Number(c.final_amount) > 0 ? String(c.final_amount) : '',
         amountPaid: Number(c.paid_amount) > 0 ? String(c.paid_amount) : '',
         paymentMethod: String(c.payment_method ?? ''),
+        enrolmentMode: !hasExistingTerm && activePackages.length > 0 ? 'catalogue' : 'custom',
+        packageId: '',
+        sessionCount: '',
       };
 
       // A draft written before the client row was last saved is stale — the
@@ -403,10 +438,24 @@ function EnrollForm({ clientId }: { clientId: string }) {
     setErrors((e) => ({ ...e, [key]: next }));
   };
 
-  const endDate = useMemo(
-    () => ptEndDate(form.startDate, Number(form.duration)) ?? '',
-    [form.startDate, form.duration],
+  const selectedPackage = useMemo(
+    () => packages.find((p) => p.id === form.packageId) ?? null,
+    [packages, form.packageId],
   );
+  const catalogueMode = !editing && form.enrolmentMode === 'catalogue';
+  const isCatalogue = catalogueMode && selectedPackage != null;
+  const endDate = useMemo(() => {
+    if (isCatalogue && selectedPackage) {
+      return addDaysIso(form.startDate, Number(selectedPackage.duration_days));
+    }
+    // An existing term keeps its exact end date on an unchanged re-submission —
+    // catalogue terms can span an exact day count that month arithmetic would
+    // otherwise shift, and the ledger treats a changed window as immutable.
+    if (editing && termEnd && form.startDate === termStart && form.duration === termDuration) {
+      return termEnd;
+    }
+    return ptEndDate(form.startDate, Number(form.duration)) ?? '';
+  }, [form.startDate, form.duration, isCatalogue, selectedPackage, editing, termEnd, termStart, termDuration]);
   /** The header chips. Built as a list so a client missing a date of birth or
    *  a goal gets a shorter row rather than a row of em-dashes. */
   const heroFacts = useMemo(() => {
@@ -430,6 +479,15 @@ function EnrollForm({ clientId }: { clientId: string }) {
   const isPaidInFull = (money(form.finalAmount) ?? 0) > 0 && balanceDue === 0;
   const totalWeeks = form.duration ? Number(form.duration) * 4 : 0;
   const estimatedSessions = totalWeeks && form.sessionsPerWeek ? totalWeeks * Number(form.sessionsPerWeek) : 0;
+  // D7: months × 4 × sessions/week is only a suggested default; the explicit
+  // session entitlement is what the custom term is granted.
+  const customSessionSuggestion = estimatedSessions > 0 ? estimatedSessions : 0;
+  const customSessionCount = form.sessionCount.trim() !== ''
+    ? Number(form.sessionCount)
+    : customSessionSuggestion;
+  const entitlementCount = isCatalogue
+    ? Number(selectedPackage?.session_count ?? 0)
+    : (!editing ? customSessionCount : 0);
   const daysRemaining = endDate ? daysBetween(todayISO(), endDate) : null;
   const startsToday = form.startDate === todayISO();
   const endingSoon = daysRemaining !== null && daysRemaining >= 0 && daysRemaining <= 7;
@@ -442,6 +500,19 @@ function EnrollForm({ clientId }: { clientId: string }) {
         : [...prev.trainingDays, key],
     }));
     setErrors((e) => ({ ...e, trainingDays: undefined }));
+  };
+
+  const choosePackage = (pkgId: string) => {
+    const pkg = packages.find((p) => p.id === pkgId) ?? null;
+    setForm((prev) => ({
+      ...prev,
+      packageId: pkgId,
+      ...(pkg ? {
+        finalAmount: String(pkg.price),
+        duration: String(Math.max(1, Math.min(60, Math.round(Number(pkg.duration_days) / 30) || 1))),
+      } : {}),
+    }));
+    setErrors((e) => ({ ...e, packageId: undefined, duration: undefined, finalAmount: undefined }));
   };
 
   const availability = useMemo(() => {
@@ -533,6 +604,13 @@ function EnrollForm({ clientId }: { clientId: string }) {
       // check and take the whole enrolment down with it.
       ...(form.paymentMethod ? { payment_method: form.paymentMethod } : {}),
     },
+    // First enrolment writes the purchased entitlement snapshot. Catalogue
+    // packages send only the package id (the server owns sessions/days/price);
+    // custom sends the explicit session entitlement. An edit never sends
+    // either — a ledger client's term shape is immutable through PATCH.
+    ...(!editing && isCatalogue && selectedPackage ? { pt_package_id: selectedPackage.id } : {}),
+    ...(!editing && !isCatalogue && Number.isInteger(customSessionCount) && customSessionCount > 0
+      ? { pt_session_count: customSessionCount } : {}),
     // The agreement travels with the enrolment rather than in a second
     // request: a signature saved separately can succeed while the enrolment
     // it belongs to fails, and then the client has agreed to nothing.
@@ -586,12 +664,23 @@ function EnrollForm({ clientId }: { clientId: string }) {
     // Canonical schema validation: one rule set governs the enrolment form,
     // including cross-field rules (amount paid cannot exceed final amount).
     const nextErrors = fieldErrors(form);
+    if (!editing) {
+      if (catalogueMode && !selectedPackage) {
+        nextErrors.packageId = packages.length > 0
+          ? 'Select a PT package.' : 'This studio has no active PT packages. Use a custom enrolment.';
+      }
+      if (!catalogueMode && form.sessionCount.trim() !== '') {
+        if (!Number.isInteger(customSessionCount) || customSessionCount < 1 || customSessionCount > 1000) {
+          nextErrors.sessionCount = 'Session entitlement must be a whole number between 1 and 1000.';
+        }
+      }
+    }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       // Order matches on-screen top-to-bottom position so the first hit is
       // the first invalid field the user would actually see when scrolled up.
       const order: (keyof FormErrors)[] = [
-        'startDate', 'duration', 'finalAmount', 'amountPaid',
+        'packageId', 'startDate', 'duration', 'sessionCount', 'finalAmount', 'amountPaid',
         'trainingMode', 'workoutTime', 'trainingDays', 'sessionsPerWeek',
         'sessionMinutes', 'equipment',
       ];
@@ -813,6 +902,14 @@ function EnrollForm({ clientId }: { clientId: string }) {
                 <p className="mt-0.5 text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                   Fee {fmtINR(termMoney.fee)} · Paid {fmtINR(termMoney.paid)} · Balance {fmtINR(renewalBalance(termMoney.fee, termMoney.paid))}
                 </p>
+                <p className="mt-1.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                  Dates and session count for a ledger-tracked client are corrected from the{' '}
+                  <a href={`/pt-os/session-balance?client_id=${encodeURIComponent(clientId)}`}
+                    className="font-[700] underline" style={{ color: 'var(--text-brand)' }}>
+                    Session ledger
+                  </a>
+                  ; saving a changed term here is refused.
+                </p>
               </div>
               <button
                 type="button"
@@ -922,6 +1019,111 @@ function EnrollForm({ clientId }: { clientId: string }) {
               <div>
                 <FloatInput label="PT End Date" value={fmtDateLong(endDate)} onChange={() => {}} disabled />
               </div>
+
+              {!editing && (
+                <div ref={bindFieldRef('packageId')}>
+                  <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                    Enrolment Type
+                  </p>
+                  <div role="group" aria-label="Enrolment type" className="flex flex-wrap gap-2">
+                    {([
+                      { value: 'catalogue' as const, label: 'Catalogue package', hint: 'Exact sessions, days and price' },
+                      { value: 'custom' as const, label: 'Custom enrolment', hint: 'Choose sessions and amount' },
+                    ]).map((opt) => {
+                      const active = form.enrolmentMode === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => { set('enrolmentMode', opt.value); setErrors((e) => ({ ...e, packageId: undefined, sessionCount: undefined })); }}
+                          className="min-h-[44px] flex-1 rounded-[12px] px-3.5 py-2 text-left transition-all"
+                          style={active
+                            ? { background: 'var(--brand-soft)', border: '1.5px solid var(--brand)', color: 'var(--text-brand)' }
+                            : { background: 'var(--bg-card)', border: '1.5px solid var(--border)', color: 'var(--text-secondary)' }}
+                        >
+                          <span className="block text-[12.5px] font-[720]">{opt.label}</span>
+                          <span className="mt-0.5 block text-[10.5px] font-[560]" style={{ color: 'var(--text-muted)' }}>{opt.hint}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {catalogueMode ? (
+                    packages.length === 0 ? (
+                      <p className="mt-3 rounded-[12px] px-3 py-2.5 text-[12px]"
+                        style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)', border: '1px solid var(--warning-border)' }}>
+                        No active PT packages in this studio. Create one under Packages, or switch to Custom enrolment.
+                      </p>
+                    ) : (
+                      <>
+                        <div className="mt-3">
+                          <SearchableSelect
+                            label="PT Package"
+                            required
+                            allowCustom={false}
+                            value={form.packageId}
+                            onChange={(v) => choosePackage(v)}
+                            options={packages.map((p) => ({
+                              value: p.id,
+                              label: `${p.name} · ${p.session_count} sessions · ${p.duration_days} days · ${fmtINR(Number(p.price))}`,
+                            }))}
+                            error={errors.packageId}
+                          />
+                        </div>
+                        {selectedPackage && (
+                          <div className="mt-3 rounded-[14px] p-3.5" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                            <p className="text-[11px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Package snapshot</p>
+                            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                              {[
+                                { label: 'Sessions', val: String(selectedPackage.session_count) },
+                                { label: 'Duration', val: `${selectedPackage.duration_days} days` },
+                                { label: 'Price', val: fmtINR(Number(selectedPackage.price)) },
+                                { label: 'Valid until', val: endDate ? fmtDateLong(endDate) : '—' },
+                              ].map((r) => (
+                                <div key={r.label}>
+                                  <p className="text-[10px] font-[650]" style={{ color: 'var(--text-muted)' }}>{r.label}</p>
+                                  <p className="text-[12.5px] font-[760]" style={{ color: 'var(--text-primary)' }}>{r.val}</p>
+                                </div>
+                              ))}
+                            </div>
+                            <p className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                              Sessions, validity and price are snapshotted at enrolment. Later package changes do not alter this client&apos;s term.
+                            </p>
+                          </div>
+                        )}
+                      </>
+                    )
+                  ) : (
+                    <div className="mt-3">
+                      <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                        Session Entitlement
+                      </p>
+                      <FloatInput
+                        label="" ariaLabel="Session Entitlement"
+                        numeric="integer"
+                        value={form.sessionCount}
+                        onChange={(v) => { set('sessionCount', v); setErrors((e) => ({ ...e, sessionCount: undefined })); }}
+                        onBlur={() => validateOnBlur('sessionCount')}
+                        error={errors.sessionCount}
+                      />
+                      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                        <span>
+                          {customSessionSuggestion > 0
+                            ? `Suggested: ${customSessionSuggestion} sessions (${form.duration} × 4 × ${form.sessionsPerWeek}/week). Edit to override; blank uses the suggestion.`
+                            : 'Enter months and sessions/week to see a suggested count (months × 4 × sessions/week).'}
+                        </span>
+                        {customSessionSuggestion > 0 && form.sessionCount.trim() !== '' && (
+                          <button type="button" onClick={() => { set('sessionCount', ''); setErrors((e) => ({ ...e, sessionCount: undefined })); }}
+                            className="font-[700]" style={{ color: 'var(--text-brand)' }}>
+                            Use suggested
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Training Mode */}
               <div ref={bindFieldRef('trainingMode')}>
@@ -1243,6 +1445,12 @@ function EnrollForm({ clientId }: { clientId: string }) {
                   { label: 'Session Length', val: form.sessionMinutes ? `${form.sessionMinutes} min` : '—' },
                   { label: 'Weekly Commitment', val: availability.commitment },
                   { label: 'Estimated Sessions', val: estimatedSessions || '—' },
+                  ...(!editing ? [{
+                    label: 'Session Entitlement',
+                    val: isCatalogue
+                      ? `${entitlementCount} (package)`
+                      : entitlementCount > 0 ? String(entitlementCount) : '—',
+                  }] : []),
                   { label: 'Training Mode', val: form.trainingMode || '—' },
                   { label: 'Workout Experience', val: WORKOUT_EXPERIENCE_OPTIONS.find((o) => o.value === form.workoutExperienceLevel)?.label || '—' },
                   { label: 'Equipment', val: EQUIPMENT_OPTIONS.find((o) => o.value === form.equipment)?.label || '—' },
