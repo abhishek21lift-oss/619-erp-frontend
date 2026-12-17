@@ -62,6 +62,7 @@ const NAV_KEYWORDS: Record<string, string> = {
   '/pt-os/weekly-checkin':       'progress tracking weekly check-in measurements goals',
   '/pt-os/schedule-session':     'session booking schedule appointments',
   '/pt-os/session-balance':      'session balance remaining credits',
+  '/pt-os/pt-extensions':        'pt extension extend gym closure closed holiday days period',
   '/engagement/automation':      'automation workflows triggers rules',
   '/finance/collected-payments': 'payments transactions collected',
   '/engagement/notifications':   'communication messaging notifications alerts',

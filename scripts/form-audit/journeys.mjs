@@ -103,6 +103,10 @@ export const JOURNEYS = {
   'e2e/renewal-offer.ui.spec.ts': [
     'src/components/pt-os/RenewalOfferSheet.tsx',
   ],
+  'e2e/pt-extensions.ui.spec.ts': [
+    'src/app/(chrome)/pt-os/pt-extensions/page.tsx',
+    'src/components/pt-os/ExtendTermSheet.tsx',
+  ],
   'e2e/workout-programming.ui.spec.ts': [
     'src/app/(chrome)/pt-os/workout-generator/page.tsx',
     'src/app/(chrome)/pt-os/macrocycle/page.tsx',

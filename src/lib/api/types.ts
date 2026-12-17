@@ -6499,6 +6499,73 @@ export interface AiOpsDelivery {
   error: string | null;
 }
 
+/** One PT term extension — time given back for a studio closure or by hand. */
+export interface PtTermExtension {
+  id: string;
+  days: number;
+  old_end_date: string;
+  new_end_date: string;
+  source: 'manual' | 'gym_closure';
+  reason: string | null;
+  gym_closure_id: string | null;
+  created_at: string;
+  closure_start_date: string | null;
+  closure_end_date: string | null;
+}
+
+/** A studio closure and what applying it did. */
+export interface PtGymClosure {
+  id: string;
+  start_date: string;
+  end_date: string;
+  days: number;
+  reason: string | null;
+  created_at: string;
+  clients_extended: number;
+  total_days: number;
+}
+
+/** One client a closure would affect, and the term extension it implies. */
+export interface PtClosurePreviewRow {
+  id: string;
+  name: string;
+  client_id: string | null;
+  unique_id: string | null;
+  status: string;
+  pt_start_date: string;
+  pt_end_date: string;
+  overlap_days: number;
+  new_end_date: string;
+}
+
+/** Preview of a closure: who it affects, by how many days. */
+export interface PtClosurePreview {
+  start_date: string;
+  end_date: string;
+  days: number;
+  clients: PtClosurePreviewRow[];
+}
+
+/** What applying a closure recorded, and each term it moved. */
+export interface PtGymClosureApplyResult {
+  closure: {
+    id: string;
+    start_date: string;
+    end_date: string;
+    days: number;
+    reason: string | null;
+    created_at: string;
+  };
+  clients: Array<{
+    client_id: string;
+    name: string;
+    days: number;
+    old_end_date: string;
+    new_end_date: string;
+  }>;
+  reactivated: number;
+}
+
 // ── PT session ledger (migration 311) ───────────────────────────────────────
 export type PtLedgerAuthority = 'ledger' | 'legacy' | 'unknown';
 
