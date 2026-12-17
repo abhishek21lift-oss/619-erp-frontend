@@ -13,6 +13,11 @@ const client = {
   paid_amount: 20000, balance_amount: 10000, current_term_fee: 30000, current_term_paid: 20000, current_term_balance: 10000,
   pt_start_date: '2026-08-01', pt_end_date: '2026-11-01', duration_months: 3, monthly_pt_amount: 10000,
   trainer_commission: 0, status: 'active', days_left: 5, due_status: 'OVERDUE', notes: 'Left knee — no deep lunges.',
+  screening: {
+    consent: { status: 'completed' },
+    parq: { status: 'submitted', risk_level: 'low', has_valid_clearance: false, complete: true, stale: false },
+    block: null, warnings: [], missing: [], complete: true,
+  },
 };
 const deep = (): any => new Proxy(function () {}, {
   get: (_t, k) => (k === 'then' ? undefined : deep()),
@@ -126,6 +131,7 @@ describe('client profile', () => {
     expect(screen.getByText('5 days left')).toBeTruthy();
     expect(screen.getByText('PT membership')).toBeTruthy();
     expect(screen.getByText('— Overdue')).toBeTruthy();
+    expect(screen.getByText(/Safety clearance · Cleared to train/)).toBeTruthy();
     // Term dates live on the membership card only; the assignment card keeps
     // the facts that are not already on it.
     const assignment = screen.getByText('PT assignment').closest('section');
@@ -177,6 +183,7 @@ describe('client profile', () => {
       const assignment = screen.getByText('PT assignment').closest('section');
       expect(within(assignment!).getByText('Paid upfront')).toBeTruthy();
       expect(within(assignment!).queryByText('₹0')).toBeNull();
+      expect(within(assignment!).getByText('Monthly fee')).toBeTruthy();
     } finally {
       client.monthly_pt_amount = previous;
     }

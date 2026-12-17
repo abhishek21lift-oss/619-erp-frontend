@@ -36,6 +36,9 @@ function fixture(overrides: Partial<Client360> = {}): Client360 {
       body: { present: true, weight_kg: 82, body_fat_pct: 22.5, bmi: 26.1, waist_cm: 92 },
       capacity: {
         present: true, overall: 68,
+        bp: { score: 7, category: 'Elevated', max: 10 },
+        anthropometric: { score: 8.5, category: null, max: 10 },
+        bodyComposition: { score: 12, category: null, max: 15 },
         strength: { score: 22, category: 'Good', max: 30 },
         cardio: { score: 18, category: 'Fair', max: 30 },
         endurance: { score: 14, category: 'Good', max: 20 },
@@ -112,6 +115,9 @@ describe('Client360Dashboard', () => {
     // Assessment + capacity
     expect(screen.getByText('68')).toBeInTheDocument();
     expect(screen.getByText('Fitness score / 100')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'BP score' })).toHaveAttribute('aria-valuenow', '70');
+    expect(screen.getByRole('progressbar', { name: 'Anthropometric score' })).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Body composition score' })).toBeInTheDocument();
 
     // Training + nutrition
     expect(screen.getByText('Hypertrophy A')).toBeInTheDocument();
@@ -124,6 +130,8 @@ describe('Client360Dashboard', () => {
 
     // Progress + goal
     expect(screen.getByRole('img', { name: 'Weight trend' })).toBeInTheDocument();
+    expect(screen.getByText('Fat loss')).toBeInTheDocument();
+    expect(screen.queryByText('fat_loss')).toBeNull();
     expect(screen.getByRole('progressbar', { name: 'Goal progress' })).toHaveAttribute('aria-valuenow', '30');
 
     // Finance + timeline + insights
@@ -171,6 +179,7 @@ describe('Client360Dashboard', () => {
     expect(screen.getByText('No fitness assessment yet.')).toBeInTheDocument();
     expect(screen.getByText('No programme assigned.')).toBeInTheDocument();
     expect(screen.getByText('No diet plan assigned.')).toBeInTheDocument();
+    expect(screen.queryByText(/days logged/)).toBeNull();
     expect(screen.getByText('No package selected.')).toBeInTheDocument();
     expect(screen.getByText('No goal set.')).toBeInTheDocument();
     expect(screen.getByText('Nothing flagged.')).toBeInTheDocument();
@@ -203,16 +212,16 @@ describe('Client360Dashboard', () => {
 });
 
 describe('card actions a finger can hit', () => {
-  // The audit's mobile pass measured these links at 18px tall — under WCAG 2.2
-  // 2.5.8's 24×24 minimum. jsdom does no layout, so the padding that grows the
-  // target is the assertable thing; the negative margin keeps the row still.
-  it('gives every card link a padded 24px+ target without moving the row', () => {
+  // The audit's mobile pass measured these links at 18px tall — below both
+  // WCAG 2.2's 24×24 minimum and the 44px thumb target. jsdom does no layout,
+  // so the min-height utility is the assertable thing.
+  it('gives every card link a 44px target', () => {
     renderReady();
-    for (const name of ['Open', 'Log', 'Plan', 'Progress', 'Balance', 'Payments', 'Ask AI']) {
+    for (const name of ['Open', 'Log', 'Plan', 'Progress', 'Payments', 'Ask AI']) {
       const link = screen.getByRole('link', { name: new RegExp(`^${name}`) });
-      expect(link.className, name).toContain('py-1.5');
-      expect(link.className, name).toContain('-my-1.5');
+      expect(link.className, name).toContain('min-h-[44px]');
     }
+    expect(screen.queryByRole('link', { name: /^Balance$/ })).toBeNull();
   });
 });
 

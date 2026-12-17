@@ -127,22 +127,10 @@ export default function ClientJourneyCard({ clientId }: { clientId: string }) {
       )}
 
       {journey.next === null ? (
-        <div className="space-y-2 rounded-[14px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
+        <div className="rounded-[14px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
           <p className="text-[12.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>
             Onboarding steps complete.
           </p>
-          <div className="grid grid-cols-2 gap-2">
-            <Link href={`/pt-os/clients/${clientId}/workout-log`}
-              className="flex min-h-[44px] items-center justify-center rounded-[12px] text-[12.5px] font-[700] text-white transition active:scale-[0.99]"
-              style={{ background: `linear-gradient(135deg, ${indigo[500]}, ${indigo[600]})` }}>
-              Workout Log
-            </Link>
-            <Link href={`/pt-os/progress?client_id=${encodeURIComponent(clientId)}`}
-              className="flex min-h-[44px] items-center justify-center rounded-[12px] text-[12.5px] font-[700] transition active:scale-[0.99]"
-              style={{ background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border)' }}>
-              Progress &amp; Retest
-            </Link>
-          </div>
         </div>
       ) : next && (
         nextAllowed ? (

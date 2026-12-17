@@ -1,11 +1,23 @@
 import { describe, it, expect } from 'vitest';
-import { dbDay, fmtDate, fmtDateMedium, fmtDayMonth, fmtMoney, toInputDate } from '@/lib/format';
+import { dbDay, fmtDate, fmtDateMedium, fmtDateTimeMedium, fmtDayMonth, fmtMoney, toInputDate } from '@/lib/format';
 
 describe('shared formatters', () => {
   it('formats the profile date style', () => {
     expect(fmtDateMedium(new Date(2026, 9, 21))).toBe('21 Oct 2026');
     expect(fmtDateMedium(null)).toBe('—');
     expect(fmtDateMedium('not-a-date')).toBe('not-a-date');
+  });
+
+  it('keeps a date-only string on its calendar day west of UTC', () => {
+    expect(fmtDateMedium('2026-11-01')).toBe('01 Nov 2026');
+    expect(fmtDayMonth('2026-11-01')).toBe('01 Nov');
+  });
+
+  it('formats timestamps with the same date style and a year', () => {
+    const formatted = fmtDateTimeMedium(new Date(2026, 10, 4, 10, 56));
+    expect(formatted).toContain('04 Nov 2026');
+    expect(formatted).toMatch(/10:56/);
+    expect(fmtDateTimeMedium(null)).toBe('—');
   });
 
   it('formats chart day-month labels', () => {

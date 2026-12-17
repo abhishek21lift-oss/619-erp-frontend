@@ -71,7 +71,7 @@ describe('the client profile hero wears the house slab', () => {
     expect(card).toMatch(/0 18px 40px -26px \$\{glow\}/);
     expect((code.match(/cardSurfaceGlow\(/g) ?? []).length).toBeGreaterThanOrEqual(3);
     expect(code).toContain('cardSurfaceGlow(tint.glow)');
-    expect(code).toContain('cardSurfaceGlow(tones.mint.glow)');
+    expect(code).toContain('cardSurfaceGlow(NEUTRAL.glow)');
     expect(code).toContain('cardSurfaceGlow(tones.indigo.glow)');
     // One light-only shadow on every card is exactly what was removed.
     expect(code).not.toContain('0 12px 32px -18px rgba(15,23,42,0.18)');

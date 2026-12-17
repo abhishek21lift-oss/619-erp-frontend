@@ -29,6 +29,7 @@ import {
 import { api } from '@/lib/api';
 import type { ClientLoginStatus } from '@/lib/api';
 import { errorMessage } from '@/lib/forms/errors';
+import { fmtDateTimeMedium } from '@/lib/format';
 import { stateTone, type StateToneName } from '@/lib/state-tone';
 
 const C = {
@@ -46,15 +47,7 @@ const HEAD_TONE = {
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** "12 Mar, 4:05 pm", or an em dash. Never "Invalid Date". */
-function when(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString('en-IN', {
-    day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
-  });
-}
+const when = (iso: string | null | undefined) => fmtDateTimeMedium(iso);
 
 function Row({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
@@ -307,7 +300,7 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
           )}
         </AnimatePresence>
 
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           {!status.login_activated && !invitePending && (
             <Button
               onClick={() => run('activate', () => api.clientLogin.activate(clientId))}

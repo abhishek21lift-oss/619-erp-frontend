@@ -70,6 +70,19 @@ function toDDMMYYYY(d: Date): string {
   return `${dd}-${mm}-${yyyy}`;
 }
 
+/** A date-only YYYY-MM-DD names a calendar day, not a UTC instant. */
+function parseDisplayDate(value: string | Date): Date | null {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+  const raw = value.trim();
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  if (m) {
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 /**
  * "21 Oct 2026" — the medium date the client profile and its panels use.
  *
@@ -79,16 +92,26 @@ function toDDMMYYYY(d: Date): string {
  */
 export function fmtDateMedium(value?: string | Date | null): string {
   if (!value) return '—';
-  const d = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
+  const d = parseDisplayDate(value);
+  if (!d) return String(value);
   return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+/** "04 Nov 2026, 10:56 am" — a timestamp with the same date style. */
+export function fmtDateTimeMedium(value?: string | Date | null): string {
+  if (!value) return '—';
+  const d = parseDisplayDate(value);
+  if (!d) return String(value);
+  const date = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  const time = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  return `${date}, ${time}`;
 }
 
 /** "21 Oct" — a chart axis label, where the year is already in context. */
 export function fmtDayMonth(value?: string | Date | null): string {
   if (!value) return '—';
-  const d = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
+  const d = parseDisplayDate(value);
+  if (!d) return String(value);
   return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
 }
 
