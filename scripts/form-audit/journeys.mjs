@@ -76,6 +76,9 @@ export const JOURNEYS = {
   'e2e/session.ui.spec.ts': [
     'src/components/auth/SignInScreen.tsx',
   ],
+  'e2e/session-ledger.ui.spec.ts': [
+    'src/components/pt-os/SessionLedgerPanel.tsx',
+  ],
   'e2e/member-goals.ui.spec.ts': [
     'src/app/(bare)/member/goals/page.tsx',
   ],

@@ -23,27 +23,26 @@ import type {
 } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import { errorMessage } from '@/lib/forms/errors';
+import { toIntegerOrNull } from '@/lib/forms/normalize';
 import { Button } from '@/components/ui';
-import { FormSection } from '@/components/ui/form';
+import {
+  CheckboxField, FormField, FormSection, SelectInput, TextInput, useStandaloneField,
+} from '@/components/ui/form';
 
-const inputStyle: React.CSSProperties = {
-  background: 'var(--bg-subtle)',
-  border: '1px solid var(--border)',
-  color: 'var(--text-primary)',
-  borderRadius: 12,
-  minHeight: 42,
-  padding: '0 12px',
-  width: '100%',
-  fontSize: 13,
-};
+function parseInteger(raw: string): number | null {
+  const n = toIntegerOrNull(raw);
+  return typeof n === 'number' && Number.isInteger(n) ? n : null;
+}
 
-const labelStyle: React.CSSProperties = {
-  color: 'var(--text-muted)',
-  fontSize: 11.5,
-  fontWeight: 650,
-  display: 'block',
-  marginBottom: 4,
-};
+function PolicyToggle({ name, label, checked, onChange }: {
+  name: string;
+  label: string;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  const field = useStandaloneField<boolean>(name, checked, onChange);
+  return <CheckboxField field={field} label={label} />;
+}
 
 const STATUS_LABEL: Record<string, string> = {
   active: 'Active', scheduled: 'Scheduled', paused: 'Paused', expired: 'Expired', cancelled: 'Cancelled',
@@ -199,6 +198,8 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
   const [correctDelta, setCorrectDelta] = useState('');
   const [correctReason, setCorrectReason] = useState('');
   const [policy, setPolicy] = useState<PtLedgerPolicy>(emptyPolicy);
+  const [policyCapRaw, setPolicyCapRaw] = useState('');
+  const [policyGraceRaw, setPolicyGraceRaw] = useState('0');
 
   const reload = useCallback(() => setTick((t) => t + 1), []);
 
@@ -211,7 +212,10 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
       .then((r) => {
         if (!live) return;
         setData(r.data);
-        setPolicy(r.data?.policy ? { ...emptyPolicy, ...r.data.policy } : emptyPolicy);
+        const loaded = r.data?.policy ? { ...emptyPolicy, ...r.data.policy } : emptyPolicy;
+        setPolicy(loaded);
+        setPolicyCapRaw(loaded.carry_forward_cap_sessions == null ? '' : String(loaded.carry_forward_cap_sessions));
+        setPolicyGraceRaw(String(loaded.grace_period_days ?? 0));
       })
       .catch((err) => {
         if (live) setError(errorMessage(err, 'Could not load the session ledger.'));
@@ -237,8 +241,8 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
   }, [onChanged, reload, toast]);
 
   async function grantManual() {
-    const qty = Number(manualQty);
-    if (!Number.isInteger(qty) || qty < 1) {
+    const qty = parseInteger(manualQty);
+    if (qty === null || qty < 1) {
       toast.error('Enter a whole number of sessions (1 or more).');
       return;
     }
@@ -264,8 +268,8 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
   }
 
   async function applyAdjustment() {
-    const qty = Number(adjustQty);
-    if (!Number.isInteger(qty) || qty === 0) {
+    const qty = parseInteger(adjustQty);
+    if (qty === null || qty === 0) {
       toast.error('Adjustment must be a non-zero whole number.');
       return;
     }
@@ -289,8 +293,8 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
     const reason = correctReason.trim();
     if (!reason) { toast.error('A reason is required for a term correction.'); return; }
     const deltaRaw = correctDelta.trim();
-    const delta = deltaRaw === '' ? null : Number(deltaRaw);
-    if (delta !== null && (!Number.isInteger(delta) || delta === 0)) {
+    const delta = deltaRaw === '' ? null : parseInteger(deltaRaw);
+    if (deltaRaw !== '' && (delta === null || delta === 0)) {
       toast.error('Session change must be a non-zero whole number.');
       return;
     }
@@ -330,15 +334,15 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
   }
 
   async function savePolicy() {
-    const grace = Number(policy.grace_period_days);
-    if (!Number.isInteger(grace) || grace < 0 || grace > 365) {
+    const grace = parseInteger(policyGraceRaw);
+    if (grace === null || grace < 0 || grace > 365) {
       toast.error('Grace period must be a whole number of days between 0 and 365.');
       return;
     }
     let cap: number | null = null;
     if (policy.carry_forward_mode === 'capped') {
-      cap = Number(policy.carry_forward_cap_sessions);
-      if (!Number.isInteger(cap) || cap < 1) {
+      cap = parseInteger(policyCapRaw);
+      if (cap === null || cap < 1) {
         toast.error('Carry-forward cap must be a whole number of sessions (1 or more).');
         return;
       }
@@ -529,23 +533,20 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                           session change posts an audited compensating adjustment.
                         </p>
                         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                          <div>
-                            <label htmlFor={`${uid}-until-${term.id}`} style={labelStyle}>New end date</label>
-                            <input id={`${uid}-until-${term.id}`} type="date" value={correctUntil}
-                              onChange={(e) => setCorrectUntil(e.target.value)} style={inputStyle} />
-                          </div>
-                          <div>
-                            <label htmlFor={`${uid}-delta-${term.id}`} style={labelStyle}>Session change (+/−)</label>
-                            <input id={`${uid}-delta-${term.id}`} type="number" step={1} inputMode="numeric"
+                          <FormField label="New end date">
+                            <TextInput type="date" value={correctUntil}
+                              onChange={(e) => setCorrectUntil(e.target.value)} />
+                          </FormField>
+                          <FormField label="Session change (+/−)">
+                            <TextInput inputMode="numeric"
                               value={correctDelta}
-                              onChange={(e) => setCorrectDelta(e.target.value)} style={inputStyle} />
-                          </div>
+                              onChange={(e) => setCorrectDelta(e.target.value)} />
+                          </FormField>
                         </div>
-                        <div>
-                          <label htmlFor={`${uid}-reason-${term.id}`} style={labelStyle}>Reason (required)</label>
-                          <input id={`${uid}-reason-${term.id}`} type="text" value={correctReason}
-                            onChange={(e) => setCorrectReason(e.target.value)} style={inputStyle} />
-                        </div>
+                        <FormField label="Reason (required)">
+                          <TextInput value={correctReason}
+                            onChange={(e) => setCorrectReason(e.target.value)} />
+                        </FormField>
                         <Button type="button" disabled={busy} onClick={() => submitCorrection(term)}
                           className="!rounded-[10px] !px-3 !py-2 !text-[12px] !font-[700]"
                           style={{ background: 'var(--gradient-brand)', color: '#fff' }}>
@@ -583,22 +584,19 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
 
             <div className="space-y-2.5">
               <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label htmlFor={`${uid}-manual-qty`} style={labelStyle}>Manual sessions to add</label>
-                  <input id={`${uid}-manual-qty`} type="number" min={1} step={1} inputMode="numeric"
-                    value={manualQty} onChange={(e) => setManualQty(e.target.value)} style={inputStyle} />
-                </div>
-                <div>
-                  <label htmlFor={`${uid}-manual-until`} style={labelStyle}>Expires on (optional)</label>
-                  <input id={`${uid}-manual-until`} type="date" value={manualUntil}
-                    onChange={(e) => setManualUntil(e.target.value)} style={inputStyle} />
-                </div>
+                <FormField label="Manual sessions to add">
+                  <TextInput inputMode="numeric"
+                    value={manualQty} onChange={(e) => setManualQty(e.target.value)} />
+                </FormField>
+                <FormField label="Expires on (optional)">
+                  <TextInput type="date" value={manualUntil}
+                    onChange={(e) => setManualUntil(e.target.value)} />
+                </FormField>
               </div>
-              <div>
-                <label htmlFor={`${uid}-manual-note`} style={labelStyle}>Note (optional)</label>
-                <input id={`${uid}-manual-note`} type="text" value={manualNote}
-                  onChange={(e) => setManualNote(e.target.value)} style={inputStyle} />
-              </div>
+              <FormField label="Note (optional)">
+                <TextInput value={manualNote}
+                  onChange={(e) => setManualNote(e.target.value)} />
+              </FormField>
               <Button type="button" disabled={busy} onClick={grantManual}
                 className="!w-full !rounded-[12px] !py-2.5 !text-[12.5px] !font-[700]"
                 style={{ background: 'var(--gradient-brand)', color: '#fff' }}>
@@ -613,27 +611,24 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
               <SlidersHorizontal size={14} aria-hidden /> Adjust session credits
             </h3>
             <div className="mt-3 space-y-2.5">
-              <div>
-                <label htmlFor={`${uid}-adjust-term`} style={labelStyle}>Apply to</label>
-                <select id={`${uid}-adjust-term`} value={adjustTermId}
-                  onChange={(e) => setAdjustTermId(e.target.value)} style={inputStyle}>
+              <FormField label="Apply to">
+                <SelectInput value={adjustTermId}
+                  onChange={(e) => setAdjustTermId(e.target.value)}>
                   <option value="">Manual bucket</option>
                   {terms.filter((t) => t.status !== 'expired').map((t) => (
                     <option key={t.id} value={t.id}>{t.package_name || 'PT term'} ({t.status})</option>
                   ))}
-                </select>
-              </div>
+                </SelectInput>
+              </FormField>
               <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label htmlFor={`${uid}-adjust-qty`} style={labelStyle}>Credit change (+/−)</label>
-                  <input id={`${uid}-adjust-qty`} type="number" step={1} inputMode="numeric"
-                    value={adjustQty} onChange={(e) => setAdjustQty(e.target.value)} style={inputStyle} />
-                </div>
-                <div>
-                  <label htmlFor={`${uid}-adjust-note`} style={labelStyle}>Note</label>
-                  <input id={`${uid}-adjust-note`} type="text" value={adjustNote}
-                    onChange={(e) => setAdjustNote(e.target.value)} style={inputStyle} />
-                </div>
+                <FormField label="Credit change (+/−)">
+                  <TextInput inputMode="numeric"
+                    value={adjustQty} onChange={(e) => setAdjustQty(e.target.value)} />
+                </FormField>
+                <FormField label="Note">
+                  <TextInput value={adjustNote}
+                    onChange={(e) => setAdjustNote(e.target.value)} />
+                </FormField>
               </div>
               <Button type="button" disabled={busy} onClick={applyAdjustment}
                 className="!w-full !rounded-[12px] !py-2.5 !text-[12.5px] !font-[700]"
@@ -659,47 +654,33 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
             Applies to every client in this studio. Carry-forward only posts when an eligible renewal term activates.
           </p>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor={`${uid}-policy-cf`} style={labelStyle}>Unused sessions at renewal</label>
-              <select id={`${uid}-policy-cf`} value={policy.carry_forward_mode}
-                onChange={(e) => setPolicy((p) => ({ ...p, carry_forward_mode: e.target.value as PtLedgerPolicy['carry_forward_mode'] }))}
-                style={inputStyle}>
+            <FormField label="Unused sessions at renewal">
+              <SelectInput value={policy.carry_forward_mode}
+                onChange={(e) => setPolicy((p) => ({ ...p, carry_forward_mode: e.target.value as PtLedgerPolicy['carry_forward_mode'] }))}>
                 <option value="none">Do not carry forward</option>
                 <option value="capped">Carry forward up to a cap</option>
                 <option value="full">Carry forward all unused</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor={`${uid}-policy-cap`} style={labelStyle}>Carry-forward cap (sessions)</label>
-              <input id={`${uid}-policy-cap`} type="number" min={1} step={1} inputMode="numeric"
+              </SelectInput>
+            </FormField>
+            <FormField label="Carry-forward cap (sessions)">
+              <TextInput inputMode="numeric"
                 disabled={policy.carry_forward_mode !== 'capped'}
-                value={policy.carry_forward_cap_sessions ?? ''}
-                onChange={(e) => setPolicy((p) => ({
-                  ...p,
-                  carry_forward_cap_sessions: e.target.value === '' ? null : Number(e.target.value),
-                }))}
-                style={{ ...inputStyle, opacity: policy.carry_forward_mode === 'capped' ? 1 : 0.5 }} />
-            </div>
-            <div>
-              <label htmlFor={`${uid}-policy-grace`} style={labelStyle}>Grace period after expiry (days)</label>
-              <input id={`${uid}-policy-grace`} type="number" min={0} max={365} step={1} inputMode="numeric"
-                value={policy.grace_period_days}
-                onChange={(e) => setPolicy((p) => ({ ...p, grace_period_days: Number(e.target.value) }))}
-                style={inputStyle} />
-            </div>
+                value={policyCapRaw}
+                onChange={(e) => setPolicyCapRaw(e.target.value)} />
+            </FormField>
+            <FormField label="Grace period after expiry (days)">
+              <TextInput inputMode="numeric"
+                value={policyGraceRaw}
+                onChange={(e) => setPolicyGraceRaw(e.target.value)} />
+            </FormField>
             <div className="space-y-2 self-end">
               {([
                 ['booking_reservations_enabled', 'Reserve a session when booking'],
                 ['no_show_consumption_enabled', 'Charge no-shows as used'],
                 ['pause_extends_validity', 'Paused days extend validity'],
               ] as const).map(([key, label]) => (
-                <label key={key} htmlFor={`${uid}-policy-${key}`}
-                  className="flex min-h-[36px] cursor-pointer items-center gap-2 text-[12.5px]"
-                  style={{ color: 'var(--text-primary)' }}>
-                  <input id={`${uid}-policy-${key}`} type="checkbox" checked={Boolean(policy[key])}
-                    onChange={(e) => setPolicy((p) => ({ ...p, [key]: e.target.checked }))} />
-                  {label}
-                </label>
+                <PolicyToggle key={key} name={key} label={label} checked={Boolean(policy[key])}
+                  onChange={(next) => setPolicy((p) => ({ ...p, [key]: next }))} />
               ))}
             </div>
           </div>
