@@ -158,6 +158,34 @@ describe('editing an enrolment that already exists', () => {
     expect(within(panel!).getByRole('button', { name: /Download enrolment form \(PDF\)/i })).toBeTruthy();
   });
 
+  it('keeps the existing-enrolment card on the term on file when the duration is edited', async () => {
+    clientFixture = enrolled;
+    await renderPage();
+
+    const panel = (await screen.findByText(/Existing enrolment/i)).closest('section')!;
+    expect(within(panel).getByText(/· 3 months/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'PT Duration' }));
+    fireEvent.click(await screen.findByRole('button', { name: '6 Months' }));
+
+    expect(within(panel).getByText(/· 3 months/)).toBeTruthy();
+    expect(within(panel).queryByText(/· 6 months/)).toBeNull();
+  });
+
+  it('shows the calendar term weeks separately from the 4-week-month session estimate', async () => {
+    clientFixture = {
+      ...enrolled,
+      pt_start_date: '2026-10-19', pt_end_date: '2027-01-19',
+      duration_months: 3, sessions_per_week: 6,
+    };
+    await renderPage();
+
+    await screen.findByText(/Existing enrolment/i);
+    expect(within(screen.getByText('Total Weeks').parentElement!).getByText('13')).toBeTruthy();
+    expect(within(screen.getByText('Estimated Sessions').parentElement!).getByText('72')).toBeTruthy();
+    expect(screen.getByText(/4-week month/)).toBeTruthy();
+  });
+
   it('does not show that card before the first enrolment', async () => {
     clientFixture = notEnrolled;
     await renderPage();
