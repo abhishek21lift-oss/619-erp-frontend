@@ -69,10 +69,10 @@ export default function MessagePreferences({ clientId, whatsappOptOut, emailOptO
             disabled={saving !== null} onClick={() => toggle(key)}
             className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-[14px] px-3 py-2.5 text-left transition active:scale-[0.995] disabled:opacity-60"
             style={{ background: 'var(--bg-subtle)' }}>
-            <span className="flex min-w-0 items-center gap-2.5">
+            <span className="flex min-w-0 flex-1 items-center gap-2.5">
               <span aria-hidden className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[8px] text-white"
                 style={{ background: color }}>{icon}</span>
-              <span className="truncate text-[13px] font-[650]" style={{ color: 'var(--text-primary)' }}>{label}</span>
+              <span className="text-[13px] font-[650] leading-snug" style={{ color: 'var(--text-primary)' }}>{label}</span>
             </span>
             <span aria-hidden className="relative h-[28px] w-[48px] shrink-0 rounded-full transition-colors"
               style={{ background: receives ? 'var(--success-text)' : 'var(--border)' }}>

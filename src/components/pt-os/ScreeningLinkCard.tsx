@@ -15,6 +15,7 @@ import type { ScreeningLinkResult } from '@/lib/api';
 import { errorMessage } from '@/lib/forms/errors';
 import { whatsAppHref } from '@/lib/phone';
 import { stateTone } from '@/lib/state-tone';
+import { fmtDateTimeMedium } from '@/lib/format';
 
 export default function ScreeningLinkCard({ clientId, clientName, phone }: {
   clientId: string;
@@ -109,9 +110,7 @@ export default function ScreeningLinkCard({ clientId, clientName, phone }: {
               : result.email
                 ? `The email to ${result.email} could not be sent — share the link instead.`
                 : 'No email on file — share this link yourself.'}
-            {' '}Expires {new Date(result.expires_at).toLocaleString('en-IN', {
-              day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
-            })}.
+            {' '}Expires {fmtDateTimeMedium(result.expires_at)}.
           </p>
 
           <div className="flex gap-2">

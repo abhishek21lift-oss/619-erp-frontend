@@ -5165,6 +5165,7 @@ export interface BriefScore { score: number | null; category: string | null; vo2
 
 export interface BriefCapacity extends BriefSectionBase {
   overall?: number | null;
+  bp?: BriefScore; anthropometric?: BriefScore; bodyComposition?: BriefScore;
   strength?: BriefScore; cardio?: BriefScore; endurance?: BriefScore; flexibility?: BriefScore;
 }
 

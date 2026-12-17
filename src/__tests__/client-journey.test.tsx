@@ -120,13 +120,12 @@ describe('ClientJourneyCard', () => {
     render(<ClientJourneyCard clientId="c1" />);
     expect(await screen.findByText('Onboarding steps complete.')).toBeTruthy();
     // The progress bar and eight green "Done" chips restated what the
-    // attention strip already said. Complete now collapses to the tools.
+    // attention strip already said. Complete collapses to one line; Workout
+    // Log and Progress stay on their own dashboard/tab controls.
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(screen.queryByText('8/8')).toBeNull();
-    expect(screen.getByRole('link', { name: /Workout Log/ }))
-      .toHaveAttribute('href', '/pt-os/clients/c1/workout-log');
-    expect(screen.getByRole('link', { name: /Progress & Retest/ }))
-      .toHaveAttribute('href', '/pt-os/progress?client_id=c1');
+    expect(screen.queryByRole('link', { name: /Workout Log/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Progress & Retest/ })).toBeNull();
   });
 });
 
@@ -224,7 +223,9 @@ describe('the screens that end a step point at the next one', () => {
     expect(src).toMatch(/Complete PAR-Q/);
   });
 
-  it('the profile shows the journey on its overview', () => {
-    expect(read('clients/[id]/page.tsx')).toMatch(/<ClientJourneyCard clientId=\{client\.id\} \/>/);
+  it('the profile shows the journey on its overview before the dashboard', () => {
+    const page = read('clients/[id]/page.tsx');
+    expect(page).toMatch(/<ClientJourneyCard clientId=\{client\.id\} \/>/);
+    expect(page.indexOf('<ClientJourneyCard')).toBeLessThan(page.indexOf('<Client360Dashboard'));
   });
 });

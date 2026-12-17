@@ -316,6 +316,48 @@ function DocumentsCard({ clientId, screening }: { clientId: string; screening?: 
   );
 }
 
+/** The screening gate's own answer, on the daily Overview. */
+function SafetyClearanceCard({ clientId, screening }: {
+  clientId: string; screening?: ScreeningSummary | null;
+}) {
+  const consent = screening?.consent;
+  const parq = screening?.parq;
+  const blocked = Boolean(screening?.block);
+  const cleared = Boolean(screening?.complete && !blocked);
+  const tone = blocked ? BAD : cleared ? OK : WARN;
+  const label = blocked ? 'Training blocked' : cleared ? 'Cleared to train' : 'Screening incomplete';
+  const detail = blocked
+    ? screening!.block!.message
+    : cleared
+      ? 'Informed consent and PAR-Q are complete.'
+      : !screening
+        ? 'Screening status could not be checked.'
+        : [
+            consent?.status !== 'completed' ? 'Informed consent outstanding' : null,
+            parq?.status !== 'submitted' && parq?.status !== 'reviewed'
+              ? `PAR-Q ${parq?.status === 'in_progress' ? 'in progress' : 'outstanding'}`
+              : null,
+          ].filter(Boolean).join(' · ') || 'Screening needs review.';
+
+  return (
+    <section aria-label="Safety clearance" className="mb-4 flex items-start gap-3 rounded-[20px] px-4 py-3"
+      style={{ ...cardSurfaceGlow(tone.glow) }}>
+      <Squircle tint={tone} size={34}>
+        {cleared ? <ShieldCheck size={15} /> : <AlertTriangle size={15} />}
+      </Squircle>
+      <div className="min-w-0 flex-1">
+        <p className="text-[13.5px] font-[720]" style={{ color: 'var(--text-primary)' }}>Safety clearance · {label}</p>
+        <p className="mt-0.5 text-[12px] leading-snug" style={{ color: 'var(--text-secondary)' }}>{detail}</p>
+      </div>
+      <Link href={`/pt-os/clients/${clientId}?tab=documents`}
+        className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-[12px] px-2 text-[12px] font-[700]"
+        style={{ color: indigo[500] }}>
+        Documents <ChevronRight size={14} aria-hidden />
+      </Link>
+    </section>
+  );
+}
+
 // ── QR Check-in card: printable scannable code for the check-in scanner ──
 function QrCheckinCard({ clientId, clientName }: { clientId: string; clientName: string }) {
   const [open, setOpen] = useState(false);
@@ -855,7 +897,7 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
                     href={`/pt-os/clients/${id}/enroll`} />
                 )}
                 {/* The member renews themselves: priced here, paid by UPI in their app. */}
-                <ActionButton label="Offer" ariaLabel="Renewal offer" icon={<Send size={20} />} tint={tones.berry} onClick={() => setOfferOpen(true)} />
+                <ActionButton label="Renewal offer" icon={<Send size={20} />} tint={tones.berry} onClick={() => setOfferOpen(true)} />
                 <ActionButton label="Edit" ariaLabel="Edit profile" icon={<Pencil size={20} />} tint={tones.gold}
                   href={`/pt-os/clients/${id}/edit`} />
               </nav>
@@ -937,7 +979,7 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
                       && subscriptionsReady && !hasRenewed && (
                       <Link
                         href={`/pt-os/clients/${id}/enroll`}
-                        className="inline-flex items-center gap-1.5 rounded-[12px] px-3 py-2 text-[12.5px] font-[700]"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] px-3.5 text-[12.5px] font-[700]"
                         style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}
                       >
                         <Pencil size={13} aria-hidden /> Edit enrolment
@@ -946,7 +988,7 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
                     <button
                       type="button"
                       onClick={() => setExtendOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-[12px] px-3 py-2 text-[12.5px] font-[700]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] px-3.5 text-[12.5px] font-[700]"
                       style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}
                     >
                       <CalendarPlus size={13} aria-hidden /> Extend period
@@ -956,19 +998,21 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
               </SectionCard>
 
               {/* ── WORKSPACE ── */}
-              <ClientTabs active={tab} onChange={selectTab} clientId={client.id} />
+              <ClientTabs active={tab} onChange={selectTab} clientId={client.id} clientName={client.name} />
 
               <TabPanel id="overview" active={tab}>
-                <Client360Dashboard clientId={client.id} state={client360State} onRetry={load360} />
-
                 {/* Where the client is in intake, and the one next thing to do.
                     Stays outside the disclosure: it is the first thing a trainer
                     opens a brand-new client for. */}
-                <div className="mt-4">
+                <div className="mb-4">
                   <SectionCard title="Client journey" icon={<Route size={15} />} tint={tones.indigo}>
                     <ClientJourneyCard clientId={client.id} />
                   </SectionCard>
                 </div>
+
+                <SafetyClearanceCard clientId={client.id} screening={client.screening} />
+
+                <Client360Dashboard clientId={client.id} state={client360State} onRetry={load360} />
 
                 {/* Setup and messaging, not the daily read. Folded away so the
                     dashboard is what a trainer sees first; every module below
@@ -1024,28 +1068,17 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
                   <SectionCard title="PT assignment" icon={<Dumbbell size={15} />} tint={tones.indigo}>
                     <InfoRow icon={<Clock size={13} />} tint={tones.mint} label="Duration" value={client.duration_months ? `${client.duration_months} months` : '—'} />
                     <InfoRow icon={<IndianRupee size={13} />} tint={tones.sky} label="Monthly fee"
-                      value={Number(client.monthly_pt_amount) > 0
-                        ? fmtMoney(client.monthly_pt_amount)
-                        : hasTerm ? 'Paid upfront' : '—'} last />
+                      value={Number(client.monthly_pt_amount) > 0 ? fmtMoney(client.monthly_pt_amount) : '—'}
+                      last={!hasTerm} />
+                    {hasTerm && (
+                      <InfoRow icon={<CalendarRange size={13} />} tint={tones.indigo} label="Billing"
+                        value={Number(client.monthly_pt_amount) > 0 ? 'Monthly' : 'Paid upfront'} last />
+                    )}
                   </SectionCard>
 
                   <NotesCard notes={client.notes} onSave={handleSaveNotes} />
 
-                  <div className="grid grid-cols-1 gap-4">
-                    <Link href={`/pt-os/session-balance?client_id=${client.id}`}
-                      className="group flex w-full items-center justify-between gap-3 rounded-[24px] p-4 text-left transition active:scale-[0.99]"
-                      style={{ ...cardSurfaceGlow(tones.mint.glow) }}>
-                      <div className="flex items-center gap-3">
-                        <Squircle tint={tones.mint} size={42}><Zap size={17} /></Squircle>
-                        <div>
-                          <p className="text-[14px] font-[700]" style={{ color: 'var(--text-primary)' }}>Session balance</p>
-                          <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>Packages and sessions left</p>
-                        </div>
-                      </div>
-                      <ChevronRight size={18} className="transition-transform group-hover:translate-x-0.5" style={{ color: 'var(--text-muted)' }} />
-                    </Link>
-                    <QrCheckinCard clientId={client.id} clientName={client.name} />
-                  </div>
+                  <QrCheckinCard clientId={client.id} clientName={client.name} />
                 </div>
 
                 {/* One-time links to the member app and the screening form.
@@ -1071,7 +1104,6 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
                     color={TAB_COLOR.danger}
                     links={[
                       { label: 'Payment history', href: `/pt-os/clients/${client.id}/payments`, hint: 'Every transaction', icon: <Wallet size={15} />, color: TAB_COLOR.primary },
-                      { label: 'Session balance', href: `/pt-os/session-balance?client_id=${client.id}`, hint: 'Packages and sessions left', icon: <Clock size={15} />, color: TAB_COLOR.warning },
                     ]}
                   />
                 </div>

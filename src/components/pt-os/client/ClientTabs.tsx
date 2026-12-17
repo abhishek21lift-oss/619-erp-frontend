@@ -35,7 +35,7 @@ import Link from 'next/link';
 import { m, useReducedMotion } from 'framer-motion';
 import {
   LayoutGrid, Dumbbell, Salad, ClipboardCheck,
-  FileSignature, Wallet, Sparkles, ChevronRight, ArrowUpRight,
+  FileSignature, Wallet, Sparkles, ChevronLeft, ChevronRight, ArrowUpRight,
 } from 'lucide-react';
 import { palette, rgba } from '@/lib/palette';
 import { cardSurface } from '@/components/ui/Card';
@@ -123,6 +123,8 @@ export interface ClientTabsProps {
   onChange: (key: TabKey) => void;
   /** Whose profile this is. Tabs that navigate build their destination from it. */
   clientId: string;
+  /** Name shown with the back control in the sticky header on phones. */
+  clientName?: string;
 }
 
 /**
@@ -167,10 +169,11 @@ export interface ClientTabsProps {
  * — a permanent fade over a strip that is not scrollable is a lie about the
  * content, and on a desktop where all seven fit it would dim two real tabs.
  */
-export function ClientTabs({ active, onChange, clientId }: ClientTabsProps) {
+export function ClientTabs({ active, onChange, clientId, clientName }: ClientTabsProps) {
   const reduce = useReducedMotion();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
+  const [activeOff, setActiveOff] = useState<'left' | 'right' | null>(null);
 
   const measure = useCallback(() => {
     const el = scrollerRef.current;
@@ -180,7 +183,16 @@ export function ClientTabs({ active, onChange, clientId }: ClientTabsProps) {
     // exactly 0 or exactly max, and a fade that never quite switches off is
     // worse than no fade.
     setEdges({ left: el.scrollLeft > 1, right: el.scrollLeft < max - 1 });
-  }, []);
+    // A manual swipe can leave the selected tab out of view. Keep its name
+    // pinned at the edge so the current section is never invisible.
+    const tab = el.querySelector<HTMLElement>(`[data-tab="${active}"]`);
+    if (!tab || el.clientWidth <= 0) { setActiveOff(null); return; }
+    const tabLeft = tab.offsetLeft;
+    const tabRight = tabLeft + tab.offsetWidth;
+    if (tabRight <= el.scrollLeft + 1) setActiveOff('left');
+    else if (tabLeft >= el.scrollLeft + el.clientWidth - 1) setActiveOff('right');
+    else setActiveOff(null);
+  }, [active]);
 
   useLayoutEffect(() => {
     const el = scrollerRef.current;
@@ -191,11 +203,11 @@ export function ClientTabs({ active, onChange, clientId }: ClientTabsProps) {
     return () => ro.disconnect();
   }, [measure]);
 
-  // Keep the selected tab visible. The active tab can be set from outside this
-  // component — a deep link straight to ?tab=ai, or the panel below
+  // Scroll the selected tab into view. The active tab can be set from outside
+  // this component — a deep link straight to ?tab=ai, or the panel below
   // switching tabs — and landing on a strip scrolled to the far left with the
   // selected tab off-screen looks like nothing happened.
-  useEffect(() => {
+  const revealActive = useCallback((behavior: ScrollBehavior) => {
     const el = scrollerRef.current;
     const tab = el?.querySelector<HTMLElement>(`[data-tab="${active}"]`);
     if (!el || !tab) return;
@@ -203,11 +215,15 @@ export function ClientTabs({ active, onChange, clientId }: ClientTabsProps) {
     const left = tab.offsetLeft - pad;
     const right = tab.offsetLeft + tab.offsetWidth + pad;
     if (left < el.scrollLeft) {
-      el.scrollTo({ left, behavior: reduce ? 'auto' : 'smooth' });
+      el.scrollTo({ left, behavior });
     } else if (right > el.scrollLeft + el.clientWidth) {
-      el.scrollTo({ left: right - el.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+      el.scrollTo({ left: right - el.clientWidth, behavior });
     }
-  }, [active, reduce]);
+  }, [active]);
+
+  useEffect(() => {
+    revealActive(reduce ? 'auto' : 'smooth');
+  }, [revealActive, reduce]);
 
   // Fade only the end that has more behind it. Two stops per side so the
   // transition is a soft ramp rather than a visible band.
@@ -226,6 +242,18 @@ export function ClientTabs({ active, onChange, clientId }: ClientTabsProps) {
 
   return (
     <div className="sticky below-topbar z-20 -mx-1 mb-4 bg-[var(--bg-canvas)] px-1 pb-1 pt-2 md:static md:bg-transparent">
+      {clientName && (
+        <div className="mb-1.5 flex items-center gap-2 md:hidden">
+          <Link href="/pt-os/clients"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-[12px] px-2 text-[12px] font-[700]"
+            style={{ color: 'var(--text-secondary)' }}>
+            <ChevronLeft size={16} aria-hidden /> Clients
+          </Link>
+          <span className="min-w-0 flex-1 truncate text-[14px] font-[750]"
+            style={{ color: 'var(--text-primary)' }}>{clientName}</span>
+        </div>
+      )}
+      <div className="relative">
       <nav
         ref={scrollerRef}
         aria-label="Client sections"
@@ -303,6 +331,23 @@ export function ClientTabs({ active, onChange, clientId }: ClientTabsProps) {
           );
         })}
       </nav>
+      {activeOff && (() => {
+        const current = TABS.find((t) => t.key === active);
+        if (!current) return null;
+        return (
+          <button
+            type="button"
+            onClick={() => revealActive(reduce ? 'auto' : 'smooth')}
+            aria-label={`Show active tab: ${current.label}`}
+            className="absolute left-0 top-1/2 z-10 inline-flex min-h-[44px] -translate-y-1/2 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-[700] shadow-sm"
+            style={{ background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border)' }}
+          >
+            {activeOff === 'left' ? <ChevronLeft size={12} aria-hidden /> : <ChevronRight size={12} aria-hidden />}
+            {current.label}
+          </button>
+        );
+      })()}
+      </div>
     </div>
   );
 }

@@ -27,13 +27,15 @@ const PROFILE = read('app', '(chrome)', 'pt-os', 'clients', '[id]', 'page.tsx');
 
 describe('pages the profile links to read the client_id it sends', () => {
   it('session-balance seeds its client from the URL', () => {
-    // The profile's "Session Balance" action and its Payments panel both link
-    // as ?client_id=<id>. The page used to start with useState('') and only
-    // ever set it from a dropdown, so a trainer arriving from a client's
-    // profile had to find that same client in a list of the whole studio.
+    // The profile's Session ledger summary links as ?client_id=<id>. The page
+    // used to start with useState('') and only ever set it from a dropdown, so
+    // a trainer arriving from a client's profile had to find that same client
+    // in a list of the whole studio.
     const page = read('app', '(chrome)', 'pt-os', 'session-balance', 'page.tsx');
+    const ledger = read('components', 'pt-os', 'SessionLedgerPanel.tsx');
     expect(page).toMatch(/useSearchParams/);
     expect(page).toMatch(/sp\.get\('client_id'\)/);
+    expect(ledger).toMatch(/session-balance\?client_id=/);
   });
 
   it('ai/progress-analysis resolves the client it was linked with', () => {
@@ -47,8 +49,10 @@ describe('pages the profile links to read the client_id it sends', () => {
 
   it('the profile still sends the id to both', () => {
     // Guards the other direction: a test that only checked the destinations
-    // would keep passing if the links themselves lost their parameter.
-    expect(PROFILE).toMatch(/session-balance\?client_id=/);
+    // would keep passing if the links themselves lost their parameter. The
+    // session ledger link is the one canonical entry in SessionLedgerPanel.
+    const ledger = read('components', 'pt-os', 'SessionLedgerPanel.tsx');
+    expect(ledger).toMatch(/session-balance\?client_id=/);
     expect(PROFILE).toMatch(/progress-analysis\?client_id=/);
   });
 });

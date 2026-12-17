@@ -23,6 +23,7 @@ import type {
 } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import { errorMessage } from '@/lib/forms/errors';
+import { fmtDateMedium } from '@/lib/format';
 import { toIntegerOrNull } from '@/lib/forms/normalize';
 import { Button } from '@/components/ui';
 import {
@@ -69,14 +70,6 @@ const ENTRY_STYLE: Record<string, { bg: string; fg: string }> = {
   adjustment: { bg: 'var(--warning-bg, var(--bg-subtle))', fg: 'var(--warning-text, var(--text-primary))' },
   reversal: { bg: 'var(--bg-subtle)', fg: 'var(--text-muted)' },
 };
-
-function fmtDay(v: string | null | undefined): string {
-  if (!v) return '—';
-  const d = new Date(`${String(v).slice(0, 10)}T00:00:00`);
-  return Number.isNaN(d.getTime())
-    ? String(v)
-    : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-}
 
 function signed(n: number): string {
   return n > 0 ? `+${n}` : String(n);
@@ -125,18 +118,22 @@ export function ClientLedgerSummaryCard({ clientId }: { clientId: string }) {
     ? activeTerms.reduce((min, t) => (String(t.valid_until) < min ? String(t.valid_until) : min), String(activeTerms[0].valid_until))
     : null;
 
+  const tracked = overview != null && overview.authority !== 'unknown';
+
   return (
     <div aria-label="Session ledger summary">
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-[13px] font-[700]" style={{ color: 'var(--text-primary)' }}>
           <Wallet size={14} aria-hidden /> Session ledger
         </p>
-        <Link
-          href={`/pt-os/session-balance?client_id=${encodeURIComponent(clientId)}`}
-          className="rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-[700]"
-          style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}>
-          Manage sessions
-        </Link>
+        {tracked && (
+          <Link
+            href={`/pt-os/session-balance?client_id=${encodeURIComponent(clientId)}`}
+            className="inline-flex min-h-[44px] items-center rounded-[10px] px-2.5 text-[11.5px] font-[700]"
+            style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}>
+            Manage sessions
+          </Link>
+        )}
       </div>
 
       {loading && !overview ? (
@@ -145,28 +142,30 @@ export function ClientLedgerSummaryCard({ clientId }: { clientId: string }) {
         <p className="mt-3 text-[12px]" style={{ color: 'var(--danger-text)' }}>{error}</p>
       ) : overview ? (
         <>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[
-              { label: 'Available', value: overview.term_balance },
-              { label: 'Manual', value: overview.manual_balance },
-              { label: 'Reserved', value: reserved },
-              { label: 'Next expiry', value: nextExpiry ? fmtDay(nextExpiry) : '—', small: true },
-            ].map(({ label, value, small }) => (
-              <div key={label} className="min-w-0 rounded-[14px] p-2.5" style={{ background: 'var(--bg-subtle)' }}>
-                <p className="text-[10px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{label}</p>
-                <p className={`mt-0.5 font-[800] tabular-nums ${small ? 'text-[12.5px] leading-tight' : 'text-[18px] leading-tight'}`}
-                  style={{ color: 'var(--text-primary)' }}>
-                  {value}
-                </p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          {tracked && (
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {[
+                { label: 'Available', value: overview.term_balance },
+                { label: 'Manual', value: overview.manual_balance },
+                { label: 'Reserved', value: reserved },
+                { label: 'Next expiry', value: nextExpiry ? fmtDateMedium(nextExpiry) : '—', small: true },
+              ].map(({ label, value, small }) => (
+                <div key={label} className="min-w-0 rounded-[14px] p-2.5" style={{ background: 'var(--bg-subtle)' }}>
+                  <p className="text-[11px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-secondary)' }}>{label}</p>
+                  <p className={`mt-0.5 font-[800] tabular-nums ${small ? 'text-[12.5px] leading-tight' : 'text-[18px] leading-tight'}`}
+                    style={{ color: 'var(--text-primary)' }}>
+                    {value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="mt-2 text-[12px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
             {overview.authority === 'ledger'
               ? 'Session ledger is authoritative for this client.'
               : overview.authority === 'legacy'
                 ? 'This client is still on the legacy session balance; the ledger has no purchased terms yet.'
-                : 'No purchased ledger term yet — enroll the client from a catalogue package or custom enrolment.'}
+                : 'No session package on this term — sessions aren’t tracked in the ledger.'}
           </p>
         </>
       ) : null}
@@ -414,12 +413,12 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                 ? 'Ledger is authoritative for this client. Every credit change is append-only.'
                 : data.authority === 'legacy'
                   ? 'This client is still on the legacy session balance. Purchased ledger terms will take over after migration.'
-                  : 'No purchased ledger term yet. Enrol the client from the Enrol page to start the ledger.'}
+                  : 'No session package on this term — sessions aren’t tracked in the ledger.'}
             </p>
           </div>
-          <span className="rounded-full px-2.5 py-1 text-[10.5px] font-[750] uppercase tracking-[0.05em]"
+          <span className="rounded-full px-2.5 py-1 text-[11px] font-[750] uppercase tracking-[0.05em]"
             style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
-            {data.authority === 'ledger' ? 'Ledger authoritative' : data.authority === 'legacy' ? 'Legacy balance' : 'Not started'}
+            {data.authority === 'ledger' ? 'Ledger authoritative' : data.authority === 'legacy' ? 'Legacy balance' : 'Not tracked'}
           </span>
         </div>
 
@@ -431,7 +430,7 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
             { label: 'Terms', value: terms.length },
           ].map(({ label, value }) => (
             <div key={label} className="min-w-0 rounded-[14px] p-3" style={{ background: 'var(--bg-subtle)' }}>
-              <p className="text-[10px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{label}</p>
+              <p className="text-[11px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{label}</p>
               <p className="mt-1 text-[20px] font-[850] leading-none tabular-nums" style={{ color: 'var(--text-primary)' }}>
                 {value}
               </p>
@@ -471,15 +470,15 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                       <div className="min-w-0">
                         <p className="truncate text-[13.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{label}</p>
                         <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-                          {fmtDay(term.valid_from)} → {fmtDay(term.valid_until)}
+                          {fmtDateMedium(term.valid_from)} → {fmtDateMedium(term.valid_until)}
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded-full px-2 py-0.5 text-[10.5px] font-[750]"
+                        <span className="rounded-full px-2 py-0.5 text-[11px] font-[750]"
                           style={termStatusStyle(term.status)}>
                           {STATUS_LABEL[term.status] || term.status}
                         </span>
-                        <span className="rounded-full px-2 py-0.5 text-[10.5px] font-[700]"
+                        <span className="rounded-full px-2 py-0.5 text-[11px] font-[700]"
                           style={{ background: 'var(--bg-card)', color: 'var(--text-muted)', border: '1px solid var(--border)' }}>
                           {term.catalogue_mode ? 'Catalogue package' : 'Custom'}
                         </span>
@@ -489,17 +488,17 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                     <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                       <div>
                         <p className="text-[16px] font-[800] tabular-nums" style={{ color: 'var(--success-text)' }}>{term.remaining}</p>
-                        <p className="text-[10px] uppercase tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>
+                        <p className="text-[11px] uppercase tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>
                           Remaining{term.session_count != null ? ` / ${term.session_count}` : ''}
                         </p>
                       </div>
                       <div>
                         <p className="text-[16px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>{term.reserved}</p>
-                        <p className="text-[10px] uppercase tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>Reserved</p>
+                        <p className="text-[11px] uppercase tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>Reserved</p>
                       </div>
                       <div>
                         <p className="text-[16px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>{term.available}</p>
-                        <p className="text-[10px] uppercase tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>Available</p>
+                        <p className="text-[11px] uppercase tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>Available</p>
                       </div>
                     </div>
 
@@ -568,7 +567,7 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
             <div className="mb-3 flex items-center justify-between gap-3 rounded-[14px] p-3"
               style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
               <div>
-                <p className="text-[10px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Manual balance</p>
+                <p className="text-[11px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Manual balance</p>
                 <p className="text-[22px] font-[850] leading-tight tabular-nums" style={{ color: 'var(--text-primary)' }}>
                   {data.manual_balance}
                 </p>
@@ -713,7 +712,7 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                   style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full px-2 py-0.5 text-[10.5px] font-[750]"
+                      <span className="rounded-full px-2 py-0.5 text-[11px] font-[750]"
                         style={{ background: style.bg, color: style.fg }}>{typeLabel}</span>
                       <span className="text-[13px] font-[800] tabular-nums"
                         style={{ color: entry.quantity < 0 ? 'var(--danger-text)' : 'var(--text-primary)' }}>
@@ -724,8 +723,8 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                       </span>
                     </div>
                     <p className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                      {fmtDay(entry.created_at?.slice(0, 10))}
-                      {entry.valid_until ? ` · valid until ${fmtDay(entry.valid_until)}` : ''}
+                      {fmtDateMedium(entry.created_at?.slice(0, 10))}
+                      {entry.valid_until ? ` · valid until ${fmtDateMedium(entry.valid_until)}` : ''}
                       {entry.note ? ` · ${entry.note}` : ''}
                     </p>
                   </div>

@@ -212,6 +212,29 @@ describe('<ClientTabs /> — the strip', () => {
     for (const t of tabs) expect(t.style.background).toBe('');
   });
 
+  it('keeps the active tab reachable when a manual swipe leaves it off-screen', () => {
+    stubScroll({ scrollWidth: 900, clientWidth: 400, scrollLeft: 400 });
+    const scrollTo = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: scrollTo });
+    originals.push(() => { delete (HTMLElement.prototype as unknown as Record<string, unknown>).scrollTo; });
+    Object.defineProperty(HTMLElement.prototype, 'offsetLeft', { configurable: true, value: 0 });
+    originals.push(() => { delete (HTMLElement.prototype as unknown as Record<string, unknown>).offsetLeft; });
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, value: 64 });
+    originals.push(() => { delete (HTMLElement.prototype as unknown as Record<string, unknown>).offsetWidth; });
+
+    render(<ClientTabs active="overview" onChange={() => {}} clientId="c1" />);
+    const chip = screen.getByRole('button', { name: 'Show active tab: Overview' });
+    scrollTo.mockClear();
+    fireEvent.click(chip);
+    expect(scrollTo).toHaveBeenCalled();
+  });
+
+  it('shows a compact back link and client name with the sticky strip', () => {
+    render(<ClientTabs active="overview" onChange={() => {}} clientId="c1" clientName="Hari Narayan Singh" />);
+    expect(screen.getByRole('link', { name: 'Clients' })).toHaveAttribute('href', '/pt-os/clients');
+    expect(screen.getByText('Hari Narayan Singh')).toBeInTheDocument();
+  });
+
   it('renders each tab as an icon tile over a label, like Quick Actions', () => {
     render(<ClientTabs active="overview" onChange={() => {}} clientId="c1" />);
     const overview = screen.getByRole('link', { name: /Overview/ });
