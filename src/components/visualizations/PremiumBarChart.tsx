@@ -8,7 +8,8 @@ import { series as seriesPalette } from './theme/colors';
 import { radius } from './theme/shape';
 import { chartHeight, chartMargin, barPadding } from './theme/spacing';
 import { axis } from './theme/chartStyle';
-import { useIsCompactChart, scaleMargin } from './theme/responsive';
+import { useChartWidth, useIsCompactChart, scaleMargin } from './theme/responsive';
+import { fittedLeftMargin, fittedRightMargin, fittedTickValues, integerTickValues } from './theme/axisFit';
 import { nivoThemeFor } from './theme/nivoTheme';
 import { defaultFormat } from './theme/format';
 import { buildGradientFill } from './theme/gradients';
@@ -53,6 +54,8 @@ export interface PremiumBarChartProps {
   emptyDescription?: string;
   /** Formats values in the tooltip and the value axis. */
   formatValue?: (v: number) => string;
+  /** Count data (sessions, people) — value ticks stay whole numbers. */
+  integerTicks?: boolean;
   showLegend?: boolean;
   ariaLabel?: string;
   className?: string;
@@ -82,12 +85,16 @@ export function PremiumBarChart({
   emptyTitle = 'No data for this period',
   emptyDescription,
   formatValue = defaultFormat,
+  integerTicks = false,
   showLegend,
   ariaLabel,
   className,
 }: PremiumBarChartProps) {
   const motionProps = useChartMotion();
   const compact = useIsCompactChart();
+  const [wrapRef, measuredWidth] = useChartWidth();
+  const chartWidth = measuredWidth > 0 ? measuredWidth : (compact ? 320 : 520);
+  const xLabels = React.useMemo(() => data.map((row) => String(row[xKey] ?? '')), [data, xKey]);
 
   const colorByKey = React.useMemo(() => {
     const map: Record<string, string> = {};
@@ -114,6 +121,42 @@ export function PremiumBarChart({
     [bars, colorByKey],
   );
 
+  const margin = React.useMemo(() => {
+    const base = scaleMargin(chartMargin.bar, compact);
+    // Horizontal bars swap the axes; keep their original gutters rather than
+    // fitting vertical value ticks against category data.
+    if (layout !== 'vertical') return base;
+    const values = data.flatMap((row) => bars
+      .map((b) => Number(row[b.key]))
+      .filter((v) => Number.isFinite(v)));
+    return {
+      ...base,
+      left: fittedLeftMargin(base.left, values, formatValue),
+      right: fittedRightMargin(
+        base.right,
+        xLabels.length ? [xLabels[0], xLabels[xLabels.length - 1]] : [],
+      ),
+    };
+  }, [compact, layout, data, bars, formatValue, xLabels]);
+
+  const xTicks = React.useMemo(() => {
+    if (layout !== 'vertical') return undefined;
+    const kept = new Set(fittedTickValues(xLabels, Math.max(40, chartWidth - margin.left - margin.right)));
+    const ticks = data
+      .map((row) => row[xKey])
+      .filter((v): v is string | number => typeof v === 'string' || typeof v === 'number')
+      .filter((v) => kept.has(String(v)));
+    return ticks.length ? ticks : undefined;
+  }, [layout, xLabels, data, xKey, chartWidth, margin.left, margin.right]);
+
+  const yTicks = React.useMemo(() => {
+    if (!integerTicks || layout !== 'vertical') return undefined;
+    const values = data.flatMap((row) => bars
+      .map((b) => Number(row[b.key]))
+      .filter((v) => Number.isFinite(v)));
+    return values.length ? integerTickValues(Math.max(...values)) : undefined;
+  }, [integerTicks, layout, data, bars]);
+
   const shellProps = {
     title,
     subtitle,
@@ -134,13 +177,14 @@ export function PremiumBarChart({
 
   return (
     <ChartShell {...shellProps}>
+      <div ref={wrapRef} style={{ width: '100%', height: '100%' }}>
       <ResponsiveBar
         data={data as unknown as BarDatum[]}
         keys={bars.map((b) => b.key)}
         indexBy={xKey}
         layout={layout}
         groupMode={groupMode}
-        margin={scaleMargin(chartMargin.bar, compact)}
+        margin={margin}
         padding={bars.length > 1 ? barPadding.multiSeries : barPadding.singleSeries}
         innerPadding={bars.length > 1 ? barPadding.innerPadding : 0}
         borderRadius={radius.bar}
@@ -155,8 +199,15 @@ export function PremiumBarChart({
         enableGridY={layout === 'vertical'}
         axisTop={null}
         axisRight={null}
-        axisBottom={{ tickSize: axis.tickSize, tickPadding: axis.tickPaddingX }}
-        axisLeft={layout === 'vertical' ? { tickSize: axis.tickSize, tickPadding: axis.tickPaddingY, format: (v) => formatValue(Number(v)) } : null}
+        axisBottom={layout === 'vertical'
+          ? { tickSize: axis.tickSize, tickPadding: axis.tickPaddingX, tickValues: xTicks }
+          : { tickSize: axis.tickSize, tickPadding: axis.tickPaddingX }}
+        axisLeft={layout === 'vertical' ? {
+          tickSize: axis.tickSize,
+          tickPadding: axis.tickPaddingY,
+          format: (v) => formatValue(Number(v)),
+          ...(yTicks ? { tickValues: yTicks } : {}),
+        } : null}
         enableLabel={false}
         role="img"
         isFocusable
@@ -170,6 +221,7 @@ export function PremiumBarChart({
           />
         )}
       />
+      </div>
     </ChartShell>
   );
 }

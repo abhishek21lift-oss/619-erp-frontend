@@ -1,9 +1,12 @@
+import React from 'react';
 import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import type { WorkoutPr, WorkoutSession } from '@/lib/api/types';
 import {
-  computeWorkoutAnalytics, heatmapDays, muscleDistribution, rangeForPreset,
-  weekBuckets, weekStart,
+  computeWorkoutAnalytics, currentWeekStreak, heatmapDays, muscleDistribution,
+  rangeForPreset, weekBuckets, weekStart,
 } from '@/lib/workout-log-analytics';
+import { AnimatedCounter } from '@/components/fitness/AnimatedCounter';
 
 const session = (over: Partial<WorkoutSession> = {}): WorkoutSession => ({
   id: 's1',
@@ -160,6 +163,58 @@ describe('totals', () => {
       session({ id: 'b', session_date: '2026-10-28' }),
     ], [], { from: '2026-10-12', to: '2026-11-04' });
     expect(out.week_streak).toBe(1);
+  });
+
+  it('does not count completed sessions with no work as workouts', () => {
+    const out = computeWorkoutAnalytics([
+      session({
+        id: 'real', session_date: '2026-11-04', status: 'completed',
+        volume: 1000, duration_minutes: 45, exercise_count: 3, completed_set_count: 12,
+      }),
+      session({
+        id: 'empty', session_date: '2026-11-05', status: 'completed',
+        duration_minutes: 60, exercise_count: 0, completed_set_count: 0,
+      }),
+    ], [], range);
+    expect(out.total).toBe(1);
+    expect(out.completed).toBe(1);
+    expect(out.completion_pct).toBe(100);
+    expect(out.empty_completed).toBe(1);
+    expect(out.avg_duration).toBe(45);
+    expect(out.completed_sets).toBe(12);
+    expect(out.active_days).toBe(1);
+    expect(out.weeks.find((w) => w.week_start === '2026-11-02')?.sessions).toBe(1);
+    expect(out.heatmap.find((d) => d.date === '2026-11-05')?.sessions).toBe(0);
+  });
+
+  it('keeps voided logs out of every total', () => {
+    const out = computeWorkoutAnalytics([
+      session({ id: 'void', session_date: '2026-11-04', status: 'voided', volume: 900 }),
+    ], [], range);
+    expect(out.total).toBe(0);
+    expect(out.total_volume).toBe(0);
+    expect(out.week_streak).toBe(0);
+  });
+
+  it('counts the current week streak beyond the selected range', () => {
+    const sessions = [
+      session({ id: 'a', session_date: '2026-10-14' }),
+      session({ id: 'b', session_date: '2026-10-21' }),
+      session({ id: 'c', session_date: '2026-10-28' }),
+      session({
+        id: 'empty', session_date: '2026-11-04', status: 'completed',
+        exercise_count: 0, completed_set_count: 0,
+      }),
+    ];
+    // The empty session must not extend the streak into the current week.
+    expect(currentWeekStreak(sessions, '2026-11-04')).toBe(3);
+  });
+});
+
+describe('animated counter formatting', () => {
+  it('groups thousands instead of printing raw digits', () => {
+    render(React.createElement(AnimatedCounter, { value: 72735, suffix: ' kg' }));
+    expect(screen.getByText('72,735 kg')).toBeTruthy();
   });
 });
 
