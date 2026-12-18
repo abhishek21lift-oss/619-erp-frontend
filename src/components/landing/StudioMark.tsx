@@ -11,7 +11,8 @@
  * cobalt bloom behind — and keeps still. It arrives once, and that is the only
  * motion; under prefers-reduced-motion it does not animate at all.
  *
- * Decorative (the page names the brand in text), so it carries an empty alt.
+ * Decorative inside an `aria-hidden` wrapper, so the brand name in `alt`
+ * only serves scans that read image attributes rather than screen readers.
  */
 
 import Image from 'next/image';
@@ -46,7 +47,7 @@ export default function StudioMark({
         >
           <Image
             src="/icon-512.png"
-            alt=""
+            alt="MY PT STUDIO"
             width={512}
             height={512}
             priority={priority}

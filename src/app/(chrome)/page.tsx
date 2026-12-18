@@ -38,8 +38,15 @@ import { isAnonymousRequest } from '@/lib/session-hint';
 import { getPublicLandingData } from '@/lib/public-landing';
 import { buildHomeStructuredData, buildPlanOffers } from '@/lib/home-structured-data';
 import { toJsonLd } from '@/lib/schema-org';
+import { SITE_URL } from '@/lib/seo-routes';
+
+const TITLE = 'Personal Training Studio Management Software in India';
+const DESCRIPTION =
+  'MY PT STUDIO is gym and personal training studio management software in India — client management, training, nutrition, UPI & cash payments, GST invoices and WhatsApp in one place.';
 
 export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
   // The opt-in. Explicit on both keys rather than relying on a partial merge
   // over the root's `{ index: false, follow: false }`.
   robots: {
@@ -53,6 +60,13 @@ export const metadata: Metadata = {
   // URLs told a crawler they were really the homepage. Inert while everything
   // was noindex; actively harmful the moment anything is not.
   alternates: { canonical: '/' },
+  openGraph: {
+    url: SITE_URL,
+    siteName: 'MY PT STUDIO',
+    title: TITLE,
+    description: DESCRIPTION,
+    type: 'website',
+  },
 };
 
 // `anonymousHint` lets the server put the landing page itself into the HTML

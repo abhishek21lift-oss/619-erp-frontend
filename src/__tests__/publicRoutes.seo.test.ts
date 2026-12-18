@@ -29,9 +29,46 @@ import { PT_OS_FAQ } from '@/components/landing/pt-os-faq-content';
 import { HOME_FAQ } from '@/components/landing/faq-content';
 import { metadata as ptOsMetadata } from '@/app/(bare)/pt-os/page';
 import { metadata as startFreeMetadata } from '@/app/(bare)/start-free/layout';
+import { metadata as pricingMetadata } from '@/app/(bare)/pricing/page';
+import { metadata as gymSoftwareIndiaMetadata } from '@/app/(bare)/gym-software-india/page';
+import { metadata as compareMetadata } from '@/app/(bare)/compare/page';
+import { metadata as trainaqMetadata } from '@/app/(bare)/compare/trainaq/page';
+import { metadata as coachfitMetadata } from '@/app/(bare)/compare/coachfit/page';
+import { metadata as trainerizeMetadata } from '@/app/(bare)/compare/trainerize/page';
+import { metadata as aboutMetadata } from '@/app/(bare)/about/page';
+import { metadata as contactMetadata } from '@/app/(bare)/contact/page';
+import { metadata as privacyMetadata } from '@/app/(bare)/privacy/page';
+import { metadata as termsMetadata } from '@/app/(bare)/terms/page';
+import { buildPublicPageStructuredData } from '@/lib/public-page-structured-data';
+import {
+  COACHFIT_FAQ,
+  COMPARE_FAQ,
+  GYM_SOFTWARE_INDIA_FAQ,
+  PRICING_FAQ,
+  TRAINAQ_FAQ,
+  TRAINERIZE_FAQ,
+  TRIAL_FAQ,
+} from '@/components/landing/seo-page-faqs';
 
 const APP = path.join(__dirname, '..', 'app');
 const read = (rel: string) => fs.readFileSync(path.join(APP, rel), 'utf8');
+
+/** The source file that exports each public route's metadata. */
+const PUBLIC_SOURCES: Record<string, string> = {
+  '/': '(chrome)/page.tsx',
+  '/pt-os': '(bare)/pt-os/page.tsx',
+  '/gym-software-india': '(bare)/gym-software-india/page.tsx',
+  '/pricing': '(bare)/pricing/page.tsx',
+  '/compare': '(bare)/compare/page.tsx',
+  '/compare/trainaq': '(bare)/compare/trainaq/page.tsx',
+  '/compare/coachfit': '(bare)/compare/coachfit/page.tsx',
+  '/compare/trainerize': '(bare)/compare/trainerize/page.tsx',
+  '/about': '(bare)/about/page.tsx',
+  '/contact': '(bare)/contact/page.tsx',
+  '/privacy': '(bare)/privacy/page.tsx',
+  '/terms': '(bare)/terms/page.tsx',
+  '/start-free': '(bare)/start-free/layout.tsx',
+};
 
 function realSegments(): string[] {
   const out = new Set<string>();
@@ -59,13 +96,8 @@ describe('indexable marketing routes', () => {
   });
 
   it('every public route exports metadata that opts in to indexing', () => {
-    const optIns: Record<string, string> = {
-      '/': '(chrome)/page.tsx',
-      '/start-free': '(bare)/start-free/layout.tsx',
-      '/pt-os': '(bare)/pt-os/page.tsx',
-    };
     for (const route of PUBLIC_ROUTES) {
-      const src = read(optIns[route]);
+      const src = read(PUBLIC_SOURCES[route]);
       expect(src).toMatch(/robots:\s*\{\s*index:\s*true,\s*follow:\s*true\b/);
       expect(src).not.toMatch(/^\s*['"]use client['"]\s*;?\s*$/m);
       expect(src).toMatch(/export const metadata/);
@@ -73,9 +105,9 @@ describe('indexable marketing routes', () => {
   });
 
   it('each public route declares its own canonical', () => {
-    expect(read('(chrome)/page.tsx')).toMatch(/canonical:\s*'\/'/);
-    expect(read('(bare)/start-free/layout.tsx')).toMatch(/canonical:\s*'\/start-free'/);
-    expect(read('(bare)/pt-os/page.tsx')).toMatch(/canonical:\s*'\/pt-os'/);
+    for (const route of PUBLIC_SEO_ROUTES) {
+      expect(read(PUBLIC_SOURCES[route])).toContain(`canonical: '${route}'`);
+    }
   });
 
   it('the root layout does not declare a global canonical', () => {
@@ -114,7 +146,10 @@ describe('robots.txt describes routes that exist', () => {
   });
 
   it('no real top-level segment is left unclassified', () => {
-    const publicTop = new Set(['/start-free', '/pt-os']);
+    const publicTop = new Set([
+      '/start-free', '/pt-os', '/pricing', '/gym-software-india',
+      '/compare', '/about', '/contact', '/privacy', '/terms',
+    ]);
     const listed = new Set(PRIVATE_SEGMENTS);
     const unclassified = realSegments().filter(
       (s) => !listed.has(s) && !publicTop.has(s) && s !== '/login',
@@ -211,12 +246,26 @@ function sourceRegex(source: string): RegExp {
 const PUBLIC_METADATA = {
   '/': homeMetadata,
   '/pt-os': ptOsMetadata,
+  '/gym-software-india': gymSoftwareIndiaMetadata,
+  '/pricing': pricingMetadata,
+  '/compare': compareMetadata,
+  '/compare/trainaq': trainaqMetadata,
+  '/compare/coachfit': coachfitMetadata,
+  '/compare/trainerize': trainerizeMetadata,
+  '/about': aboutMetadata,
+  '/contact': contactMetadata,
+  '/privacy': privacyMetadata,
+  '/terms': termsMetadata,
   '/start-free': startFreeMetadata,
 } as const;
 
 describe('the public SEO contract', () => {
-  it('is exactly /, /pt-os and /start-free', () => {
-    expect([...PUBLIC_SEO_ROUTES].sort()).toEqual(['/', '/pt-os', '/start-free']);
+  it('is exactly the thirteen public routes', () => {
+    expect([...PUBLIC_SEO_ROUTES].sort()).toEqual([
+      '/', '/pt-os', '/gym-software-india', '/pricing',
+      '/compare', '/compare/trainaq', '/compare/coachfit', '/compare/trainerize',
+      '/about', '/contact', '/privacy', '/terms', '/start-free',
+    ].sort());
     expect([...PUBLIC_ROUTES].sort()).toEqual([...PUBLIC_SEO_ROUTES].sort());
   });
 
@@ -286,9 +335,18 @@ describe('the public SEO contract', () => {
   });
 
   it('has a real page for every public route', () => {
-    expect(fs.existsSync(path.join(APP, '(chrome)/page.tsx'))).toBe(true);
-    expect(fs.existsSync(path.join(APP, '(bare)/pt-os/page.tsx'))).toBe(true);
-    expect(fs.existsSync(path.join(APP, '(bare)/start-free/page.tsx'))).toBe(true);
+    for (const route of PUBLIC_SEO_ROUTES) {
+      const pageRel = PUBLIC_SOURCES[route].replace(/layout\.tsx$/, 'page.tsx');
+      expect(fs.existsSync(path.join(APP, pageRel)), route).toBe(true);
+    }
+  });
+
+  it('ships the JSON-LD in every public page source', () => {
+    for (const route of PUBLIC_SEO_ROUTES) {
+      const src = read(PUBLIC_SOURCES[route]);
+      expect(src, route).toMatch(/application\/ld\+json/);
+      expect(src, route).toMatch(/dangerouslySetInnerHTML/);
+    }
   });
 });
 
@@ -627,10 +685,18 @@ describe('/start-free structured data', () => {
   const graph = START_FREE_STRUCTURED_DATA['@graph'] as readonly SchemaNode[];
   const node = (type: string) => graph.find((n) => n['@type'] === type);
 
-  it('describes the organization, site, page and breadcrumb', () => {
+  it('describes the organization, site, page, breadcrumb and FAQ', () => {
     expect(graph.map((n) => n['@type'])).toEqual([
-      'Organization', 'WebSite', 'WebPage', 'BreadcrumbList',
+      'Organization', 'WebSite', 'WebPage', 'BreadcrumbList', 'FAQPage',
     ]);
+  });
+
+  it('marks up every trial FAQ the accordion renders, verbatim', () => {
+    const faq = node('FAQPage') as {
+      mainEntity: { name: string; acceptedAnswer: { text: string } }[];
+    };
+    expect(faq.mainEntity.map((q) => q.name)).toEqual(TRIAL_FAQ.map((f) => f.q));
+    expect(faq.mainEntity.map((q) => q.acceptedAnswer.text)).toEqual(TRIAL_FAQ.map((f) => f.a));
   });
 
   it('crumbs home to /start-free in one step', () => {
@@ -650,6 +716,83 @@ describe('/start-free structured data', () => {
   it('ships the JSON-LD in the layout a crawler receives', () => {
     expect(read('(bare)/start-free/layout.tsx')).toMatch(/START_FREE_STRUCTURED_DATA_JSON/);
     expect(read('(bare)/start-free/layout.tsx')).toMatch(/application\/ld\+json/);
+  });
+
+  it('renders the same trial FAQ array the JSON-LD marks up', () => {
+    expect(read('(bare)/start-free/layout.tsx')).toMatch(/items=\{TRIAL_FAQ\}/);
+  });
+});
+
+// ── Public P0 page structured data ─────────────────────────────────────────
+
+describe('public P0 page structured data', () => {
+  type SchemaNode = Record<string, unknown> & { '@type': string };
+  type Built = ReturnType<typeof buildPublicPageStructuredData>;
+  const graphOf = (data: Built) => data['@graph'] as readonly SchemaNode[];
+  const nodeOf = (data: Built, type: string) =>
+    graphOf(data).find((n) => n['@type'] === type) as Record<string, unknown> | undefined;
+
+  it('omits SoftwareApplication for pages that opt out', () => {
+    const data = buildPublicPageStructuredData({
+      route: '/about',
+      name: 'About',
+      description: 'About MY PT STUDIO.',
+      crumbs: [{ name: 'Home', route: '/' }, { name: 'About', route: '/about' }],
+    });
+    expect(graphOf(data).map((n) => n['@type'])).toEqual([
+      'Organization', 'WebSite', 'WebPage', 'BreadcrumbList',
+    ]);
+  });
+
+  it('includes the shared product without offers when the array is empty', () => {
+    const data = buildPublicPageStructuredData({
+      route: '/gym-software-india',
+      name: 'Gym software',
+      description: 'Gym software in India.',
+      crumbs: [{ name: 'Home', route: '/' }, { name: 'Gym software India', route: '/gym-software-india' }],
+      softwareOffers: [],
+    });
+    expect(graphOf(data).map((n) => n['@type'])).toEqual([
+      'Organization', 'WebSite', 'SoftwareApplication', 'WebPage', 'BreadcrumbList',
+    ]);
+    expect(nodeOf(data, 'SoftwareApplication')).not.toHaveProperty('offers');
+  });
+
+  it('adds live offers, FAQ and canonical breadcrumbs only when supplied', () => {
+    const offers = [
+      {
+        '@type': 'Offer' as const,
+        name: 'Starter',
+        price: 899,
+        priceCurrency: 'INR' as const,
+        description: '1-month plan',
+        url: canonicalUrl('/pricing'),
+      },
+    ];
+    const data = buildPublicPageStructuredData({
+      route: '/pricing',
+      name: 'Pricing',
+      description: 'Live pricing.',
+      crumbs: [{ name: 'Home', route: '/' }, { name: 'Pricing', route: '/pricing' }],
+      faq: PRICING_FAQ,
+      softwareOffers: offers,
+    });
+    expect(nodeOf(data, 'SoftwareApplication')?.offers).toEqual(offers);
+    const faq = nodeOf(data, 'FAQPage') as {
+      mainEntity: { name: string; acceptedAnswer: { text: string } }[];
+    };
+    expect(faq.mainEntity.map((q) => q.name)).toEqual(PRICING_FAQ.map((f) => f.q));
+    expect(faq.mainEntity.map((q) => q.acceptedAnswer.text)).toEqual(PRICING_FAQ.map((f) => f.a));
+    const crumbs = (nodeOf(data, 'BreadcrumbList') as {
+      itemListElement: { item: string }[];
+    }).itemListElement;
+    expect(crumbs.map((c) => c.item)).toEqual([canonicalUrl('/'), canonicalUrl('/pricing')]);
+  });
+
+  it('pricing reads plans from the live catalogue with offers canonical to /pricing', () => {
+    const src = read('(bare)/pricing/page.tsx');
+    expect(src).toMatch(/await getPublicLandingData\(\)/);
+    expect(src).toMatch(/buildPlanOffers\(plans, canonicalUrl\('\/pricing'\)\)/);
   });
 });
 

@@ -11,6 +11,8 @@
 // the comment there. This is the opt-in.
 
 import type { Metadata } from 'next';
+import FaqSection from '@/components/landing/FaqSection';
+import { TRIAL_FAQ } from '@/components/landing/seo-page-faqs';
 import { START_FREE_STRUCTURED_DATA_JSON } from '@/lib/start-free-structured-data';
 
 export const metadata: Metadata = {
@@ -43,6 +45,13 @@ export default function StartFreeLayout({ children }: { children: React.ReactNod
         dangerouslySetInnerHTML={{ __html: START_FREE_STRUCTURED_DATA_JSON }}
       />
       {children}
+      <FaqSection
+        id="start-free-faq"
+        eyebrow="Free trial FAQ"
+        title="Starting your free trial, answered"
+        sub="How approval, the trial start date and the first few days in the workspace actually work."
+        items={TRIAL_FAQ}
+      />
     </>
   );
 }

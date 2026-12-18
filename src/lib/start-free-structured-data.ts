@@ -1,3 +1,4 @@
+import { TRIAL_FAQ } from '@/components/landing/seo-page-faqs';
 import { SITE_URL } from '@/lib/seo-routes';
 import { ORGANIZATION_NODE, WEBSITE_ID, WEBSITE_NODE, toJsonLd } from '@/lib/schema-org';
 
@@ -28,6 +29,15 @@ export const START_FREE_STRUCTURED_DATA = {
         { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
         { '@type': 'ListItem', position: 2, name: 'Start Free', item: PAGE_URL },
       ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${PAGE_URL}#faq`,
+      mainEntity: TRIAL_FAQ.map(({ q, a }) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: a },
+      })),
     },
   ],
 } as const;

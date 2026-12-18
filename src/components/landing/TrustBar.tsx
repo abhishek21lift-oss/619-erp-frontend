@@ -26,9 +26,9 @@ export default function TrustBar({ stats }: { stats: PublicStats | null }) {
       <Container>
         <SectionHeader
           id="built-for-title"
-          eyebrow="Built for personal training businesses"
-          title="Software made for how personal training businesses actually run"
-          sub="MY PT STUDIO was built around the way independent trainers and PT studios work in India — not adapted from a generic CRM."
+          eyebrow="Built for gyms, fitness studios and personal trainers"
+          title="Gym and personal trainer software built for how studios actually run"
+          sub="MY PT STUDIO was built around the way independent trainers and PT-led gyms work in India — not adapted from a generic CRM."
         />
 
         <div className="mt-12 grid gap-4 md:grid-cols-3">

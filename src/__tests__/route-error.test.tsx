@@ -178,6 +178,7 @@ describe('every route segment has a boundary', () => {
   // somebody following a link from their trainer's email who has no account
   // yet — so it belongs here for exactly the reason `auth` does.
   const PUBLIC = new Set([
+    'about', 'compare', 'contact', 'gym-software-india', 'pricing', 'privacy', 'terms',
     'auth', 'client', 'forgot-password', 'login',
     // The client-facing half of the sign-in split. Public for the same reason
     // 'login' is: nobody reaching it has a session yet.
