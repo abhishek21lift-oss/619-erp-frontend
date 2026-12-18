@@ -468,6 +468,17 @@ const engineFieldStyle = {
   background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)',
 } as const;
 
+function ToolToggle({
+  tool, checked, onToggle,
+}: {
+  tool: AiEngineSettings['allowed_tools'][number];
+  checked: boolean;
+  onToggle: () => void;
+}) {
+  const field = useStandaloneField(`opencode_tool_${tool.name}`, checked, onToggle);
+  return <CheckboxField field={field} label={tool.label} description={tool.description} />;
+}
+
 /**
  * The master switch. One row decides which engine serves every NEW AI request:
  * in-flight requests keep the engine they started on, and a failure falls back
@@ -738,18 +749,12 @@ function EnginePanel({ engine, onChanged }: { engine: AiEngineSettings; onChange
             <p className="mb-1.5 text-[11px] font-[650]" style={{ color: 'var(--text-secondary)' }}>Allowed tools</p>
             <div className="flex flex-col gap-1.5">
               {engine.allowed_tools.map((t) => (
-                <label key={t.name} className="flex cursor-pointer items-start gap-2">
-                  <input
-                    type="checkbox"
-                    checked={tools.includes(t.name)}
-                    onChange={() => toggleTool(t.name)}
-                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--brand)]"
-                  />
-                  <span className="text-[11.5px]" style={{ color: 'var(--text-primary)' }}>
-                    <span className="font-[650]">{t.label}</span>
-                    <span style={{ color: 'var(--text-muted)' }}> — {t.description}</span>
-                  </span>
-                </label>
+                <ToolToggle
+                  key={t.name}
+                  tool={t}
+                  checked={tools.includes(t.name)}
+                  onToggle={() => toggleTool(t.name)}
+                />
               ))}
             </div>
             <p className="mt-1 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
