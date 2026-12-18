@@ -189,7 +189,7 @@ export default function PrivacyPage() {
 
       <PageSection id="privacy-contact" align="left" eyebrow="Questions & review" title="Contact and review status">
         <div className="mt-8 max-w-3xl">
-          <p className="text-[14.5px] leading-[1.65]" style={{ color: C.muted }}>
+          <p className="text-[14px] leading-[1.65]" style={{ color: C.muted }}>
             Email{' '}
             <a href="mailto:support@myptstudio.com" className="font-[500] underline underline-offset-4" style={{ color: C.blueHi }}>
               support@myptstudio.com
