@@ -24,7 +24,6 @@ import ClientAvatar from '@/components/pt-os/ClientAvatar';
 import { PullToRefresh } from '@/components/ui';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { cn } from '@/components/ui/cn';
-import { heroBackground, heroCrest, heroShadow } from '@/components/ui/heroTheme';
 import { palette, identity, rgba } from '@/lib/palette';
 import {
   buildCoachInsights, reachable, whatsappLink, telLink,
@@ -59,12 +58,12 @@ import { programmeNote } from '@/lib/today-notes';
 import { gapChips, gapHref, sortGaps, type ScreeningGapsResponse } from '@/lib/screening-gaps';
 import { gradient, rowTones, type RowTone } from '@/components/dashboards/todayTheme';
 import {
-  vivid, enamelFill, kpiTone, canvasBackground, tileSurface, kpiSurface,
+  pastel as vivid, enamelFill, kpiTone, canvasBackground, tileSurface, kpiSurface,
   obsidianSurface, iridescentBorder, obsidianInk, obsidianTones, obsidianPanel, aiAction,
   chipSurface, wellSurface, targetRingStops, roseAction, greenAction,
   hairline, hairlineWarm, ringTrackSoft, softIcon, skeletonFill,
   trendUp, trendDown, glassVars, moneyBarSurface, type EnamelTone,
-} from '@/components/dashboards/vividTheme';
+} from '@/components/dashboards/pastelTheme';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 // Exported for the cockpit cards that take the same props without importing
@@ -176,16 +175,15 @@ const MotionLink = m.create(Link);
 // maroon/crimson/purple/rose/cyan, which stopped being useful the moment five
 // of them resolved to the same blue.
 const C = {
-  // Indigo, not the logo blue: the mark keeps #A33757, the app's action colour
-  // is the indigo ramp. Every accent on this page reads this one value.
-  primary:    palette.indigo[500],
+  // Ink is the action colour in the pastel pass; status still reads its own
+  // semantic family.
+  primary:    vivid.ink,
   success:    palette.emerald[500],
   successText: palette.emerald[700],
   warning:    palette.amber[500],
   warningText: palette.amber[700],
   danger:     palette.red[600],
   ink:        vivid.ink,
-  // Rich Edition warm plum ink, AA on the satin light cards.
   muted:      vivid.muted,
 };
 
@@ -458,24 +456,26 @@ function HeroHeader({ coach, studioName, founderNumber }: {
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       className="relative isolate overflow-hidden rounded-[20px] sm:rounded-[24px]"
       style={{
-        // The same arrival slab every other page wears. The dashboard used to
-        // be the one light hero; keeping its own paint made the screen you land
-        // on look like a different product from the screen you open next.
-        background: heroBackground(),
-        boxShadow: heroShadow(),
+        // Airy pastel wash rather than the dark arrival slab: this screen's
+        // hero is a light health-app card that lets the day sit directly under
+        // it without a second dark layer competing for attention.
+        background:
+          `radial-gradient(120% 140% at 100% 0%, ${rgba(vivid.sage, 0.95)} 0%, ${rgba(vivid.sage, 0)} 55%),`
+          + ` radial-gradient(100% 120% at 0% 100%, ${rgba(vivid.mist, 0.48)} 0%, ${rgba(vivid.mist, 0)} 60%),`
+          + ` linear-gradient(160deg, ${vivid.white} 0%, ${rgba(vivid.sage, 0.38)} 100%)`,
+        border: '1px solid rgba(255,255,255,0.95)',
+        boxShadow: '0 1px 2px rgba(32,32,32,0.04), 0 20px 44px -32px rgba(32,32,32,0.25)',
       }}
     >
-      {/* Shared depth layers, identical to PageHero's: sweep, vignette, grain,
-          rim hairlines and bevel. `isolate` on the root keeps the grain's
-          overlay blend inside the card. */}
+      {/* Shared depth layers, re-lit for a light surface. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <span className="hero-spec" />
-        <span className="hero-vignette" />
-        <span className="hero-grain" />
+        <span className="hero-spec" style={{ background: 'linear-gradient(115deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 38%)', opacity: 1 }} />
+        <span className="hero-vignette" style={{ background: `radial-gradient(105% 100% at 50% 34%, rgba(255,255,255,0) 40%, ${rgba(vivid.mist, 0.30)} 100%)` }} />
+        <span className="hero-grain" style={{ opacity: 0.06, mixBlendMode: 'soft-light' }} />
       </div>
-      <span aria-hidden className="hero-hair-t" />
-      <span aria-hidden className="hero-hair-b" />
-      <span aria-hidden className="hero-bevel" />
+      <span aria-hidden className="hero-hair-t" style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)' }} />
+      <span aria-hidden className="hero-hair-b" style={{ background: `linear-gradient(90deg, transparent, ${rgba(vivid.mist, 0.55)}, transparent)` }} />
+      <span aria-hidden className="hero-bevel" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.95), rgba(32,32,32,0.04) 24%, rgba(32,32,32,0.06) 100%)' }} />
 
       {/* ── Two passes of trimming, measured off the CSS, not eyeballed ─────
           It started at ~224px on a phone and ~248px from sm up. The first pass
@@ -494,25 +494,25 @@ function HeroHeader({ coach, studioName, founderNumber }: {
 
           The rest: py 12→8 / 14→8, crest 36→32, and one step off each
           remaining gap. 41px and 45px, or 20.3% and 19.9%. */}
-      <div className="relative z-10 flex flex-col items-center justify-center py-2 px-6 text-center">
+      <div className="relative z-10 flex flex-col items-center justify-center py-3 px-6 text-center">
         {/* Crest */}
-        <div className="hero-coin mb-1.5 flex h-8 w-8 items-center justify-center rounded-full"
-          style={{ background: heroCrest }}>
-          <Crown size={15} style={{ color: palette.amber[900] }} />
+        <div className="hero-coin mb-2 flex h-10 w-10 items-center justify-center rounded-full"
+          style={{
+            background: `radial-gradient(circle at 35% 30%, ${vivid.white} 0%, ${vivid.sage} 62%, ${vivid.mist} 100%)`,
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.95), 0 8px 18px -10px rgba(32,32,32,0.30)',
+          }}>
+          <Crown size={17} style={{ color: vivid.ink }} />
         </div>
 
         {/* Greeting eyebrow */}
-        <p className="mb-0.5 text-[9.5px] sm:text-[10.5px] font-[700] uppercase tracking-[0.28em]"
-          style={{ color: palette.indigo[300] }}>
+        <p className="mb-1 text-[9.5px] sm:text-[10.5px] font-[750] uppercase tracking-[0.24em]"
+          style={{ color: vivid.muted }}>
           {greeting()} · {coach}
         </p>
 
         <h1
-          className="text-[32px] sm:text-[44px] font-[900] tracking-[0.14em] leading-[0.98] uppercase"
-          style={{
-            // Cream on the shared plum slab, like every other page's hero.
-            color: palette.gray[0],
-          }}
+          className="text-[32px] sm:text-[44px] font-[850] tracking-[-0.035em] leading-[1.02]"
+          style={{ color: vivid.ink }}
         >
           {studioName}
         </h1>
@@ -526,9 +526,9 @@ function HeroHeader({ coach, studioName, founderNumber }: {
           </div>
         )}
 
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-[700] uppercase tracking-[0.18em]"
-          style={{ background: 'rgba(255,255,255,0.10)', color: 'rgba(255,255,255,0.82)', border: '1px solid rgba(255,255,255,0.16)' }}>
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: palette.indigo[300] }} />
+        <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[10px] sm:text-[11px] font-[700] uppercase tracking-[0.14em]"
+          style={{ background: 'rgba(255,255,255,0.72)', color: vivid.ink, border: '1px solid rgba(32,32,32,0.07)' }}>
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: vivid.greenDeep }} />
           {dateStr}
         </p>
       </div>
@@ -625,8 +625,8 @@ export function ScreeningGaps() {
               <Link href={gapHref(g)}
                 className="flex items-center gap-3 rounded-[16px] px-2.5 py-2 transition-transform active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ ...wellSurface, outlineColor: C.primary }}>
-                <ClientAvatar name={g.client_name} photoUrl={g.client_photo} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10.5px] font-[820] text-white"
-                  style={{ background: `linear-gradient(135deg, ${vivid.rose}, ${vivid.roseDeep})` }} />
+                <ClientAvatar name={g.client_name} photoUrl={g.client_photo} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10.5px] font-[820]"
+                  style={{ background: `linear-gradient(135deg, ${vivid.rose}, ${vivid.roseDeep})`, color: vivid.ink }} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[12.5px] font-[750]" style={{ color: C.ink }}>{g.client_name}</span>
                   <span className="mt-1 flex flex-wrap gap-1">

@@ -25,7 +25,7 @@ import { palette } from '@/lib/palette';
 import {
   obsidianSurface, iridescentBorder, obsidianInk, obsidianTones, obsidianPanel,
   aiAction, greenAction, enamelFill, type EnamelTone,
-} from '@/components/dashboards/vividTheme';
+} from '@/components/dashboards/pastelTheme';
 import type { DashData, OpsData } from '@/components/dashboards/PtOsDashboard';
 
 const TONE: Record<Urgency, { fg: string; bg: string; border: string; label: string; enamel: EnamelTone; Icon: typeof AlertTriangle }> = {
