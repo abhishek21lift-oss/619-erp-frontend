@@ -2339,9 +2339,9 @@ export interface AiTelemetry {
   note?: string;
 }
 
-/** What sits at AI_BASE_URL. Only `freellmapi` has a status surface to read. */
+/** What sits at AI_BASE_URL (or the active engine when OpenCode serves traffic). */
 export type AiGatewayKind =
-  | 'not_configured' | 'invalid' | 'openrouter' | 'freellmapi' | 'openai_compatible' | 'unreachable';
+  | 'not_configured' | 'invalid' | 'openrouter' | 'freellmapi' | 'openai_compatible' | 'unreachable' | 'opencode';
 
 export type AiProviderStatus = 'healthy' | 'rate_limited' | 'invalid' | 'unknown';
 
