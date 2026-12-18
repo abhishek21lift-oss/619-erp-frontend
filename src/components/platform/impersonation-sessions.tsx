@@ -13,6 +13,7 @@
 // somebody else's session.
 
 import { useCallback, useEffect, useState } from 'react';
+import { useCommandCenterRefresh } from '@/contexts/command-center-refresh';
 import { Eye, LogIn, Loader2, RefreshCw, ShieldOff, ChevronDown, ChevronRight, Clock } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { ImpersonationSessionRecord, ImpersonationAction } from '@/lib/api';
@@ -70,6 +71,10 @@ export default function ImpersonationSessions() {
   }, [toast]);
 
   useEffect(() => { void load(); }, [load]);
+  // The shell's Refresh runs every registered screen loader; without this the
+  // shell button left impersonation sessions stale while Security Centre below
+  // it reloaded.
+  useCommandCenterRefresh(() => load());
   // A session ending is a security event; the list should not need a manual
   // reload to notice one has expired.
   useEffect(() => {
@@ -127,8 +132,12 @@ export default function ImpersonationSessions() {
               <span>{full ? 'Full access' : 'Read-only'}</span>
               {s.active ? (
                 <span className="font-[700]" style={{ color: full ? 'var(--danger-text)' : 'var(--warning-text)' }}>{remaining(s.expires_at)}</span>
-              ) : (
+              ) : s.ended_at ? (
                 <span>{END_LABEL[s.end_reason ?? ''] ?? 'Ended'} · {fmtWhen(s.ended_at)}</span>
+              ) : (
+                // Reaching the TTL writes nothing; the row just falls out of
+                // "active" — there is no ended_at to print.
+                <span>Expired · {fmtWhen(s.expires_at)}</span>
               )}
               {s.action_count > 0 && <span>{s.action_count} write{s.action_count === 1 ? '' : 's'}</span>}
               {s.ip && <span className="font-mono">{s.ip}</span>}
