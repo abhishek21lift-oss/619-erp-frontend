@@ -3217,7 +3217,8 @@ export type AnnouncementInput = {
 
 // ── Security Centre ───────────────────────────────────────────────────────────
 export type LoginOutcome =
-  | 'success' | 'bad_password' | 'unknown_user' | 'inactive' | 'mfa_required' | 'mfa_failed';
+  | 'success' | 'bad_password' | 'unknown_user' | 'inactive' | 'mfa_required' | 'mfa_failed'
+  | 'wrong_portal';
 export type LoginMethod = 'password' | 'google' | 'passkey' | 'refresh';
 
 export type LoginEvent = {
@@ -3233,7 +3234,7 @@ export type LoginEvent = {
 export type SecurityOverview = {
   checked_at: string;
   logins_24h: {
-    success_24h: number; failed_24h: number; failing_ips_24h: number;
+    success_24h: number; bad_password_24h: number; failed_24h: number; failing_ips_24h: number;
     targeted_accounts_24h: number;
     /** A wrong second factor against a correct password — the loudest signal. */
     mfa_failed_24h: number;

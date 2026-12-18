@@ -42,6 +42,7 @@ const OUTCOME: Record<string, { label: string; bg: string; fg: string }> = {
   inactive:     { label: 'Deactivated',    bg: 'var(--bg-subtle)',      fg: 'var(--text-muted)' },
   mfa_required: { label: 'MFA required',   bg: 'rgba(163,55,87,0.12)', fg: '#A33757' },
   mfa_failed:   { label: 'MFA failed',     bg: 'rgba(239,68,68,0.12)',  fg: '#dc2626' },
+  wrong_portal: { label: 'Wrong sign-in page', bg: 'rgba(245,158,11,0.14)', fg: '#b45309' },
 };
 
 const METHOD_LABEL: Record<string, string> = {
@@ -83,6 +84,7 @@ export default function SecurityCentre() {
   // honest thing to print.
   const [totalCapped, setTotalCapped] = useState(false);
   const [error, setError] = useState('');
+  const [feedError, setFeedError] = useState('');
   const [loading, setLoading] = useState(true);
 
   const [failedOnly, setFailedOnly] = useState(true);
@@ -120,9 +122,12 @@ export default function SecurityCentre() {
   }, []);
 
   const loadEvents = useCallback(() => {
+    setFeedError('');
     api.superAdmin.loginEvents(query)
       .then((r) => { setEvents(r.data ?? []); setTotal(r.paging?.total ?? 0); setTotalCapped(r.paging?.total_capped ?? false); })
-      .catch(() => { /* the feed is supplementary; the tiles above still stand */ });
+      // Shown inline: an empty feed on a failed request would read as "no
+      // attempts", which is the reassuring answer an incident does not want.
+      .catch((e: unknown) => { setFeedError(errorMessage(e, 'Could not load sign-in attempts.')); });
   }, [query]);
 
   useEffect(() => { loadTop(); }, [loadTop]);
@@ -155,6 +160,13 @@ export default function SecurityCentre() {
 
   const l = overview?.logins_24h;
   const noMfa = overview?.operators.without_mfa ?? 0;
+  // `failed_24h` already contains the wrong-password and MFA-failed buckets;
+  // the remainder is unknown/deactivated accounts. Slicing them apart keeps
+  // the donut total equal to real sign-in attempts.
+  const otherFailed = Math.max(0, (l?.failed_24h ?? 0) - (l?.bad_password_24h ?? 0) - (l?.mfa_failed_24h ?? 0));
+  // An explicit outcome wins over the toggle (see `query`), so the toggle
+  // must not look pressed while it is being overridden.
+  const failuresOnlyOn = failedOnly && !outcome;
 
   return (
     <div className="space-y-4">
@@ -224,8 +236,9 @@ export default function SecurityCentre() {
           <CcCard tone="pink" eyebrow="Last 24 hours" title="Sign-in outcomes" icon={<ShieldAlert size={15} />}>
             <CcDonut size={140} centerLabel="attempts" empty="No sign-in in 24h" data={[
               { label: 'Succeeded', value: l.success_24h, color: ccState.healthy },
-              { label: 'Wrong password', value: l.failed_24h, color: ccState.critical },
+              { label: 'Wrong password', value: l.bad_password_24h, color: ccState.critical },
               { label: 'Wrong second factor', value: l.mfa_failed_24h, color: ccState.warning },
+              ...(otherFailed > 0 ? [{ label: 'Other refused', value: otherFailed, color: ccState.unknown }] : []),
             ]} />
           </CcCard>
           <CcCard tone="purple" eyebrow="Operators" title="Second factor coverage" icon={<Fingerprint size={15} />}>
@@ -318,9 +331,9 @@ export default function SecurityCentre() {
         </div>
         <button
           onClick={() => { setFailedOnly((v) => !v); setOutcome(''); setOffset(0); }}
-          aria-pressed={failedOnly}
+          aria-pressed={failuresOnlyOn}
           className="flex h-10 items-center gap-1.5 rounded-[11px] px-3 text-[12px] font-[700]"
-          style={failedOnly
+          style={failuresOnlyOn
             ? { background: 'rgba(239,68,68,0.10)', color: '#dc2626', border: '1px solid rgba(239,68,68,0.22)' }
             : inputStyle}
         >
@@ -364,9 +377,11 @@ export default function SecurityCentre() {
       <div className="overflow-hidden rounded-[16px]" style={cardStyle}>
         <div className="flex items-center justify-between gap-3 px-3 py-2.5 sm:px-4" style={{ borderBottom: '1px solid var(--border)' }}>
           <p className="text-[11.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>
-            {total.toLocaleString('en-IN')}{totalCapped ? '+' : ''} attempt{total === 1 ? '' : 's'}
+            {feedError
+              ? 'Sign-in attempts unavailable'
+              : <>{total.toLocaleString('en-IN')}{totalCapped ? '+' : ''} attempt{total === 1 ? '' : 's'}</>}
           </p>
-          {total > PAGE_SIZE && (
+          {!feedError && total > PAGE_SIZE && (
             <div className="flex items-center gap-1">
               <button onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))} disabled={offset === 0}
                 aria-label="Previous page" className="flex h-11 w-11 items-center justify-center rounded-[8px] disabled:opacity-40"
@@ -383,7 +398,15 @@ export default function SecurityCentre() {
           )}
         </div>
 
-        {events.length === 0 && (
+        {feedError && (
+          <div className="flex flex-col items-center gap-2 py-10 text-center">
+            <AlertTriangle size={18} style={{ color: 'var(--danger-text)' }} />
+            <p className="text-[12.5px]" style={{ color: 'var(--text-secondary)' }}>{feedError}</p>
+            <button onClick={loadEvents} className="text-[12px] font-[700]" style={{ color: 'var(--brand)' }}>Try again</button>
+          </div>
+        )}
+
+        {!feedError && events.length === 0 && (
           <div className="flex flex-col items-center gap-2 py-12 text-center">
             <ShieldCheck size={22} style={{ color: 'var(--success-text)' }} />
             <p className="text-[13px] font-[650]" style={{ color: 'var(--text-secondary)' }}>
@@ -392,7 +415,7 @@ export default function SecurityCentre() {
           </div>
         )}
 
-        {events.map((e) => {
+        {!feedError && events.map((e) => {
           const o = OUTCOME[e.outcome] ?? OUTCOME.unknown_user;
           return (
             <div key={String(e.id)} className="flex items-center gap-3 px-3 py-2.5 sm:px-4" style={{ borderBottom: '1px solid var(--border)' }}>
@@ -447,7 +470,7 @@ export default function SecurityCentre() {
               acts on, and duplicating it here would give one act two audit
               shapes and two permission checks to get right. */}
           <p className="px-3.5 py-2 text-[10.5px]" style={{ color: 'var(--text-disabled)', borderTop: '1px solid var(--border)' }}>
-            To end someone&rsquo;s sessions, use Force logout on their account under Studios.
+            To end someone&rsquo;s sessions, use Force logout on their account under Studios (studio accounts) or Users (platform accounts).
           </p>
         </div>
       )}
