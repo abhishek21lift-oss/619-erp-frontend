@@ -16,8 +16,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
   ToggleLeft, ToggleRight, Lock, Loader2, AlertTriangle, ChevronDown,
-  Search, Users, ShieldCheck, Info,
+  Users, ShieldCheck, Info,
 } from 'lucide-react';
+import { SearchField } from '@/components/ui/form';
 import { api } from '@/lib/api';
 import { useCommandCenterRefresh } from '@/contexts/command-center-refresh';
 import type { FeatureCatalogue, PlatformFeature, FeatureOverrideRow } from '@/lib/api';
@@ -31,19 +32,32 @@ const CATEGORY_LABEL: Record<string, string> = {
   engagement: 'Engagement', ai: 'AI', administration: 'Administration', general: 'General',
 };
 
-function Switch({ on, disabled, onClick, label }: {
-  on: boolean; disabled?: boolean; onClick: () => void; label: string;
+function Switch({ on, disabled, busy, onClick, label }: {
+  on: boolean; disabled?: boolean; busy?: boolean; onClick: () => void; label: string;
 }) {
   return (
     <button
-      role="switch" aria-checked={on} aria-label={label}
-      disabled={disabled} onClick={onClick}
-      className="flex items-center justify-center rounded-full transition-opacity disabled:opacity-40"
-      style={{ color: on ? 'var(--success-text)' : 'var(--text-disabled)', minHeight: 44, minWidth: 44 }}
+      type="button"
+      role="switch" aria-checked={on} aria-label={label} aria-busy={busy || undefined}
+      disabled={disabled || busy} onClick={onClick}
+      className="flex shrink-0 items-center justify-center rounded-full transition-opacity disabled:opacity-40"
+      style={{
+        color: on ? 'var(--success-text)' : 'var(--text-muted)',
+        minHeight: 44, minWidth: 44,
+        opacity: busy ? 1 : undefined,
+      }}
     >
-      {on ? <ToggleRight size={30} /> : <ToggleLeft size={30} />}
+      {busy
+        ? <Loader2 size={18} className="animate-spin" style={{ color: 'var(--brand)' }} />
+        : on ? <ToggleRight size={30} /> : <ToggleLeft size={30} />}
     </button>
   );
+}
+
+function isExpired(iso: string | null) {
+  if (!iso) return false;
+  const t = new Date(iso).getTime();
+  return !isNaN(t) && t <= Date.now();
 }
 
 function fmtDate(iso: string | null) {
@@ -57,7 +71,7 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
   feature: PlatformFeature;
   plans: FeatureCatalogue['plans'];
   planRow: Record<string, boolean>;
-  onChanged: () => void;
+  onChanged: () => Promise<unknown> | void;
 }) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
@@ -67,40 +81,52 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
   const core = feature.is_core;
 
   useEffect(() => {
-    if (!open || overrides || !feature.override_count) return;
+    if (!open) return;
+    if (!feature.override_count) { setOverrides([]); return; }
+    let alive = true;
     api.superAdmin.featureOverrides(feature.key)
-      .then((r) => setOverrides(r.data))
-      .catch(() => setOverrides([]));
-  }, [open, overrides, feature.key, feature.override_count]);
+      .then((r) => { if (alive) setOverrides(r.data); })
+      .catch(() => { if (alive) setOverrides([]); });
+    return () => { alive = false; };
+  }, [open, feature]);
 
   const patch = async (body: Parameters<typeof api.superAdmin.updateFeature>[1], confirmMsg?: string) => {
+    if (busy) return;
     if (confirmMsg && !window.confirm(confirmMsg)) return;
     setBusy(true);
     try {
       await api.superAdmin.updateFeature(feature.key, body);
-      onChanged();
+      await onChanged();
     } catch (e) { toast.error(errorMessage(e, 'Could not update the feature')); }
     finally { setBusy(false); }
   };
 
   const togglePlan = async (code: string) => {
+    if (busy) return;
     const next = { ...planRow, [code]: !(planRow[code] ?? true) };
     setBusy(true);
     try {
       await api.superAdmin.setFeaturePlans(feature.key, next);
-      onChanged();
+      await onChanged();
     } catch (e) { toast.error(errorMessage(e, 'Could not update the plan matrix')); }
     finally { setBusy(false); }
   };
 
   // The sentence an operator needs before flipping the global switch: not
   // "are you sure" but "here is what you are about to reach".
+  // disabled_count counts overrides that already exclude the feature, so only
+  // the remainder actually lose access when the global switch is turned off.
+  const disabledOverrides = feature.disabled_count;
+  const grantedOverrides = feature.override_count - disabledOverrides;
   const killConfirm = feature.global_enabled
     ? `Switch off ${feature.name} for EVERY studio?\n\n`
       + `This overrides plans and per-studio settings. `
-      + (feature.override_count
-        ? `${feature.override_count} studio${feature.override_count === 1 ? '' : 's'} currently override this feature and will lose it too.`
-        : 'No studio currently overrides this feature.')
+      + (grantedOverrides
+        ? `${grantedOverrides} studio${grantedOverrides === 1 ? '' : 's'} currently ${grantedOverrides === 1 ? 'has' : 'have'} it granted by override and will lose it.`
+        : 'No studio has it granted by override.')
+      + (disabledOverrides
+        ? ` ${disabledOverrides} studio${disabledOverrides === 1 ? '' : 's'} already exclude${disabledOverrides === 1 ? 's' : ''} it.`
+        : '')
     : undefined;
 
   return (
@@ -127,7 +153,7 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
               )}
               {!feature.global_enabled && (
                 <span className="rounded-[6px] px-1.5 py-0.5 text-[10px] font-[750]"
-                  style={{ background: 'rgba(239,68,68,0.12)', color: '#dc2626' }}>
+                  style={{ background: 'rgba(239,68,68,0.12)', color: 'var(--danger-text)' }}>
                   Off everywhere
                 </span>
               )}
@@ -137,25 +163,34 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
                 // phone the truncating description was cutting it off.
                 <span className="flex items-center gap-1 rounded-[6px] px-1.5 py-0.5 text-[10px] font-[700]"
                   style={{ background: 'rgba(245,158,11,0.14)', color: '#b45309' }}>
-                  <Users size={9} /> {feature.override_count}
+                  <Users size={9} aria-hidden /> {feature.override_count} studio{feature.override_count === 1 ? '' : 's'}
                 </span>
               )}
             </div>
-            <p className="mt-0.5 truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-0.5 line-clamp-2 text-[11.5px] sm:truncate" style={{ color: 'var(--text-muted)' }}>
               {feature.description}
             </p>
           </div>
           <ChevronDown size={15} className="shrink-0 transition-transform"
-            style={{ color: 'var(--text-disabled)', transform: open ? 'rotate(180deg)' : 'none' }} />
+            style={{ color: 'var(--text-muted)', transform: open ? 'rotate(180deg)' : 'none' }} />
         </button>
 
-        {busy
-          ? <Loader2 size={16} className="animate-spin shrink-0" style={{ color: 'var(--brand)' }} />
-          : <Switch
-              on={feature.global_enabled} disabled={core}
-              label={`${feature.name} available platform-wide`}
-              onClick={() => patch({ global_enabled: !feature.global_enabled }, killConfirm)}
-            />}
+        {core ? (
+          <span
+            className="flex shrink-0 items-center justify-center rounded-full"
+            style={{ minHeight: 44, minWidth: 44, color: 'var(--text-muted)' }}
+            title="Core features are always on"
+          >
+            <Lock size={16} aria-hidden />
+            <span className="sr-only">Always on</span>
+          </span>
+        ) : (
+          <Switch
+            on={feature.global_enabled} busy={busy}
+            label={`${feature.name} available platform-wide`}
+            onClick={() => patch({ global_enabled: !feature.global_enabled }, killConfirm)}
+          />
+        )}
       </div>
 
       <AnimatePresence initial={false}>
@@ -165,6 +200,11 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
             transition={{ duration: 0.18 }} className="overflow-hidden"
           >
             <div className="space-y-3.5 px-3 pb-4 sm:px-4">
+              {feature.description && (
+                <p className="text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  {feature.description}
+                </p>
+              )}
               {core ? (
                 <p className="flex items-start gap-1.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                   <Info size={12} className="mt-0.5 shrink-0" />
@@ -176,7 +216,7 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                     <label className="flex min-h-[44px] cursor-pointer items-center gap-2">
                       <input
-                        type="checkbox" checked={feature.is_plan_gated} className="h-4 w-4"
+                        type="checkbox" checked={feature.is_plan_gated} disabled={busy} className="h-4 w-4"
                         onChange={() => patch({ is_plan_gated: !feature.is_plan_gated })}
                       />
                       <span className="text-[12px] font-[650]" style={{ color: 'var(--text-secondary)' }}>
@@ -185,7 +225,7 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
                     </label>
                     <label className="flex min-h-[44px] cursor-pointer items-center gap-2">
                       <input
-                        type="checkbox" checked={feature.default_enabled} className="h-4 w-4"
+                        type="checkbox" checked={feature.default_enabled} disabled={busy} className="h-4 w-4"
                         onChange={() => patch({ default_enabled: !feature.default_enabled })}
                       />
                       <span className="text-[12px] font-[650]" style={{ color: 'var(--text-secondary)' }}>
@@ -193,11 +233,14 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
                       </span>
                     </label>
                   </div>
+                  <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    “On by default” is the fallback when no plan or studio override applies.
+                  </p>
 
                   <div>
-                    <p className="mb-1.5 text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
+                    <h4 className="mb-1.5 text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
                       Included in plan
-                    </p>
+                    </h4>
                     <div className="flex flex-wrap gap-2">
                       {plans.map((p) => {
                         const on = planRow[p.code] ?? true;
@@ -208,7 +251,7 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
                             aria-pressed={on}
                             className="min-h-[44px] rounded-[9px] px-2.5 text-[11.5px] font-[700] transition disabled:opacity-45"
                             style={on
-                              ? { background: 'rgba(16,185,129,0.12)', color: '#059669', border: '1px solid rgba(16,185,129,0.25)' }
+                              ? { background: 'rgba(16,185,129,0.12)', color: 'var(--success-text)', border: '1px solid rgba(16,185,129,0.25)' }
                               : { background: 'var(--bg-subtle)', color: 'var(--text-muted)', border: '1px solid var(--border)' }}
                           >
                             {p.name}
@@ -219,7 +262,7 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
                     {!feature.is_plan_gated && (
                       // Without this the greyed-out row reads as broken rather
                       // than inactive-by-design.
-                      <p className="mt-1.5 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+                      <p className="mt-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
                         The plan matrix applies only when the feature is restricted to plans.
                       </p>
                     )}
@@ -229,29 +272,37 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
 
               {feature.override_count > 0 && (
                 <div>
-                  <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
-                    <Users size={11} /> Studios overriding this
-                  </p>
+                  <h4 className="mb-1.5 flex items-center gap-1.5 text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
+                    <Users size={11} aria-hidden /> Studios overriding this
+                  </h4>
                   {overrides === null && (
                     <Loader2 size={14} className="animate-spin" style={{ color: 'var(--brand)' }} />
                   )}
-                  {overrides?.map((o) => (
-                    <div key={o.organization_id} className="flex items-start justify-between gap-3 py-1.5 text-[11.5px]"
-                      style={{ borderTop: '1px solid var(--border)' }}>
-                      <div className="min-w-0">
-                        <p className="truncate font-[650]" style={{ color: 'var(--text-secondary)' }}>{o.organization_name}</p>
-                        {o.reason && <p className="truncate" style={{ color: 'var(--text-muted)' }}>{o.reason}</p>}
+                  {overrides?.map((o) => {
+                    const expired = isExpired(o.expires_at);
+                    return (
+                      <div key={o.organization_id} className="flex items-start justify-between gap-3 py-1.5 text-[11.5px]"
+                        style={{ borderTop: '1px solid var(--border)' }}>
+                        <div className="min-w-0">
+                          <p className="truncate font-[650]" style={{ color: 'var(--text-secondary)' }}>{o.organization_name}</p>
+                          {o.reason && <p className="break-words" style={{ color: 'var(--text-muted)' }}>{o.reason}</p>}
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <span className="font-[700]" style={{
+                            color: expired ? 'var(--text-muted)'
+                              : o.enabled ? 'var(--success-text)' : 'var(--danger-text)',
+                          }}>
+                            {expired ? 'Expired' : o.enabled ? 'Granted' : 'Removed'}
+                          </span>
+                          {o.expires_at && (
+                            <p style={{ color: 'var(--text-muted)' }}>
+                              {expired ? 'expired ' : 'until '}{fmtDate(o.expires_at)}
+                            </p>
+                          )}
+                        </div>
                       </div>
-                      <div className="shrink-0 text-right">
-                        <span className="font-[700]" style={{ color: o.enabled ? '#059669' : '#dc2626' }}>
-                          {o.enabled ? 'Granted' : 'Removed'}
-                        </span>
-                        {o.expires_at && (
-                          <p style={{ color: 'var(--text-disabled)' }}>until {fmtDate(o.expires_at)}</p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -271,7 +322,7 @@ export default function FeatureManager() {
 
   const load = useCallback(() => {
     setError('');
-    api.superAdmin.features()
+    return api.superAdmin.features()
       .then((r) => setCat(r.data))
       .catch((e: unknown) => setError(errorMessage(e, 'Could not load the feature catalogue.')))
       .finally(() => setLoading(false));
@@ -283,10 +334,14 @@ export default function FeatureManager() {
     if (!cat) return [];
     const needle = q.trim().toLowerCase();
     const rows = needle
-      ? cat.features.filter((f) =>
-        f.name.toLowerCase().includes(needle)
-        || f.key.includes(needle)
-        || (f.description ?? '').toLowerCase().includes(needle))
+      ? cat.features.filter((f) => {
+        const category = CATEGORY_LABEL[f.category] ?? f.category;
+        return f.name.toLowerCase().includes(needle)
+          || f.key.includes(needle)
+          || (f.description ?? '').toLowerCase().includes(needle)
+          || category.toLowerCase().includes(needle)
+          || f.category.toLowerCase().includes(needle);
+      })
       : cat.features;
     const by = new Map<string, PlatformFeature[]>();
     for (const f of rows) {
@@ -307,7 +362,7 @@ export default function FeatureManager() {
     );
   }
 
-  if (error) {
+  if (error && !cat) {
     return (
       <div className="flex flex-col items-center gap-2.5 py-16 text-center">
         <AlertTriangle size={22} style={{ color: 'var(--danger-text)' }} />
@@ -319,6 +374,16 @@ export default function FeatureManager() {
 
   return (
     <div className="space-y-4">
+      {error && (
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-[12px] px-3 py-2 text-[12px]"
+          style={{ background: 'rgba(239,68,68,0.10)', color: 'var(--danger-text)' }}>
+          <span className="flex items-start gap-1.5">
+            <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+            {error}
+          </span>
+          <button onClick={load} className="shrink-0 font-[700] underline">Try again</button>
+        </div>
+      )}
       <div className="rounded-[14px] p-3.5" style={cardStyle}>
         <p className="flex items-start gap-2 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
           <ShieldCheck size={14} className="mt-0.5 shrink-0" style={{ color: 'var(--brand)' }} />
@@ -336,15 +401,18 @@ export default function FeatureManager() {
         )}
       </div>
 
-      <div className="relative max-w-xs">
-        <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-disabled)' }} />
-        <input
-          value={q} onChange={(e) => setQ(e.target.value)}
-          aria-label="Search features"
-          className="h-10 w-full rounded-[11px] pl-9 pr-3 text-[12.5px] outline-none"
-          style={{ ...cardStyle, color: 'var(--text-primary)' }}
+      <div className="sm:max-w-xs">
+        <SearchField
+          label="Search features"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          className="rounded-[11px] text-[12.5px]"
         />
       </div>
+
+      <p className="sr-only" role="status" aria-live="polite">
+        {q.trim() ? `${grouped.reduce((n, [, rows]) => n + rows.length, 0)} features match` : ''}
+      </p>
 
       {grouped.length === 0 && (
         <p className="py-10 text-center text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
@@ -354,9 +422,9 @@ export default function FeatureManager() {
 
       {grouped.map(([category, rows]) => (
         <div key={category}>
-          <p className="mb-1.5 text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
+          <h3 className="mb-1.5 text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
             {CATEGORY_LABEL[category] ?? category}
-          </p>
+          </h3>
           <div className="overflow-hidden rounded-[16px]" style={cardStyle}>
             {rows.map((f) => (
               <FeatureRow
