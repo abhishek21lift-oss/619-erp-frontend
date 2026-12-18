@@ -76,7 +76,11 @@ type HealthModelInfo = { model: string; status: string; latency_ms?: number; err
 type HealthResult = { primary?: HealthModelInfo; secondary?: HealthModelInfo; fallback?: HealthModelInfo };
 
 function OpenRouterCard() {
-  const [settings, setSettings] = useState<{ configured: boolean; models?: { primary: string; secondary: string; fallback: string } } | null>(null);
+  const [settings, setSettings] = useState<{
+    engine?: 'openrouter' | 'opencode';
+    configured: boolean;
+    models?: { primary: string; secondary: string | null; fallback: string | null };
+  } | null>(null);
   const [loading, setLoading]     = useState(true);
   const [callError, setCallError] = useState(false);
   const [health, setHealth]       = useState<HealthResult>({});
@@ -86,7 +90,7 @@ function OpenRouterCard() {
 
   useEffect(() => {
     api.ai.providerSettings()
-      .then((res) => { setCallError(false); setSettings({ configured: res.data.configured, models: res.data.models }); })
+      .then((res) => { setCallError(false); setSettings({ engine: res.data.engine, configured: res.data.configured, models: res.data.models }); })
       .catch(() => { setCallError(true); setSettings({ configured: false }); })
       .finally(() => setLoading(false));
   }, []);
@@ -107,7 +111,7 @@ function OpenRouterCard() {
   };
 
   const currentStatus: Status = loading ? 'pending' : (callError ? 'pending' : (settings?.configured ? 'connected' : 'unavailable'));
-  const modelEntries: { label: string; key: keyof HealthResult; name?: string }[] = [
+  const modelEntries: { label: string; key: keyof HealthResult; name?: string | null }[] = [
     { label: 'Primary',   key: 'primary',   name: settings?.models?.primary },
     { label: 'Secondary', key: 'secondary', name: settings?.models?.secondary },
     { label: 'Fallback',  key: 'fallback',  name: settings?.models?.fallback },
@@ -126,9 +130,13 @@ function OpenRouterCard() {
           <Bot size={20} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>OpenRouter AI</span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>
+            {settings?.engine === 'opencode' ? 'OpenCode AI' : 'OpenRouter AI'}
+          </span>
           <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '4px 0 0', lineHeight: 1.4 }}>
-            Multi-model AI gateway powering coaching, workouts &amp; insights
+            {settings?.engine === 'opencode'
+              ? 'Active AI engine powering coaching, workouts & insights'
+              : 'Multi-model AI gateway powering coaching, workouts & insights'}
           </p>
         </div>
       </div>

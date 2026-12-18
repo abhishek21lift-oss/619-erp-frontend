@@ -8,7 +8,8 @@ import { http, apiBase } from '../../http';
 import { qsOf } from '../qs';
 import type {
   SubPlan,
-  ActiveSession, ActivityEntry, AiModelRate, AiModelUsage, AiOverview, AiRouting,
+  ActiveSession, ActivityEntry, AiEngineAuditEntry, AiEngineHealthResponse, AiEngineModel,
+  AiEngineName, AiEngineSettings, AiModelRate, AiModelUsage, AiOverview, AiRouting,
   AiSettings, AiStudioUsage, AiTrendPoint, Announcement, AnnouncementInput,
   AnnouncementPreview, AuditEntry, AuditFilters, AuditPaging, AuditQuery, Coupon, FeatureCatalogue,
   FeatureOverrideRow, ImpersonationSession, ImpersonationSessionRecord, ImpersonationAction, Invitation, InvitationDetail, RevenueForecast,
@@ -644,6 +645,31 @@ export const superAdmin = {
   }) => http<{ data: unknown }>('/api/platform/ai/routing', {
     method: 'PUT', body: JSON.stringify(patch),
   }),
+
+  /** Exclusive global engine switch + OpenCode policy/configuration. */
+  aiEngine: () => http<{ data: AiEngineSettings }>('/api/platform/ai/engine'),
+  saveAiEngine: (patch: {
+    config_version: number;
+    active_engine?: AiEngineName;
+    opencode_model?: string | null;
+    opencode_allowed_tools?: string[];
+    opencode_require_free?: boolean;
+    opencode_allow_paid?: boolean;
+    opencode_policy_ack?: boolean;
+  }) => http<{ data: AiEngineSettings; effective_model?: string | null }>('/api/platform/ai/engine', {
+    method: 'PUT', body: JSON.stringify(patch),
+  }),
+  aiEngineModels: (params: { engine?: AiEngineName; refresh?: boolean } = {}) =>
+    http<{ data: { engine: AiEngineName; models: AiEngineModel[]; stale: boolean; problem?: string } }>(
+      `/api/platform/ai/engine/models${qsOf({
+        engine: params.engine,
+        refresh: params.refresh ? '1' : undefined,
+      })}`,
+    ),
+  aiEngineHealth: () =>
+    http<{ data: AiEngineHealthResponse }>('/api/platform/ai/engine/health'),
+  aiEngineAudit: (params: { limit?: number; before?: number } = {}) =>
+    http<{ data: AiEngineAuditEntry[] }>(`/api/platform/ai/engine/audit${qsOf(params)}`),
   saveAiSettings: (patch: { enforcement_enabled?: boolean; default_monthly_tokens?: number | null; monthly_cost_inr?: number | null; warn_at_pct?: number }) =>
     http<{ data: AiSettings; studios_already_over: number | null }>('/api/platform/ai/settings', {
       method: 'PUT', body: JSON.stringify(patch),
