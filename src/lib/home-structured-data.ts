@@ -22,14 +22,17 @@ export type PlanOffer = {
   url: string;
 };
 
-export function buildPlanOffers(plans: readonly PublicPlan[]): PlanOffer[] {
+export function buildPlanOffers(
+  plans: readonly PublicPlan[],
+  offerUrl = `${SITE_URL}/#pricing`,
+): PlanOffer[] {
   return plans.map((plan) => ({
     '@type': 'Offer',
     name: plan.name,
     price: plan.effective_price_inr,
     priceCurrency: 'INR',
     description: `${plan.duration_months}-month plan`,
-    url: `${SITE_URL}/#pricing`,
+    url: offerUrl,
   }));
 }
 

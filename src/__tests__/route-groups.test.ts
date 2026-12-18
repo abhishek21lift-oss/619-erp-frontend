@@ -51,10 +51,17 @@ const BARE = [
   // 'admin/dashboard' was here. It was a redirect to /dashboard, a route that
   // has never existed, so /admin 404'd through two hops. Both /admin and
   // /admin/dashboard are next.config.js redirects to / now.
+  'about',                       // public marketing page
   'attendance/reports',          // redirect
   'auth/set-password',           // token in the URL, no session
   'client/activate',             // ditto
+  'compare',                     // public comparison hub
+  'compare/coachfit',            // public comparison page
+  'compare/trainaq',             // public comparison page
+  'compare/trainerize',          // public comparison page
+  'contact',                     // public contact page
   'forgot-password',
+  'gym-software-india',          // public marketing page
   'login',
   'member-login',
   'member/book',
@@ -83,6 +90,8 @@ const BARE = [
   'member/recap',
   'member/renew',
   'platform-login',              // the Command Center's door — no session yet
+  'pricing',                     // public pricing page
+  'privacy',                     // public privacy notice
   'pt-os',                       // redirect to /pt-os/clients
   'pt-os/pdf-viewer',            // full-screen viewer
   'reset-password',
@@ -90,6 +99,7 @@ const BARE = [
   'start-free',                  // public
   'subscription',                // renders AppShell itself — see below
   'subscription/checkout/[id]',
+  'terms',                       // public terms page
 ];
 
 describe('the route groups', () => {

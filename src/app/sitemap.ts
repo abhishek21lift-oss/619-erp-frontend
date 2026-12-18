@@ -7,7 +7,17 @@ export const PUBLIC_ROUTES = PUBLIC_SEO_ROUTES;
 const PRIORITY: Record<PublicSeoRoute, number> = {
   '/': 1,
   '/pt-os': 0.9,
+  '/pricing': 0.9,
+  '/gym-software-india': 0.8,
   '/start-free': 0.8,
+  '/compare': 0.7,
+  '/compare/trainaq': 0.6,
+  '/compare/coachfit': 0.6,
+  '/compare/trainerize': 0.6,
+  '/about': 0.5,
+  '/contact': 0.4,
+  '/privacy': 0.2,
+  '/terms': 0.2,
 };
 
 // Only the canonical URL of each public route — never a redirect, a private

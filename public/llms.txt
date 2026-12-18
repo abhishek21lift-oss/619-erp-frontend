@@ -1,36 +1,54 @@
 # MY PT STUDIO
 
-> MY PT STUDIO is a business management platform for personal trainers and
-> small studios. It brings clients, training, nutrition, progress, payments and
-> analytics into one workspace, with AI assistance grounded in each client's own
-> records.
+> MY PT STUDIO is gym and personal training studio management software for India — a
+> business management platform for personal trainers, PT-led gyms and small studios. It
+> brings clients, programmes, nutrition, assessments, progress, UPI and cash payments,
+> GST-aware invoices, WhatsApp follow-ups and analytics into one workspace, with AI
+> assistance grounded in each client's own records.
 
 ## Who it is for
 
-Personal trainers, fitness coaches and small studio owners, particularly in
+Personal trainers, fitness coaches, PT-led gyms and small studio owners, especially in
 India.
 
 ## What it does
 
-- **Operate:** command dashboard, attendance and check-in, billing and
-  collections, client lifecycle.
-- **Train:** programmes and templates, exercise library, progress tracking.
-- **Intelligence:** AI Coach, AI insights, knowledge base.
-- **Engage:** WhatsApp outreach, campaigns and offers.
-- **Grow:** finance and forecast, multi-branch.
+- **Operate:** command dashboard, attendance and QR check-in, UPI and cash payment
+  tracking, dues, GST-aware invoices and client lifecycle.
+- **Train:** programmes and templates, exercise library with cues, nutrition plans,
+  progress tracking, assessments and PAR-Q / consent.
+- **Intelligence:** AI Coach, AI insights and knowledge base; AI drafts workouts and diet
+  plans for the trainer to review and edit before a client sees them.
+- **Engage:** WhatsApp renewal nudges, birthday wishes, check-in reminders, campaigns and
+  offers.
+- **Grow:** finance and forecast, multi-branch support, retention radar.
+- **Member portal:** every client gets a separate Member Login showing only their own
+  membership, payments, attendance and progress.
 
 ## Pricing and trial
 
-- 7-day free trial, starting once your studio application is approved. No card
-  required.
-- Prices are in INR and are always shown live at https://myptstudio.com/#pricing.
-- Plans differ by billing period and client limit. The live pricing section is
-  the only authoritative price list.
+- 7-day free trial, starting once your studio application is approved. No card required
+  to apply.
+- Prices are in INR and shown live at https://myptstudio.com/pricing. Plans differ by
+  billing period and active-client limit. The live pricing section is the only
+  authoritative price list.
+- UPI and cash payment recording, UPI transfer verification, dues and GST-aware invoices
+  for your clients' payments.
 
 ## Public pages
 
-- https://myptstudio.com/ — homepage and product overview
+- https://myptstudio.com — homepage and product overview
 - https://myptstudio.com/pt-os — PT OS, personal trainer software for India
+- https://myptstudio.com/gym-software-india — gym and fitness studio software in India
+- https://myptstudio.com/pricing — live INR pricing and what every plan includes
+- https://myptstudio.com/compare — comparisons with other PT and gym software, dated 18 Dec 2026
+- https://myptstudio.com/compare/trainaq — MY PT STUDIO vs Trainaq
+- https://myptstudio.com/compare/coachfit — MY PT STUDIO vs CoachFit
+- https://myptstudio.com/compare/trainerize — MY PT STUDIO vs Trainerize
+- https://myptstudio.com/about — what MY PT STUDIO is and how we work
+- https://myptstudio.com/contact — support email and contact topics
+- https://myptstudio.com/privacy — plain-language privacy notice
+- https://myptstudio.com/terms — plain-language terms of use
 - https://myptstudio.com/start-free — start a free trial
 
 ## Contact

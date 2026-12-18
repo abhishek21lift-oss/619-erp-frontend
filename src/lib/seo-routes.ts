@@ -19,7 +19,21 @@
 export const SITE_URL = 'https://myptstudio.com';
 
 /** Every indexable route, by pathname. Order is the sitemap's order. */
-export const PUBLIC_SEO_ROUTES = ['/', '/pt-os', '/start-free'] as const;
+export const PUBLIC_SEO_ROUTES = [
+  '/',
+  '/pt-os',
+  '/gym-software-india',
+  '/pricing',
+  '/compare',
+  '/compare/trainaq',
+  '/compare/coachfit',
+  '/compare/trainerize',
+  '/about',
+  '/contact',
+  '/privacy',
+  '/terms',
+  '/start-free',
+] as const;
 
 export type PublicSeoRoute = (typeof PUBLIC_SEO_ROUTES)[number];
 

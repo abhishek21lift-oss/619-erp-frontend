@@ -33,7 +33,7 @@ export default function Hero({ trialDays }: { trialDays: number | null }) {
       <Container className="relative pb-10 pt-[calc(max(env(safe-area-inset-top),0px)+7rem)] sm:pb-16 sm:pt-[calc(max(env(safe-area-inset-top),0px)+8.5rem)]">
         <div className="mx-auto max-w-[860px] text-center">
           <m.p {...rise(0, 12)} className="text-[17px] font-[600] tracking-[-0.01em]" style={{ color: C.blueHi }}>
-            Software for personal-training studios
+            Gym, fitness studio &amp; personal trainer software for India
           </m.p>
 
           <m.h1
@@ -42,7 +42,7 @@ export default function Hero({ trialDays }: { trialDays: number | null }) {
             className="mt-3 text-[clamp(2.6rem,6.2vw,4.6rem)] font-[600] leading-[1.03] tracking-[-0.035em]"
             style={{ color: C.ink }}
           >
-            Your whole PT studio,
+            Gym &amp; fitness studio software,
             <br className="hidden sm:block" /> built as one.
           </m.h1>
 
@@ -51,8 +51,10 @@ export default function Hero({ trialDays }: { trialDays: number | null }) {
             className="mx-auto mt-6 max-w-[620px] text-[17px] leading-[1.5] sm:text-[20px]"
             style={{ color: C.muted }}
           >
-            Clients, programmes, sessions, payments and renewals in one place. AI drafts the
-            workouts and diet plans; you review and edit before a client ever sees them.
+            The client management app for personal trainers and PT-led gyms in India — clients,
+            programmes, nutrition, UPI &amp; cash payments, GST invoices and WhatsApp reminders in
+            one place. AI drafts workouts and diet plans; you review and edit before a client sees
+            them.
           </m.p>
 
           <m.div {...rise(0.22)} className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">

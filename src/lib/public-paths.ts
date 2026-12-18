@@ -24,6 +24,18 @@ export const SESSIONLESS_PAGES = [
   '/start-free',
   // Public PT OS marketing page. `/pt-os/clients` remains authenticated.
   '/pt-os',
+  // P0 public marketing and trust pages. Exact matches only: authenticated
+  // routes beneath any public parent remain gated by the proxy.
+  '/pricing',
+  '/gym-software-india',
+  '/compare',
+  '/compare/trainaq',
+  '/compare/coachfit',
+  '/compare/trainerize',
+  '/about',
+  '/contact',
+  '/privacy',
+  '/terms',
 ] as const;
 
 /** True when `pathname` is one of the sessionless pages. */

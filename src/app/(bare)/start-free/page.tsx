@@ -199,6 +199,83 @@ export default function StartFreePage() {
             </button>
           </form>
         </AuthCard>
+
+        <section aria-labelledby="start-free-what" className="mt-8 space-y-6">
+          <div
+            className="rounded-[20px] p-6"
+            style={{ background: C.panel, border: `1px solid ${C.lineSoft}` }}
+          >
+            <h2
+              id="start-free-what"
+              className="text-[17px] font-[600] tracking-[-0.01em]"
+              style={{ color: C.ink }}
+            >
+              What your studio gets from day one
+            </h2>
+            <p className="mt-2 text-[13.5px] leading-[1.6]" style={{ color: C.muted }}>
+              One workspace for the personal-training side of your studio: client records, PAR-Q
+              and consent, assessments, programmes and nutrition, UPI and cash payments, GST-aware
+              invoices, QR check-in, WhatsApp reminders and a separate Member Login for clients.
+            </p>
+            <p className="mt-3 text-[13.5px] leading-[1.6]" style={{ color: C.muted }}>
+              AI drafts workouts and diet plans for you to review and edit before a client sees
+              them. Every plan is priced in INR and shown live on the{' '}
+              <Link href="/pricing" className="font-[500] underline underline-offset-4" style={{ color: C.blueHi }}>
+                pricing page
+              </Link>
+              .
+            </p>
+          </div>
+
+          <div
+            className="rounded-[20px] p-6"
+            style={{ background: C.panel, border: `1px solid ${C.lineSoft}` }}
+          >
+            <h2
+              id="start-free-how"
+              className="text-[17px] font-[600] tracking-[-0.01em]"
+              style={{ color: C.ink }}
+            >
+              How the {trialDays ? `${trialDays}-day ` : ''}free trial works
+            </h2>
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-[13.5px] leading-[1.55]" style={{ color: C.muted }}>
+              <li>Create your studio account above — no card is required to apply.</li>
+              <li>Our team reviews every new studio. Nothing is live or charged before approval.</li>
+              <li>
+                Your {trialDays ? `${trialDays}-day ` : ''}trial starts the day your studio is
+                approved, and you sign in with the password you just created.
+              </li>
+              <li>Try the workspace with your own clients, then choose a plan that fits your studio.</li>
+            </ol>
+            <p className="mt-4 text-[13.5px] leading-[1.6]" style={{ color: C.muted }}>
+              Wondering how MY PT STUDIO compares with gym management software? Read{' '}
+              <Link href="/gym-software-india" className="font-[500] underline underline-offset-4" style={{ color: C.blueHi }}>
+                gym software in India
+              </Link>
+              ,{' '}
+              <Link href="/pt-os" className="font-[500] underline underline-offset-4" style={{ color: C.blueHi }}>
+                how PT OS works
+              </Link>{' '}
+              or the{' '}
+              <Link href="/compare" className="font-[500] underline underline-offset-4" style={{ color: C.blueHi }}>
+                honest comparisons
+              </Link>
+              .
+            </p>
+          </div>
+
+          <p className="text-center text-[12.5px] leading-[1.6]" style={{ color: C.faint }}>
+            Already have an account?{' '}
+            <Link href="/login" className="font-[500] underline underline-offset-4" style={{ color: C.blueHi }}>
+              Log in
+            </Link>
+            . Questions before signing up?{' '}
+            <Link href="/contact" className="font-[500] underline underline-offset-4" style={{ color: C.blueHi }}>
+              Contact us
+            </Link>
+            .
+          </p>
+        </section>
       </AuthShell>
     </>
   );

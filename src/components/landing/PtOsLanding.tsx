@@ -40,8 +40,52 @@ const NAV = [
   { label: 'Product', href: '#product' },
   { label: 'Built for India', href: '#india' },
   { label: 'Why switch', href: '#switch' },
+  { label: 'Compare', href: '#compare' },
   { label: 'Questions', href: '#questions' },
 ] as const;
+
+const COMPARE_ROWS: { need: string; before: string; after: string }[] = [
+  {
+    need: 'Client profile, PAR-Q and consent',
+    before: 'Forms in one folder, notes in another, history split across chats.',
+    after: 'One live client record with goals, assessments, measurements, PAR-Q, consent and notes.',
+  },
+  {
+    need: 'Workout and nutrition plans',
+    before: 'Repeated templates rebuilt for each client.',
+    after: 'Programme and nutrition builders, exercise library with cues and AI drafts the trainer reviews before a client sees them.',
+  },
+  {
+    need: 'Progress and assessments',
+    before: 'Old measurements compared by hand, if at all.',
+    after: 'Assessments, measurements, strength and adherence kept over time so progress reviews use evidence.',
+  },
+  {
+    need: 'UPI and cash payments',
+    before: 'A notebook, screenshots and a reminder on your phone.',
+    after: 'UPI and cash recorded in rupees, UPI transfers verified before marking paid, dues and package balances tracked.',
+  },
+  {
+    need: 'Receipts, invoices and GST',
+    before: 'Written receipts or a separate billing app.',
+    after: 'Invoices and receipts tied to the client and package, with your studio’s GST rate set in UPI settings.',
+  },
+  {
+    need: 'Attendance and check-in',
+    before: 'A register or a rough memory of who came in.',
+    after: 'Sessions, attendance and QR check-in on a phone at the studio door, tracked on the same client.',
+  },
+  {
+    need: 'Renewals and follow-ups',
+    before: 'Manual WhatsApp messages when you remember.',
+    after: 'Renewal, birthday and check-in reminders prepared from the client record, with renewals flagged before packages run out.',
+  },
+  {
+    need: 'Client visibility',
+    before: 'Clients message you to ask what is left on their package.',
+    after: 'Each client signs in to their own Member Login to see only their membership, payments, attendance and progress.',
+  },
+];
 
 const LOOP: { n: string; icon: ReactNode; title: string; body: string }[] = [
   {
@@ -467,6 +511,113 @@ export default function PtOsLanding() {
                 Generic gym software tracks front-desk operations for hundreds of members. PT OS
                 tracks the coaching relationship — programmes, assessments, progress photos and
                 personal follow-ups — which is what a personal training business actually sells.
+              </p>
+            </Reveal>
+          </Container>
+        </Section>
+
+        {/* ── Compare ──────────────────────────────────────────────────── */}
+        <Section id="compare" alt aria-labelledby="compare-title">
+          <Container>
+            <SectionHeader
+              id="compare-title"
+              eyebrow="Compare"
+              title="PT OS compared with a diary or spreadsheet"
+              sub="Most trainers start with a notebook, a spreadsheet and WhatsApp. Here is what changes when the client record, the training and the money live in one place."
+            />
+
+            <Reveal delay={0.05}>
+              <div
+                className="mt-12 overflow-x-auto rounded-[20px]"
+                style={{ background: C.panel, boxShadow: SHADOW.card }}
+              >
+                <table className="w-full min-w-[660px] border-collapse text-left">
+                  <caption className="sr-only">
+                    PT OS compared with a diary or spreadsheet across common studio tasks
+                  </caption>
+                  <thead>
+                    <tr style={{ background: C.canvasAlt, color: C.ink }}>
+                      <th scope="col" className="px-5 py-4 text-[13px] font-[600]">
+                        What your studio needs
+                      </th>
+                      <th scope="col" className="px-5 py-4 text-[13px] font-[600]">
+                        Diary or spreadsheet
+                      </th>
+                      <th scope="col" className="px-5 py-4 text-[13px] font-[600]">
+                        PT OS
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {COMPARE_ROWS.map((row) => (
+                      <tr key={row.need} className="border-t" style={{ borderColor: C.lineSoft }}>
+                        <th
+                          scope="row"
+                          className="px-5 py-4 align-top text-[13px] font-[600] leading-[1.45]"
+                          style={{ color: C.ink }}
+                        >
+                          {row.need}
+                        </th>
+                        <td
+                          className="px-5 py-4 align-top text-[13px] leading-[1.5]"
+                          style={{ color: C.muted }}
+                        >
+                          {row.before}
+                        </td>
+                        <td
+                          className="px-5 py-4 align-top text-[13px] leading-[1.5]"
+                          style={{ color: C.body }}
+                        >
+                          <span className="flex items-start gap-2">
+                            <Check
+                              size={13}
+                              strokeWidth={3}
+                              className="mt-0.5 shrink-0"
+                              style={{ color: C.blueHi }}
+                              aria-hidden
+                            />
+                            <span>{row.after}</span>
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <p
+                className="mx-auto mt-8 max-w-3xl text-center text-[13.5px] leading-[1.7]"
+                style={{ color: C.muted }}
+              >
+                A spreadsheet can add up fees, but it cannot send a renewal reminder, verify a UPI
+                transfer or give a client their own login. PT OS keeps those jobs on the same client
+                record — and if your gym also needs retail POS or supplement inventory, read{' '}
+                <Link
+                  href="/gym-software-india"
+                  className="font-[500] underline underline-offset-4"
+                  style={{ color: C.blueHi }}
+                >
+                  where our gym software in India fits
+                </Link>
+                . Plans are priced in INR on the{' '}
+                <Link
+                  href="/pricing"
+                  className="font-[500] underline underline-offset-4"
+                  style={{ color: C.blueHi }}
+                >
+                  pricing page
+                </Link>
+                , and you can compare other coaching tools on the{' '}
+                <Link
+                  href="/compare"
+                  className="font-[500] underline underline-offset-4"
+                  style={{ color: C.blueHi }}
+                >
+                  comparison hub
+                </Link>
+                .
               </p>
             </Reveal>
           </Container>
