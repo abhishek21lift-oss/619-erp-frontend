@@ -10,7 +10,7 @@ export const DECORATIVE_THEME_PATHS = [
   'components/member/memberTheme.ts',
   'components/pt-os/exercise-library/libraryTheme.ts',
   'components/dashboards/todayTheme.ts',
-  'components/dashboards/vividTheme.ts',
+  'components/dashboards/pastelTheme.ts',
   'components/profile/profileTheme.ts',
   'components/attendance/attendanceTheme.ts',
   'components/platform/ccTheme.ts',

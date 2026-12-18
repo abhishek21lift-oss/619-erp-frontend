@@ -2328,3 +2328,51 @@ a[href="/pt-os"], button[data-href="/pt-os"] { font-weight:900; letter-spacing:.
   pointer-events: none;
   box-shadow: inset 0 1px 1px rgba(255,255,255,0.50), inset 0 -2px 4px rgba(60,34,10,0.55);
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   DASHBOARD PASTEL CHROME  —  studio dashboard route only
+   The `/` screen wears an airy pastel shell: white top bar, black circular
+   controls and a calm canvas. Scoped to the data attribute AppShell sets on
+   `/` so every other route keeps the existing chrome untouched.
+   ════════════════════════════════════════════════════════════════════ */
+[data-app="studio"][data-dashboard-pastel] {
+  --bg-canvas: rgb(239,245,243);
+  --gradient-aurora-soft: none;
+  --topbar-bg: rgba(255,255,255,0.86);
+  --topbar-border: rgba(32,32,32,0.06);
+  --topbar-wash: none;
+  --topbar-hairline: linear-gradient(90deg, rgba(32,32,32,0), rgba(177,194,202,0.35), rgba(32,32,32,0));
+  --topbar-capsule: rgba(255,255,255,0.72);
+  --topbar-capsule-border: rgba(32,32,32,0.08);
+  --topbar-capsule-sheen: rgba(255,255,255,0.85);
+  --topbar-control: rgb(32,32,32);
+  --topbar-control-hover: rgba(32,32,32,0.06);
+  --topbar-control-active: rgba(32,32,32,0.10);
+  --topbar-control-fg: rgb(32,32,32);
+}
+[data-app="studio"][data-dashboard-pastel] .menu-toggle {
+  background: rgba(32,32,32,0.96);
+  color: rgb(255,255,255);
+}
+[data-app="studio"][data-dashboard-pastel] .menu-toggle:hover {
+  background: rgb(32,32,32);
+}
+[data-app="studio"][data-dashboard-pastel] .topbar-cluster {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  gap: 0.35rem;
+}
+[data-app="studio"][data-dashboard-pastel] .topbar-cluster .topbar-hit {
+  background: rgba(32,32,32,0.96) !important;
+  color: rgb(255,255,255) !important;
+  border-radius: 9999px;
+}
+[data-app="studio"][data-dashboard-pastel] .topbar-surface a[href="/pt-os/new-client"] {
+  background: rgba(32,32,32,0.96) !important;
+}
+[data-dashboard-pastel] .hero-coin::after {
+  box-shadow: none;
+}

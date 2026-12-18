@@ -83,6 +83,16 @@ export const BOTTOM_NAV_COLORS = {
   inactiveIcon:  'rgba(255,255,255,0.40)',
 } as const;
 
+// The dashboard's pastel shell: solid ink bar, white active pill, legible
+// white inactive labels. Scoped to `/` so the rest of the app keeps its bar.
+const PASTEL_NAV_COLORS = {
+  background:    'rgba(32,32,32,1)',
+  activeLabel:   'rgba(32,32,32,1)',
+  activeIcon:    'rgba(32,32,32,1)',
+  inactiveLabel: 'rgba(255,255,255,0.72)',
+  inactiveIcon:  'rgba(255,255,255,0.55)',
+} as const;
+
 export default function MobileBottomNav({ sidebarOpen = false, onMenuOpen }: MobileBottomNavProps) {
   const pathname = usePathname();
   const { features }     = useFeatures();
@@ -90,6 +100,8 @@ export default function MobileBottomNav({ sidebarOpen = false, onMenuOpen }: Mob
 
   const { reducedMotion } = useNavScroll();
   const dur = reducedMotion ? 0 : 0.28;
+  const pastelHome = pathname === '/';
+  const colors = pastelHome ? PASTEL_NAV_COLORS : BOTTOM_NAV_COLORS;
   const current = findItemByPath(pathname ?? '');
   // Check-in owns every /checkin route and the attendance log it opens, so
   // Attendance Records lights this tab, not the Sessions tab it lives under.
@@ -121,12 +133,14 @@ export default function MobileBottomNav({ sidebarOpen = false, onMenuOpen }: Mob
       data-no-pull-refresh
       inert={sidebarOpen}
       style={{
-        background: BOTTOM_NAV_COLORS.background,
-        backdropFilter: 'blur(24px) saturate(180%)',
-        WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+        background: colors.background,
+        backdropFilter: pastelHome ? 'none' : 'blur(24px) saturate(180%)',
+        WebkitBackdropFilter: pastelHome ? 'none' : 'blur(24px) saturate(180%)',
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
         willChange: 'transform',
-        boxShadow: '0 -1px 16px rgba(0,0,0,0.16)',
+        boxShadow: pastelHome
+          ? '0 -8px 24px -14px rgba(32,32,32,0.35)'
+          : '0 -1px 16px rgba(0,0,0,0.16)',
       }}
       animate={{ y: sidebarOpen ? '100%' : 0 }}
       transition={{ duration: dur, ease: EASE }}
@@ -137,7 +151,9 @@ export default function MobileBottomNav({ sidebarOpen = false, onMenuOpen }: Mob
       <div
         className="absolute top-0 left-0 right-0 h-px"
         style={{
-          background: 'linear-gradient(90deg, transparent 0%, rgba(255,187,148,0.18) 30%, rgba(255,187,148,0.30) 50%, rgba(255,187,148,0.18) 70%, transparent 100%)',
+          background: pastelHome
+            ? 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.18) 50%, transparent 100%)'
+            : 'linear-gradient(90deg, transparent 0%, rgba(255,187,148,0.18) 30%, rgba(255,187,148,0.30) 50%, rgba(255,187,148,0.18) 70%, transparent 100%)',
         }}
       />
 
@@ -150,7 +166,7 @@ export default function MobileBottomNav({ sidebarOpen = false, onMenuOpen }: Mob
             <>
               {/* Focus ring for keyboard nav */}
               <span
-                className="absolute inset-1 rounded-xl opacity-0 transition-opacity group-focus-visible:opacity-100 ring-2 ring-purple-400 ring-offset-0"
+                className={`absolute inset-1 rounded-xl opacity-0 transition-opacity group-focus-visible:opacity-100 ring-2 ring-offset-0 ${pastelHome ? 'ring-white' : 'ring-purple-400'}`}
                 aria-hidden="true"
               />
 
@@ -162,7 +178,7 @@ export default function MobileBottomNav({ sidebarOpen = false, onMenuOpen }: Mob
                   style={{
                     top:    3,
                     bottom: 3,
-                    background: 'rgba(255,187,148,0.13)',
+                    background: pastelHome ? 'rgba(255,255,255,1)' : 'rgba(255,187,148,0.13)',
                   }}
                   transition={reducedMotion ? { duration: 0 } : SPRING}
                 />
@@ -178,7 +194,7 @@ export default function MobileBottomNav({ sidebarOpen = false, onMenuOpen }: Mob
                   size={17}
                   strokeWidth={active ? 2.3 : 1.7}
                   style={{
-                    color: active ? BOTTOM_NAV_COLORS.activeIcon : BOTTOM_NAV_COLORS.inactiveIcon,
+                    color: active ? colors.activeIcon : colors.inactiveIcon,
                     transition: 'color 200ms ease',
                   }}
                   aria-hidden="true"
@@ -193,7 +209,7 @@ export default function MobileBottomNav({ sidebarOpen = false, onMenuOpen }: Mob
                 className="relative z-10 select-none whitespace-nowrap text-[10.5px] font-bold uppercase leading-none"
                 style={{
                   letterSpacing: '0.065em',
-                  color: active ? BOTTOM_NAV_COLORS.activeLabel : BOTTOM_NAV_COLORS.inactiveLabel,
+                  color: active ? colors.activeLabel : colors.inactiveLabel,
                   transition: 'color 200ms ease',
                 }}
               >

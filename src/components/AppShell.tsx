@@ -285,6 +285,7 @@ function AppShellContent({ children }: AppShellProps) {
           layer and nothing can sit between it and the content. */}
       <div
         data-app="studio"
+        data-dashboard-pastel={pathname === '/' ? '' : undefined}
         className="flex min-h-dvh bg-[var(--bg-canvas)]"
         style={{ backgroundImage: 'var(--gradient-aurora-soft)' }}
       >

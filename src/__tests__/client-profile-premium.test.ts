@@ -1,10 +1,10 @@
 // The client profile used to open on the profile spectrum's own mesh — indigo
 // into purple with pink and orange light — which made the page a trainer
-// opens most the one page in the app whose top did not match the house hero
-// the dashboard and every shared PageHero page use. These pins hold the
-// redesign in place: the hero wears the house slab, its depth layers are the
-// shared ones, and the cards take their depth from the adaptive glass tokens
-// instead of one light-only shadow that does nothing in dark mode.
+// opens most the one page in the app whose top did not match the shared house
+// hero every other PageHero page uses. These pins hold the redesign in place:
+// the hero wears the house slab, its depth layers are the shared ones, and the
+// cards take their depth from the adaptive glass tokens instead of one
+// light-only shadow that does nothing in dark mode.
 
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -14,14 +14,14 @@ import { stripComments } from '@/__tests__/helpers/strip-comments';
 const page = readFileSync(appPath('pt-os', 'clients', '[id]', 'page.tsx'), 'utf8');
 const code = stripComments(page);
 
-/** The rose band the hero wore before the shared heroTheme. Gone from all three. */
+/** The rose band the hero wore before the shared heroTheme. Gone from both. */
 const OLD_HOUSE =
   'linear-gradient(128deg, #6B2440 0%, #A33757 46%, #852E4E 100%)';
 
-/** The three heroes that wear the same paint. */
+/** The two heroes that still wear the shared dark house slab. The studio
+ * dashboard's hero moved to the light pastel surfaces in pastelTheme. */
 const HEROES = [
   'components/ui/PageHero.tsx',
-  'components/dashboards/PtOsDashboard.tsx',
   'components/profile/profileTheme.ts',
 ];
 
@@ -47,7 +47,7 @@ describe('the client profile hero wears the house slab', () => {
     expect(block).toContain('isolate');
   });
 
-  it('imports the paint the dashboard and PageHero use, so they cannot drift', () => {
+  it('imports the paint the shared house heroes use, so they cannot drift', () => {
     for (const file of HEROES) {
       const src = readFileSync(srcPath(...file.split('/')), 'utf8');
       expect(src).toMatch(/from '[^']*heroTheme'/);
