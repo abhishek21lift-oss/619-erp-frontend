@@ -3336,6 +3336,78 @@ export type AiSettings = {
   rates: AiModelRate[];
 };
 
+export type AiEngineName = 'openrouter' | 'opencode';
+
+/** Exclusive global switch: exactly one engine serves every new AI request. */
+export type AiEngineSettings = {
+  active_engine: AiEngineName;
+  config_version: number;
+  opencode_model: string | null;
+  opencode_allowed_tools: string[];
+  opencode_require_free: boolean;
+  opencode_allow_paid: boolean;
+  opencode_policy_ack: boolean;
+  updated_by: string | null;
+  updated_by_name: string | null;
+  updated_at: string | null;
+  engines: AiEngineName[];
+  allowed_tools: { name: string; label: string; description: string }[];
+};
+
+export type AiEngineModel = {
+  engine: AiEngineName;
+  id: string;
+  providerID?: string;
+  modelID?: string;
+  provider?: string;
+  name: string;
+  free: boolean;
+  enabled: boolean;
+  type?: string;
+  status?: string | null;
+  context_limit: number | null;
+  output_limit: number | null;
+  capabilities?: unknown;
+  cost?: unknown;
+  eligible?: boolean;
+  fetched_at?: string;
+};
+
+export type AiEngineHealth = {
+  engine: AiEngineName;
+  ok: boolean;
+  state: string;
+  configured: boolean;
+  checks?: Record<string, boolean>;
+  problem?: string | null;
+  latency_ms?: number;
+  checked_at?: string;
+  mode?: string;
+  version?: string | null;
+  sdk_loaded?: boolean;
+};
+
+export type AiEngineHealthResponse = {
+  active_engine: AiEngineName;
+  config_version: number;
+  engines: { openrouter: AiEngineHealth; opencode: AiEngineHealth };
+};
+
+export type AiEngineAuditEntry = {
+  id: number;
+  action: 'engine_switched' | 'engine_config_updated';
+  previous_engine: AiEngineName | null;
+  new_engine: AiEngineName | null;
+  config_version: number;
+  old_config: Record<string, unknown> | null;
+  new_config: Record<string, unknown> | null;
+  actor_id: string | null;
+  actor_name: string | null;
+  ip_address?: string | null;
+  user_agent?: string | null;
+  created_at: string;
+};
+
 // ── Storage ───────────────────────────────────────────────────────────────────
 
 export type StorageCategory = { category: string; bytes: number; objects: number };
@@ -4491,19 +4563,27 @@ export type AiModelStat = {
 
 export type AiHealthResponse = {
   configured: boolean;
+  engine?: AiEngineName;
+  active_engine?: AiEngineName;
+  state?: string;
+  reason?: string;
   overall?: string;
   models: {
     primary:   { model: string; status: string; latency_ms?: number; error?: string };
-    secondary: { model: string; status: string; latency_ms?: number; error?: string };
-    fallback:  { model: string; status: string; latency_ms?: number; error?: string };
+    secondary?: { model: string; status: string; latency_ms?: number; error?: string };
+    fallback?:  { model: string; status: string; latency_ms?: number; error?: string };
   };
 };
 
 export type AiProviderSettings = {
+  engine?: AiEngineName;
+  active_engine?: AiEngineName;
   provider: string;
   configured: boolean;
-  base_url: string;
-  models: { primary: string; secondary: string; fallback: string };
+  base_url: string | null;
+  key_source?: string | null;
+  problem?: string | null;
+  models: { primary: string; secondary: string | null; fallback: string | null };
 };
 
 export type AiKnowledgeDocument = {

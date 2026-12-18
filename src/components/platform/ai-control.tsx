@@ -20,19 +20,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Bot, Loader2, AlertTriangle, Coins, Zap, Building2, Timer,
-  ShieldAlert, Info, Save, Settings2, RotateCcw, Route,
+  ShieldAlert, Info, Save, Settings2, RotateCcw, Route, Cpu, RefreshCw,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useCommandCenterRefresh } from '@/contexts/command-center-refresh';
 import type {
   AiOverview, AiStudioUsage, AiModelUsage, AiTrendPoint, AiSettings, AiRouting,
+  AiEngineName, AiEngineSettings, AiEngineHealthResponse, AiEngineModel, AiEngineAuditEntry,
 } from '@/lib/api';
 import { Panel, SectionLabel, Reveal } from './console';
 import { CcBars, CcCard, CcDonut, CcStat } from './cc-viz';
 import { useToast } from '@/lib/toast';
 import { errorMessage } from '@/lib/forms/errors';
 import {
-  CheckboxField, FormField, TextInput, useStandaloneField,
+  CheckboxField, FormField, SelectInput, TextInput, useStandaloneField,
 } from '@/components/ui/form';
 
 const RANGES = [7, 30, 90];
@@ -456,6 +457,365 @@ function RoutingPanel({ routing, onChanged }: { routing: AiRouting; onChanged: (
   );
 }
 
+/* ── Exclusive engine switch ─────────────────────────────────────────────── */
+
+const ENGINE_LABEL: Record<AiEngineName, string> = {
+  openrouter: 'OpenRouter gateway',
+  opencode: 'OpenCode',
+};
+
+const engineFieldStyle = {
+  background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)',
+} as const;
+
+function ToolToggle({
+  tool, checked, onToggle,
+}: {
+  tool: AiEngineSettings['allowed_tools'][number];
+  checked: boolean;
+  onToggle: () => void;
+}) {
+  const field = useStandaloneField(`opencode_tool_${tool.name}`, checked, onToggle);
+  return <CheckboxField field={field} label={tool.label} description={tool.description} />;
+}
+
+/**
+ * The master switch. One row decides which engine serves every NEW AI request:
+ * in-flight requests keep the engine they started on, and a failure falls back
+ * only to another model on the SAME engine. Switching to OpenCode needs an
+ * explicit policy acknowledgment, a healthy runtime and an eligible model.
+ */
+function EnginePanel({ engine, onChanged }: { engine: AiEngineSettings; onChanged: () => void }) {
+  const { toast } = useToast();
+  const [selected, setSelected] = useState<AiEngineName>(engine.active_engine);
+  const [model, setModel] = useState(engine.opencode_model ?? '');
+  const [tools, setTools] = useState<string[]>(engine.opencode_allowed_tools);
+  const [requireFree, setRequireFree] = useState(engine.opencode_require_free);
+  const [allowPaid, setAllowPaid] = useState(engine.opencode_allow_paid);
+  const [policyAck, setPolicyAck] = useState(engine.opencode_policy_ack);
+  const [health, setHealth] = useState<AiEngineHealthResponse | null>(null);
+  const [healthBusy, setHealthBusy] = useState(false);
+  const [models, setModels] = useState<AiEngineModel[]>([]);
+  const [modelsBusy, setModelsBusy] = useState(false);
+  const [modelsNote, setModelsNote] = useState('');
+  const [audit, setAudit] = useState<AiEngineAuditEntry[]>([]);
+  const [saving, setSaving] = useState(false);
+
+  const requireFreeField = useStandaloneField('opencode_require_free', requireFree, (v: boolean) => {
+    setRequireFree(v);
+    if (v) setAllowPaid(false);
+  });
+  const allowPaidField = useStandaloneField('opencode_allow_paid', allowPaid, (v: boolean) => {
+    setAllowPaid(v);
+    if (v) setRequireFree(false);
+  });
+  const policyField = useStandaloneField('opencode_policy_ack', policyAck, (v: boolean) => setPolicyAck(v));
+
+  useEffect(() => {
+    let cancelled = false;
+    api.superAdmin.aiEngineHealth()
+      .then((r) => { if (!cancelled) setHealth(r.data); })
+      .catch(() => { /* health is shown as unavailable until checked */ });
+    api.superAdmin.aiEngineAudit({ limit: 10 })
+      .then((r) => { if (!cancelled) setAudit(r.data); })
+      .catch(() => { /* audit trail stays empty on failure, save still works */ });
+    return () => { cancelled = true; };
+  }, []);
+
+  const checkHealth = async () => {
+    setHealthBusy(true);
+    try {
+      const r = await api.superAdmin.aiEngineHealth();
+      setHealth(r.data);
+    } catch (e) {
+      toast.error(errorMessage(e, 'Could not check engine health.'));
+    } finally { setHealthBusy(false); }
+  };
+
+  const loadModels = async () => {
+    setModelsBusy(true);
+    setModelsNote('');
+    try {
+      const r = await api.superAdmin.aiEngineModels({ engine: selected, refresh: true });
+      setModels(r.data.models);
+      if (r.data.stale) setModelsNote(r.data.problem || 'Showing the last cached catalogue.');
+    } catch (e) {
+      toast.error(errorMessage(e, 'Could not load models for this engine.'));
+    } finally { setModelsBusy(false); }
+  };
+
+  const dirty =
+    selected !== engine.active_engine
+    || (model.trim() || null) !== (engine.opencode_model ?? null)
+    || [...tools].sort().join(',') !== [...engine.opencode_allowed_tools].sort().join(',')
+    || requireFree !== engine.opencode_require_free
+    || allowPaid !== engine.opencode_allow_paid
+    || policyAck !== engine.opencode_policy_ack;
+
+  const reset = () => {
+    setSelected(engine.active_engine);
+    setModel(engine.opencode_model ?? '');
+    setTools(engine.opencode_allowed_tools);
+    setRequireFree(engine.opencode_require_free);
+    setAllowPaid(engine.opencode_allow_paid);
+    setPolicyAck(engine.opencode_policy_ack);
+  };
+
+  const toggleTool = (name: string) => {
+    setTools((prev) => (prev.includes(name) ? prev.filter((t) => t !== name) : [...prev, name]));
+  };
+
+  const save = async () => {
+    if (selected === 'opencode' && !policyAck) {
+      toast.error('Acknowledge the OpenCode privacy and commercial-usage terms first.');
+      return;
+    }
+    if (selected === 'opencode' && requireFree && allowPaid) {
+      toast.error('Paid models cannot be allowed while free-only is enforced.');
+      return;
+    }
+    const switching = selected !== engine.active_engine;
+    if (switching) {
+      const ok = window.confirm(
+        `Switch all NEW AI requests to ${ENGINE_LABEL[selected]}?\n\n`
+        + (selected === 'opencode'
+          ? 'OpenCode will receive client coaching context. In-flight requests finish on the engine that started them; failures fall back only within the same engine.\n\n'
+          : 'New requests use the OpenRouter gateway. In-flight requests finish on OpenCode; failures fall back only within the same engine.\n\n')
+        + 'No restart or redeploy is required.',
+      );
+      if (!ok) return;
+    }
+    setSaving(true);
+    try {
+      await api.superAdmin.saveAiEngine({
+        config_version: engine.config_version,
+        active_engine: selected,
+        opencode_model: model.trim() || null,
+        opencode_allowed_tools: tools,
+        opencode_require_free: requireFree,
+        opencode_allow_paid: allowPaid,
+        opencode_policy_ack: policyAck,
+      });
+      toast.success(switching
+        ? `AI engine switched to ${ENGINE_LABEL[selected]}.`
+        : 'AI engine settings updated.');
+      onChanged();
+    } catch (e) {
+      toast.error(errorMessage(e, 'Could not save engine settings.'));
+      if ((e as { status?: number } | null)?.status === 409) onChanged();
+    } finally { setSaving(false); }
+  };
+
+  const eligible = models.filter((m) => m.eligible !== false);
+  const modelOptions = model && !eligible.some((m) => m.id === model)
+    ? [{ id: model, name: model, free: false, eligible: false } as AiEngineModel, ...eligible]
+    : eligible;
+
+  return (
+    <Panel>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="flex items-center gap-1.5 text-[12.5px] font-[760]" style={{ color: 'var(--text-primary)' }}>
+            <Cpu size={13} style={{ color: 'var(--text-disabled)' }} /> Exclusive AI engine
+          </p>
+          <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            Exactly one engine serves every new AI request. Requests already running finish on the
+            engine that started them, and there is no cross-engine fallback.
+          </p>
+        </div>
+        <span className="rounded-full px-2.5 py-1 text-[10px] font-[750] uppercase"
+          style={{ background: 'rgba(163,55,87,0.10)', color: 'var(--brand)', letterSpacing: '0.08em' }}>
+          Active: {ENGINE_LABEL[engine.active_engine]}
+        </span>
+      </div>
+
+      <div className="mt-4 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="AI engine">
+        {(['openrouter', 'opencode'] as AiEngineName[]).map((name) => {
+          const on = selected === name;
+          const h = health?.engines?.[name];
+          return (
+            <button
+              key={name}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => { setSelected(name); setModels([]); setModelsNote(''); }}
+              className="rounded-[12px] p-3 text-left transition-colors"
+              style={{
+                background: on ? 'var(--bg-card)' : 'var(--bg-subtle)',
+                border: `1px solid ${on ? 'var(--brand)' : 'var(--border)'}`,
+              }}
+            >
+              <span className="flex items-center justify-between gap-2">
+                <span className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{ENGINE_LABEL[name]}</span>
+                {name === engine.active_engine && (
+                  <span className="text-[10px] font-[700] uppercase" style={{ color: 'var(--brand)' }}>in use</span>
+                )}
+              </span>
+              <span className="mt-1 block text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                {name === 'openrouter'
+                  ? 'Existing OpenAI-compatible gateway path (OpenRouter / FreeLLMAPI).'
+                  : 'Official OpenCode SDK runtime with isolated workspace and safe tool allowlist.'}
+              </span>
+              {h && (
+                <span className="mt-1.5 flex items-center gap-1.5 text-[10.5px]"
+                  style={{ color: h.ok ? '#047857' : '#b45309' }}>
+                  <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: h.ok ? '#10b981' : '#f59e0b' }} />
+                  {h.state}{h.mode ? ` · ${h.mode}` : ''}{h.version ? ` · v${h.version}` : ''}
+                  {typeof h.latency_ms === 'number' ? ` · ${h.latency_ms}ms` : ''}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button
+          type="button" onClick={checkHealth} disabled={healthBusy}
+          className="flex min-h-[40px] items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-[650] disabled:opacity-50"
+          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
+        >
+          {healthBusy ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
+          Check engine health
+        </button>
+        {health && (['openrouter', 'opencode'] as AiEngineName[]).map((name) => {
+          const h = health.engines[name];
+          if (!h || h.ok) return null;
+          return (
+            <span key={name} className="text-[11px]" style={{ color: '#b45309' }}>
+              {ENGINE_LABEL[name]}: {h.problem || h.state}
+            </span>
+          );
+        })}
+      </div>
+
+      {selected === 'opencode' && (
+        <div className="mt-4 rounded-[12px] p-3"
+          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <FormField label="OpenCode model" density="compact" className="min-w-[220px] flex-1">
+              <SelectInput
+                value={model}
+                onChange={(e) => setModel(e.target.value)}
+                className="h-9 rounded-[9px] px-2.5 text-[12.5px]"
+                style={engineFieldStyle}
+              >
+                <option value="">Auto — first eligible catalogue model</option>
+                {modelOptions.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.id} · {m.free ? 'free' : 'paid'}{m.eligible === false ? ' · ineligible' : ''}
+                  </option>
+                ))}
+              </SelectInput>
+            </FormField>
+            <button
+              type="button" onClick={loadModels} disabled={modelsBusy}
+              className="flex min-h-[40px] items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-[650] disabled:opacity-50"
+              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
+            >
+              {modelsBusy ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
+              Load models
+            </button>
+          </div>
+          {modelsNote && (
+            <p className="mt-1.5 text-[11px]" style={{ color: '#b45309' }}>{modelsNote}</p>
+          )}
+          {models.length > 0 && (
+            <p className="mt-1.5 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+              {eligible.length} eligible of {models.length} discovered models.
+            </p>
+          )}
+
+          <div className="mt-3 flex flex-col gap-2">
+            <CheckboxField
+              field={requireFreeField}
+              label="Require free models"
+              description="Only models whose input/output/cache cost is zero are eligible."
+            />
+            <CheckboxField
+              field={allowPaidField}
+              label="Allow paid models"
+              description="Requires turning off free-only enforcement; spend is recorded in the usage log."
+            />
+            <CheckboxField
+              field={policyField}
+              label="I reviewed the OpenCode provider's privacy and commercial-usage terms"
+              description="Required before switching to OpenCode; client health context can be sent to the configured provider."
+            />
+          </div>
+
+          <div className="mt-3">
+            <p className="mb-1.5 text-[11px] font-[650]" style={{ color: 'var(--text-secondary)' }}>Allowed tools</p>
+            <div className="flex flex-col gap-1.5">
+              {engine.allowed_tools.map((t) => (
+                <ToolToggle
+                  key={t.name}
+                  tool={t}
+                  checked={tools.includes(t.name)}
+                  onToggle={() => toggleTool(t.name)}
+                />
+              ))}
+            </div>
+            <p className="mt-1 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+              Shell, file edits, network access and subagents are permanently denied by the runtime.
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button
+          type="button" onClick={save} disabled={!dirty || saving}
+          className="flex min-h-[44px] items-center gap-1.5 rounded-[10px] px-3 text-[12px] font-[700] text-white transition-opacity disabled:opacity-40"
+          style={{ background: 'var(--brand)' }}
+        >
+          {saving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+          {selected !== engine.active_engine ? `Switch to ${ENGINE_LABEL[selected]}` : 'Save engine settings'}
+        </button>
+        {dirty && (
+          <button
+            type="button" onClick={reset}
+            className="flex min-h-[44px] items-center gap-1.5 rounded-[10px] px-3 text-[12px] font-[650]"
+            style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-muted)' }}
+          >
+            <RotateCcw size={13} /> Discard
+          </button>
+        )}
+        <span className="text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+          {engine.updated_by_name
+            ? `Last changed by ${engine.updated_by_name} ${fmtWhen(engine.updated_at)} · version ${engine.config_version}`
+            : `Never changed · version ${engine.config_version}`}
+        </span>
+      </div>
+
+      {audit.length > 0 && (
+        <div className="mt-4 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
+          <p className="mb-1.5 text-[11px] font-[650]" style={{ color: 'var(--text-secondary)' }}>Recent engine audit</p>
+          <ul className="space-y-1">
+            {audit.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-3 text-[11px]"
+                style={{ color: 'var(--text-muted)' }}>
+                <span>
+                  <span className="font-[650]" style={{ color: 'var(--text-secondary)' }}>
+                    {a.action === 'engine_switched'
+                      ? `${ENGINE_LABEL[a.previous_engine ?? 'openrouter']} → ${ENGINE_LABEL[a.new_engine ?? 'openrouter']}`
+                      : 'Settings updated'}
+                  </span>
+                  {a.actor_name ? ` · ${a.actor_name}` : ''} · v{a.config_version}
+                </span>
+                <span style={{ color: 'var(--text-disabled)' }}>
+                  {new Date(a.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
 export default function AiControlCentre() {
   const { toast } = useToast();
   const [days, setDays] = useState(30);
@@ -465,6 +825,7 @@ export default function AiControlCentre() {
   const [trend, setTrend] = useState<AiTrendPoint[]>([]);
   const [settings, setSettings] = useState<AiSettings | null>(null);
   const [routing, setRouting] = useState<AiRouting | null>(null);
+  const [engine, setEngine] = useState<AiEngineSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -474,10 +835,11 @@ export default function AiControlCentre() {
       api.superAdmin.aiOverview(days), api.superAdmin.aiByStudio(days),
       api.superAdmin.aiByModel(days), api.superAdmin.aiTrend(days),
       api.superAdmin.aiSettings(), api.superAdmin.aiRouting(),
+      api.superAdmin.aiEngine(),
     ])
-      .then(([o, s, m, t, cfg, route]) => {
+      .then(([o, s, m, t, cfg, route, eng]) => {
         setOverview(o.data); setStudios(s.data); setModels(m.data);
-        setTrend(t.data); setSettings(cfg.data); setRouting(route.data);
+        setTrend(t.data); setSettings(cfg.data); setRouting(route.data); setEngine(eng.data);
       })
       .catch((e: unknown) => setError(errorMessage(e, 'Could not load AI usage.')))
       .finally(() => setLoading(false));
@@ -516,7 +878,7 @@ export default function AiControlCentre() {
     );
   }
 
-  if (error || !overview || !settings) {
+  if (error || !overview || !settings || !engine) {
     return (
       <div className="flex flex-col items-center gap-2.5 py-16 text-center">
         <AlertTriangle size={22} style={{ color: 'var(--danger-text)' }} />
@@ -618,6 +980,15 @@ export default function AiControlCentre() {
           <SectionLabel>Settings</SectionLabel>
           <Reveal delay={0.18}><SettingsPanel settings={settings} onChanged={load} /></Reveal>
         </div>
+      </div>
+
+      <div>
+        <SectionLabel hint="one engine globally · applies to new requests · no restart">
+          AI engine
+        </SectionLabel>
+        <Reveal delay={0.2}>
+          <EnginePanel key={engine.config_version} engine={engine} onChanged={load} />
+        </Reveal>
       </div>
 
       {routing && (
