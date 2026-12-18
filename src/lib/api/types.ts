@@ -2104,6 +2104,7 @@ export type PlatformUser = OrgUser & {
 
 /** Header counts for the directory (GET /api/platform/users/summary). */
 export type PlatformUserSummary = {
+  /** Every account, soft-deleted included (the directory footer's total). */
   total: number; active: number; inactive: number; deleted: number;
   /** Studio trainers — each studio's one owner account. */
   owners: number; members: number; platform: number;

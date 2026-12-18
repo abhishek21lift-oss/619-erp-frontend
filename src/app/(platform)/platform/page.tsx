@@ -138,7 +138,7 @@ function PlatformContent() {
   return (
     <>
       {tab !== 'overview' && (
-        <CcHero tone={tone} eyebrow={mod?.label ?? 'Command Center'} title={heroTitle} subtitle={TAB_BLURB[tab]} icon={MODULE_ICON[activeModule]} compactOnMobile={tab === 'finance'}>
+        <CcHero tone={tone} eyebrow={mod?.label ?? 'Command Center'} title={heroTitle} subtitle={TAB_BLURB[tab]} icon={MODULE_ICON[activeModule]} compactOnMobile={tab === 'finance' || tab === 'users'}>
           {/* Wraps rather than scrolls: the hidden-scroll row clipped the third
               pill mid-word on a phone and hid the last tabs of Operations and
               Security entirely. */}
