@@ -14,6 +14,11 @@ const grantAccess = vi.fn();
 const revokeAccess = vi.fn();
 const forceLogout = vi.fn();
 
+const authState = vi.hoisted(() => ({ selfId: 'op-1' as string | null }));
+vi.mock('@/lib/auth-context', () => ({
+  useAuth: () => ({ user: authState.selfId ? { id: authState.selfId } : null }),
+}));
+
 vi.mock('@/lib/api', () => ({
   api: {
     superAdmin: {
@@ -28,6 +33,9 @@ vi.mock('@/lib/api', () => ({
 }));
 
 import UsersTab from '@/app/(platform)/platform/_tabs/UsersTab';
+import {
+  CommandCenterRefreshProvider, useCommandCenterRefreshRegistry,
+} from '@/contexts/command-center-refresh';
 
 const operator = (over: Record<string, unknown> = {}) => ({
   id: 'op-2',
@@ -52,7 +60,18 @@ const SUMMARY = {
   owners: 0, members: 0, platform: 1, never_signed_in: 0, dormant_90d: 0,
 };
 
+function RefreshHarness() {
+  const { refreshAll } = useCommandCenterRefreshRegistry();
+  return (
+    <>
+      <button onClick={() => { void refreshAll(); }}>shell-refresh</button>
+      <UsersTab />
+    </>
+  );
+}
+
 beforeEach(() => {
+  authState.selfId = 'op-1';
   listUsers.mockReset();
   userSummary.mockReset();
   createOperator.mockReset();
@@ -67,17 +86,44 @@ beforeEach(() => {
 
 afterEach(() => cleanup());
 
+// Both the phone card list and the md+ table render in jsdom (CSS decides
+// which is visible), so every row action appears twice in the DOM.
 describe('Users — operator team', () => {
   it('offers sign-out and revoke on a live operator', async () => {
     revokeAccess.mockResolvedValue({ data: { message: 'Platform access revoked and all sessions ended' } });
 
     render(<UsersTab />);
 
-    expect(await screen.findByText('Ops Two')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /^revoke$/i }));
+    expect((await screen.findAllByText('Ops Two')).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getAllByRole('button', { name: /^revoke$/i })[0]);
 
     await waitFor(() => expect(revokeAccess).toHaveBeenCalledWith('op-2'));
     expect(await screen.findByRole('status')).toHaveTextContent(/access revoked/i);
+  });
+
+  it('hides revoke on the signed-in operator own row but keeps sign out', async () => {
+    authState.selfId = 'op-2';
+    render(<UsersTab />);
+
+    expect((await screen.findAllByText('Ops Two')).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: /^revoke$/i })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /^sign out$/i }).length).toBeGreaterThan(0);
+  });
+
+  it('shows MFA state only on operators and shows session units', async () => {
+    listUsers.mockResolvedValue({
+      data: [
+        operator(),
+        operator({ id: 'tr-1', name: 'Trainer One', email: 't@example.com', role: 'trainer', mfa_enabled: false, active_sessions: 1, organization_name: 'Studio' }),
+      ],
+      total: 2,
+    });
+
+    render(<UsersTab />);
+    expect((await screen.findAllByText('Trainer One')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('No MFA')).toBeNull();
+    expect(screen.getAllByText('2 live sessions').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('1 live session').length).toBeGreaterThan(0);
   });
 
   it('offers restore, not revoke, when the grant is gone', async () => {
@@ -89,10 +135,11 @@ describe('Users — operator team', () => {
 
     render(<UsersTab />);
 
-    expect(await screen.findByRole('button', { name: /restore access/i })).toBeTruthy();
+    const restore = await screen.findAllByRole('button', { name: /restore access/i });
+    expect(restore.length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: /^revoke$/i })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /restore access/i }));
+    fireEvent.click(restore[0]);
     await waitFor(() => expect(grantAccess).toHaveBeenCalledWith('op-2'));
   });
 
@@ -102,7 +149,7 @@ describe('Users — operator team', () => {
     });
 
     render(<UsersTab />);
-    await screen.findByText('Ops Two');
+    expect((await screen.findAllByText('Ops Two')).length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: /add operator/i }));
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Ops Three' } });
@@ -114,5 +161,17 @@ describe('Users — operator team', () => {
       email: 'three@example.com',
     }));
     expect(await screen.findByRole('status')).toHaveTextContent(/emailed/i);
+  });
+
+  it('refreshes the summary with the list and surfaces a failed refresh', async () => {
+    render(<CommandCenterRefreshProvider><RefreshHarness /></CommandCenterRefreshProvider>);
+    expect((await screen.findAllByText('Ops Two')).length).toBeGreaterThan(0);
+    await waitFor(() => expect(userSummary).toHaveBeenCalledTimes(1));
+
+    listUsers.mockRejectedValueOnce(new Error('offline'));
+    fireEvent.click(screen.getByRole('button', { name: 'shell-refresh' }));
+
+    await waitFor(() => expect(userSummary).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/offline/i);
   });
 });
