@@ -313,7 +313,7 @@ function Lightbox({ item, resolveUrl, onClose }: {
               <figure key={side.label} className="relative flex min-h-0 items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={resolveUrl(side.url)} alt={`${side.label} — ${item.title || 'portfolio item'}`}
-                  className="max-h-full max-w-full rounded-xl object-contain" />
+                  decoding="async" className="max-h-full max-w-full rounded-xl object-contain" />
                 <figcaption className="absolute left-2 top-2 rounded-full px-2.5 py-1 text-[10px] font-[760] uppercase tracking-wide text-white"
                   style={{ background: 'rgba(15,23,42,0.6)' }}>
                   {side.label}
@@ -324,7 +324,7 @@ function Lightbox({ item, resolveUrl, onClose }: {
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={resolveUrl(item.url)} alt={item.title || item.caption || ''}
-            className="max-h-full max-w-full rounded-xl object-contain" />
+            decoding="async" className="max-h-full max-w-full rounded-xl object-contain" />
         )}
       </div>
 
@@ -415,7 +415,7 @@ function FilePick({ label, file, onPick, max }: {
       >
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="" className="h-full w-full object-cover" />
+          <img src={preview} alt="" decoding="async" className="h-full w-full object-cover" />
         ) : (
           <span className="flex flex-col items-center gap-1.5 px-3 text-center">
             <Plus size={16} style={{ color: 'var(--text-muted)' }} />

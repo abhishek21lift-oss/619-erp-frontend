@@ -617,7 +617,7 @@ function CheckinScanner() {
             <QrCode size={20} aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="text-[24px] font-[850] leading-none tracking-[-0.03em] sm:text-[28px]">Check-In</h1>
+            <h2 className="text-[24px] font-[850] leading-none tracking-[-0.03em] sm:text-[28px]">Check-In</h2>
             <p className="mt-2 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-[12px] font-[750]"
               style={{ background: 'rgba(2,6,23,0.22)' }}>
               <span className="relative flex h-2 w-2">

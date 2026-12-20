@@ -691,7 +691,7 @@ function ProofDialog({ row, onClose }: { row: UpiQueueRow | null; onClose: () =>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={row.screenshot_url} alt={`Payment proof for ${row.client_name}`}
-                className="mx-auto max-h-full w-auto rounded-lg" />
+                decoding="async" className="mx-auto max-h-full w-auto rounded-lg" />
             )}
           </div>
 

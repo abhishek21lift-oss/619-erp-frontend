@@ -1,8 +1,9 @@
 /* ══════════════════════════════════════════════════════════════════
    MY PT STUDIO — DESIGN SYSTEM v6.0  ·  PREMIUM EDITION
-   Art direction: one restrained palette — indigo for action, emerald and
+   Art direction: one restrained palette — rose/plum for action, emerald and
    mint for success, amber for warning, orange for a warm highlight, red for
-   error, slate for everything else.
+   error, slate for everything else. `--indigo-*` names are kept as the
+   compatibility alias for the rose ramp.
    Inspired by: Linear, Vercel Dashboard, Stripe, Superhuman.
    ══════════════════════════════════════════════════════════════════ */
 
@@ -594,6 +595,8 @@ body {
   max-width: 100vw;
   overscroll-behavior-y: contain;
 }
+/* Avoid one-word last lines on body copy; ignored by older engines. */
+p { text-wrap: pretty; }
 
 .font-display {
   font-family: var(--font-display);
@@ -650,7 +653,6 @@ body {
   width: var(--sidebar-w);
   z-index: 50;
   transition: width 280ms cubic-bezier(0.4,0,0.2,1);
-  will-change: width;
 }
 .shell-sidebar.collapsed { width: var(--sidebar-w-collapsed); }
 .shell-body {
@@ -855,63 +857,6 @@ body {
 .card-kpi-delta { font-size: 12px; font-weight: 600; margin-top: 6px; }
 .card-kpi-delta.up { color: var(--success-text); }
 .card-kpi-delta.down { color: var(--danger-text); }
-
-/* ════════════════════════════════════════════════════════════════════
-   BUTTONS  —  Premium Edition
-   ════════════════════════════════════════════════════════════════════ */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-weight: 600;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  border: none;
-  transition:
-    background var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease),
-    opacity var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease);
-  text-decoration: none;
-  white-space: nowrap;
-  font-family: var(--font-sans);
-  position: relative;
-  overflow: hidden;
-}
-.btn:active { transform: scale(0.97); }
-.btn:disabled { opacity: 0.40; cursor: not-allowed; pointer-events: none; }
-.btn-xs  { height: 28px; padding: 0 10px; font-size: 11px; }
-.btn-sm  { height: 32px; padding: 0 12px; font-size: 12px; }
-.btn-md  { height: 38px; padding: 0 16px; font-size: 13px; }
-.btn-lg  { height: 44px; padding: 0 22px; font-size: 15px; }
-.btn-icon { padding: 0; border-radius: 8px; }
-.btn-icon.btn-sm { width: 32px; }
-.btn-icon.btn-md { width: 38px; }
-.btn-block { width: 100%; }
-
-.btn-primary   { background: var(--gradient-brand); color: #fff; box-shadow: var(--shadow-brand); letter-spacing: 0.01em; }
-.btn-primary:hover { background: var(--gradient-brand-h); box-shadow: var(--shadow-brand-lg); transform: translateY(-1px); }
-.btn-primary:active { transform: scale(0.97) translateY(0); box-shadow: var(--shadow-brand); }
-
-.btn-secondary { background: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border-2); }
-.btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-3); }
-
-.btn-outline   { background: transparent; color: var(--text-primary); border: 1px solid var(--border-2); }
-.btn-outline:hover { background: var(--bg-hover); border-color: var(--border-3); }
-
-.btn-ghost     { background: transparent; color: var(--text-muted); }
-.btn-ghost:hover { background: var(--bg-hover); color: var(--text-primary); }
-
-.btn-danger    { background: var(--danger); color: #fff; }
-.btn-danger:hover { background: var(--brand-lo); box-shadow: 0 4px 14px var(--brand-glow); }
-
-.btn-success   { background: var(--success); color: #fff; }
-.btn-success:hover { filter: brightness(0.92); }
-
-.btn-gold      { background: var(--gradient-gold); color: #fff; box-shadow: var(--shadow-gold); }
-.btn-gold:hover { filter: brightness(0.94); box-shadow: 0 6px 22px var(--gold-glow); transform: translateY(-1px); }
 
 /* ════════════════════════════════════════════════════════════════════
    FORMS
@@ -1438,7 +1383,14 @@ input::-webkit-calendar-picker-indicator { padding-block: 0; margin-block: 0; cu
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Keep a short transition so hover/focus/dialog state changes still read. */
+    transition-duration: 100ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* A spinner is status, not decoration: it must keep moving to say "working". */
+  .animate-spin {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
   }
 }
 
@@ -1680,12 +1632,6 @@ a[href="/pt-os"], button[data-href="/pt-os"] { font-weight:900; letter-spacing:.
   textarea.form-control { height: auto; min-height: 100px; font-size: 16px; }
   select.form-control   { height: 48px; font-size: 16px; }
 
-  /* Touch-friendly buttons (44px+ targets) */
-  .btn-xs { height: 36px; padding: 0 12px; font-size: 12px; }
-  .btn-sm { height: 40px; padding: 0 14px; font-size: 13px; }
-  .btn-md { height: 48px; padding: 0 20px; font-size: 14px; }
-  .btn-lg { height: 52px; padding: 0 24px; font-size: 15px; }
-
   /* Modal — slide up from bottom */
   .modal-backdrop { padding: 0; align-items: flex-end; }
   .modal, .modal-sm, .modal-lg, .modal-xl {
@@ -1737,8 +1683,6 @@ a[href="/pt-os"], button[data-href="/pt-os"] { font-weight:900; letter-spacing:.
 @media (min-width: 768px) and (max-width: 1024px) {
   /* Slightly larger interactive targets for tablet touch */
   .form-control { height: 44px; }
-  .btn-md { height: 44px; }
-  .btn-lg { height: 48px; }
 
   /* 2-col KPI grids */
   .pt-stat-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1856,18 +1800,6 @@ a[href="/pt-os"], button[data-href="/pt-os"] { font-weight:900; letter-spacing:.
 }
 .modal-backdrop { backdrop-filter: blur(8px) saturate(140%); }
 
-/* ── Premium button shimmer on hover ── */
-.btn-primary::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%);
-  transform: translateX(-100%);
-  transition: transform 0.7s ease;
-  pointer-events: none;
-}
-.btn-primary:hover::after { transform: translateX(100%); }
-
 /* ── Page canvas subtle pattern ── */
 .page-bg-pattern {
   background-image: radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
@@ -1921,30 +1853,6 @@ a[href="/pt-os"], button[data-href="/pt-os"] { font-weight:900; letter-spacing:.
   white-space: nowrap;
   pointer-events: none;
   letter-spacing: 0.01em;
-}
-
-/* ── Glass button variant ── */
-.btn-glass {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: var(--text-primary);
-  box-shadow: 0 1px 0 var(--glass-ring) inset;
-}
-.btn-glass:hover {
-  background: rgba(255,255,255,0.9);
-  border-color: var(--border-2);
-}
-[data-theme="dark"] .btn-glass,
-.dark .btn-glass {
-  background: rgba(255,255,255,0.07);
-  border-color: rgba(255,255,255,0.10);
-  color: var(--text-primary);
-}
-[data-theme="dark"] .btn-glass:hover,
-.dark .btn-glass:hover {
-  background: rgba(255,255,255,0.12);
 }
 
 /* ── Crimson brand accent utilities ── */
@@ -2327,52 +2235,4 @@ a[href="/pt-os"], button[data-href="/pt-os"] { font-weight:900; letter-spacing:.
   border-radius: 50%;
   pointer-events: none;
   box-shadow: inset 0 1px 1px rgba(255,255,255,0.50), inset 0 -2px 4px rgba(60,34,10,0.55);
-}
-
-/* ════════════════════════════════════════════════════════════════════
-   DASHBOARD PASTEL CHROME  —  studio dashboard route only
-   The `/` screen wears an airy pastel shell: white top bar, black circular
-   controls and a calm canvas. Scoped to the data attribute AppShell sets on
-   `/` so every other route keeps the existing chrome untouched.
-   ════════════════════════════════════════════════════════════════════ */
-[data-app="studio"][data-dashboard-pastel] {
-  --bg-canvas: rgb(239,245,243);
-  --gradient-aurora-soft: none;
-  --topbar-bg: rgba(255,255,255,0.86);
-  --topbar-border: rgba(32,32,32,0.06);
-  --topbar-wash: none;
-  --topbar-hairline: linear-gradient(90deg, rgba(32,32,32,0), rgba(177,194,202,0.35), rgba(32,32,32,0));
-  --topbar-capsule: rgba(255,255,255,0.72);
-  --topbar-capsule-border: rgba(32,32,32,0.08);
-  --topbar-capsule-sheen: rgba(255,255,255,0.85);
-  --topbar-control: rgb(32,32,32);
-  --topbar-control-hover: rgba(32,32,32,0.06);
-  --topbar-control-active: rgba(32,32,32,0.10);
-  --topbar-control-fg: rgb(32,32,32);
-}
-[data-app="studio"][data-dashboard-pastel] .menu-toggle {
-  background: rgba(32,32,32,0.96);
-  color: rgb(255,255,255);
-}
-[data-app="studio"][data-dashboard-pastel] .menu-toggle:hover {
-  background: rgb(32,32,32);
-}
-[data-app="studio"][data-dashboard-pastel] .topbar-cluster {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  gap: 0.35rem;
-}
-[data-app="studio"][data-dashboard-pastel] .topbar-cluster .topbar-hit {
-  background: rgba(32,32,32,0.96) !important;
-  color: rgb(255,255,255) !important;
-  border-radius: 9999px;
-}
-[data-app="studio"][data-dashboard-pastel] .topbar-surface a[href="/pt-os/new-client"] {
-  background: rgba(32,32,32,0.96) !important;
-}
-[data-dashboard-pastel] .hero-coin::after {
-  box-shadow: none;
 }

@@ -276,6 +276,7 @@ const Routing: React.FC<{ ai: AiTelemetry | null; gw: FreeLlmApiTelemetry | null
   const byTier = new Map((gw?.models?.configured ?? []).map((c) => [c.tier, c]));
   return (
     <>
+      <div className="overflow-x-auto">
       <table className="w-full table-fixed text-[11.5px]">
         <thead>
           <tr className="text-left text-[10px] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
@@ -301,6 +302,7 @@ const Routing: React.FC<{ ai: AiTelemetry | null; gw: FreeLlmApiTelemetry | null
           })}
         </tbody>
       </table>
+      </div>
       <dl className="mt-2 border-t pt-1.5" style={{ borderColor: 'var(--border)' }}>
         <Fact label="Active model (served last)" value={ai.active_model ?? 'Nothing served yet'} hint={ai.active_model ?? undefined} />
         <Fact label="Last served" value={when(ai.active_model_at ?? ai.last_request_at)}
@@ -404,7 +406,7 @@ const Gateway: React.FC<{ card: CommandCenterCard | undefined; gw: FreeLlmApiTel
         </Note>
       )}
 
-      <div className="mt-2 border-t pt-2" style={{ borderColor: 'var(--border)' }}>
+      <div className="mt-2 overflow-x-auto border-t pt-2" style={{ borderColor: 'var(--border)' }}>
         {pr?.items && pr.items.length > 0 ? (
           <table className="w-full table-fixed text-[11.5px]">
             <thead>
@@ -538,7 +540,7 @@ const Inventory: React.FC = () => {
         {fmtNum(inv.models.filter((mm) => mm.available === true).length)} of {fmtNum(inv.models.length)} models available · {inv.source} · read {when(inv.checked_at)}
         {!inv.usage_readable && ' · usage log unreadable, so last-used is unknown'}
       </p>
-      <div className="max-h-[360px] overflow-y-auto">
+      <div className="max-h-[360px] overflow-x-auto overflow-y-auto">
         {rows.length === 0 ? (
           <Note>{filter === 'configured' ? 'No configured model is in the catalog.' : 'No model matches.'}</Note>
         ) : (

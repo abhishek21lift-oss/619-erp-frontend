@@ -117,7 +117,7 @@ export function BillingTab() {
     finally { setFreezing(false); }
   };
 
-  if (loading && studios.length === 0) return <Center><div role="status"><Loader2 size={26} className="animate-spin" aria-hidden style={{ color: '#A33757' }} /><span className="sr-only">Loading studios</span></div></Center>;
+  if (loading && studios.length === 0) return <Center><div role="status"><Loader2 size={26} className="animate-spin" aria-hidden style={{ color: 'var(--brand)' }} /><span className="sr-only">Loading studios</span></div></Center>;
   if (error) return <ErrorState error={error} onRetry={load} />;
 
   const attentionCount = studios.filter(needsAction).length;
@@ -175,7 +175,7 @@ export function BillingTab() {
               <Badge tone={st.tone}>{st.label}</Badge>
               {s.is_founder && (
                 <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[750]"
-                  style={{ background: 'rgba(245,158,11,0.12)', color: '#b45309' }}>
+                  style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
                   <Crown size={10} /> Founder #{s.founder_number}
                 </span>
               )}
@@ -201,15 +201,15 @@ export function BillingTab() {
             {reviewRequest ? (
               <button onClick={() => setChangeTarget(s)} aria-label={`Review request for ${s.name}`}
                 className="flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-[12px] font-[700] text-white transition hover:opacity-90"
-                style={{ background: '#A33757' }}>
+                style={{ background: 'var(--brand)' }}>
                 <ArrowRight size={13} /> Review request
               </button>
             ) : (
               <button onClick={() => setPayTarget(s)} aria-label={`Record payment for ${s.name}`}
                 className="flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-[12px] font-[700] transition hover:opacity-90"
                 style={urgent
-                  ? { background: '#A33757', color: '#fff' }
-                  : { border: '1px solid rgba(163,55,87,0.28)', color: '#A33757' }}>
+                  ? { background: 'var(--brand)', color: '#fff' }
+                  : { border: '1px solid var(--brand-soft)', color: 'var(--brand)' }}>
                 <IndianRupee size={13} /> Record Payment
               </button>
             )}
@@ -231,10 +231,10 @@ export function BillingTab() {
       </div>
       {kpis && (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <MiniStat icon={<IndianRupee size={13} />} value={fmtINR(kpis.revenue_this_month)} label="This month" color="#A33757" />
-          <MiniStat icon={<Wallet size={13} />} value={fmtINR(kpis.total_revenue)} label="Lifetime" color="#6B2440" />
+          <MiniStat icon={<IndianRupee size={13} />} value={fmtINR(kpis.revenue_this_month)} label="This month" color="var(--brand)" />
+          <MiniStat icon={<Wallet size={13} />} value={fmtINR(kpis.total_revenue)} label="Lifetime" color="var(--brand-lo)" />
           <div className="col-span-2 sm:col-span-1">
-            <MiniStat icon={<AlertTriangle size={13} />} value={attentionCount} label="Need action" color="#B45309" />
+            <MiniStat icon={<AlertTriangle size={13} />} value={attentionCount} label="Need action" color="var(--warning-text)" />
           </div>
         </div>
       )}
@@ -381,7 +381,7 @@ export function RecordPaymentModal({ studio, plans, planError, onClose, onDone }
       <Modal title="Payment recorded" onClose={onDone}>
         <div className="space-y-4">
           <div role="status" className="flex items-start gap-2.5 rounded-[12px] p-3"
-            style={{ background: 'rgba(4,120,87,0.08)', border: '1px solid rgba(4,120,87,0.28)', color: '#047857' }}>
+            style={{ background: 'var(--success-bg)', border: '1px solid var(--success-border)', color: 'var(--success-text)' }}>
             <CheckCircle2 size={18} aria-hidden className="mt-0.5 shrink-0" />
             <p className="text-[12.5px] leading-snug">
               <b>{fmtINR(receipt.amount)}</b> recorded for <b>{studio.name}</b>. Access runs through <b>{fmtDate(receipt.periodEnd)}</b>.
@@ -395,7 +395,7 @@ export function RecordPaymentModal({ studio, plans, planError, onClose, onDone }
             {receipt.invoice && <div className="flex justify-between gap-3"><dt>Invoice</dt><dd className="font-[700]">{receipt.invoice}</dd></div>}
           </dl>
           <div className="flex justify-end">
-            <Button className="min-h-[44px]" onClick={onDone} style={{ background: '#A33757', color: '#fff' }}>Done</Button>
+            <Button className="min-h-[44px]" onClick={onDone} style={{ background: 'var(--brand)', color: '#fff' }}>Done</Button>
           </div>
         </div>
       </Modal>
@@ -407,7 +407,7 @@ export function RecordPaymentModal({ studio, plans, planError, onClose, onDone }
       discardMessage="Discard this payment? The amount, reference and notes you typed will be lost.">
       <div className="space-y-4">
         {planError && (
-          <p role="alert" className="rounded-[10px] p-2.5 text-[11.5px]" style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.25)', color: '#b91c1c' }}>
+          <p role="alert" className="rounded-[10px] p-2.5 text-[11.5px]" style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)' }}>
             {planError} — recording a payment is blocked until the plan list loads.
           </p>
         )}
@@ -430,7 +430,7 @@ export function RecordPaymentModal({ studio, plans, planError, onClose, onDone }
               Expected period end {fmtDate(periodEnd.toISOString())} — any time left is added on top.
             </p>
           )}
-          {studio.is_founder && <p className="mt-1 text-[11px]" style={{ color: '#b45309' }}>Founder — lifetime-locked price ₹{studio.locked_price_inr?.toLocaleString('en-IN')}.</p>}
+          {studio.is_founder && <p className="mt-1 text-[11px]" style={{ color: 'var(--warning-text)' }}>Founder — lifetime-locked price ₹{studio.locked_price_inr?.toLocaleString('en-IN')}.</p>}
         </FormField>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <FormField label="Method">
@@ -448,7 +448,7 @@ export function RecordPaymentModal({ studio, plans, planError, onClose, onDone }
         {!studio.is_founder && <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>If founder slots remain, this studio becomes a Founder Member with this price locked for life.</p>}
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="outline" className="min-h-[44px]" onClick={onClose}>Cancel</Button>
-          <Button className="min-h-[44px]" loading={saving} disabled={saving || plans.length === 0} onClick={submit} style={{ background: '#A33757', color: '#fff' }}>
+          <Button className="min-h-[44px]" loading={saving} disabled={saving || plans.length === 0} onClick={submit} style={{ background: 'var(--brand)', color: '#fff' }}>
             {amount ? `Record ₹${Number(amount).toLocaleString('en-IN')}` : 'Record payment'}
           </Button>
         </div>
@@ -519,7 +519,7 @@ export function ExecuteChangeModal({ studio, planCode, onClose, onDone }: { stud
       <Modal title="Plan change recorded" onClose={onDone}>
         <div className="space-y-4">
           <div role="status" className="flex items-start gap-2.5 rounded-[12px] p-3"
-            style={{ background: 'rgba(4,120,87,0.08)', border: '1px solid rgba(4,120,87,0.28)', color: '#047857' }}>
+            style={{ background: 'var(--success-bg)', border: '1px solid var(--success-border)', color: 'var(--success-text)' }}>
             <CheckCircle2 size={18} aria-hidden className="mt-0.5 shrink-0" />
             <p className="text-[12.5px] leading-snug">
               <b>{studio.name}</b> is now on <b>{receipt.plan}</b>. <b>{fmtINR(receipt.amount)}</b> recorded; access runs through <b>{fmtDate(receipt.periodEnd)}</b>.
@@ -533,7 +533,7 @@ export function ExecuteChangeModal({ studio, planCode, onClose, onDone }: { stud
             {receipt.invoice && <div className="flex justify-between gap-3"><dt>Invoice</dt><dd className="font-[700]">{receipt.invoice}</dd></div>}
           </dl>
           <div className="flex justify-end">
-            <Button className="min-h-[44px]" onClick={onDone} style={{ background: '#A33757', color: '#fff' }}>Done</Button>
+            <Button className="min-h-[44px]" onClick={onDone} style={{ background: 'var(--brand)', color: '#fff' }}>Done</Button>
           </div>
         </div>
       </Modal>
@@ -544,19 +544,19 @@ export function ExecuteChangeModal({ studio, planCode, onClose, onDone }: { stud
     <Modal title={`Execute plan change · ${studio.name}`} onClose={onClose} dirty={dirty}
       discardMessage="Discard this plan change? The amount, reference and notes you typed will be lost.">
       {loading || !quote ? (
-        <div role="status" className="flex justify-center py-8"><Loader2 size={20} className="animate-spin" aria-hidden style={{ color: '#A33757' }} /><span className="sr-only">Loading plan-change quote</span></div>
+        <div role="status" className="flex justify-center py-8"><Loader2 size={20} className="animate-spin" aria-hidden style={{ color: 'var(--brand)' }} /><span className="sr-only">Loading plan-change quote</span></div>
       ) : (
         <div className="space-y-4">
           <div className="rounded-[12px] p-3 text-[12px]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
             <div className="flex justify-between"><span>{quote.current_plan?.name || 'No plan'} → {quote.new_plan.name}</span><b style={{ textTransform: 'capitalize' }}>{quote.direction}</b></div>
             <div className="flex justify-between"><span>{quote.new_plan.name} plan</span><span>{fmtINR(quote.new_plan_price_inr)}</span></div>
             {quote.proration_credit_inr > 0 && (
-              <div className="flex justify-between" style={{ color: '#10b981' }}><span>Unused time credited</span><span>−{fmtINR(quote.proration_credit_inr)}</span></div>
+              <div className="flex justify-between" style={{ color: 'var(--success-text)' }}><span>Unused time credited</span><span>−{fmtINR(quote.proration_credit_inr)}</span></div>
             )}
             <div className="flex justify-between" style={{ color: 'var(--text-primary)' }}><span>Quoted amount due</span><b>{fmtINR(quote.amount_due_inr)}</b></div>
           </div>
           {quote.warning && (
-            <p className="rounded-[10px] p-2.5 text-[11.5px]" style={{ background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.28)', color: '#b45309' }}>{quote.warning}</p>
+            <p className="rounded-[10px] p-2.5 text-[11.5px]" style={{ background: 'var(--warning-bg)', border: '1px solid var(--warning-border)', color: 'var(--warning-text)' }}>{quote.warning}</p>
           )}
           <FormField label="Amount received (₹)">
             <TextInput type="text" inputMode="decimal"
@@ -577,7 +577,7 @@ export function ExecuteChangeModal({ studio, planCode, onClose, onDone }: { stud
           </FormField>
           <div className="flex justify-end gap-2 pt-1">
             <Button variant="outline" className="min-h-[44px]" onClick={onClose}>Cancel</Button>
-            <Button className="min-h-[44px]" loading={saving} disabled={saving} onClick={submit} style={{ background: '#A33757', color: '#fff' }}>Confirm change</Button>
+            <Button className="min-h-[44px]" loading={saving} disabled={saving} onClick={submit} style={{ background: 'var(--brand)', color: '#fff' }}>Confirm change</Button>
           </div>
         </div>
       )}
@@ -639,14 +639,14 @@ export function SubDetailModal({ studio, onClose, onChanged }: { studio: SubStud
   return (
     <Modal title={`Details · ${studio.name}`} onClose={onClose}>
       {loading || !o ? (
-        <div role="status" className="flex justify-center py-8"><Loader2 size={20} className="animate-spin" aria-hidden style={{ color: '#A33757' }} /><span className="sr-only">Loading studio details</span></div>
+        <div role="status" className="flex justify-center py-8"><Loader2 size={20} className="animate-spin" aria-hidden style={{ color: 'var(--brand)' }} /><span className="sr-only">Loading studio details</span></div>
       ) : (
         <div className="space-y-4 max-h-[70vh] overflow-y-auto overscroll-contain">
           <div className="rounded-[12px] p-3 text-[12px]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
             <div className="flex justify-between"><span>Status</span><b>{(SUB_STATE[o.effective_state]?.label) || o.effective_state}</b></div>
             <div className="flex justify-between"><span>Plan</span><b>{o.plan_name || '—'}</b></div>
             <div className="flex justify-between"><span>{onTrial ? 'Trial ends' : 'Renews'}</span><b>{fmtDate(onTrial ? o.trial_ends_at : o.current_period_end)}</b></div>
-            {o.is_founder && <div className="flex justify-between" style={{ color: '#b45309' }}><span>Founder</span><b>#{o.founder_number} · ₹{o.locked_price_inr?.toLocaleString('en-IN')} locked</b></div>}
+            {o.is_founder && <div className="flex justify-between" style={{ color: 'var(--warning-text)' }}><span>Founder</span><b>#{o.founder_number} · ₹{o.locked_price_inr?.toLocaleString('en-IN')} locked</b></div>}
           </div>
 
           {/* Pending request — the studio asked for this via "Request this upgrade" /
@@ -660,7 +660,7 @@ export function SubDetailModal({ studio, onClose, onChanged }: { studio: SubStud
                   <b>{studio.requested_plan_name}</b> requested {fmtWhen(studio.requested_at)}
                   {studio.requested_direction ? ` (${studio.requested_direction})` : ''}
                 </span>
-                <Button className="min-h-[44px]" onClick={() => setShowExecute(true)} style={{ background: '#A33757', color: '#fff' }}>
+                <Button className="min-h-[44px]" onClick={() => setShowExecute(true)} style={{ background: 'var(--brand)', color: '#fff' }}>
                   Review &amp; execute
                 </Button>
               </div>
@@ -673,15 +673,15 @@ export function SubDetailModal({ studio, onClose, onChanged }: { studio: SubStud
               and the result can be undone on the spot. */}
           {o.subscription_status === 'frozen' || compDone ? (
             compDone ? (
-              <div role="status" className="rounded-[12px] p-3 text-[12px]" style={{ background: 'rgba(4,120,87,0.08)', border: '1px solid rgba(4,120,87,0.28)', color: '#047857' }}>
+              <div role="status" className="rounded-[12px] p-3 text-[12px]" style={{ background: 'var(--success-bg)', border: '1px solid var(--success-border)', color: 'var(--success-text)' }}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span><b>Comp reactivation applied.</b> No payment recorded.</span>
                   <Button variant="outline" className="min-h-[44px]" onClick={undoComp} disabled={compBusy}>Undo</Button>
                 </div>
               </div>
             ) : compOpen ? (
-              <div className="space-y-2.5 rounded-[12px] p-3" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.26)' }}>
-                <p className="text-[12px] font-[700]" style={{ color: '#b45309' }}>Reactivate without payment</p>
+              <div className="space-y-2.5 rounded-[12px] p-3" style={{ background: 'var(--warning-bg)', border: '1px solid var(--warning-border)' }}>
+                <p className="text-[12px] font-[700]" style={{ color: 'var(--warning-text)' }}>Reactivate without payment</p>
                 <p className="text-[11.5px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
                   Sets the studio back to <b>active</b> and clears any cancellation. No plan or expiry is
                   set, so access stays open until you freeze or cancel it again. This is logged with your reason.
@@ -691,7 +691,7 @@ export function SubDetailModal({ studio, onClose, onChanged }: { studio: SubStud
                 </FormField>
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" className="min-h-[44px]" onClick={() => { setCompOpen(false); setCompReason(''); }} disabled={compBusy}>Cancel</Button>
-                  <Button className="min-h-[44px]" onClick={compReactivate} disabled={compBusy || !compReason.trim()} loading={compBusy} style={{ background: '#A33757', color: '#fff' }}>
+                  <Button className="min-h-[44px]" onClick={compReactivate} disabled={compBusy || !compReason.trim()} loading={compBusy} style={{ background: 'var(--brand)', color: '#fff' }}>
                     Reactivate
                   </Button>
                 </div>
@@ -727,7 +727,7 @@ export function SubDetailModal({ studio, onClose, onChanged }: { studio: SubStud
               <div key={inv.id} className="flex items-center justify-between gap-2 py-1.5 text-[12px]" style={{ borderTop: '1px solid var(--border)' }}>
                 <span className="min-w-0 truncate" style={{ color: 'var(--text-secondary)' }}>{inv.invoice_number} · {fmtDate(inv.issued_at)}</span>
                 <span className="flex flex-shrink-0 items-center gap-2">
-                  <span className="tabular-nums font-[650]" style={{ color: inv.status === 'refunded' ? '#94a3b8' : 'var(--text-primary)', textDecoration: inv.status === 'refunded' ? 'line-through' : 'none' }}>{fmtINR(inv.amount_inr)}</span>
+                  <span className="tabular-nums font-[650]" style={{ color: inv.status === 'refunded' ? 'var(--text-muted)' : 'var(--text-primary)', textDecoration: inv.status === 'refunded' ? 'line-through' : 'none' }}>{fmtINR(inv.amount_inr)}</span>
                   {/* Reaching the document from the studio the operator is
                       already looking at, rather than making them go to Finance
                       and search for the number. */}
@@ -748,7 +748,7 @@ export function SubDetailModal({ studio, onClose, onChanged }: { studio: SubStud
             {detail.payments.map((p) => (
               <div key={p.id} className="flex items-center justify-between gap-2 py-1.5 text-[12px]" style={{ borderTop: '1px solid var(--border)' }}>
                 <span className="min-w-0 truncate" style={{ color: 'var(--text-secondary)' }}>{fmtDate(p.created_at)} · {p.method || '—'} · {fmtINR(p.amount_inr)}{p.status === 'refunded' ? ' (refunded)' : ''}</span>
-                {p.status === 'paid' && <button onClick={() => { if (window.confirm('Refund this payment?')) act(() => api.superAdmin.refundPayment(p.id), 'Payment refunded.'); }} className="-my-2 flex-shrink-0 px-2 py-2 text-[11px] font-[650]" style={{ color: '#dc2626', minHeight: 44 }}>Refund</button>}
+                {p.status === 'paid' && <button onClick={() => { if (window.confirm('Refund this payment?')) act(() => api.superAdmin.refundPayment(p.id), 'Payment refunded.'); }} className="-my-2 flex-shrink-0 px-2 py-2 text-[11px] font-[650]" style={{ color: 'var(--danger-text)', minHeight: 44 }}>Refund</button>}
               </div>
             ))}
           </div>
@@ -855,7 +855,7 @@ export function SaasMetrics({ data }: { data: SubscriptionMetrics }) {
                     <m.div
                       className="w-full rounded-t-[4px]"
                       style={{
-                        background: 'linear-gradient(180deg, #34D399 0%, #10B981 100%)',
+                        background: 'linear-gradient(180deg, var(--success-lo) 0%, var(--success) 100%)',
                         transformOrigin: 'bottom',
                       }}
                       initial={{ height: 2 }}
@@ -889,7 +889,7 @@ export function SaasMetrics({ data }: { data: SubscriptionMetrics }) {
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full" style={{ background: 'var(--bg-subtle)' }}>
                       <m.div className="h-full rounded-full"
-                        style={{ background: 'linear-gradient(90deg, var(--brand), #A33757)' }}
+                        style={{ background: 'var(--gradient-brand)' }}
                         initial={{ width: 0 }}
                         animate={{ width: `${totalPlanned > 0 ? (p.studios / totalPlanned) * 100 : 0}%` }}
                         transition={{ duration: 0.55, delay: 0.16 + i * 0.05, ease: [0.16, 1, 0.3, 1] }} />

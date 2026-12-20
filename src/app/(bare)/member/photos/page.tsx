@@ -309,7 +309,7 @@ function Timeline({ photos, onOpen }: { photos: MePhoto[]; onOpen: (p: MePhoto) 
                     className="relative block aspect-[3/4] w-full overflow-hidden rounded-[12px] transition-transform active:scale-[0.98]"
                     style={{ background: 'var(--bg-subtle)' }}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- private /uploads or data: image */}
-                    <img src={p.photo_url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <img src={p.photo_url} alt="" width={300} height={400} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     <span className="absolute bottom-1 left-1 rounded-full px-1.5 py-0.5 text-[10px] font-[750] text-white"
                       style={{ background: 'rgba(15,23,42,0.6)' }}>
                       {POSE_LABEL[p.photo_type] ?? p.photo_type}

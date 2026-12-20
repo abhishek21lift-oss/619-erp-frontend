@@ -13,7 +13,7 @@ export const ARROW_SPRING: Transition = { type: 'spring', stiffness: 300, dampin
 
 /** Elastic rubber-band curve for content/indicator settle on release —
  *  slight overshoot gives the native "bounce back" feel. */
-export const BOUNCE_EASE = 'cubic-bezier(0.34, 1.35, 0.5, 1)';
+export const BOUNCE_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 /** Indicator scale grows 0.5 → 1.0 across the pull. */
 export const indicatorScale = (progress: number): number => 0.5 + clamp(progress, 0, 1) * 0.5;
