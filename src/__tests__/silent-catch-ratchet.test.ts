@@ -81,7 +81,7 @@ function sites(): string[] {
  */
 const KNOWN = [
   'app/(bare)/start-free/page.tsx:81',
-  'app/(chrome)/ai-coach/knowledge/page.tsx:75',
+  'app/(chrome)/ai-coach/knowledge/page.tsx:76',
   'app/(chrome)/engagement/notifications/page.tsx:45',
   // The three /stats catches are the reasoned ones: when the SQL aggregate is
   // unavailable the page falls back to summing the rows it has, which is
@@ -125,8 +125,8 @@ const KNOWN = [
   'app/(chrome)/settings/profile/page.tsx:2374',
   'app/(chrome)/settings/profile/page.tsx:1012',
   'app/(chrome)/settings/profile/page.tsx:1013',
-  'app/(platform)/platform/_shared/CommandBar.tsx:103',
   'app/(platform)/platform/_shared/CommandBar.tsx:104',
+  'app/(platform)/platform/_shared/CommandBar.tsx:105',
   'app/(platform)/platform/_tabs/ActivityTab.tsx:48',
   'app/(platform)/platform/_tabs/CouponsTab.tsx:66',
   'app/(platform)/platform/_tabs/FinanceTab.tsx:602',
