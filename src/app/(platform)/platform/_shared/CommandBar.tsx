@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import StudioMark from '@/components/StudioMark';
 import { useSearchFieldFocus } from '@/lib/search-field-focus';
+import { useDialogA11y } from '@/hooks/useDialogA11y';
 import { Badge } from '@/components/ui';
 import { api } from '@/lib/api';
 import type { StudioOverview, Coupon, PlatformSearchResult, PlatformSearchKind } from '@/lib/api';
@@ -111,6 +112,7 @@ export function CommandBar({ open, onClose, onNavigate }: { open: boolean; onClo
   // on a phone the palette opened with the caret placed and no keyboard.
   // See lib/search-field-focus.ts.
   useSearchFieldFocus(open, inputRef);
+  const dialogRef = useDialogA11y({ open, onClose });
 
   // Global search — debounced 250ms. The backend already enforces a 2-char
   // minimum; we add the local guard too so we don't burn a round trip on
@@ -172,7 +174,6 @@ export function CommandBar({ open, onClose, onNavigate }: { open: boolean; onClo
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') { onClose(); return; }
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive((i) => Math.min(i + 1, rows.length - 1)); return; }
     if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)); return; }
     if (e.key === 'Enter') { e.preventDefault(); const row = rows[active]; if (row) activate(row); }
@@ -193,9 +194,10 @@ export function CommandBar({ open, onClose, onNavigate }: { open: boolean; onClo
       data-no-pull-refresh
       className="fixed inset-0 z-[9500] flex items-start justify-center px-4 pt-[12vh]"
     >
-      <button type="button" aria-label="Close command bar" tabIndex={-1} className="absolute inset-0"
+      <div aria-hidden="true" className="absolute inset-0"
         style={{ background: 'rgb(var(--rgb-gray-900) / 0.45)', backdropFilter: 'blur(3px)' }} onClick={onClose} />
       <div
+        ref={dialogRef}
         role="dialog" aria-modal="true" aria-label="Command bar"
         className="relative w-full max-w-lg overflow-hidden rounded-[18px]"
         style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 24px 60px rgb(var(--rgb-gray-900) / 0.35)' }}

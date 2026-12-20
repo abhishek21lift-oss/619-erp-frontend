@@ -9,6 +9,7 @@ import {
 import Guard from '@/components/Guard';
 import { Button, FormField, PageActions, PullToRefresh, PageContainer, PageHero, TextInput } from '@/components/ui';
 import { useAsync } from '@/lib/use-async';
+import { useDialogA11y } from '@/hooks/useDialogA11y';
 import { useToast } from '@/lib/toast';
 import { api, AiKnowledgeDocument } from '@/lib/api';
 import { errorMessage } from '@/lib/forms/errors';
@@ -84,6 +85,10 @@ export default function AiKnowledgeBasePage() {
     setFileError(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
   }, []);
+  const uploadDialogRef = useDialogA11y({
+    open: uploadOpen,
+    onClose: () => { setUploadOpen(false); resetForm(); },
+  });
 
   /**
    * Validate a picked knowledge document before it is held for upload.
@@ -239,9 +244,9 @@ export default function AiKnowledgeBasePage() {
       {/* Upload modal */}
       {uploadOpen && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 9000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-          <button type="button" aria-label="Close upload dialog" className="absolute inset-0" style={{ background: 'rgb(var(--rgb-black) / 0.45)' }}
+          <div aria-hidden="true" className="absolute inset-0" style={{ background: 'rgb(var(--rgb-black) / 0.45)' }}
             onClick={() => { setUploadOpen(false); resetForm(); }} />
-          <m.div role="dialog" aria-modal="true" aria-label="Upload Document" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
+          <m.div ref={uploadDialogRef} role="dialog" aria-modal="true" aria-label="Upload Document" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
             style={{ position: 'relative', width: '100%', maxWidth: 440, borderRadius: 20, background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 24px 64px rgb(var(--rgb-black) / 0.25)', padding: 22 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
               <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--text-primary)' }}>Upload Document</h3>

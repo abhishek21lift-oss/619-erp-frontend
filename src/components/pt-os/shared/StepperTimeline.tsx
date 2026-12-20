@@ -11,7 +11,7 @@ function activeInk(hex: string): string {
   const [r, g, b] = [1, 3, 5]
     .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
     .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? gray[900] : 'var(--gray-0)';
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? gray[900] : gray[0];
 }
 
 export interface StepperTimelineStep<Id extends number = number> {

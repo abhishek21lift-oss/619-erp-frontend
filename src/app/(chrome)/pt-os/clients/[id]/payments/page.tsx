@@ -764,7 +764,7 @@ function RecordPaymentSheet({
               style={{ color: 'var(--text-muted)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
             >
               <span>Reference / Date / Notes</span>
-              <span aria-hidden style={{ fontSize: '9px', display: 'inline-block', transition: 'transform 0.2s', transform: showOptional ? 'rotate(180deg)' : 'rotate(0deg)' }}>▼</span>
+              <span aria-hidden style={{ fontSize: '12px', display: 'inline-block', transition: 'transform 0.2s', transform: showOptional ? 'rotate(180deg)' : 'rotate(0deg)' }}>▼</span>
             </button>
             <AnimatePresence>
               {showOptional && (

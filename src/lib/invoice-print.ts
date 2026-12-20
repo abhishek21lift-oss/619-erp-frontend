@@ -60,7 +60,7 @@ export function generateInvoiceHTML(invoice: Invoice): string {
   return `<!DOCTYPE html><html><head><title>Invoice ${e(invoice.id)}</title>
 <style>body{font-family:sans-serif;padding:40px;color:#0f172a}h1{font-size:24px;margin-bottom:4px}
 .row{display:flex;gap:32px;margin-bottom:24px}.field{flex:1}
-label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;font-weight:700}
+label{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;font-weight:700}
 p{font-size:15px;font-weight:600;margin:4px 0}
 .amount{font-size:28px;font-weight:800;color:#0f172a}
 .status{display:inline-block;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;

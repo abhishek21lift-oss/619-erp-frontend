@@ -15,6 +15,7 @@ import { useToast } from '@/lib/toast';
 import PhotoCropModal from '@/components/pt-os/PhotoCropModal';
 import { activatable } from '@/lib/a11y';
 import { errorMessage } from '@/lib/forms/errors';
+import { useDialogA11y } from '@/hooks/useDialogA11y';
 
 interface ProgressPhoto {
   id: string; client_id: string; photo_url: string;
@@ -70,6 +71,7 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
   const [cropModalType, setCropModalType] = useState<'front' | 'side' | 'back' | null>(null);
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
+  const previewDialogRef = useDialogA11y({ open: preview !== null, onClose: () => setPreview(null) });
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -91,13 +93,6 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
   }, [clientId]);
 
   useEffect(() => { loadData(); }, [loadData]);
-
-  useEffect(() => {
-    if (!preview) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPreview(null); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [preview]);
 
   const latestByType = useMemo(() => {
     const out: Partial<Record<'front' | 'side' | 'back', ProgressPhoto>> = {};
@@ -265,8 +260,8 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
       />
 
       {preview && (
-        <div data-no-pull-refresh role="dialog" aria-modal="true" aria-label="Photo preview" className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-6">
-          <button type="button" aria-label="Close photo preview" tabIndex={-1} className="absolute inset-0 cursor-zoom-out" onClick={() => setPreview(null)} />
+        <div data-no-pull-refresh ref={previewDialogRef} role="dialog" aria-modal="true" aria-label="Photo preview" className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-6">
+          <div aria-hidden="true" className="absolute inset-0 cursor-zoom-out" onClick={() => setPreview(null)} />
           <button type="button" aria-label="Close photo preview" className="absolute top-5 right-5 z-10 flex h-[44px] w-[44px] items-center justify-center rounded-full bg-white/10 hover:bg-white/20" onClick={() => setPreview(null)}>
             <X size={16} color="#fff" />
           </button>

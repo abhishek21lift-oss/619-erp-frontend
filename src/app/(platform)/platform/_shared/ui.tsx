@@ -84,7 +84,7 @@ export function Modal({
   const panelRef = useDialogA11y({ open: true, onClose: requestClose });
   return (
     <div data-no-pull-refresh className="fixed inset-0 z-[9000] flex items-center justify-center p-4">
-      <button type="button" aria-label="Close dialog" tabIndex={-1} className="absolute inset-0"
+      <div aria-hidden="true" className="absolute inset-0"
         style={{ background: 'rgb(var(--rgb-gray-900) / 0.45)', backdropFilter: 'blur(3px)' }} onClick={requestClose} />
       <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId}
         className="relative w-full max-w-md rounded-[20px] p-6"

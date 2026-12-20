@@ -62,7 +62,7 @@ function DateField({
   return (
     <label className="block min-w-0">
       <span
-        className="mb-1 block text-[10.5px] font-[800] uppercase tracking-wider"
+        className="mb-1 block text-[12px] font-[800] uppercase tracking-wider"
         style={dark ? { color: 'rgba(255,255,255,0.66)' } : { color: 'var(--text-muted)' }}
       >
         {label}
