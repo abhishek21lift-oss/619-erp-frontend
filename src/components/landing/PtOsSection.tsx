@@ -1,5 +1,3 @@
-'use client';
-
 import { Link2, Users, Dumbbell, ChefHat, ClipboardList, TrendingUp, BadgeCheck, CalendarClock } from 'lucide-react';
 import Link from 'next/link';
 import { Container, Reveal, Section, SectionHeader } from './primitives';

@@ -646,8 +646,10 @@ describe('the hero', () => {
   });
 
   it('skips its entrance under prefers-reduced-motion', () => {
-    expect(shell).toContain('useReducedMotion');
-    expect(shell).toContain('initial={reduce ? false');
+    // The entrance is the CSS `pagehero-rise` class; globals.css disables it
+    // under prefers-reduced-motion, and no framer runtime is needed.
+    expect(shell).toContain('pagehero-rise');
+    expect(shell).not.toContain('framer-motion');
   });
 
   it('keeps the decoration behind the text and out of the tab order', () => {

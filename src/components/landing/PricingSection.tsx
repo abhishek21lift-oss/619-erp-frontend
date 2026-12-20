@@ -1,5 +1,3 @@
-'use client';
-
 import { Check, ChevronRight, Crown, LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Container, Reveal, Section, SectionHeader } from './primitives';

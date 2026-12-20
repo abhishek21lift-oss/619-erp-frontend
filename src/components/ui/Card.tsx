@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { useMotionTemplate, useMotionValue, m } from 'framer-motion';
 import { cn } from './cn';
 
 /**
@@ -38,26 +37,21 @@ export function Card({
   children,
   ...props
 }: CardProps) {
-  const mouseX = useMotionValue(-spotlightSize);
-  const mouseY = useMotionValue(-spotlightSize);
-
   const handleMouseMove = React.useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!spotlight) return;
       const { left, top } = e.currentTarget.getBoundingClientRect();
-      mouseX.set(e.clientX - left);
-      mouseY.set(e.clientY - top);
+      e.currentTarget.style.setProperty('--spot-x', `${e.clientX - left}px`);
+      e.currentTarget.style.setProperty('--spot-y', `${e.clientY - top}px`);
     },
-    [mouseX, mouseY, spotlight],
+    [spotlight],
   );
 
-  const handleMouseLeave = React.useCallback(() => {
+  const handleMouseLeave = React.useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (!spotlight) return;
-    mouseX.set(-spotlightSize);
-    mouseY.set(-spotlightSize);
-  }, [mouseX, mouseY, spotlight, spotlightSize]);
-
-  const spotlightBg = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${mouseX}px ${mouseY}px, rgb(var(--rgb-brand) / 0.07), transparent 70%)`;
+    e.currentTarget.style.setProperty('--spot-x', `${-spotlightSize}px`);
+    e.currentTarget.style.setProperty('--spot-y', `${-spotlightSize}px`);
+  }, [spotlight, spotlightSize]);
 
   return (
     <div
@@ -76,9 +70,11 @@ export function Card({
       {...props}
     >
       {spotlight && (
-        <m.div
+        <div
           className="pointer-events-none absolute inset-0 z-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          style={{ background: spotlightBg }}
+          style={{
+            background: `radial-gradient(${spotlightSize}px circle at var(--spot-x, ${-spotlightSize}px) var(--spot-y, ${-spotlightSize}px), rgb(var(--rgb-brand) / 0.07), transparent 70%)`,
+          }}
           aria-hidden
         />
       )}

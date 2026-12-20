@@ -1,9 +1,13 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import Guard, { GuardPending } from '@/components/Guard';
-import AppShell from '@/components/AppShell';
+
+// The shell pulls framer-motion. Load it only for the signed-in branch so an
+// anonymous visit to `/` does not download the animation runtime.
+const AppShell = dynamic(() => import('@/components/AppShell'));
 
 /**
  * The staff shell, and the one exception to it.

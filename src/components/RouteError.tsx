@@ -48,11 +48,15 @@
 //     An unauthenticated user got a loop instead of a message.
 
 import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { captureError } from '@/lib/sentry';
 import Guard from '@/components/Guard';
-import AppShell from '@/components/AppShell';
+
+// Keep the shell (and framer-motion) out of the error boundary's initial chunk
+// on public routes, where shell={false} never renders it.
+const AppShell = dynamic(() => import('@/components/AppShell'));
 
 export type RouteErrorProps = {
   /** Next.js passes `digest` on errors that were redacted server-side. */

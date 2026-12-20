@@ -1,5 +1,3 @@
-'use client';
-
 import {
   LayoutDashboard, Dumbbell, Sparkles, MessageSquareText, LineChart, ClipboardCheck,
   CalendarCheck2, Wallet, BookOpen, FileText, BarChart3, Radar,

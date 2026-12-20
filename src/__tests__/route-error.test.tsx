@@ -56,9 +56,9 @@ beforeEach(() => captureError.mockReset());
 afterEach(() => { vi.unstubAllEnvs(); cleanup(); });
 
 describe('<RouteError /> — what the user sees', () => {
-  it('announces itself to assistive technology', () => {
+  it('announces itself to assistive technology', async () => {
     render(<RouteError error={err()} reset={() => {}} />);
-    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
 
   it('never prints the raw error message in production', async () => {
@@ -68,33 +68,33 @@ describe('<RouteError /> — what the user sees', () => {
     // reached production browsers.
     setEnv('production');
     render(<RouteError error={err()} reset={() => {}} segment="finance" />);
+    expect(await screen.findByText(/Something went wrong/)).toBeInTheDocument();
     expect(screen.queryByText(/orgId/)).not.toBeInTheDocument();
     expect(screen.queryByText(/api\/internal/)).not.toBeInTheDocument();
-    expect(screen.getByText(/Something went wrong/)).toBeInTheDocument();
   });
 
-  it('does show the message in development, where it is useful', () => {
+  it('does show the message in development, where it is useful', async () => {
     setEnv('development');
     render(<RouteError error={err()} reset={() => {}} />);
-    expect(screen.getByText(/orgId/)).toBeInTheDocument();
+    expect(await screen.findByText(/orgId/)).toBeInTheDocument();
   });
 
-  it('shows the digest so support can match a screenshot to a stack trace', () => {
+  it('shows the digest so support can match a screenshot to a stack trace', async () => {
     setEnv('production');
     render(<RouteError error={err(SECRET, 'abc123def')} reset={() => {}} />);
-    expect(screen.getByText(/abc123def/)).toBeInTheDocument();
+    expect(await screen.findByText(/abc123def/)).toBeInTheDocument();
   });
 
-  it('names the failing area and says the rest of the app still works', () => {
+  it('names the failing area and says the rest of the app still works', async () => {
     render(<RouteError error={err()} reset={() => {}} segment="finance" />);
-    expect(screen.getByText(/finance/)).toBeInTheDocument();
+    expect(await screen.findByText(/finance/)).toBeInTheDocument();
     expect(screen.getByText(/rest of the app is still working/)).toBeInTheDocument();
   });
 
-  it('offers both a retry and a way out', () => {
+  it('offers both a retry and a way out', async () => {
     const reset = vi.fn();
     render(<RouteError error={err()} reset={reset} />);
-    screen.getByRole('button', { name: /try again/i }).click();
+    (await screen.findByRole('button', { name: /try again/i })).click();
     expect(reset).toHaveBeenCalledOnce();
     expect(screen.getByRole('link', { name: /back to app/i })).toHaveAttribute('href', '/');
   });
@@ -129,13 +129,13 @@ describe('<RouteError /> — reporting', () => {
 });
 
 describe('<RouteError /> — the shell decision', () => {
-  it('wraps authenticated areas in Guard + AppShell so the nav survives', () => {
+  it('wraps authenticated areas in Guard + AppShell so the nav survives', async () => {
     // Pages mount <Guard><AppShell> themselves — there are no segment layouts —
     // so a segment error.tsx replaces the chrome too. Re-rendering it is what
     // lets the user navigate away from a broken page.
     render(<RouteError error={err()} reset={() => {}} shell segment="finance" />);
     expect(screen.getByTestId('guard')).toBeInTheDocument();
-    expect(screen.getByTestId('appshell')).toBeInTheDocument();
+    expect(await screen.findByTestId('appshell')).toBeInTheDocument();
   });
 
   it('does NOT wrap public routes, which would loop through /login', () => {

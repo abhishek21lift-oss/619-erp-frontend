@@ -1,5 +1,3 @@
-'use client';
-
 import Image from 'next/image';
 import { C } from './tokens';
 import { BRAND_TINT_FROM } from '@/lib/brand';

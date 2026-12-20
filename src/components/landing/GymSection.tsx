@@ -1,5 +1,3 @@
-'use client';
-
 import { Building2, UserRoundCheck, CalendarCheck2, Wallet, Radar, BadgePercent, MessageSquareText } from 'lucide-react';
 import Link from 'next/link';
 import { Container, Reveal, Section, SectionHeader } from './primitives';

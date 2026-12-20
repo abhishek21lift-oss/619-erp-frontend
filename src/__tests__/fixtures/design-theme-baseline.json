@@ -1,0 +1,78 @@
+{
+  "app/globals.css": {
+    "literalHex": 153,
+    "rgbaLiteral": 204
+  },
+  "components/attendance/attendanceTheme.ts": {
+    "literalHex": 24,
+    "rgbaLiteral": 8
+  },
+  "components/dashboards/pastelTheme.ts": {
+    "literalHex": 72,
+    "rgbaLiteral": 102
+  },
+  "components/dashboards/todayTheme.ts": {
+    "literalHex": 0,
+    "rgbaLiteral": 8
+  },
+  "components/landing/AuthField.tsx": {
+    "literalHex": 0,
+    "rgbaLiteral": 2
+  },
+  "components/landing/Wordmark.tsx": {
+    "literalHex": 0,
+    "rgbaLiteral": 2
+  },
+  "components/landing/tokens.ts": {
+    "literalHex": 53,
+    "rgbaLiteral": 35
+  },
+  "components/member/memberTheme.ts": {
+    "literalHex": 26,
+    "rgbaLiteral": 0
+  },
+  "components/platform/ccTheme.ts": {
+    "literalHex": 20,
+    "rgbaLiteral": 3
+  },
+  "components/profile/profileTheme.ts": {
+    "literalHex": 17,
+    "rgbaLiteral": 4
+  },
+  "components/pt-os/exercise-library/libraryTheme.ts": {
+    "literalHex": 34,
+    "rgbaLiteral": 1
+  },
+  "components/pt-os/fitness-testing/fitnessTheme.ts": {
+    "literalHex": 28,
+    "rgbaLiteral": 2
+  },
+  "components/ui/heroTheme.ts": {
+    "literalHex": 11,
+    "rgbaLiteral": 11
+  },
+  "components/ui/pageAccents.ts": {
+    "literalHex": 0,
+    "rgbaLiteral": 10
+  },
+  "components/visualizations/PremiumProgressChart.tsx": {
+    "literalHex": 2,
+    "rgbaLiteral": 1
+  },
+  "components/visualizations/primitives/ChartTooltip.tsx": {
+    "literalHex": 3,
+    "rgbaLiteral": 2
+  },
+  "components/visualizations/primitives/PieBase.tsx": {
+    "literalHex": 2,
+    "rgbaLiteral": 0
+  },
+  "components/visualizations/theme/colors.ts": {
+    "literalHex": 32,
+    "rgbaLiteral": 11
+  },
+  "components/visualizations/theme/shape.ts": {
+    "literalHex": 0,
+    "rgbaLiteral": 8
+  }
+}

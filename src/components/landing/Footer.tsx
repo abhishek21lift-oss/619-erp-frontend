@@ -1,5 +1,3 @@
-'use client';
-
 import { ShieldCheck, Sparkles, HeartHandshake } from 'lucide-react';
 import Link from 'next/link';
 import { Container } from './primitives';

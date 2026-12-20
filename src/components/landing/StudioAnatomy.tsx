@@ -1,5 +1,3 @@
-'use client';
-
 import type { ReactNode } from 'react';
 import { CalendarCheck2, Dumbbell, MessageCircle, Smartphone, UsersRound, Wallet } from 'lucide-react';
 import { Container, Reveal, Section, SectionHeader } from './primitives';

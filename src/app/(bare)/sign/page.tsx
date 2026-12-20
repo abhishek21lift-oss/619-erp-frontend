@@ -18,7 +18,6 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { m } from 'framer-motion';
 import {
   AlertTriangle, ArrowLeft, ArrowRight, Check, ListChecks, Loader2, Save, ShieldCheck,
 } from 'lucide-react';
@@ -45,8 +44,6 @@ import {
   initInformedConsentForm, EXERCISE_PROGRAMME_CONSENT_PARAGRAPHS, FINAL_ACK_FIELDS,
   type InformedConsentFormData,
 } from '@/components/pt-os/informed-consent/types';
-
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 const STEPS = [
   { id: 1, label: 'PAR-Q' },
@@ -113,12 +110,7 @@ function Frame({ children }: { children: React.ReactNode }) {
 function Hero({ preview }: { preview: FormSigningPreview }) {
   return (
     <section aria-labelledby="sign-title" className="px-6 pb-8 pt-6 text-center sm:pb-10 sm:pt-10">
-      <m.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: EASE }}
-        className="mx-auto max-w-[820px]"
-      >
+      <div className="surface-rise mx-auto max-w-[820px]">
         <p className="text-[15px] font-[600] tracking-[-0.01em] sm:text-[16px]" style={{ color: C.blueHi }}>
           Remote screening
         </p>
@@ -153,22 +145,19 @@ function Hero({ preview }: { preview: FormSigningPreview }) {
             One-time link
           </li>
         </ul>
-      </m.div>
+      </div>
     </section>
   );
 }
 
 function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <m.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: EASE }}
-      className={`rounded-[20px] p-5 sm:p-7 ${className}`}
+    <div
+      className={`surface-rise rounded-[20px] p-5 sm:p-7 ${className}`}
       style={{ background: CARD.background, border: CARD.border, boxShadow: CARD.boxShadow }}
     >
       {children}
-    </m.div>
+    </div>
   );
 }
 
@@ -214,15 +203,12 @@ function DeadLink({ message }: { message: string }) {
 function Submitted({ studio, riskLevel }: { studio: string; riskLevel: string }) {
   return (
     <Notice>
-      <m.div
-        initial={{ scale: 0.6, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.5, ease: EASE }}
-        className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full"
+      <div
+        className="surface-pop mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full"
         style={{ background: C.emeraldSoft, color: C.emerald }}
       >
         <Check size={28} strokeWidth={2.5} />
-      </m.div>
+      </div>
       <h1 className="mb-2 text-[22px] font-[600] tracking-[-0.02em]" style={{ color: C.ink }}>
         Screening submitted
       </h1>
@@ -448,7 +434,7 @@ function SigningForm() {
           </div>
 
           <div className="mt-6">
-            <m.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+            <div key={step} className="surface-rise">
               {step === 1 && (
                 <div className="space-y-6">
                   <div className="grid grid-cols-2 gap-4">
@@ -472,7 +458,7 @@ function SigningForm() {
                   <StepSignatures form={consent} set={setConsentField} clientOnly />
                 </div>
               )}
-            </m.div>
+            </div>
           </div>
 
           {error && (

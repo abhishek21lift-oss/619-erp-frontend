@@ -1,5 +1,3 @@
-'use client';
-
 import { Building2, IndianRupee, Radar } from 'lucide-react';
 import { Container, Reveal, Section, SectionHeader } from './primitives';
 import { C, SHADOW } from './tokens';

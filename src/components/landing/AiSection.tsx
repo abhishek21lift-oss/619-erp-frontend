@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Sparkles, Dumbbell, ChefHat, FileQuestion, BookOpen, BarChart3,
   ShieldCheck, UserRound,

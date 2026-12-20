@@ -39,6 +39,7 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Guard from '@/components/Guard';
+import MotionProvider from '@/components/MotionProvider';
 import PlatformShell from '@/components/platform/PlatformShell';
 import { CommandCenterRefreshProvider } from '@/contexts/command-center-refresh';
 
@@ -97,7 +98,9 @@ export default function PlatformLayout({ children }: { children: React.ReactNode
     <Guard role="super_admin">
       <Suspense fallback={<div style={{ minHeight: '100dvh', background: 'var(--bg-canvas)' }} />}>
         <CommandCenterRefreshProvider>
-          <PlatformShell>{children}</PlatformShell>
+          <MotionProvider>
+            <PlatformShell>{children}</PlatformShell>
+          </MotionProvider>
         </CommandCenterRefreshProvider>
       </Suspense>
     </Guard>

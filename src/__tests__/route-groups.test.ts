@@ -201,7 +201,7 @@ describe('the shell is mounted once', () => {
         if (!/\.tsx?$/.test(e.name)) continue;
         const rel = relative(process.cwd(), p).replace(/\\/g, '/');
         if (rel.startsWith('src/__tests__/')) continue;
-        if (/from '@\/components\/AppShell'/.test(readFileSync(p, 'utf8'))) seen.add(rel);
+        if (/from '@\/components\/AppShell'|import\(['"]@\/components\/AppShell['"]\)/.test(readFileSync(p, 'utf8'))) seen.add(rel);
       }
     };
     walk(join(process.cwd(), 'src'));

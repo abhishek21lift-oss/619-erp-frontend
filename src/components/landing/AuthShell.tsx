@@ -1,5 +1,3 @@
-'use client';
-
 /**
  * The signed-out frame: both sign-in doors, Start Free, and password recovery.
  *
@@ -16,9 +14,8 @@
  */
 
 import type { CSSProperties, ReactNode } from 'react';
-import { m } from 'framer-motion';
 import StudioMark from './StudioMark';
-import { C, CARD, EASE, STAGE } from './tokens';
+import { C, CARD, STAGE } from './tokens';
 
 export type AuthAside = {
   eyebrow: string;
@@ -59,12 +56,7 @@ export default function AuthShell({
       <main id="main-content" className="relative z-10 flex flex-1 items-center justify-center" style={mainStyle}>
         <div className="grid w-full max-w-[1000px] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16">
           {/* ── What this door is for (desktop) ───────────────────────────── */}
-          <m.section
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: EASE }}
-            className="hidden lg:block"
-          >
+          <section className="landing-rise hidden lg:block">
             <p className="text-[17px] font-[600] tracking-[-0.01em]" style={{ color: C.blueHi }}>
               {aside.eyebrow}
             </p>
@@ -97,20 +89,18 @@ export default function AuthShell({
                 ))}
               </ol>
             )}
-          </m.section>
+          </section>
 
           {/* ── The form ─────────────────────────────────────────────────── */}
-          <m.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.06, ease: EASE }}
-            className="mx-auto w-full max-w-[400px]"
+          <div
+            className="landing-rise mx-auto w-full max-w-[400px]"
+            style={{ animationDelay: '0.06s' }}
           >
             <div className="-mb-3 lg:hidden">
               <StudioMark size={80} priority />
             </div>
             {children}
-          </m.div>
+          </div>
         </div>
       </main>
     </div>

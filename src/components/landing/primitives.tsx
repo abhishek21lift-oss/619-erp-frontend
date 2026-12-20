@@ -1,18 +1,13 @@
-'use client';
-
-import type { ReactNode } from 'react';
-import { m } from 'framer-motion';
-import { C, EASE } from './tokens';
+import type { CSSProperties, ReactNode } from 'react';
+import { C } from './tokens';
 
 /**
- * Scroll-reveal wrapper. Fade + rise, once, with a stagger delay.
+ * Scroll-reveal wrapper. Fade + rise as the element enters the viewport.
  *
- * Reduced motion is handled by the root `MotionConfig reducedMotion="user"`,
- * which collapses the transform for visitors who ask for less motion. It is
- * deliberately NOT branched here: the server cannot read the media query, so a
- * different `initial` style on the client is a hydration mismatch — and React
- * keeps the server's `opacity: 0` without patching it, leaving the whole
- * section invisible for exactly those visitors.
+ * Pure CSS (globals.css `.landing-reveal`), starting visible: content renders
+ * without JavaScript and browser support for scroll-driven animations is a
+ * progressive enhancement, not a gate. `delay` is kept for call-site
+ * compatibility; view timelines cannot stagger by time.
  */
 export function Reveal({
   children,
@@ -27,14 +22,12 @@ export function Reveal({
   className?: string;
   as?: 'div' | 'section';
 }) {
-  const Tag = as === 'section' ? m.section : m.div;
+  void delay;
+  const Tag = as === 'section' ? 'section' : 'div';
   return (
     <Tag
-      className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-70px' }}
-      transition={{ duration: 0.7, delay, ease: EASE }}
+      className={`landing-reveal${className ? ` ${className}` : ''}`}
+      style={{ '--reveal-y': `${y}px` } as CSSProperties}
     >
       {children}
     </Tag>

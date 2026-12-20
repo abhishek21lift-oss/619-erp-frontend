@@ -1,7 +1,3 @@
-'use client';
-
-import { useRef } from 'react';
-import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   UserRoundPlus, Sparkles, PenLine, Dumbbell, LineChart, BrainCircuit,
   Wallet, MessageSquareText,
@@ -62,18 +58,10 @@ const STEPS = [
 
 /**
  * The 8-step client lifecycle — a scroll-drawn progress spine through the
- * product's actual workflow. The line animates once as it enters the viewport.
+ * product's actual workflow. CSS scroll-driven motion; the full line shows
+ * where unsupported or under reduced motion.
  */
 export default function WorkflowSection() {
-  const spineRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: spineRef,
-    offset: ['start 0.75', 'end 0.55'],
-  });
-  const scaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
-  const opacity = useTransform(scrollYProgress, [0, 0.12], [0, 1]);
-
   return (
     <Section id="workflow" alt aria-labelledby="workflow-title">
       <Container>
@@ -84,21 +72,17 @@ export default function WorkflowSection() {
           sub="Every step below is a real screen in the product. The AI removes the busywork at each stage; the trainer owns the outcome."
         />
 
-        <div ref={spineRef} className="relative mx-auto mt-16 max-w-2xl">
+        <div className="relative mx-auto mt-16 max-w-2xl">
           {/* Spine */}
           <div
             aria-hidden
             className="absolute bottom-6 left-[23px] top-6 w-px sm:left-[27px]"
             style={{ background: C.line }}
           />
-          <m.div
+          <div
             aria-hidden
-            className="absolute bottom-6 left-[23px] top-6 w-px origin-top sm:left-[27px]"
-            style={{
-              scaleY: reduce ? 1 : scaleY,
-              opacity: reduce ? 1 : opacity,
-              background: `linear-gradient(180deg, ${C.blue}, ${C.violet})`,
-            }}
+            className="landing-spine absolute bottom-6 left-[23px] top-6 w-px origin-top sm:left-[27px]"
+            style={{ background: `linear-gradient(180deg, ${C.blue}, ${C.violet})` }}
           />
 
           <ol className="space-y-3">

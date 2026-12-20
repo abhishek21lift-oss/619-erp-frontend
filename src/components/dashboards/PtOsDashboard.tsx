@@ -31,7 +31,7 @@ import {
 } from '@/lib/coach-insights';
 import {
   Users, Wallet,
-  ChevronRight, Sparkles, ArrowUpRight, ArrowDownRight, Activity,
+  ChevronRight, Sparkles,
   UserPlus, CalendarPlus,
   ShieldCheck, Target, Gauge, Crown,
   CalendarClock, CheckCircle2,
@@ -214,12 +214,6 @@ function fmtCompact(n: number | string | null | undefined) {
   if (v >= 1e5) return '₹' + (v / 1e5).toFixed(2).replace(/\.00$/, '') + 'L';
   if (v >= 1e3) return '₹' + (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
   return fmtINR(v);
-}
-/** Minutes since midnight, for comparing a slot against the clock. */
-function minutesOf(t: string | null): number | null {
-  if (!t) return null;
-  const [h, m] = t.split(':').map(Number);
-  return Number.isNaN(h) || Number.isNaN(m) ? null : h * 60 + m;
 }
 function momPct(trend: DashData['revenueTrend'] | undefined, key: 'revenue' | 'incentives'): number | null {
   if (!trend || trend.length < 2) return null;
@@ -1782,12 +1776,6 @@ export function buildTodayQueue(roster: TodayClient[]): TodayRow[] {
       source: c.source,
       note: programmeNote(c),
     }));
-}
-
-/** The one row the hero dock offers next, with the verb the day has earned. */
-export function heroNext(clients: TodayClient[]): { row: TodayRow; cta: 'Resume' | 'Start session' } | null {
-  const row = buildTodayQueue(clients)[0];
-  return row ? { row, cta: row.live ? 'Resume' : 'Start session' } : null;
 }
 
 // programmeNote lives in lib/today-notes so /pt-os/today can use it without
