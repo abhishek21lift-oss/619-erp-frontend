@@ -98,7 +98,7 @@ function GoalsBody() {
       {title}
 
       {data.studio && (
-        <Section title="Studio goal" aside={<span className="text-[10.5px] font-[600]" style={{ color: MC.muted }}>Set by your trainer</span>}>
+        <Section title="Studio goal" aside={<span className="text-[12px] font-[600]" style={{ color: MC.muted }}>Set by your trainer</span>}>
           <GoalCard goal={data.studio} studio />
         </Section>
       )}
@@ -184,7 +184,7 @@ function GoalCard({ goal, studio = false, onRemoved }: { goal: MeGoal & { label?
         </div>
         {!studio && onRemoved && (
           <button type="button" onClick={() => void remove()} disabled={removing} aria-label={`Remove goal: ${heading}`}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full" style={{ color: MC.muted }}>
+            className="grid h-[44px] w-[44px] shrink-0 place-items-center rounded-full" style={{ color: MC.muted }}>
             {removing ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Trash2 size={14} aria-hidden />}
           </button>
         )}
@@ -271,7 +271,7 @@ function StarterCard({ onPick }: { onPick: (k: MeGoalKind) => void }) {
               </span>
               <span className="min-w-0">
                 <span className="block text-[13px] font-[750]" style={{ color: MC.ink }}>{title}</span>
-                <span className="block text-[11.5px]" style={{ color: MC.muted }}>{body}</span>
+                <span className="block text-[12px]" style={{ color: MC.muted }}>{body}</span>
               </span>
             </button>
           );
@@ -300,14 +300,14 @@ function NewGoalSheet({ initialKind, exercises, onClose, onCreated }: {
 
   return (
     <div data-no-pull-refresh className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center">
-      <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.45)' }} onClick={onClose} aria-hidden />
+      <div className="absolute inset-0" style={{ background: 'rgb(var(--rgb-black) / 0.45)' }} onClick={onClose} aria-hidden />
       <m.div ref={ref} role="dialog" aria-modal="true" aria-labelledby="new-goal-title"
         initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.32, ease: EASE }}
         className="relative max-h-[92vh] w-full max-w-[480px] overflow-y-auto rounded-t-[24px] p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:m-4 sm:rounded-[24px]"
         style={{ background: 'var(--bg-canvas)' }}>
         <div className="mb-4 flex items-center justify-between">
           <h2 id="new-goal-title" className="text-[18px] font-[820]" style={{ color: MC.ink }}>New goal</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full"
+          <button type="button" onClick={onClose} aria-label="Close" className="grid h-[44px] w-[44px] place-items-center rounded-full"
             style={{ background: 'var(--bg-subtle)', color: MC.ink }}>
             <X size={16} aria-hidden />
           </button>
@@ -369,7 +369,7 @@ function Celebration({ goal, onClose }: { goal: MeGoal; onClose: () => void }) {
   const ref = useDialogA11y({ open: true, onClose });
   return (
     <m.div data-no-pull-refresh className="fixed inset-0 z-[75] grid place-items-center p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div className="absolute inset-0" style={{ background: 'rgba(2,6,23,0.72)' }} onClick={onClose} aria-hidden />
+      <div className="absolute inset-0" style={{ background: 'rgb(var(--rgb-gray-950) / 0.72)' }} onClick={onClose} aria-hidden />
       <m.div ref={ref} role="dialog" aria-modal="true" aria-labelledby="goal-reached-title"
         initial={{ scale: 0.85, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 260, damping: 20 }}

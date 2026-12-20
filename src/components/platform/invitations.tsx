@@ -34,11 +34,11 @@ import { errorMessage } from '@/lib/forms/errors';
  */
 const STATUS: Record<InvitationStatus, { label: string; colour: string; bg: string; icon: React.ReactNode }> = {
   pending:   { label: 'Pending',   colour: 'var(--text-muted)', bg: 'var(--bg-subtle)',    icon: <Clock size={11} /> },
-  sent:      { label: 'Sent',      colour: '#A33757',           bg: 'rgba(163,55,87,0.12)', icon: <Mail size={11} /> },
-  opened:    { label: 'Opened',    colour: '#A33757',           bg: 'rgba(163,55,87,0.12)', icon: <MailCheck size={11} /> },
-  activated: { label: 'Activated', colour: '#059669',           bg: 'rgba(5,150,105,0.12)', icon: <ShieldCheck size={11} /> },
-  expired:   { label: 'Expired',   colour: '#D97706',           bg: 'rgba(217,119,6,0.12)', icon: <MailWarning size={11} /> },
-  cancelled: { label: 'Cancelled', colour: '#DC2626',           bg: 'rgba(220,38,38,0.12)', icon: <MailX size={11} /> },
+  sent:      { label: 'Sent',      colour: 'var(--brand)',           bg: 'rgb(var(--rgb-brand) / 0.12)', icon: <Mail size={11} /> },
+  opened:    { label: 'Opened',    colour: 'var(--brand)',           bg: 'rgb(var(--rgb-brand) / 0.12)', icon: <MailCheck size={11} /> },
+  activated: { label: 'Activated', colour: 'var(--emerald-600)',           bg: 'rgb(var(--rgb-emerald-600) / 0.12)', icon: <ShieldCheck size={11} /> },
+  expired:   { label: 'Expired',   colour: 'var(--amber-600)',           bg: 'rgb(var(--rgb-amber-600) / 0.12)', icon: <MailWarning size={11} /> },
+  cancelled: { label: 'Cancelled', colour: 'var(--red-600)',           bg: 'rgb(var(--rgb-red-600) / 0.12)', icon: <MailX size={11} /> },
 };
 
 const FILTERS: Array<{ id: string; label: string }> = [
@@ -53,7 +53,7 @@ function Badge({ status }: { status: InvitationStatus }) {
   const s = STATUS[status] ?? STATUS.pending;
   return (
     <span
-      className="inline-flex shrink-0 items-center gap-1 rounded-[6px] px-1.5 py-0.5 text-[10px] font-[750] uppercase"
+      className="inline-flex shrink-0 items-center gap-1 rounded-[6px] px-1.5 py-0.5 text-[12px] font-[750] uppercase"
       style={{ background: s.bg, color: s.colour, letterSpacing: '0.06em' }}
     >
       {s.icon}{s.label}
@@ -152,7 +152,7 @@ function Row({ inv, onChanged }: { inv: Invitation; onChanged: () => void }) {
               </span>
               <Badge status={inv.status} />
             </div>
-            <p className="mt-0.5 truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-0.5 truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
               {inv.owner_name ? `${inv.owner_name} · ` : ''}{inv.email}
             </p>
           </button>
@@ -170,7 +170,7 @@ function Row({ inv, onChanged }: { inv: Invitation; onChanged: () => void }) {
             miss — nobody else can retry it. */}
         {inv.last_error && (
           <p
-            className="flex items-start gap-1.5 rounded-[8px] px-2.5 py-2 text-[11.5px]"
+            className="flex items-start gap-1.5 rounded-[8px] px-2.5 py-2 text-[12px]"
             style={{ background: 'var(--danger-bg)', color: 'var(--danger-text)' }}
           >
             <AlertTriangle size={12} className="mt-[2px] shrink-0" />
@@ -178,7 +178,7 @@ function Row({ inv, onChanged }: { inv: Invitation; onChanged: () => void }) {
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
           <span>Created {fmtWhen(inv.created_at)}</span>
           <span>Expires {fmtExpiry(inv.expires_at, inv.status)}</span>
           {inv.send_attempts > 1 && <span>{inv.send_attempts} send attempts</span>}
@@ -195,7 +195,7 @@ function Row({ inv, onChanged }: { inv: Invitation; onChanged: () => void }) {
                 key={a.key}
                 onClick={a.fn}
                 disabled={busy !== null}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-[11.5px] font-[650] transition-opacity disabled:opacity-40"
+                className="flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-[650] transition-opacity disabled:opacity-40"
                 style={{
                   background: 'var(--bg-subtle)',
                   border: '1px solid var(--border)',
@@ -221,7 +221,7 @@ function Row({ inv, onChanged }: { inv: Invitation; onChanged: () => void }) {
           >
             <div className="px-3.5 pb-3.5 sm:px-4">
               <div className="rounded-[11px] p-3" style={{ background: 'var(--bg-subtle)' }}>
-                <p className="mb-2 flex items-center gap-1.5 text-[10px] font-[750] uppercase"
+                <p className="mb-2 flex items-center gap-1.5 text-[12px] font-[750] uppercase"
                   style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>
                   <History size={11} /> Email log
                 </p>
@@ -236,7 +236,7 @@ function Row({ inv, onChanged }: { inv: Invitation; onChanged: () => void }) {
                         <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: 'var(--brand)' }} />
                         <div className="min-w-0 flex-1">
                           <p className="text-[12px]" style={{ color: 'var(--text-primary)' }}>{e.label}</p>
-                          <p className="text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+                          <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                             {new Date(e.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
                             {e.by ? ` · ${e.by}` : ''}
                             {e.meta ? ` · ${e.meta}` : ''}
@@ -306,7 +306,7 @@ export default function InvitationsPanel() {
             <AlertTriangle size={15} className="mt-[2px] shrink-0" style={{ color: 'var(--danger-text)' }} />
             <div>
               <p className="text-[12.5px] font-[700]" style={{ color: 'var(--danger-text)' }}>Email is not configured</p>
-              <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 SMTP_HOST, SMTP_USER and SMTP_PASS are not all set on this deploy. Invitations cannot be
                 sent or resent until they are — new studios must be created with a password instead.
               </p>
@@ -342,7 +342,7 @@ export default function InvitationsPanel() {
             <button
               key={f.id}
               onClick={() => setStatus(f.id)}
-              className="min-h-[44px] rounded-[8px] px-2.5 text-[11.5px] font-[700]"
+              className="min-h-[44px] rounded-[8px] px-2.5 text-[12px] font-[700]"
               style={{
                 background: status === f.id ? 'var(--brand)' : 'var(--bg-subtle)',
                 color: status === f.id ? '#fff' : 'var(--text-muted)',
@@ -380,7 +380,7 @@ export default function InvitationsPanel() {
         </Reveal>
       </div>
 
-      <p className="flex items-start gap-1.5 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+      <p className="flex items-start gap-1.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
         <Copy size={11} className="mt-0.5 shrink-0" />
         Invitation links are stored only as a hash, so the platform cannot show one it already sent.
         Copying a link issues a new one and invalidates the old.

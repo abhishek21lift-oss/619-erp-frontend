@@ -90,7 +90,7 @@ export function HostingAssistant() {
             <Button iconLeft={busy ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} disabled={busy || !question.trim()} onClick={() => { void ask(question); }}>
               Ask
             </Button>
-            <p className="text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
               Enter sends · Shift+Enter for a new line. Questions are recorded, scrubbed of anything that looks like a token.
             </p>
           </div>
@@ -100,7 +100,7 @@ export function HostingAssistant() {
                 key={s}
                 type="button"
                 onClick={() => { setQuestion(s); void ask(s); }}
-                className="min-h-[32px] rounded-full px-2.5 text-[11px] font-[650] transition hover:opacity-80"
+                className="min-h-[32px] rounded-full px-2.5 text-[12px] font-[650] transition hover:opacity-80"
                 style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
               >
                 {s}
@@ -111,7 +111,7 @@ export function HostingAssistant() {
       </Panel>
 
       {error && (
-        <p className="flex items-start gap-2 text-[12.5px]" style={{ color: '#b91c1c' }}>
+        <p className="flex items-start gap-2 text-[12.5px]" style={{ color: 'var(--red-700)' }}>
           <AlertTriangle size={14} className="mt-0.5 shrink-0" />{error}
         </p>
       )}
@@ -121,9 +121,9 @@ export function HostingAssistant() {
           <Panel>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <SectionLabel hint={answer.model ? `model: ${answer.model}` : undefined}>Answer</SectionLabel>
-              <div className="flex items-center gap-2 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+              <div className="flex items-center gap-2 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                 {answer.used_fallback && (
-                  <span className="rounded-full px-2 py-[3px] font-[750] uppercase" style={{ background: 'rgba(180,83,9,0.10)', color: '#b45309', letterSpacing: '0.06em' }}>
+                  <span className="rounded-full px-2 py-[3px] font-[750] uppercase" style={{ background: 'rgb(var(--rgb-amber-700) / 0.10)', color: 'var(--amber-700)', letterSpacing: '0.06em' }}>
                     deterministic answer — no model was reachable
                   </span>
                 )}
@@ -131,12 +131,12 @@ export function HostingAssistant() {
               </div>
             </div>
             {asked && (
-              <p className="mb-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mb-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 You asked: <span style={{ color: 'var(--text-secondary)' }}>{asked}</span>
               </p>
             )}
             <ChatMarkdown content={answer.answer} tone="themed" size={13} />
-            <p className="mt-2 text-[11px]" style={{ color: contextErrors ? '#b45309' : 'var(--text-disabled)' }}>
+            <p className="mt-2 text-[12px]" style={{ color: contextErrors ? 'var(--amber-700)' : 'var(--text-disabled)' }}>
               {contextErrors
                 ? `${contextErrors} area${contextErrors === 1 ? '' : 's'} of the estate could not be read while this answer was built — treat it as incomplete.`
                 : 'Built from a full read of the estate: websites, domains, machines, billing and firewalls.'}
@@ -146,7 +146,7 @@ export function HostingAssistant() {
           {rejected && (
             <Panel>
               <div className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'rgba(180,83,9,0.10)', color: '#b45309' }}>
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'rgb(var(--rgb-amber-700) / 0.10)', color: 'var(--amber-700)' }}>
                   <X size={15} />
                 </span>
                 <div className="min-w-0">
@@ -155,7 +155,7 @@ export function HostingAssistant() {
                   {rejected.fields && Object.keys(rejected.fields).length > 0 && (
                     <div className="mt-2">
                       {Object.entries(rejected.fields).map(([field, message]) => (
-                        <p key={field} className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                        <p key={field} className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                           <span className="font-mono">{field}</span> — {message}
                         </p>
                       ))}
@@ -175,19 +175,19 @@ export function HostingAssistant() {
               <p className="text-[13px] font-[700]" style={{ color: 'var(--text-primary)' }}>{actionable.summary}</p>
               {actionable.note && <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>{actionable.note}</p>}
 
-              <pre className="mt-2 max-h-40 overflow-auto rounded-[10px] p-2.5 text-[10.5px] leading-relaxed"
+              <pre className="mt-2 max-h-40 overflow-auto rounded-[10px] p-2.5 text-[12px] leading-relaxed"
                 style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
                 {previewJson(actionable.params, 1500) || '{}'}
               </pre>
 
               {actionable.secret_fields.length > 0 && (
-                <p className="mt-2 text-[11.5px]" style={{ color: '#b45309' }}>
+                <p className="mt-2 text-[12px]" style={{ color: 'var(--amber-700)' }}>
                   Needs {actionable.secret_fields.join(', ')} — you enter {actionable.secret_fields.length === 1 ? 'it' : 'them'} on the approval card. The assistant never handles credentials.
                 </p>
               )}
 
               {actionable.safety === 'read' ? (
-                <p className="mt-3 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   This one is a read — run it from the estate screen&rsquo;s catalogue, where the answer is shown next to its subject.
                 </p>
               ) : gate.state.phase === 'idle' ? (

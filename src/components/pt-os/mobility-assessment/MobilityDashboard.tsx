@@ -30,11 +30,11 @@ export function MobilityDashboard({ mobilityScore, mobilityCategory, bodyRegions
   const readinessColor = mobilityCategory ? READINESS_COLOR[mobilityCategory] : 'var(--text-muted)';
 
   return (
-    <div className="rounded-[24px] overflow-hidden" style={{ background: 'linear-gradient(135deg,#0f172a 0%,#1e293b 100%)', boxShadow: '0 12px 40px rgba(15,23,42,0.25)' }}>
+    <div className="rounded-[24px] overflow-hidden" style={{ background: 'linear-gradient(135deg,var(--gray-900) 0%,var(--gray-800) 100%)', boxShadow: '0 12px 40px rgb(var(--rgb-gray-900) / 0.25)' }}>
       <div className="p-7 sm:p-10">
         <div className="flex items-start gap-4 mb-7">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'rgba(163,55,87,0.15)' }}>
-            <Gauge size={20} color="#852E4E" />
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'rgb(var(--rgb-brand) / 0.15)' }}>
+            <Gauge size={20} color="var(--brand-lo)" />
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-white leading-none">Mobility Dashboard</h2>
@@ -46,7 +46,7 @@ export function MobilityDashboard({ mobilityScore, mobilityCategory, bodyRegions
             <DonutChart
               data={[
                 { name: 'Score', value: mobilityScore ?? 0, color: scoreColor(mobilityScore) },
-                { name: 'Remaining', value: 100 - (mobilityScore ?? 0), color: 'rgba(255,255,255,0.08)' },
+                { name: 'Remaining', value: 100 - (mobilityScore ?? 0), color: 'rgb(var(--rgb-white) / 0.08)' },
               ]}
               centerValue={<span style={{ color: '#fff' }}>{mobilityScore ?? '—'}</span>}
               centerLabel="Mobility Score"
@@ -56,7 +56,7 @@ export function MobilityDashboard({ mobilityScore, mobilityCategory, bodyRegions
             />
             {mobilityCategory && (
               <div className="mt-3 flex justify-center">
-                <span className="rounded-full px-3 py-1 text-[12.5px] font-[800]" style={{ background: `${readinessColor}26`, color: readinessColor }}>
+                <span className="rounded-full px-3 py-1 text-[12.5px] font-[800]" style={{ background: `color-mix(in srgb, ${readinessColor} 14.9%, transparent)`, color: readinessColor }}>
                   {mobilityCategory}
                 </span>
               </div>

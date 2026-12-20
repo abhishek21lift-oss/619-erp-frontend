@@ -871,9 +871,9 @@ function EnrollForm({ clientId }: { clientId: string }) {
           <div className="flex flex-wrap gap-1.5">
             {heroFacts.map((f) => (
               <span key={f.label}
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-[650] text-white"
-                style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.2)' }}>
-                <span className="text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.66)' }}>
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[650] text-white"
+                style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgb(var(--rgb-white) / 0.2)' }}>
+                <span className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'rgb(var(--rgb-white) / 0.66)' }}>
                   {f.label}
                 </span>
                 {f.value}
@@ -895,7 +895,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
-                <p id="existing-enrolment-title" className="text-[10.5px] font-[750] uppercase tracking-[0.12em]"
+                <p id="existing-enrolment-title" className="text-[12px] font-[750] uppercase tracking-[0.12em]"
                   style={{ color: 'var(--text-muted)' }}>
                   Existing enrolment
                 </p>
@@ -906,7 +906,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                 <p className="mt-0.5 text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                   Fee {fmtINR(termMoney.fee)} · Paid {fmtINR(termMoney.paid)} · Balance {fmtINR(renewalBalance(termMoney.fee, termMoney.paid))}
                 </p>
-                <p className="mt-1.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   Dates and session count for a ledger-tracked client are corrected from the{' '}
                   <a href={`/pt-os/session-balance?client_id=${encodeURIComponent(clientId)}`}
                     className="font-[700] underline" style={{ color: 'var(--text-brand)' }}>
@@ -994,10 +994,10 @@ function EnrollForm({ clientId }: { clientId: string }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div ref={bindFieldRef('startDate')}>
                   <div className="mb-2 flex items-center justify-between">
-                    <span className="text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                    <span className="text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                       PT Start Date <span style={{ color: 'var(--brand)' }}>*</span>
                     </span>
-                    <button type="button" onClick={() => set('startDate', todayISO())} className="text-[11px] font-[700]" style={{ color: 'var(--brand)' }}>
+                    <button type="button" onClick={() => set('startDate', todayISO())} className="text-[12px] font-[700]" style={{ color: 'var(--brand)' }}>
                       Today
                     </button>
                   </div>
@@ -1026,7 +1026,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
 
               {!editing && (
                 <div ref={bindFieldRef('packageId')}>
-                  <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                  <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                     Enrolment Type
                   </p>
                   <div role="group" aria-label="Enrolment type" className="flex flex-wrap gap-2">
@@ -1047,7 +1047,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                             : { background: 'var(--bg-card)', border: '1.5px solid var(--border)', color: 'var(--text-secondary)' }}
                         >
                           <span className="block text-[12.5px] font-[720]">{opt.label}</span>
-                          <span className="mt-0.5 block text-[10.5px] font-[560]" style={{ color: 'var(--text-muted)' }}>{opt.hint}</span>
+                          <span className="mt-0.5 block text-[12px] font-[560]" style={{ color: 'var(--text-muted)' }}>{opt.hint}</span>
                         </button>
                       );
                     })}
@@ -1077,7 +1077,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                         </div>
                         {selectedPackage && (
                           <div className="mt-3 rounded-[14px] p-3.5" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-                            <p className="text-[11px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Package snapshot</p>
+                            <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Package snapshot</p>
                             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                               {[
                                 { label: 'Sessions', val: String(selectedPackage.session_count) },
@@ -1086,12 +1086,12 @@ function EnrollForm({ clientId }: { clientId: string }) {
                                 { label: 'Valid until', val: endDate ? fmtDateLong(endDate) : '—' },
                               ].map((r) => (
                                 <div key={r.label}>
-                                  <p className="text-[10px] font-[650]" style={{ color: 'var(--text-muted)' }}>{r.label}</p>
+                                  <p className="text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>{r.label}</p>
                                   <p className="text-[12.5px] font-[760]" style={{ color: 'var(--text-primary)' }}>{r.val}</p>
                                 </div>
                               ))}
                             </div>
-                            <p className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                            <p className="mt-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                               Sessions, validity and price are snapshotted at enrolment. Later package changes do not alter this client&apos;s term.
                             </p>
                           </div>
@@ -1100,7 +1100,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                     )
                   ) : (
                     <div className="mt-3">
-                      <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                      <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                         Session Entitlement
                       </p>
                       <FloatInput
@@ -1111,7 +1111,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                         onBlur={() => validateOnBlur('sessionCount')}
                         error={errors.sessionCount}
                       />
-                      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                         <span>
                           {customSessionSuggestion > 0
                             ? `Suggested: ${customSessionSuggestion} sessions (${form.duration} × 4 × ${form.sessionsPerWeek}/week). Edit to override; blank uses the suggestion.`
@@ -1146,7 +1146,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
               <div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div ref={bindFieldRef('finalAmount')}>
-                    <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                    <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                       Final / Selling Price <span style={{ color: 'var(--brand)' }}>*</span>
                     </p>
                     <FloatInput
@@ -1160,7 +1160,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                     />
                   </div>
                   <div ref={bindFieldRef('amountPaid')}>
-                    <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                    <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                       Amount Paid <span style={{ color: 'var(--brand)' }}>*</span>
                     </p>
                     <FloatInput
@@ -1175,7 +1175,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                   </div>
                 </div>
                 <div className="mt-4">
-                  <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                  <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                     Balance / Due
                   </p>
                   <FloatInput
@@ -1209,7 +1209,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                     back for anything else, which is the right place for that
                     rule to live. */}
                 <div className="mt-4">
-                  <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                  <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                     Payment Method
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -1276,7 +1276,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
 
                 {/* Preferred Training Days */}
                 <div ref={bindFieldRef('trainingDays')} className="mt-5">
-                  <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                  <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                     Preferred Training Days <span style={{ color: 'var(--brand)' }}>*</span>
                   </p>
                   <div className="flex gap-2 overflow-x-auto pb-1">
@@ -1301,11 +1301,11 @@ function EnrollForm({ clientId }: { clientId: string }) {
                     })}
                   </div>
                   {form.trainingDays.length > 0 && (
-                    <p className="mt-2.5 text-[11.5px] font-[600] text-slate-500">
+                    <p className="mt-2.5 text-[12px] font-[600] text-slate-500">
                       {DAYS.filter((d) => form.trainingDays.includes(d.key)).map((d) => `✓ ${d.full}`).join('   ')}
                     </p>
                   )}
-                  {errors.trainingDays && <p className="mt-1.5 text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{errors.trainingDays}</p>}
+                  {errors.trainingDays && <p className="mt-1.5 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{errors.trainingDays}</p>}
                 </div>
 
                 {/* Preferred Workout Time — a native time field: tap it and the
@@ -1344,10 +1344,10 @@ function EnrollForm({ clientId }: { clientId: string }) {
                 <div className="mt-5 flex items-center gap-3 rounded-[14px] px-4 py-3" style={{ background: 'var(--bg-subtle)' }}>
                   <Clock size={17} style={{ color: 'var(--text-brand)', flexShrink: 0 }} />
                   <div>
-                    <p className="text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Weekly Time Commitment</p>
+                    <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Weekly Time Commitment</p>
                     <p className="text-[15px] font-[800]" style={{ color: 'var(--text-primary)' }}>{availability.commitment}</p>
                   </div>
-                  <p className="ml-auto text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="ml-auto text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                     {availability.days} × {form.sessionMinutes || '—'} min
                   </p>
                 </div>
@@ -1367,8 +1367,8 @@ function EnrollForm({ clientId }: { clientId: string }) {
                         border: d.type === 'training' ? '1px solid var(--border-2)' : '1px solid var(--border)',
                       }}
                     >
-                      <p className="text-[9.5px] font-[700] uppercase" style={{ color: 'var(--text-muted)' }}>{d.dayName.slice(0, 3)}</p>
-                      <p className="mt-0.5 text-[9.5px] font-[600] leading-tight" style={{ color: d.type === 'training' ? 'var(--text-brand)' : 'var(--text-muted)' }}>
+                      <p className="text-[12px] font-[700] uppercase" style={{ color: 'var(--text-muted)' }}>{d.dayName.slice(0, 3)}</p>
+                      <p className="mt-0.5 text-[12px] font-[600] leading-tight" style={{ color: d.type === 'training' ? 'var(--text-brand)' : 'var(--text-muted)' }}>
                         {d.type === 'training' ? (d.session || 'Train') : 'Rest'}
                       </p>
                     </div>
@@ -1380,7 +1380,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                     <Dumbbell size={15} style={{ color: 'var(--text-brand)' }} />
                     <p className="text-[12.5px] font-[760]" style={{ color: 'var(--text-primary)' }}>Routine Blueprint Preview</p>
                   </div>
-                  <ul className="space-y-1 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+                  <ul className="space-y-1 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
                     <li>Warm-up: {availability.blueprint.sessionTemplate.warmup}</li>
                     <li>Main lifts: {availability.blueprint.sessionTemplate.mainLifts.sets} sets × {availability.blueprint.sessionTemplate.mainLifts.reps} reps @ {availability.blueprint.sessionTemplate.mainLifts.rpeOrRir}, rest {availability.blueprint.sessionTemplate.mainLifts.rest}</li>
                     <li>Accessories: {availability.blueprint.sessionTemplate.accessories.sets} sets × {availability.blueprint.sessionTemplate.accessories.reps}</li>
@@ -1395,7 +1395,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                   belongs with the rest of this client's fitness background,
                   not in a medical screening. */}
               <div>
-                <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                   Previously Worked With a Trainer?
                 </p>
                 <div className="flex gap-2.5">
@@ -1460,7 +1460,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                   { label: 'Equipment', val: EQUIPMENT_OPTIONS.find((o) => o.value === form.equipment)?.label || '—' },
                 ].map((r) => (
                   <div key={r.label}>
-                    <p className="text-[10.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>{r.label}</p>
+                    <p className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>{r.label}</p>
                     <AnimatePresence mode="wait">
                       <m.p
                         key={String(r.val)}
@@ -1474,7 +1474,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                   </div>
                 ))}
               </div>
-              <p className="mt-4 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-4 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 Estimated Sessions uses a 4-week month (months × 4 × sessions/week), matching the session ledger; Total Weeks is the calendar span to the end date.
               </p>
             </m.div>
@@ -1494,8 +1494,8 @@ function EnrollForm({ clientId }: { clientId: string }) {
               <AlertCircle size={15} style={{ color: 'var(--danger-text)', flexShrink: 0, marginTop: 1 }} />
               <div className="flex-1 min-w-0">
                 <p className="text-[12.5px] font-[700]" style={{ color: 'var(--danger-text)' }}>Could not save enrollment</p>
-                <p className="mt-0.5 text-[11.5px] font-[560] break-words" style={{ color: 'var(--danger-text)' }}>{submitError}</p>
-                <button type="button" onClick={handleSubmit} className="mt-2 text-[11.5px] font-[700]" style={{ color: 'var(--danger-text)' }}>
+                <p className="mt-0.5 text-[12px] font-[560] break-words" style={{ color: 'var(--danger-text)' }}>{submitError}</p>
+                <button type="button" onClick={handleSubmit} className="mt-2 text-[12px] font-[700]" style={{ color: 'var(--danger-text)' }}>
                   Try Again
                 </button>
               </div>
@@ -1562,7 +1562,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-[800] text-slate-900">Digital Agreement</p>
-                  <p className="text-[11px] font-[560] text-slate-400">{clientName}</p>
+                  <p className="text-[12px] font-[560] text-slate-400">{clientName}</p>
                 </div>
                 <button type="button" onClick={() => setAgreementOpen(false)} aria-label="Close agreement"
                   className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: 'var(--bg-subtle)' }}>

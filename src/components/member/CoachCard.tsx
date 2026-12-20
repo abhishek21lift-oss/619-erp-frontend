@@ -58,7 +58,7 @@ export default function CoachCard({ coach, delay = 0 }: { coach: MeCoach; delay?
       <Link href="/member/coach" className="flex items-center gap-3.5 p-4 pb-3">
         <CoachRing coach={coach} size={64} />
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-[780] uppercase tracking-[0.12em]" style={{ color: spectrum.violet[600] }}>
+          <span className="block text-[12px] font-[780] uppercase tracking-[0.12em]" style={{ color: spectrum.violet[600] }}>
             Your coach
           </span>
           <span className="block truncate text-[18px] font-[830] leading-tight tracking-[-0.02em]" style={{ color: MC.ink }}>
@@ -78,7 +78,7 @@ export default function CoachCard({ coach, delay = 0 }: { coach: MeCoach; delay?
             <Chip icon={<Award size={11} aria-hidden />} label={`${certs} certification${certs === 1 ? '' : 's'}`} bg={accentGradient('diet')} />
           )}
           {coach.specialisations.slice(0, 3).map((sp) => (
-            <span key={sp} className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-[700]"
+            <span key={sp} className="inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-[700]"
               style={{ background: rgba(spectrum.violet[500], 0.1), color: spectrum.violet[700] }}>
               {sp}
             </span>
@@ -104,7 +104,7 @@ export default function CoachCard({ coach, delay = 0 }: { coach: MeCoach; delay?
 
 function Chip({ icon, label, bg }: { icon: React.ReactNode; label: string; bg: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-[760] text-white" style={{ background: bg }}>
+    <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-[760] text-white" style={{ background: bg }}>
       {icon} {label}
     </span>
   );

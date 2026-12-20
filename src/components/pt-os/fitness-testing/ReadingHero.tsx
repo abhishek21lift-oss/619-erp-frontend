@@ -19,7 +19,7 @@ export function ReadingHero({ label, accent, children }: {
         className="rounded-[18px] bg-[var(--bg-subtle)] px-4 py-3.5 focus-within:ring-2 focus-within:ring-[var(--accent)]"
         style={{ '--accent': accent } as CSSProperties}
       >
-        <p className="text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>{label}</p>
+        <p className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>{label}</p>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">{children}</div>
       </div>
     </FieldSurface>
@@ -62,12 +62,12 @@ export function SupportItem({ label, accent, tag, children }: {
   return (
     <div className="rounded-[14px] bg-[var(--bg-subtle)] px-3 py-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10.5px] font-[650] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+        <span className="text-[12px] font-[650] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
           {label}
         </span>
         {tag && (
           <span
-            className="rounded-full px-1.5 py-0.5 text-[9.5px] font-[700]"
+            className="rounded-full px-1.5 py-0.5 text-[12px] font-[700]"
             style={{ background: `color-mix(in srgb, ${accent} 10%, transparent)`, color: `color-mix(in srgb, ${accent} 40%, var(--text-primary))` }}
           >
             {tag}
@@ -97,7 +97,7 @@ export function SupportInput({ label, value, onChange, unit }: {
           style={{ background: 'transparent', border: 0, color: 'var(--text-primary)' }}
         />
       </FormField>
-      {unit && <span className="shrink-0 text-[10.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>{unit}</span>}
+      {unit && <span className="shrink-0 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>{unit}</span>}
     </div>
   );
 }
@@ -109,7 +109,7 @@ export function StatusChip({ pill, children }: {
 }) {
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-[700]"
+      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[700]"
       style={{ background: pill.bg, color: pill.color }}
     >
       <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: 'currentColor' }} />

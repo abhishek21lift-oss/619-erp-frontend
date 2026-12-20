@@ -19,8 +19,8 @@ export function StepSignatures({ form, set, error, clientOnly = false }: StepSig
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-4">
-        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-          <FileSignature size={20} color="#FFBB94" />
+        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+          <FileSignature size={20} color="var(--indigo-300)" />
         </div>
         <div>
           <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Digital Signatures</h2>
@@ -53,13 +53,13 @@ export function StepSignatures({ form, set, error, clientOnly = false }: StepSig
 
       {!clientOnly && (
         <div className="space-y-3">
-          <p className="text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Witness (optional)</p>
+          <p className="text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Witness (optional)</p>
           <FloatInput label="Witness Name" maxLength={255} value={form.witnessName} onChange={(v) => set('witnessName', v)} />
           <SignaturePad label="Witness Signature" value={form.witnessSignature} onChange={(v) => set('witnessSignature', v)} />
         </div>
       )}
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </div>
   );
 }

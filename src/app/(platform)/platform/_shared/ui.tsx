@@ -21,13 +21,13 @@ export function PanelSkeleton({ label }: { label: string }) {
 }
 export function MiniStat({ icon, value, label, color }: { icon: React.ReactNode; value: React.ReactNode; label: string; color: string }) {
   return (
-    <div className="flex items-center gap-2 rounded-[12px] px-2.5 py-2" style={{ background: `${color}12` }}>
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px]" style={{ background: `${color}22`, color }}>
+    <div className="flex items-center gap-2 rounded-[12px] px-2.5 py-2" style={{ background: `color-mix(in srgb, ${color} 7.06%, transparent)` }}>
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px]" style={{ background: `color-mix(in srgb, ${color} 13.33%, transparent)`, color }}>
         {icon}
       </span>
       <div className="min-w-0">
         <p className="truncate text-[12.5px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>{value}</p>
-        <p className="truncate text-[9px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.06em' }}>{label}</p>
+        <p className="truncate text-[12px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.06em' }}>{label}</p>
       </div>
     </div>
   );
@@ -37,11 +37,11 @@ export function MiniStat({ icon, value, label, color }: { icon: React.ReactNode;
 export function IconBtn({ children, title, onClick, tone, busy, label }: {
   children: React.ReactNode; title: string; onClick: () => void; tone?: 'danger' | 'success'; busy?: boolean; label?: string;
 }) {
-  const color = tone === 'danger' ? '#dc2626' : tone === 'success' ? '#059669' : 'var(--text-secondary)';
-  const border = tone === 'danger' ? 'rgba(239,68,68,0.20)' : tone === 'success' ? 'rgba(16,185,129,0.25)' : 'var(--border)';
+  const color = tone === 'danger' ? 'var(--red-600)' : tone === 'success' ? 'var(--emerald-600)' : 'var(--text-secondary)';
+  const border = tone === 'danger' ? 'rgb(var(--rgb-red-500) / 0.20)' : tone === 'success' ? 'rgb(var(--rgb-emerald-500) / 0.25)' : 'var(--border)';
   return (
     <button onClick={onClick} title={title} aria-label={label} disabled={busy}
-      className="flex items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-[650] transition hover:opacity-80 disabled:opacity-50"
+      className="flex items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-[650] transition hover:opacity-80 disabled:opacity-50"
       style={{ border: `1px solid ${border}`, color, minHeight: 44 }}>
       {busy ? <Loader2 size={12} className="animate-spin" /> : children}
     </button>
@@ -55,7 +55,7 @@ export function Center({ children }: { children: React.ReactNode }) {
 export function ErrorState({ error, onRetry }: { error: string; onRetry: () => void }) {
   return (
     <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
-      <ShieldAlert size={28} aria-hidden style={{ color: '#ef4444' }} />
+      <ShieldAlert size={28} aria-hidden style={{ color: 'var(--red-500)' }} />
       <p className="max-w-[420px] text-[14px] font-[600] text-slate-600">{error}</p>
       {/two-factor|2fa/i.test(error)
         ? <Button onClick={() => { window.location.href = '/platform?tab=security'; }}>Set up two-factor authentication</Button>
@@ -83,11 +83,12 @@ export function Modal({
   // where it restores focus to the control that opened the dialog.
   const panelRef = useDialogA11y({ open: true, onClose: requestClose });
   return (
-    <div data-no-pull-refresh className="fixed inset-0 z-[9000] flex items-center justify-center p-4"
-      style={{ background: 'rgba(15,23,42,0.45)', backdropFilter: 'blur(3px)' }} onClick={requestClose}>
+    <div data-no-pull-refresh className="fixed inset-0 z-[9000] flex items-center justify-center p-4">
+      <div aria-hidden="true" className="absolute inset-0"
+        style={{ background: 'rgb(var(--rgb-gray-900) / 0.45)', backdropFilter: 'blur(3px)' }} onClick={requestClose} />
       <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId}
-        className="w-full max-w-md rounded-[20px] p-6" onClick={(e) => e.stopPropagation()}
-        style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 24px 60px rgba(15,23,42,0.30)' }}>
+        className="relative w-full max-w-md rounded-[20px] p-6"
+        style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 24px 60px rgb(var(--rgb-gray-900) / 0.30)' }}>
         <div className="mb-5 flex items-center justify-between">
           <h2 id={titleId} className="text-[16px] font-[800]" style={{ color: 'var(--text-primary)' }}>{title}</h2>
           <button type="button" onClick={requestClose} aria-label="Close dialog"
@@ -136,7 +137,7 @@ export function Field({ label, children }: { label: string; children: React.Reac
     // reader with no name at all. Wrapping needs no id plumbing, and makes the
     // caption clickable into the field as a bonus.
     <label className="block">
-      <span className="mb-1.5 block text-[11px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</span>
+      <span className="mb-1.5 block text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</span>
       {children}
     </label>
   );

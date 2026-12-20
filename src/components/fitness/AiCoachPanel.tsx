@@ -43,8 +43,8 @@ interface Message {
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
 
-const ACCENT = 'linear-gradient(135deg, #A33757 0%, #852E4E 100%)';
-const VIOLET = '#FFBB94';
+const ACCENT = 'linear-gradient(135deg, var(--brand) 0%, var(--brand-lo) 100%)';
+const VIOLET = 'var(--indigo-300)';
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -224,7 +224,7 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
           onClick={onClose}
           style={{
             position: 'fixed', inset: 0, zIndex: 8999,
-            background: 'rgba(15,23,42,0.55)',
+            background: 'rgb(var(--rgb-gray-900) / 0.55)',
             backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)',
           }}
         />
@@ -243,10 +243,10 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
           position: 'fixed', right: 0, top: 0, bottom: 0,
           width: 'min(420px, 100vw)',
           zIndex: 9000,
-          background: 'rgba(15,23,42,0.98)',
+          background: 'rgb(var(--rgb-gray-900) / 0.98)',
           backdropFilter: 'blur(28px)', WebkitBackdropFilter: 'blur(28px)',
-          borderLeft: '1px solid rgba(255,187,148,0.20)',
-          boxShadow: '-24px 0 60px rgba(0,0,0,0.45)',
+          borderLeft: '1px solid rgb(var(--rgb-indigo-300) / 0.20)',
+          boxShadow: '-24px 0 60px rgb(var(--rgb-black) / 0.45)',
           display: 'flex', flexDirection: 'column', overflow: 'hidden',
         }}
       >
@@ -254,8 +254,8 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
         <div
           style={{
             padding: 'calc(16px + env(safe-area-inset-top)) 18px 14px',
-            borderBottom: '1px solid rgba(255,255,255,0.06)',
-            background: 'linear-gradient(180deg, rgba(163,55,87,0.10) 0%, rgba(163,55,87,0) 100%)',
+            borderBottom: '1px solid rgb(var(--rgb-white) / 0.06)',
+            background: 'linear-gradient(180deg, rgb(var(--rgb-brand) / 0.10) 0%, rgb(var(--rgb-brand) / 0) 100%)',
             flexShrink: 0,
           }}
         >
@@ -263,8 +263,8 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
             <div
               style={{
                 width: 38, height: 38, borderRadius: 11,
-                background: 'linear-gradient(135deg, rgba(163,55,87,0.35) 0%, rgba(163,55,87,0.35) 100%)',
-                border: '1px solid rgba(255,187,148,0.30)',
+                background: 'linear-gradient(135deg, rgb(var(--rgb-brand) / 0.35) 0%, rgb(var(--rgb-brand) / 0.35) 100%)',
+                border: '1px solid rgb(var(--rgb-indigo-300) / 0.30)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
               }}
             >
@@ -272,10 +272,10 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
             </div>
 
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontSize: 15, fontWeight: 700, color: 'rgba(255,255,255,0.92)', margin: 0, lineHeight: 1.2 }}>
+              <p style={{ fontSize: 15, fontWeight: 700, color: 'rgb(var(--rgb-white) / 0.92)', margin: 0, lineHeight: 1.2 }}>
                 AI Coach
               </p>
-              <p style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.42)', margin: '2px 0 0', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <p style={{ fontSize: 12, color: 'rgb(var(--rgb-white) / 0.42)', margin: '2px 0 0', display: 'flex', alignItems: 'center', gap: 4 }}>
                 {type === 'workout'
                   ? <><Dumbbell size={11} /> Workout Specialist</>
                   : type === 'diet'
@@ -288,13 +288,13 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
               <m.button
                 onClick={onClose}
                 aria-label="Close"
-                whileHover={{ scale: 1.08, background: 'rgba(255,255,255,0.12)' }}
+                whileHover={{ scale: 1.08, background: 'rgb(var(--rgb-white) / 0.12)' }}
                 whileTap={{ scale: 0.95 }}
                 style={{
                   width: 44, height: 44, borderRadius: 11, border: 'none',
-                  background: 'rgba(255,255,255,0.06)', cursor: 'pointer',
+                  background: 'rgb(var(--rgb-white) / 0.06)', cursor: 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: 'rgba(255,255,255,0.55)', flexShrink: 0,
+                  color: 'rgb(var(--rgb-white) / 0.55)', flexShrink: 0,
                 }}
               >
                 <X size={17} />
@@ -317,13 +317,13 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
                     client's own page (clientLocked). */}
                 {selectedClient ? (
                   <div style={{ padding: '10px 16px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 600, color: VIOLET, background: 'rgba(255,187,148,0.12)', border: '1px solid rgba(255,187,148,0.22)', borderRadius: 999, padding: '4px 10px' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 600, color: VIOLET, background: 'rgb(var(--rgb-indigo-300) / 0.12)', border: '1px solid rgb(var(--rgb-indigo-300) / 0.22)', borderRadius: 999, padding: '4px 10px' }}>
                       <User size={11} /> Coaching about {selectedClient.name}
                     </span>
                     {!clientLocked && (
                       <button
                         onClick={() => { setSelectedClient(null); setClientQuery(''); }}
-                        style={{ fontSize: 11, fontWeight: 600, color: 'rgba(255,255,255,0.38)', background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px 6px' }}
+                        style={{ fontSize: 12, fontWeight: 600, color: 'rgb(var(--rgb-white) / 0.38)', background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px 6px' }}
                       >
                         Change
                       </button>
@@ -346,7 +346,7 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
                         setShowClientDropdown(false);
                       }}
                     />
-                    <p style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.32)', margin: '5px 2px 0' }}>
+                    <p style={{ fontSize: 12, color: 'rgb(var(--rgb-white) / 0.32)', margin: '5px 2px 0' }}>
                       Optional — pick a client so the coach can factor in their profile.
                     </p>
                   </div>
@@ -361,9 +361,9 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
                       style={{
                         display: 'flex', alignItems: 'center', gap: 6,
                         padding: '8px 11px', borderRadius: 9, textDecoration: 'none',
-                        fontSize: 11.5, fontWeight: 650, color: VIOLET,
-                        background: 'rgba(255,187,148,0.10)',
-                        border: '1px solid rgba(255,187,148,0.22)',
+                        fontSize: 12, fontWeight: 650, color: VIOLET,
+                        background: 'rgb(var(--rgb-indigo-300) / 0.10)',
+                        border: '1px solid rgb(var(--rgb-indigo-300) / 0.22)',
                       }}
                     >
                       <Sparkles size={12} /> Open the full generator <ArrowRight size={13} />
@@ -378,9 +378,9 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
                       style={{
                         display: 'flex', alignItems: 'center', gap: 6,
                         padding: '8px 11px', borderRadius: 9, textDecoration: 'none',
-                        fontSize: 11.5, fontWeight: 650, color: VIOLET,
-                        background: 'rgba(255,187,148,0.10)',
-                        border: '1px solid rgba(255,187,148,0.22)',
+                        fontSize: 12, fontWeight: 650, color: VIOLET,
+                        background: 'rgb(var(--rgb-indigo-300) / 0.10)',
+                        border: '1px solid rgb(var(--rgb-indigo-300) / 0.22)',
                       }}
                     >
                       <Sparkles size={12} /> Generate &amp; save a full diet plan
@@ -404,42 +404,42 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
                             borderRadius: msg.role === 'user' ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
                             background: msg.role === 'user'
                               ? ACCENT
-                              : msg.error ? 'rgba(239,68,68,0.12)' : 'rgba(255,255,255,0.07)',
+                              : msg.error ? 'rgb(var(--rgb-red-500) / 0.12)' : 'rgb(var(--rgb-white) / 0.07)',
                             border: msg.role === 'coach'
-                              ? `1px solid ${msg.error ? 'rgba(239,68,68,0.25)' : 'rgba(255,255,255,0.08)'}`
+                              ? `1px solid ${msg.error ? 'rgb(var(--rgb-red-500) / 0.25)' : 'rgb(var(--rgb-white) / 0.08)'}`
                               : 'none',
                           }}
                         >
-                          <p style={{ fontSize: 13, color: msg.role === 'user' ? '#fff' : msg.error ? '#fca5a5' : 'rgba(255,255,255,0.85)', margin: 0, lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                          <p style={{ fontSize: 13, color: msg.role === 'user' ? '#fff' : msg.error ? 'var(--red-300)' : 'rgb(var(--rgb-white) / 0.85)', margin: 0, lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                             {msg.content}
                           </p>
                           {msg.grounding === 'unavailable' && (
-                            <p style={{ display: 'flex', alignItems: 'flex-start', gap: 4, fontSize: 10.5, color: '#fbbf24', margin: '8px 0 0', lineHeight: 1.4 }}>
+                            <p style={{ display: 'flex', alignItems: 'flex-start', gap: 4, fontSize: 12, color: 'var(--amber-400)', margin: '8px 0 0', lineHeight: 1.4 }}>
                               <AlertTriangle size={11} style={{ flexShrink: 0, marginTop: 1 }} />
                               Your studio&apos;s documents could not be searched — this answer is not grounded in them.
                             </p>
                           )}
                           {msg.sources && msg.sources.length > 0 && (
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-                              <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'rgba(255,255,255,0.4)' }}>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 8, paddingTop: 8, borderTop: '1px solid rgb(var(--rgb-white) / 0.08)' }}>
+                              <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'rgb(var(--rgb-white) / 0.4)' }}>
                                 <BookOpen size={10} /> Sources:
                               </span>
                               {msg.sources.map((title) => (
                                 <span key={title}
-                                  style={{ fontSize: 10.5, fontWeight: 600, padding: '2px 8px', borderRadius: 20, background: 'rgba(255,187,148,0.15)', color: VIOLET }}>
+                                  style={{ fontSize: 12, fontWeight: 600, padding: '2px 8px', borderRadius: 20, background: 'rgb(var(--rgb-indigo-300) / 0.15)', color: VIOLET }}>
                                   {title}
                                 </span>
                               ))}
                             </div>
                           )}
                           {msg.tools && msg.tools.length > 0 && (
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: msg.sources?.length ? 6 : 8, paddingTop: msg.sources?.length ? 0 : 8, borderTop: msg.sources?.length ? 'none' : '1px solid rgba(255,255,255,0.08)' }}>
-                              <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'rgba(255,255,255,0.4)' }}>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: msg.sources?.length ? 6 : 8, paddingTop: msg.sources?.length ? 0 : 8, borderTop: msg.sources?.length ? 'none' : '1px solid rgb(var(--rgb-white) / 0.08)' }}>
+                              <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'rgb(var(--rgb-white) / 0.4)' }}>
                                 <Database size={10} /> Checked:
                               </span>
                               {msg.tools.map((name) => (
                                 <span key={name}
-                                  style={{ fontSize: 10.5, fontWeight: 600, padding: '2px 8px', borderRadius: 20, background: 'rgba(255,187,148,0.15)', color: '#FFBB94' }}>
+                                  style={{ fontSize: 12, fontWeight: 600, padding: '2px 8px', borderRadius: 20, background: 'rgb(var(--rgb-indigo-300) / 0.15)', color: 'var(--indigo-300)' }}>
                                   {name}
                                 </span>
                               ))}
@@ -450,8 +450,8 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
                               onClick={() => void handleSend(lastUserTextRef.current)}
                               style={{
                                 marginTop: 8, minHeight: 44, width: '100%', borderRadius: 9,
-                                border: '1px solid rgba(255,255,255,0.18)', background: 'transparent',
-                                color: 'rgba(255,255,255,0.78)', fontSize: 12, fontWeight: 650,
+                                border: '1px solid rgb(var(--rgb-white) / 0.18)', background: 'transparent',
+                                color: 'rgb(var(--rgb-white) / 0.78)', fontSize: 12, fontWeight: 650,
                                 cursor: 'pointer', display: 'flex', alignItems: 'center',
                                 justifyContent: 'center', gap: 5,
                               }}
@@ -470,13 +470,13 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
                         initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}
                         style={{ display: 'flex', justifyContent: 'flex-start' }}
                       >
-                        <div style={{ padding: '10px 14px', borderRadius: '14px 14px 14px 4px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', gap: 4, alignItems: 'center' }}>
+                        <div style={{ padding: '10px 14px', borderRadius: '14px 14px 14px 4px', background: 'rgb(var(--rgb-white) / 0.07)', border: '1px solid rgb(var(--rgb-white) / 0.08)', display: 'flex', gap: 4, alignItems: 'center' }}>
                           {[0, 1, 2].map(i => (
                             <m.div
                               key={i}
                               animate={{ y: [0, -4, 0] }}
                               transition={{ repeat: Infinity, duration: 0.8, delay: i * 0.15, ease: 'easeInOut' }}
-                              style={{ width: 6, height: 6, borderRadius: '50%', background: 'rgba(255,187,148,0.70)' }}
+                              style={{ width: 6, height: 6, borderRadius: '50%', background: 'rgb(var(--rgb-indigo-300) / 0.70)' }}
                             />
                           ))}
                         </div>
@@ -491,7 +491,7 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
                 <div
                   style={{
                     padding: '10px 14px calc(14px + env(safe-area-inset-bottom))',
-                    borderTop: '1px solid rgba(255,255,255,0.06)',
+                    borderTop: '1px solid rgb(var(--rgb-white) / 0.06)',
                     display: 'flex', gap: 8, alignItems: 'flex-end', flexShrink: 0,
                   }}
                 >
@@ -502,8 +502,8 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
                     rows={1}
                     aria-label="Ask your AI coach anything"
                     style={{
-                      flex: 1, resize: 'none', background: 'rgba(255,255,255,0.06)',
-                      border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, padding: '10px 12px',
+                      flex: 1, resize: 'none', background: 'rgb(var(--rgb-white) / 0.06)',
+                      border: '1px solid rgb(var(--rgb-white) / 0.12)', borderRadius: 10, padding: '10px 12px',
                       fontSize: 13, color: '#fff', fontFamily: 'inherit',
                       lineHeight: 1.4, maxHeight: 100, overflowY: 'auto',
                     }}
@@ -516,7 +516,7 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
                       whileTap={{ scale: 0.95 }}
                       style={{
                         width: 44, height: 44, borderRadius: 11, border: 'none',
-                        background: 'rgba(255,255,255,0.14)', color: '#fff',
+                        background: 'rgb(var(--rgb-white) / 0.14)', color: '#fff',
                         cursor: 'pointer', display: 'flex', alignItems: 'center',
                         justifyContent: 'center', flexShrink: 0,
                       }}
@@ -532,8 +532,8 @@ export function AiCoachPanel({ type, onClose, clientId }: AiCoachPanelProps) {
                       whileTap={chatInput.trim() ? { scale: 0.95 } : {}}
                       style={{
                         width: 44, height: 44, borderRadius: 11, border: 'none',
-                        background: chatInput.trim() ? ACCENT : 'rgba(255,255,255,0.08)',
-                        color: chatInput.trim() ? '#fff' : 'rgba(255,255,255,0.25)',
+                        background: chatInput.trim() ? ACCENT : 'rgb(var(--rgb-white) / 0.08)',
+                        color: chatInput.trim() ? '#fff' : 'rgb(var(--rgb-white) / 0.25)',
                         cursor: chatInput.trim() ? 'pointer' : 'not-allowed',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                         transition: 'all 0.18s',
@@ -574,7 +574,7 @@ function ClientPicker({
   if (clientLocked && selectedClient) {
     return (
       <div style={{ ...inputStyle, display: 'flex', alignItems: 'center', gap: 8 }}>
-        <User size={14} color="rgba(255,255,255,0.45)" />
+        <User size={14} color="rgb(var(--rgb-white) / 0.45)" />
         <span>{selectedClient.name}</span>
       </div>
     );
@@ -593,9 +593,9 @@ function ClientPicker({
         <div
           style={{
             position: 'absolute', zIndex: 10, width: '100%', marginTop: 4,
-            background: 'rgba(15,23,42,0.99)', border: '1px solid rgba(255,255,255,0.12)',
+            background: 'rgb(var(--rgb-gray-900) / 0.99)', border: '1px solid rgb(var(--rgb-white) / 0.12)',
             borderRadius: 10, maxHeight: 190, overflowY: 'auto', overscrollBehavior: 'contain',
-            boxShadow: '0 12px 30px rgba(0,0,0,0.4)',
+            boxShadow: '0 12px 30px rgb(var(--rgb-black) / 0.4)',
           }}
         >
           {filteredClients.map(c => (
@@ -605,7 +605,7 @@ function ClientPicker({
               style={{
                 display: 'block', width: '100%', textAlign: 'left', padding: '10px 12px',
                 minHeight: 44,
-                background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.85)',
+                background: 'transparent', border: 'none', color: 'rgb(var(--rgb-white) / 0.85)',
                 fontSize: 13, cursor: 'pointer',
               }}
             >
@@ -622,8 +622,8 @@ function ClientPicker({
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
-  background: 'rgba(255,255,255,0.06)',
-  border: '1px solid rgba(255,255,255,0.12)',
+  background: 'rgb(var(--rgb-white) / 0.06)',
+  border: '1px solid rgb(var(--rgb-white) / 0.12)',
   borderRadius: 10,
   padding: '10px 12px',
   fontSize: 13,

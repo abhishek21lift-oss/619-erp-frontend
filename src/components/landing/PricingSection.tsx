@@ -60,7 +60,7 @@ export default function PricingSection({
               <LoaderCircle size={20} className="animate-spin" style={{ color: C.blueHi }} aria-hidden />
               <p className="text-[13.5px] font-medium" style={{ color: C.muted }}>
                 Plan pricing is loading — or{' '}
-                <Link href="/login" className="font-[500] underline underline-offset-4" style={{ color: C.blueHi }}>
+                <Link href="/login" className="relative font-[500] underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-[14px] after:content-['']" style={{ color: C.blueHi }}>
                   log in
                 </Link>{' '}
                 to see your options.
@@ -84,7 +84,7 @@ export default function PricingSection({
                     >
                       {highlight && (
                         <span
-                          className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3.5 py-1 text-[11px] font-[500] text-white"
+                          className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3.5 py-1 text-[12px] font-[500] text-white"
                           style={{ background: C.blue }}
                         >
                           Most popular
@@ -92,7 +92,7 @@ export default function PricingSection({
                       )}
                       {p.is_launch && !highlight && (
                         <span
-                          className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3.5 py-1 text-[11px] font-[500]"
+                          className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3.5 py-1 text-[12px] font-[500]"
                           style={{ background: C.goldSoft, color: C.goldHi }}
                         >
                           Launch offer

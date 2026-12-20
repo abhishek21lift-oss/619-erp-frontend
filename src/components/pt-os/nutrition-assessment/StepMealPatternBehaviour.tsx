@@ -43,7 +43,7 @@ interface RegularityRowProps {
 function RegularityRow({ label, value, onChange }: RegularityRowProps) {
   return (
     <div>
-      <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
+      <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
       <div className="flex gap-2">
         {REGULARITY_OPTIONS.map((o) => {
           const selected = value === o.value;
@@ -76,8 +76,8 @@ export function StepMealPatternBehaviour({ form, set, error }: StepMealPatternBe
   return (
     <div className="space-y-8">
       <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-            <Clock3 size={20} color="#FFBB94" />
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+            <Clock3 size={20} color="var(--indigo-300)" />
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Meal Pattern &amp; Eating Behaviour</h2>
@@ -97,7 +97,7 @@ export function StepMealPatternBehaviour({ form, set, error }: StepMealPatternBe
         </div>
 
         <div>
-          <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Meal Timing Preference</p>
+          <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Meal Timing Preference</p>
           <div className="flex flex-wrap gap-2">
             {MEAL_TIMING_OPTIONS.map((o) => {
               const selected = form.mealTimingPreference === o.value;
@@ -121,7 +121,7 @@ export function StepMealPatternBehaviour({ form, set, error }: StepMealPatternBe
         </div>
 
         <div>
-          <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Late-Night Eating</p>
+          <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Late-Night Eating</p>
           <div className="flex gap-3">
             {[{ v: true, label: 'Yes' }, { v: false, label: 'No' }].map((o) => {
               const selected = form.lateNightEating === o.v;
@@ -151,11 +151,11 @@ export function StepMealPatternBehaviour({ form, set, error }: StepMealPatternBe
         </div>
 
         <div>
-          <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Eating Behaviour Traits</p>
+          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Eating Behaviour Traits</p>
           <MultiSelectChips value={form.eatingBehaviours} onChange={(v) => set('eatingBehaviours', v)} options={EATING_BEHAVIOUR_OPTIONS} />
         </div>
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </div>
   );
 }

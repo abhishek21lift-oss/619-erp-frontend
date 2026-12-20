@@ -81,12 +81,12 @@ function DeadLink({ message }: { message: string }) {
         {/* The reader cannot fix this themselves, so both routes forward are
             offered explicitly rather than left implied. */}
         <div className="flex flex-col gap-2">
-          <Link href="/login" className={`${SECONDARY_BUTTON} h-11 text-[14px]`}>
+          <Link href="/login" className={`${SECONDARY_BUTTON} h-[44px] text-[14px]`}>
             Go to sign in
           </Link>
           <a
             href="mailto:support@myptstudio.com?subject=Invitation%20link%20expired"
-            className={`${PRIMARY_BUTTON} h-11 text-[14px]`}
+            className={`${PRIMARY_BUTTON} h-[44px] text-[14px]`}
           >
             Request a new invitation
           </a>
@@ -128,7 +128,7 @@ function Activated({ email }: { email: string }) {
         </p>
         <button
           onClick={() => router.replace('/login')}
-          className={`${PRIMARY_BUTTON} h-12 w-full text-[15px]`}
+          className={`${PRIMARY_BUTTON} h-[44px] w-full text-[15px]`}
         >
           Sign in now <ArrowRight size={15} />
         </button>
@@ -312,7 +312,7 @@ function SetPasswordForm() {
               <button
                 type="submit"
                 disabled={!allOk || f.isSubmitting}
-                className={`${PRIMARY_BUTTON} h-12 w-full text-[15px]`}
+                className={`${PRIMARY_BUTTON} h-[44px] w-full text-[15px]`}
               >
                 {f.isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
                 {f.isSubmitting ? 'Activating…' : 'Activate my studio'}

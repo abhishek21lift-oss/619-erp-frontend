@@ -26,12 +26,12 @@ export function comparisonNumber(v: unknown): number | null {
 /** Initial vs latest assessment, one row per metric with a direction-aware delta. */
 export function AssessmentComparison({ title = 'Progress Comparison', initial, latest, rows }: AssessmentComparisonProps) {
   return (
-    <div className="rounded-[24px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 4px 24px rgba(15,23,42,0.06)' }}>
-      <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg,#0f172a,#334155)' }} />
+    <div className="rounded-[24px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 4px 24px rgb(var(--rgb-gray-900) / 0.06)' }}>
+      <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg,var(--gray-900),var(--gray-700))' }} />
       <div className="p-7 sm:p-10">
         <div className="flex items-start gap-4 mb-7">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-            <GitCompare size={20} color="#FFBB94" />
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+            <GitCompare size={20} color="var(--indigo-300)" />
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">{title}</h2>
@@ -55,10 +55,10 @@ export function AssessmentComparison({ title = 'Progress Comparison', initial, l
                   </span>
                   {delta != null && (
                     <span
-                      className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-[700]"
+                      className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-[700]"
                       style={{
-                        background: improved == null ? 'rgba(148,163,184,0.14)' : improved ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)',
-                        color: improved == null ? 'var(--text-muted)' : improved ? '#059669' : '#dc2626',
+                        background: improved == null ? 'rgb(var(--rgb-gray-400) / 0.14)' : improved ? 'rgb(var(--rgb-emerald-500) / 0.12)' : 'rgb(var(--rgb-red-500) / 0.12)',
+                        color: improved == null ? 'var(--text-muted)' : improved ? 'var(--emerald-600)' : 'var(--red-600)',
                       }}
                     >
                       {delta === 0 ? <Minus size={11} /> : delta > 0 ? <ArrowUp size={11} /> : <ArrowDown size={11} />}

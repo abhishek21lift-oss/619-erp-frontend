@@ -85,15 +85,15 @@ function SummaryStrip({ s }: { s: PlatformUserSummary | null }) {
 
 function Badge({ children, tone }: { children: React.ReactNode; tone: 'ok' | 'warn' | 'bad' | 'mute' | 'brand' }) {
   const palette = {
-    ok:    { bg: 'rgba(16,185,129,0.10)',  fg: '#047857', bd: 'rgba(16,185,129,0.24)' },
-    warn:  { bg: 'rgba(245,158,11,0.10)',  fg: '#B45309', bd: 'rgba(245,158,11,0.24)' },
-    bad:   { bg: 'rgba(220,38,38,0.08)',   fg: '#B91C1C', bd: 'rgba(220,38,38,0.22)' },
-    brand: { bg: 'rgba(163,55,87,0.10)',   fg: '#A33757', bd: 'rgba(163,55,87,0.24)' },
+    ok:    { bg: 'rgb(var(--rgb-emerald-500) / 0.10)',  fg: 'var(--emerald-700)', bd: 'rgb(var(--rgb-emerald-500) / 0.24)' },
+    warn:  { bg: 'rgb(var(--rgb-amber-500) / 0.10)',  fg: 'var(--amber-700)', bd: 'rgb(var(--rgb-amber-500) / 0.24)' },
+    bad:   { bg: 'rgb(var(--rgb-red-600) / 0.08)',   fg: 'var(--red-700)', bd: 'rgb(var(--rgb-red-600) / 0.22)' },
+    brand: { bg: 'rgb(var(--rgb-brand) / 0.10)',   fg: 'var(--brand)', bd: 'rgb(var(--rgb-brand) / 0.24)' },
     mute:  { bg: 'var(--bg-subtle)',       fg: 'var(--text-muted)', bd: 'var(--border)' },
   }[tone];
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-[700] whitespace-nowrap"
+      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[700] whitespace-nowrap"
       style={{ background: palette.bg, color: palette.fg, border: `1px solid ${palette.bd}` }}
     >
       {children}
@@ -130,7 +130,7 @@ function SecurityBadges({ u }: { u: PlatformUser }) {
   );
 }
 
-const ACTION_BTN = 'flex min-h-[34px] items-center gap-1 rounded-[9px] px-2 text-[11px] font-[650] disabled:opacity-40';
+const ACTION_BTN = 'flex min-h-[34px] items-center gap-1 rounded-[9px] px-2 text-[12px] font-[650] disabled:opacity-40';
 
 function ManageActions({ u, meId, busy, onSignOut, onRevoke, onGrant }: {
   u: PlatformUser;
@@ -165,7 +165,7 @@ function ManageActions({ u, meId, busy, onSignOut, onRevoke, onGrant }: {
           onClick={() => onRevoke(u)}
           disabled={busy === `revoke:${u.id}`}
           className={ACTION_BTN}
-          style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.22)', color: 'var(--danger-text)' }}
+          style={{ background: 'rgb(var(--rgb-red-600) / 0.08)', border: '1px solid rgb(var(--rgb-red-600) / 0.22)', color: 'var(--danger-text)' }}
         >
           <UserX size={12} />
           Revoke
@@ -176,7 +176,7 @@ function ManageActions({ u, meId, busy, onSignOut, onRevoke, onGrant }: {
           onClick={() => onGrant(u)}
           disabled={busy === `grant:${u.id}`}
           className={ACTION_BTN}
-          style={{ background: 'rgba(16,185,129,0.10)', border: '1px solid rgba(16,185,129,0.24)', color: '#047857' }}
+          style={{ background: 'rgb(var(--rgb-emerald-500) / 0.10)', border: '1px solid rgb(var(--rgb-emerald-500) / 0.24)', color: 'var(--emerald-700)' }}
         >
           <RotateCcw size={12} />
           Restore access
@@ -392,7 +392,7 @@ export function UsersTab() {
         <button
           onClick={() => { setShowCreate((v) => !v); setAction(null); }}
           className="flex min-h-[44px] items-center gap-1.5 rounded-[11px] px-3 text-[12px] font-[700]"
-          style={{ background: 'rgba(163,55,87,0.10)', border: '1px solid rgba(163,55,87,0.24)', color: '#A33757' }}
+          style={{ background: 'rgb(var(--rgb-brand) / 0.10)', border: '1px solid rgb(var(--rgb-brand) / 0.24)', color: 'var(--brand)' }}
         >
           <UserPlus size={13} />
           Add operator
@@ -426,7 +426,7 @@ export function UsersTab() {
               onClick={createOperator}
               disabled={submitting || !newName.trim() || !newEmail.trim()}
               className="flex min-h-[44px] items-center gap-1.5 rounded-[11px] px-4 text-[12px] font-[700] disabled:opacity-40"
-              style={{ background: '#A33757', color: '#fff' }}
+              style={{ background: 'var(--brand)', color: '#fff' }}
             >
               {submitting
                 ? <Loader2 size={13} className="animate-spin" />
@@ -453,7 +453,7 @@ export function UsersTab() {
       )}
 
       {loading && !rows.length ? (
-        <Center><Loader2 size={22} className="animate-spin" style={{ color: '#A33757' }} /></Center>
+        <Center><Loader2 size={22} className="animate-spin" style={{ color: 'var(--brand)' }} /></Center>
       ) : !rows.length ? (
         <EmptyState
           icon={<Users2 size={22} />}
@@ -481,21 +481,21 @@ export function UsersTab() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="text-[13.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>{u.name}</div>
-                      <div className="break-words text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{u.email}</div>
+                      <div className="break-words text-[12px]" style={{ color: 'var(--text-muted)' }}>{u.email}</div>
                     </div>
                     <Badge tone={st.tone}>{st.label}</Badge>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <RoleBadge u={u} />
                     {u.organization_name && (
-                      <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{u.organization_name}</span>
+                      <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{u.organization_name}</span>
                     )}
                     {u.organization_status === 'suspended' && <Badge tone="warn">Studio suspended</Badge>}
                   </div>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <SecurityBadges u={u} />
                     <span
-                      className="text-[11.5px]"
+                      className="text-[12px]"
                       style={{ color: 'var(--text-muted)' }}
                       title={u.last_login ? fmtDate(u.last_login) : undefined}
                     >
@@ -519,7 +519,7 @@ export function UsersTab() {
                   {['Account', 'Studio', 'Role', 'Status', 'Security', 'Last seen', 'Manage'].map((h, i) => (
                     <th
                       key={h}
-                      className={`px-3 py-2.5 text-left text-[11px] font-[750] uppercase tracking-wide${i === 0 ? ' sticky left-0 z-10' : ''}`}
+                      className={`px-3 py-2.5 text-left text-[12px] font-[750] uppercase tracking-wide${i === 0 ? ' sticky left-0 z-10' : ''}`}
                       style={{ color: 'var(--text-muted)', background: i === 0 ? 'var(--bg-subtle)' : undefined }}
                     >
                       {h}
@@ -537,7 +537,7 @@ export function UsersTab() {
                         style={{ background: 'var(--bg-canvas)', boxShadow: '1px 0 0 var(--border)' }}
                       >
                         <div className="font-[650]" style={{ color: 'var(--text-primary)' }}>{u.name}</div>
-                        <div className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{u.email}</div>
+                        <div className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{u.email}</div>
                       </td>
                       <td className="px-3 py-2.5" style={{ color: 'var(--text-muted)' }}>
                         {u.organization_name ?? <span title="Platform accounts belong to no studio">—</span>}

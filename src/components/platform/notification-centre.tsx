@@ -34,17 +34,17 @@ const cardStyle = { background: 'var(--bg-card)', border: '1px solid var(--borde
 const inputStyle = { ...cardStyle, color: 'var(--text-primary)' } as const;
 
 const SEVERITY: Record<AnnouncementSeverity, { label: string; bg: string; fg: string }> = {
-  info:     { label: 'Info',     bg: 'rgba(163,55,87,0.12)',  fg: '#A33757' },
-  success:  { label: 'Good news', bg: 'rgba(16,185,129,0.12)', fg: '#059669' },
-  warning:  { label: 'Warning',  bg: 'rgba(245,158,11,0.14)',  fg: '#b45309' },
-  critical: { label: 'Critical', bg: 'rgba(239,68,68,0.12)',   fg: '#dc2626' },
+  info:     { label: 'Info',     bg: 'rgb(var(--rgb-brand) / 0.12)',  fg: 'var(--brand)' },
+  success:  { label: 'Good news', bg: 'rgb(var(--rgb-emerald-500) / 0.12)', fg: 'var(--emerald-600)' },
+  warning:  { label: 'Warning',  bg: 'rgb(var(--rgb-amber-500) / 0.14)',  fg: 'var(--amber-700)' },
+  critical: { label: 'Critical', bg: 'rgb(var(--rgb-red-500) / 0.12)',   fg: 'var(--red-600)' },
 };
 
 const STATUS: Record<Announcement['status'], { label: string; bg: string; fg: string }> = {
   draft:     { label: 'Draft',     bg: 'var(--bg-subtle)',       fg: 'var(--text-muted)' },
-  scheduled: { label: 'Scheduled', bg: 'rgba(163,55,87,0.12)',  fg: '#A33757' },
-  sent:      { label: 'Sent',      bg: 'rgba(16,185,129,0.12)',  fg: '#059669' },
-  cancelled: { label: 'Cancelled', bg: 'rgba(239,68,68,0.10)',   fg: '#dc2626' },
+  scheduled: { label: 'Scheduled', bg: 'rgb(var(--rgb-brand) / 0.12)',  fg: 'var(--brand)' },
+  sent:      { label: 'Sent',      bg: 'rgb(var(--rgb-emerald-500) / 0.12)',  fg: 'var(--emerald-600)' },
+  cancelled: { label: 'Cancelled', bg: 'rgb(var(--rgb-red-500) / 0.10)',   fg: 'var(--red-600)' },
 };
 
 /* The subscription states an announcement can target. Mirrors the lifecycle in
@@ -73,9 +73,9 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   return (
     <button
       type="button" onClick={onClick} aria-pressed={on}
-      className="min-h-[44px] rounded-[9px] px-2.5 text-[11.5px] font-[700] transition"
+      className="min-h-[44px] rounded-[9px] px-2.5 text-[12px] font-[700] transition"
       style={on
-        ? { background: 'rgba(163,55,87,0.12)', color: '#A33757', border: '1px solid rgba(163,55,87,0.25)' }
+        ? { background: 'rgb(var(--rgb-brand) / 0.12)', color: 'var(--brand)', border: '1px solid rgb(var(--rgb-brand) / 0.25)' }
         : { background: 'var(--bg-subtle)', color: 'var(--text-muted)', border: '1px solid var(--border)' }}
     >
       {children}
@@ -140,7 +140,7 @@ function Composer({ initial, plans, onClose, onSaved }: {
           <p className="text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>
             {initial ? 'Edit draft' : 'New announcement'}
           </p>
-          <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
             Saves as a draft. Nothing is delivered until you send it.
           </p>
         </div>
@@ -160,12 +160,12 @@ function Composer({ initial, plans, onClose, onSaved }: {
             value={form.body} onChange={(e) => set('body', e.target.value)} rows={4} maxLength={4000}
             className="rounded-[10px] px-2.5 py-2 text-[12.5px]" style={inputStyle}
           />
-          <span className="text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>{form.body.length} / 4000</span>
+          <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>{form.body.length} / 4000</span>
         </FormField>
 
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Tone</span>
+            <span className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Tone</span>
             <div className="flex flex-wrap gap-1.5">
               {(Object.keys(SEVERITY) as AnnouncementSeverity[]).map((s) => (
                 <Chip key={s} on={form.severity === s} onClick={() => set('severity', s)}>{SEVERITY[s].label}</Chip>
@@ -182,13 +182,13 @@ function Composer({ initial, plans, onClose, onSaved }: {
         {/* Stated up front rather than as a validation error after typing a
             full URL: the server rejects absolute links, and the reason is
             worth knowing. */}
-        <p className="flex items-start gap-1.5 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+        <p className="flex items-start gap-1.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
           <Info size={11} className="mt-0.5 shrink-0" />
           In-app paths only — a platform notice must never link off-site.
         </p>
 
         <div>
-          <span className="text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Send to</span>
+          <span className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Send to</span>
           <div className="mt-1 flex flex-wrap gap-1.5">
             {audiences.map((a) => (
               <Chip key={a.id} on={form.audience === a.id} onClick={() => set('audience', a.id)}>{a.label}</Chip>
@@ -219,20 +219,20 @@ function Composer({ initial, plans, onClose, onSaved }: {
                 value={(form.audience_org_ids ?? []).join('\n')}
                 onChange={(e) => set('audience_org_ids', e.target.value.split('\n').map((x) => x.trim()).filter(Boolean))}
                 rows={3}
-                className="rounded-[10px] px-2.5 py-2 font-mono text-[11.5px]" style={inputStyle}
+                className="rounded-[10px] px-2.5 py-2 font-mono text-[12px]" style={inputStyle}
               />
             </FormField>
           )}
         </div>
 
         <div>
-          <span className="text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Who inside each studio</span>
+          <span className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Who inside each studio</span>
           <div className="mt-1 flex flex-wrap gap-1.5">
             {ROLES.map((r) => (
               <Chip key={r} on={(form.audience_roles ?? []).includes(r)} onClick={() => toggle('audience_roles', r)}>{roleLabel(r)}</Chip>
             ))}
           </div>
-          <p className="mt-1 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+          <p className="mt-1 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
             Goes to the trainer who owns each studio.
           </p>
         </div>
@@ -306,24 +306,24 @@ function Row({ a, onChanged, onEdit }: { a: Announcement; onChanged: () => void;
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="rounded-[6px] px-1.5 py-0.5 text-[10px] font-[750]" style={{ background: st.bg, color: st.fg }}>
+            <span className="rounded-[6px] px-1.5 py-0.5 text-[12px] font-[750]" style={{ background: st.bg, color: st.fg }}>
               {st.label}
             </span>
-            <span className="rounded-[6px] px-1.5 py-0.5 text-[10px] font-[700]" style={{ background: sev.bg, color: sev.fg }}>
+            <span className="rounded-[6px] px-1.5 py-0.5 text-[12px] font-[700]" style={{ background: sev.bg, color: sev.fg }}>
               {sev.label}
             </span>
             <span className="text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>{a.title}</span>
           </div>
-          <p className="mt-1 line-clamp-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{a.body}</p>
+          <p className="mt-1 line-clamp-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>{a.body}</p>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
             {a.status === 'sent' && (
               <>
                 <span className="flex items-center gap-1">
                   <Users size={10} /> {a.recipient_count ?? 0} in {a.studio_count ?? 0} studio{a.studio_count === 1 ? '' : 's'}
                 </span>
                 {readPct !== null && (
-                  <span style={{ color: readPct >= 50 ? '#059669' : 'var(--text-disabled)' }}>
+                  <span style={{ color: readPct >= 50 ? 'var(--emerald-600)' : 'var(--text-disabled)' }}>
                     {a.read_count}/{a.delivered} read ({readPct}%)
                   </span>
                 )}
@@ -342,27 +342,27 @@ function Row({ a, onChanged, onEdit }: { a: Announcement; onChanged: () => void;
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
           <button
             onClick={doPreview} disabled={busy === 'preview'}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-[700] disabled:opacity-50"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-[700] disabled:opacity-50"
             style={{ border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
           >
             {busy === 'preview' ? <Loader2 size={11} className="animate-spin" /> : <Eye size={11} />} Preview
           </button>
           <button
             onClick={doSend} disabled={!!busy}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-[700] text-white disabled:opacity-50"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-[700] text-white disabled:opacity-50"
             style={{ background: 'var(--brand)' }}
           >
             {busy === 'send' ? <Loader2 size={11} className="animate-spin" /> : <Send size={11} />} Send now
           </button>
           <button
             onClick={doSchedule} disabled={!!busy}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-[650] disabled:opacity-50"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-[650] disabled:opacity-50"
             style={{ border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
           >
             <Clock size={11} /> {a.status === 'scheduled' ? 'Reschedule' : 'Schedule'}
           </button>
           {a.status === 'draft' && (
-            <button onClick={onEdit} className="flex min-h-[44px] items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-[650]"
+            <button onClick={onEdit} className="flex min-h-[44px] items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-[650]"
               style={{ border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
               <Pencil size={11} /> Edit
             </button>
@@ -371,8 +371,8 @@ function Row({ a, onChanged, onEdit }: { a: Announcement; onChanged: () => void;
             <button
               onClick={() => act('cancel', () => api.superAdmin.cancelAnnouncement(a.id), 'Cancelled.')}
               disabled={!!busy}
-              className="flex min-h-[44px] items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-[650] disabled:opacity-50"
-              style={{ border: '1px solid rgba(239,68,68,0.2)', color: '#dc2626' }}
+              className="flex min-h-[44px] items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-[650] disabled:opacity-50"
+              style={{ border: '1px solid rgb(var(--rgb-red-500) / 0.2)', color: 'var(--red-600)' }}
             >
               <Ban size={11} /> Cancel
             </button>
@@ -383,7 +383,7 @@ function Row({ a, onChanged, onEdit }: { a: Announcement; onChanged: () => void;
               disabled={!!busy}
               aria-label={`Delete draft ${a.title}`}
               className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[9px] disabled:opacity-50"
-              style={{ border: '1px solid rgba(239,68,68,0.2)', color: '#dc2626' }}
+              style={{ border: '1px solid rgb(var(--rgb-red-500) / 0.2)', color: 'var(--red-600)' }}
             >
               <Trash2 size={12} />
             </button>
@@ -402,24 +402,24 @@ function Row({ a, onChanged, onEdit }: { a: Announcement; onChanged: () => void;
               </p>
               {preview.recipient_count === 0 ? (
                 // The one outcome that looks identical to success once sent.
-                <p className="mt-1 flex items-center gap-1.5 text-[11.5px] font-[650]" style={{ color: '#b45309' }}>
+                <p className="mt-1 flex items-center gap-1.5 text-[12px] font-[650]" style={{ color: 'var(--amber-700)' }}>
                   <AlertTriangle size={11} /> This would reach nobody. Widen the audience.
                 </p>
               ) : (
                 <ul className="mt-1.5 space-y-0.5">
                   {preview.sample.map((s, i) => (
-                    <li key={i} className="truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <li key={i} className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                       {s.organization_name} — {s.name} ({roleLabel(s.role)})
                     </li>
                   ))}
                   {preview.recipient_count > preview.sample.length && (
-                    <li className="text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+                    <li className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                       …and {preview.recipient_count - preview.sample.length} more
                     </li>
                   )}
                 </ul>
               )}
-              <button onClick={() => setPreview(null)} className="mt-2 text-[11px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+              <button onClick={() => setPreview(null)} className="mt-2 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
                 Hide
               </button>
             </div>
@@ -484,9 +484,9 @@ export default function NotificationCentre() {
           {filters.map((f) => (
             <button
               key={f.id} onClick={() => setFilter(f.id)}
-              className="min-h-[44px] rounded-[8px] px-2.5 text-[11px] font-[700] transition-colors"
+              className="min-h-[44px] rounded-[8px] px-2.5 text-[12px] font-[700] transition-colors"
               style={filter === f.id
-                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgba(15,23,42,0.10)' }
+                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgb(var(--rgb-gray-900) / 0.10)' }
                 : { color: 'var(--text-muted)' }}
             >
               {f.label}
@@ -533,7 +533,7 @@ export default function NotificationCentre() {
           <div className="flex flex-col items-center gap-2 py-14 text-center">
             <CheckCircle2 size={22} style={{ color: 'var(--text-disabled)' }} />
             <p className="text-[13px] font-[650]" style={{ color: 'var(--text-secondary)' }}>Nothing here yet</p>
-            <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
               Announcements you compose will appear here as drafts first.
             </p>
           </div>

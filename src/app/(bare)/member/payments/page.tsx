@@ -26,7 +26,7 @@ import { api } from '@/lib/api';
 import type { MePayment, UpiHistoryRow } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { useToast } from '@/lib/toast';
-import { PageHeader, PageActions, EmptyState, Button } from '@/components/ui';
+import { PageActions, EmptyState, Button } from '@/components/ui';
 import { UpiStatusBadge, fmtMoneyExact } from '@/components/payments/upi-shared';
 import { errorMessage } from '@/lib/forms/errors';
 
@@ -132,15 +132,16 @@ function Inner() {
           </PageActions>
         </>
       ) : (
-        <PageHeader
-          title={isMember ? 'My payments' : 'Member payments'}
-
-          icon={<Receipt size={19} />}
-          actions={
+        <PageTitle
+          accent="records"
+          icon={<Receipt size={20} />}
+          title="Member payments"
+          aside={
             <button type="button" onClick={() => void load()}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-[650]"
-              style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}>
-              <RefreshCw size={14} className={loading ? 'animate-spin' : undefined} /> Refresh
+              aria-label="Refresh payments"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-[650] text-white"
+              style={{ background: 'rgb(var(--rgb-white) / 0.18)' }}>
+              <RefreshCw size={14} aria-hidden className={loading ? 'animate-spin' : undefined} /> Refresh
             </button>
           }
         />

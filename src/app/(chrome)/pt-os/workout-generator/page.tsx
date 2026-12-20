@@ -394,7 +394,7 @@ function GeneratorScreen({ clientId }: { clientId: string }) {
                 <li key={lift.exercise_id} className="rounded-[12px] border p-3" style={{ borderColor: 'var(--border)' }}>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[14px] font-[600]">{lift.name}</span>
-                    <span className="rounded-full bg-[#A33757]/10 px-2 py-0.5 text-[11px] uppercase">{lift.lift}</span>
+                    <span className="rounded-full bg-[var(--brand)]/10 px-2 py-0.5 text-[12px] uppercase">{lift.lift}</span>
                     <TextInput inputMode="decimal" className="w-24" value={tmValues[lift.exercise_id] ?? ''}
                       onChange={(e) => setTmValues((prev) => ({ ...prev, [lift.exercise_id]: e.target.value }))}
                       placeholder="kg" />
@@ -480,7 +480,7 @@ function GeneratorScreen({ clientId }: { clientId: string }) {
       </Button>
 
       {warnings.length > 0 && (
-        <div className="mb-4 rounded-[12px] border border-[#f59e0b]/40 bg-[#f59e0b]/10 p-3 text-[13px]">
+        <div className="mb-4 rounded-[12px] border border-[var(--amber-500)]/40 bg-[var(--amber-500)]/10 p-3 text-[13px]">
           {warnings.map((w) => <div key={w} className="flex items-center gap-2"><AlertTriangle size={14} /> {w}</div>)}
         </div>
       )}
@@ -505,8 +505,8 @@ function GeneratorScreen({ clientId }: { clientId: string }) {
                     onClick={() => setBlockWeek(week.week)}
                     className="rounded-[9px] border px-2.5 py-1 text-[12px] font-[600]"
                     style={blockWeek === week.week
-                      ? { borderColor: 'transparent', background: '#A33757', color: '#fff' }
-                      : { borderColor: week.is_deload ? '#f59e0b' : 'var(--border)' }}
+                      ? { borderColor: 'transparent', background: 'var(--brand)', color: '#fff' }
+                      : { borderColor: week.is_deload ? 'var(--amber-500)' : 'var(--border)' }}
                   >
                     {week.week}{week.is_deload ? ' · deload' : ''}
                   </button>
@@ -604,7 +604,7 @@ function SessionCard({ session, index, total }: { session: GeneratedSession; ind
           <li key={ex.id} className="rounded-[12px] border p-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-[14px] font-[600]">{i + 1}. {ex.name}</span>
-              <span className="text-[12px] px-2 py-0.5 rounded-full bg-[#A33757]/10">{ex.phase}</span>
+              <span className="text-[12px] px-2 py-0.5 rounded-full bg-[var(--brand)]/10">{ex.phase}</span>
             </div>
             <div className="mt-1 text-[12px]">
               {ex.prescription.sets} sets × {ex.prescription.reps} reps · rest {ex.prescription.restSeconds}s
@@ -652,12 +652,12 @@ function SessionCard({ session, index, total }: { session: GeneratedSession; ind
               : 'Not set. Supply age or measured max HR together with resting HR; no BPM is invented.'}
           </p>
           {defaultLabels.length > 0 && (
-            <p className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
               {defaultLabels.join(', ')} {defaultVerb} application defaults, not K11 limits.
             </p>
           )}
           {(session.conditioning.warnings?.length ?? 0) > 0 && (
-            <ul className="mt-2 space-y-1 text-[12px]" style={{ color: 'var(--danger-text, #b91c1c)' }}>
+            <ul className="mt-2 space-y-1 text-[12px]" style={{ color: 'var(--danger-text, var(--red-700))' }}>
               {session.conditioning.warnings?.map((warning) => (
                 <li key={warning} className="flex items-start gap-1.5"><AlertTriangle size={13} className="mt-0.5 shrink-0" /> {warning}</li>
               ))}

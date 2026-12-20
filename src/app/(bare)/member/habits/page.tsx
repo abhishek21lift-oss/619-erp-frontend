@@ -167,31 +167,31 @@ function HabitJournal() {
               tone={MC.primaryText} />
             <Stat label="Steps · 7 days"
               value={last7?.steps_average == null ? '—' : Math.round(Number(last7.steps_average)).toLocaleString()}
-              tone="#10b981" />
+              tone="var(--emerald-500)" />
             <Stat label="Recovery · 30 days"
               value={averages?.recovery_level?.average == null ? '—' : `${Number(averages.recovery_level.average).toFixed(1)}/5`}
               tone={blue[500]} />
           </div>
-          <p className="text-[11px]" style={{ color: MC.muted }}>
+          <p className="text-[12px]" style={{ color: MC.muted }}>
             Seven-day sleep and steps cover {last7?.sleep_samples ?? 0} and {last7?.step_samples ?? 0} logged days; a missing day is not a zero.
           </p>
 
-          <Section title="Today’s checklist" aside={<span className="text-[11px] font-[700]" style={{ color: MC.muted }}>{Math.round(completion * 100)}% complete</span>}>
+          <Section title="Today’s checklist" aside={<span className="text-[12px] font-[700]" style={{ color: MC.muted }}>{Math.round(completion * 100)}% complete</span>}>
             <Card>
               {checklist.map((item, i) => (
                 <div key={item.key} className="flex items-start gap-2.5 px-4 py-3"
                   style={i === checklist.length - 1 ? undefined : { borderBottom: '1px solid var(--border)' }}>
                   <span className="mt-0.5 inline-flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full"
-                    style={item.done ? { background: 'rgba(16,185,129,0.15)', color: MC.success } : { border: '1.5px solid var(--border)' }}>
+                    style={item.done ? { background: 'rgb(var(--rgb-emerald-500) / 0.15)', color: MC.success } : { border: '1.5px solid var(--border)' }}>
                     {item.done && <CheckCircle2 size={13} aria-hidden />}
                     <span className="sr-only">{item.done ? 'Done' : 'Not done'}</span>
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-baseline gap-x-2">
                       <span className="text-[12.5px] font-[720]" style={{ color: MC.ink }}>{item.label}</span>
-                      {item.optional && <span className="text-[9.5px] font-[750] uppercase tracking-[0.06em]" style={{ color: MC.muted }}>Optional</span>}
+                      {item.optional && <span className="text-[12px] font-[750] uppercase tracking-[0.06em]" style={{ color: MC.muted }}>Optional</span>}
                     </span>
-                    <span className="mt-0.5 block text-[11px]" style={{ color: MC.muted }}>
+                    <span className="mt-0.5 block text-[12px]" style={{ color: MC.muted }}>
                       {item.detail}{item.target ? ` · ${item.target}` : ''}
                     </span>
                   </span>
@@ -202,7 +202,7 @@ function HabitJournal() {
 
           {missing > 0 && (
             <div className="flex items-start gap-2 rounded-[14px] px-4 py-3 text-[12px]"
-              style={{ background: 'rgba(245,158,11,0.08)', color: '#92400e' }}>
+              style={{ background: 'rgb(var(--rgb-amber-500) / 0.08)', color: 'var(--amber-800)' }}>
               <AlertTriangle size={15} className="mt-0.5 shrink-0" />
               <span>{missing} day{missing === 1 ? '' : 's'} in the last 30 have no entry. Averages use only the days you logged.</span>
             </div>
@@ -216,11 +216,11 @@ function HabitJournal() {
             />
           )}
 
-          <Section title="Which day?" aside={<Link href="/member/progress" className="text-[11.5px] font-[720]" style={{ color: MC.primaryText }}>Assessment progress →</Link>}>
+          <Section title="Which day?" aside={<Link href="/member/progress" className="text-[12px] font-[720]" style={{ color: MC.primaryText }}>Assessment progress →</Link>}>
             <Card className="p-4">
               <div className="grid gap-3 sm:grid-cols-[220px_1fr] sm:items-end">
                 <DateFieldControl field={dateField} label="Journal date" max={today} />
-                <p className="text-[11.5px] leading-relaxed" style={{ color: MC.muted }}>
+                <p className="text-[12px] leading-relaxed" style={{ color: MC.muted }}>
                   Today is {longDate(today) ?? today}. You can edit an earlier day; the entry keeps its own date.
                 </p>
               </div>
@@ -250,7 +250,7 @@ function HabitJournal() {
             />
           )}
 
-          <Section title="The last 7 entries" aside={<span className="text-[11px]" style={{ color: MC.muted }}>Newest first</span>}>
+          <Section title="The last 7 entries" aside={<span className="text-[12px]" style={{ color: MC.muted }}>Newest first</span>}>
             <Card>
               {past.length === 0 ? (
                 <div className="p-4">
@@ -264,12 +264,12 @@ function HabitJournal() {
           </Section>
 
           {todayLog && todayLog.log_date === today && selectedDate !== today && (
-            <p className="text-center text-[11px]" style={{ color: MC.muted }}>
+            <p className="text-center text-[12px]" style={{ color: MC.muted }}>
               Today already has an entry. Open {longDate(today) ?? 'today'} to edit it.
             </p>
           )}
 
-          <div className="flex items-start gap-2 rounded-[14px] px-4 py-3 text-[11.5px] leading-relaxed"
+          <div className="flex items-start gap-2 rounded-[14px] px-4 py-3 text-[12px] leading-relaxed"
             style={{ background: 'var(--bg-subtle)', color: MC.muted }}>
             <Moon size={14} className="mt-0.5 shrink-0" />
             <span>
@@ -302,13 +302,13 @@ function JournalHeatmap({ days, from, to }: {
   return (
     <Section
       title="Journaling rhythm"
-      aside={<span className="text-[11px] font-[700]" style={{ color: MC.muted }}>{logged} of {total} days</span>}
+      aside={<span className="text-[12px] font-[700]" style={{ color: MC.muted }}>{logged} of {total} days</span>}
     >
       <Card className="p-4">
         <div className="grid grid-cols-7 gap-1.5" role="group" aria-label={`Daily journal entries from ${from} to ${to}`}>
           {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
             <span key={i} aria-hidden
-              className="pb-0.5 text-center text-[9px] font-[750] uppercase tracking-[0.04em]"
+              className="pb-0.5 text-center text-[12px] font-[750] uppercase tracking-[0.04em]"
               style={{ color: MC.muted }}>{d}</span>
           ))}
           {days.map((day) => {
@@ -333,7 +333,7 @@ function JournalHeatmap({ days, from, to }: {
             );
           })}
         </div>
-        <div className="mt-3 flex items-center justify-end gap-1.5 text-[10px] font-[650]" style={{ color: MC.muted }}>
+        <div className="mt-3 flex items-center justify-end gap-1.5 text-[12px] font-[650]" style={{ color: MC.muted }}>
           Less
           {HEAT_TONES.map((tone, i) => (
             <span key={i} aria-hidden className="h-2.5 w-2.5 rounded-[3px]"
@@ -341,7 +341,7 @@ function JournalHeatmap({ days, from, to }: {
           ))}
           More
         </div>
-        <p className="mt-2 text-[10.5px]" style={{ color: MC.muted }}>
+        <p className="mt-2 text-[12px]" style={{ color: MC.muted }}>
           A blank day has no entry. It is not counted as a zero in any average.
         </p>
       </Card>
@@ -378,7 +378,7 @@ function HabitForm({ date, existing, onSaved }: {
     <Section
       title={existing ? `Edit ${longDate(date) ?? date}` : `Log ${longDate(date) ?? date}`}
       aside={existing ? (
-        <span className="inline-flex items-center gap-1 text-[11px] font-[700]" style={{ color: MC.successText }}>
+        <span className="inline-flex items-center gap-1 text-[12px] font-[700]" style={{ color: MC.successText }}>
           <CheckCircle2 size={12} /> Saved
         </span>
       ) : null}
@@ -412,12 +412,12 @@ function HabitForm({ date, existing, onSaved }: {
                 )}
               </form.Field>
             </div>
-            <p className="mt-1 text-[10.5px]" style={{ color: MC.muted }}>1 = very poor, 5 = excellent.</p>
+            <p className="mt-1 text-[12px]" style={{ color: MC.muted }}>1 = very poor, 5 = excellent.</p>
           </div>
 
           <div>
             <div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-[720]" style={{ color: MC.ink }}>
-              <Footprints size={14} style={{ color: '#10b981' }} /> Movement
+              <Footprints size={14} style={{ color: 'var(--emerald-500)' }} /> Movement
             </div>
             <form.Field name="steps">
               {(field) => (
@@ -425,7 +425,7 @@ function HabitForm({ date, existing, onSaved }: {
                   serverError={f.errors.fieldErrors.steps} />
               )}
             </form.Field>
-            <p className="mt-1 text-[10.5px]" style={{ color: MC.muted }}>
+            <p className="mt-1 text-[12px]" style={{ color: MC.muted }}>
               Typed values are stored as self-reported. Values from a connected device or import stay labelled separately.
             </p>
           </div>
@@ -472,7 +472,7 @@ function HabitForm({ date, existing, onSaved }: {
                 {(field) => <ChoiceChips field={field} legend="Recovery" density="compact" options={SCALE} serverError={f.errors.fieldErrors.recoveryLevel} />}
               </form.Field>
             </div>
-            <p className="mt-1 text-[10.5px]" style={{ color: MC.muted }}>1 = low, 5 = high. For soreness, 1 is none and 5 is severe.</p>
+            <p className="mt-1 text-[12px]" style={{ color: MC.muted }}>1 = low, 5 = high. For soreness, 1 is none and 5 is severe.</p>
           </div>
 
           <form.Field name="notes">
@@ -489,7 +489,7 @@ function HabitForm({ date, existing, onSaved }: {
               ? <><RefreshCw size={16} className="animate-spin" /> Saving…</>
               : existing ? 'Update this day' : 'Save this day'}
           </button>
-          <p className="text-center text-[11px]" style={{ color: MC.muted }}>
+          <p className="text-center text-[12px]" style={{ color: MC.muted }}>
             Only you and your trainer can see this. You can edit it later.
           </p>
         </form>
@@ -511,15 +511,15 @@ function LogRow({ log, last }: { log: ProgressHabitLog; last: boolean }) {
     <div className="px-4 py-3" style={last ? undefined : { borderBottom: '1px solid var(--border)' }}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-[12.5px] font-[720]" style={{ color: MC.ink }}>{longDate(log.log_date) ?? log.log_date}</p>
-        <span className="inline-flex items-center gap-1 text-[10px] font-[700] uppercase tracking-[0.04em]" style={{ color: MC.muted }}>
+        <span className="inline-flex items-center gap-1 text-[12px] font-[700] uppercase tracking-[0.04em]" style={{ color: MC.muted }}>
           <Activity size={11} /> {log.source}
           {log.steps_source && log.steps_source !== 'manual' ? ` · ${log.steps_source} steps` : ''}
         </span>
       </div>
-      {bits.length > 0 && <p className="mt-0.5 text-[11.5px]" style={{ color: MC.muted }}>{bits.join(' · ')}</p>}
-      {log.notes && <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: MC.muted }}>{log.notes}</p>}
+      {bits.length > 0 && <p className="mt-0.5 text-[12px]" style={{ color: MC.muted }}>{bits.join(' · ')}</p>}
+      {log.notes && <p className="mt-1 text-[12px] leading-relaxed" style={{ color: MC.muted }}>{log.notes}</p>}
       {updated && !Number.isNaN(updated.getTime()) && (
-        <p className="mt-1 text-[10.5px]" style={{ color: MC.muted }}>
+        <p className="mt-1 text-[12px]" style={{ color: MC.muted }}>
           Updated {updated.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
         </p>
       )}

@@ -94,7 +94,7 @@ export default function StudioAnatomy() {
                   {p.detail.map((d) => (
                     <li
                       key={d}
-                      className="rounded-full px-2.5 py-1 text-[11px]"
+                      className="rounded-full px-2.5 py-1 text-[12px]"
                       style={{ color: C.muted, background: C.canvasAlt }}
                     >
                       {d}

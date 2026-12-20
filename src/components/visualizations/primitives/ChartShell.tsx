@@ -102,7 +102,7 @@ export function ChartShell({
               )}
               {subtitle && (
                 <p
-                  className="text-[11.5px] leading-snug"
+                  className="text-[12px] leading-snug"
                   style={{ color: dark ? navy.muted : 'var(--text-muted)' }}
                 >
                   {subtitle}

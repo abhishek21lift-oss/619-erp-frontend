@@ -18,10 +18,10 @@ const CRAVING_FREQUENCY_OPTIONS: { value: CravingFrequency; label: string }[] = 
 ];
 
 const CATEGORY_STYLE: Record<string, { bg: string; color: string }> = {
-  Low: { bg: 'rgba(239,68,68,0.14)', color: '#dc2626' },
-  Moderate: { bg: 'rgba(245,158,11,0.14)', color: '#f59e0b' },
-  Optimal: { bg: 'rgba(245,158,11,0.12)', color: '#d97706' },
-  Excellent: { bg: 'rgba(16,185,129,0.12)', color: '#059669' },
+  Low: { bg: 'rgb(var(--rgb-red-500) / 0.14)', color: 'var(--red-600)' },
+  Moderate: { bg: 'rgb(var(--rgb-amber-500) / 0.14)', color: 'var(--amber-500)' },
+  Optimal: { bg: 'rgb(var(--rgb-amber-500) / 0.12)', color: 'var(--amber-600)' },
+  Excellent: { bg: 'rgb(var(--rgb-emerald-500) / 0.12)', color: 'var(--emerald-600)' },
 };
 
 function hydrationLabel(score: number | null): string | null {
@@ -52,8 +52,8 @@ export function StepHydrationCravings({ form, set, error }: StepHydrationCraving
   return (
     <div className="space-y-8">
       <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-            <GlassWater size={20} color="#FFBB94" />
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+            <GlassWater size={20} color="var(--indigo-300)" />
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Hydration &amp; Cravings</h2>
@@ -62,7 +62,7 @@ export function StepHydrationCravings({ form, set, error }: StepHydrationCraving
         </div>
 
         <div>
-          <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Water Intake (L)</p>
+          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Water Intake (L)</p>
           <div className="mb-3 flex gap-2">
             {QUICK_VALUES.map((v) => {
               const selected = liters === v;
@@ -106,12 +106,12 @@ export function StepHydrationCravings({ form, set, error }: StepHydrationCraving
         )}
 
         <div>
-          <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Cravings</p>
+          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Cravings</p>
           <MultiSelectChips value={form.cravings} onChange={(v) => set('cravings', v)} options={CRAVING_OPTIONS} />
         </div>
 
         <div>
-          <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Craving Frequency</p>
+          <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Craving Frequency</p>
           <div className="flex gap-2">
             {CRAVING_FREQUENCY_OPTIONS.map((o) => {
               const selected = form.cravingFrequency === o.value;
@@ -132,7 +132,7 @@ export function StepHydrationCravings({ form, set, error }: StepHydrationCraving
           </div>
         </div>
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </div>
   );
 }

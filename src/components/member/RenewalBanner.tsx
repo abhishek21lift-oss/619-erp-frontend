@@ -37,7 +37,7 @@ export default function RenewalBanner() {
         <Link href="/member/renew"
           className="flex items-center gap-3 rounded-[18px] p-4 text-white transition-transform active:scale-[0.98]"
           style={{ background: `linear-gradient(135deg, ${MC.primary}, ${MC.primaryDeep})`, boxShadow: `0 12px 28px -12px ${rgba(MC.primary, 0.6)}` }}>
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ background: 'rgba(255,255,255,0.18)' }}>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ background: 'rgb(var(--rgb-white) / 0.18)' }}>
             <Sparkles size={18} aria-hidden />
           </span>
           <span className="min-w-0 flex-1">

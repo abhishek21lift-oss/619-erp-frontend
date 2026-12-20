@@ -115,7 +115,7 @@ function Section({ kicker, title, subtitle, last, children }: SectionProps) {
   return (
     <div className={last ? '' : 'pb-10 mb-10 border-b'} style={last ? undefined : { borderColor: 'var(--border)' }}>
       {kicker && (
-        <p className="mb-1.5 text-[11px] font-[700] uppercase tracking-wider" style={{ color: 'var(--brand)' }}>{kicker}</p>
+        <p className="mb-1.5 text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--brand)' }}>{kicker}</p>
       )}
       <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-slate-900 leading-none">{title}</h2>
       {subtitle && <p className="text-[13px] text-slate-400 mt-1.5 mb-7">{subtitle}</p>}
@@ -379,11 +379,11 @@ function NewClientForm() {
 
       >
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] font-[800] uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.66)' }}>Progress</span>
+          <span className="text-[12px] font-[800] uppercase tracking-wider" style={{ color: 'rgb(var(--rgb-white) / 0.66)' }}>Progress</span>
           <span className="text-[12px] font-[800] tabular-nums text-white">{progress}%</span>
         </div>
         <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full"
-          style={{ background: 'rgba(255,255,255,0.16)' }}
+          style={{ background: 'rgb(var(--rgb-white) / 0.16)' }}
           role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}
           aria-label="Form completion">
           <m.div
@@ -401,7 +401,7 @@ function NewClientForm() {
           <m.div
             initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
             className="mb-5 flex items-center gap-3 rounded-[14px] px-4 py-3"
-            style={{ background: 'rgba(133,46,78,0.07)', border: '1px solid rgba(133,46,78,0.18)' }}
+            style={{ background: 'rgb(var(--rgb-indigo-600) / 0.07)', border: '1px solid rgb(var(--rgb-indigo-600) / 0.18)' }}
           >
             <FileSpreadsheet size={15} style={{ color: 'var(--success-text)', flexShrink: 0 }} />
             <span className="text-[12.5px] font-[640] flex-1" style={{ color: 'var(--success-text)' }}>
@@ -450,7 +450,7 @@ function NewClientForm() {
                 through three toggle buttons is honest and works today.
               */}
               <div role="group" aria-labelledby="gender-label" aria-describedby={errors.gender ? 'gender-error' : undefined}>
-                <p id="gender-label" className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                <p id="gender-label" className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
                   Gender <span style={{ color: 'var(--brand)' }}>*</span>
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -472,7 +472,7 @@ function NewClientForm() {
                     </button>
                   ))}
                 </div>
-                {errors.gender && <p id="gender-error" role="alert" className="mt-1.5 text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{errors.gender}</p>}
+                {errors.gender && <p id="gender-error" role="alert" className="mt-1.5 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{errors.gender}</p>}
               </div>
 
               <FloatInput
@@ -496,10 +496,10 @@ function NewClientForm() {
                     <m.div
                       initial={{ opacity: 0, y: -4, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
                       className="mt-1.5 flex items-center gap-2 rounded-[10px] px-3 py-2"
-                      style={{ background: 'rgba(133,46,78,0.08)', border: '1px solid rgba(133,46,78,0.18)' }}
+                      style={{ background: 'rgb(var(--rgb-indigo-600) / 0.08)', border: '1px solid rgb(var(--rgb-indigo-600) / 0.18)' }}
                     >
                       <CheckCircle2 size={12} style={{ color: 'var(--success-text)', flexShrink: 0 }} />
-                      <span className="text-[11.5px] font-[640]" style={{ color: 'var(--success-text)' }}>{autofillNote}</span>
+                      <span className="text-[12px] font-[640]" style={{ color: 'var(--success-text)' }}>{autofillNote}</span>
                     </m.div>
                   )}
                 </AnimatePresence>
@@ -574,7 +574,7 @@ function NewClientForm() {
                 {form.photoDataUrl ? (
                   <div className="flex items-center gap-4">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={form.photoDataUrl} alt="Client preview" className="h-20 w-20 rounded-full object-cover shadow-lg" />
+                    <img src={form.photoDataUrl} alt="Client preview" width={80} height={80} decoding="async" className="h-20 w-20 rounded-full object-cover shadow-lg" />
                     <div className="flex flex-col gap-1.5">
                       <button type="button" onClick={() => setCropModalOpen(true)} className="text-left text-[12.5px] font-[640]" style={{ color: 'var(--warning-text)' }}>
                         Change Photo
@@ -604,7 +604,7 @@ function NewClientForm() {
                     <p className="text-[13px] font-[640] text-slate-500">
                       {photoDragOver ? 'Drop here' : 'Drag & drop, browse, or use your camera'}
                     </p>
-                    <p className="text-[11.5px] mt-1" style={{ color: 'var(--text-muted)' }}>JPG or PNG — optional</p>
+                    <p className="text-[12px] mt-1" style={{ color: 'var(--text-muted)' }}>JPG or PNG — optional</p>
                   </div>
                 )}
               </div>

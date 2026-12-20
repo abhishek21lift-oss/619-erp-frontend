@@ -250,7 +250,7 @@ export default function RosterSignalsCard() {
         )}
 
         {sweep.not_assessable > 0 && (
-          <p className="px-4 py-2.5 text-[11px] sm:px-5"
+          <p className="px-4 py-2.5 text-[12px] sm:px-5"
             style={{ color: 'var(--text-muted)', borderTop: '1px solid var(--border)' }}>
             <NotAssessable n={sweep.not_assessable} lead />
           </p>
@@ -312,7 +312,7 @@ function Shell({
               Client signals
             </h2>
             {swept !== undefined && (
-              <p className="mt-0.5 text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-0.5 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                 {swept} reviewed
                 {/* The sweep reads finished terms too, because a win-back is a
                     real signal. Without the active count, "34 reviewed" reads
@@ -323,7 +323,7 @@ function Shell({
           </div>
           <Link
             href="/pt-os/clients/at-risk"
-            className="shrink-0 self-center rounded-lg px-2 py-1.5 text-[11.5px] font-[700] hover:underline"
+            className="shrink-0 self-center rounded-lg px-2 py-1.5 text-[12px] font-[700] hover:underline"
             style={{ color: 'var(--text-secondary)' }}
           >
             View all
@@ -338,7 +338,7 @@ function Shell({
               <span className="text-[22px] font-[800] leading-none tabular-nums" style={{ color: 'var(--text-primary)' }}>
                 {flagged}
               </span>
-              <span className="mt-1 text-[10.5px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-secondary)' }}>
+              <span className="mt-1 text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-secondary)' }}>
                 flagged
               </span>
             </div>
@@ -401,7 +401,7 @@ function ClientSignals({ c, i }: { c: RosterSignalClient; i: number }) {
                 otherwise have to open the profile to check before dialling. */}
             {c.term.state !== 'unknown' && (
               <span
-                className="shrink-0 rounded-full px-2 py-[3px] text-[10.5px] font-[700] tabular-nums"
+                className="shrink-0 rounded-full px-2 py-[3px] text-[12px] font-[700] tabular-nums"
                 style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
               >
                 {c.term.state === 'current'
@@ -429,10 +429,10 @@ function ClientSignals({ c, i }: { c: RosterSignalClient; i: number }) {
                     </span>
                     {/* Verbatim. This is the audit trail — the dates the client
                         will be asked about on the phone. */}
-                    <p className="mt-1.5 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                    <p className="mt-1.5 text-[12px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                       {s.evidence}
                     </p>
-                    <p className="text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                    <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                       {s.recommendation}
                     </p>
                   </li>
@@ -445,7 +445,7 @@ function ClientSignals({ c, i }: { c: RosterSignalClient; i: number }) {
                 at their progression and found it fine — on this studio's data
                 it usually could not look at all. */}
             {c.unobservable.length > 0 && (
-              <p className="mt-2 text-[10.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-2 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                 Not checked: {summariseUnobservable(c.unobservable)}
               </p>
             )}

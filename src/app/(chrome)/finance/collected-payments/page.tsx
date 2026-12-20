@@ -49,10 +49,10 @@ const METHOD_ICONS: Record<string, React.ReactNode> = {
 
 // Distinct hues: a donut cannot separate two methods that share one.
 const METHOD_COLORS: Record<string, string> = {
-  UPI: '#A33757',
-  Cash: '#10b981',
+  UPI: 'var(--brand)',
+  Cash: 'var(--emerald-500)',
   Card: mint[500],
-  Bank: '#f59e0b',
+  Bank: 'var(--amber-500)',
 };
 
 // Chips use the studio tokens; the chart keeps METHOD_COLORS for its palette.
@@ -230,12 +230,12 @@ function Inner() {
 
       >
         <div className="grid grid-cols-3 gap-1 rounded-full p-1" role="tablist" aria-label="Period"
-          style={{ background: 'rgba(255,255,255,0.10)' }}>
+          style={{ background: 'rgb(var(--rgb-white) / 0.10)' }}>
           {PERIODS.map((p) => (
             <button key={p.id} type="button" role="tab" aria-selected={period === p.id}
               onClick={() => { setPeriod(p.id); setPage(0); }}
               className="h-[36px] cursor-pointer truncate rounded-full px-3 text-[12.5px] font-[700] transition-colors"
-              style={{ background: period === p.id ? '#fff' : 'transparent', color: period === p.id ? 'var(--indigo-900)' : 'rgba(255,255,255,0.82)' }}>
+              style={{ background: period === p.id ? '#fff' : 'transparent', color: period === p.id ? 'var(--indigo-900)' : 'rgb(var(--rgb-white) / 0.82)' }}>
               {p.label}
             </button>
           ))}
@@ -371,18 +371,18 @@ function Inner() {
                     <span className="ml-2 shrink-0 text-[18px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>{fmtINR(p.amount)}</span>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-[11px] font-[600]"
+                    <span className="flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-[12px] font-[600]"
                       style={{ background: (METHOD_TONES[p.method] || METHOD_TONES.other).bg, color: (METHOD_TONES[p.method] || METHOD_TONES.other).ink }}>
                       {METHOD_ICONS[p.method] || null}
                       {p.method || 'Other'}
                     </span>
-                    {p.receipt_no && <span className="font-mono text-[10px]" style={{ color: 'var(--text-disabled)' }}>{p.receipt_no}</span>}
-                    <div className="ml-auto flex items-center gap-1 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+                    {p.receipt_no && <span className="font-mono text-[12px]" style={{ color: 'var(--text-disabled)' }}>{p.receipt_no}</span>}
+                    <div className="ml-auto flex items-center gap-1 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                       <CalendarDays size={11} style={{ color: 'var(--text-muted)' }} />
                       {p.date || '—'}
                     </div>
                   </div>
-                  {p.notes && <p className="mt-1.5 truncate text-[11px]" style={{ color: 'var(--text-disabled)' }}>{p.notes}</p>}
+                  {p.notes && <p className="mt-1.5 truncate text-[12px]" style={{ color: 'var(--text-disabled)' }}>{p.notes}</p>}
                 </m.div>
               ))}
             </div>
@@ -415,7 +415,7 @@ function Inner() {
                     <th key={h} style={{
                       padding: '14px 20px',
                       textAlign: 'left',
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: 700,
                       color: 'var(--text-muted)',
                       textTransform: 'uppercase',

@@ -136,7 +136,7 @@ function ConfirmDialog({
               {cmd.label}
             </p>
             {pending.queue && (
-              <p className="text-[11.5px]" style={{ color: 'var(--text-tertiary)' }}>
+              <p className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
                 on the <strong>{pending.queue}</strong> queue
               </p>
             )}
@@ -152,7 +152,6 @@ function ConfirmDialog({
 
         <FormField label={`Type ${cmd.name} to confirm`} className="mb-4">
           <TextInput
-            autoFocus
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && matches && !running) onConfirm(); }}
@@ -251,7 +250,7 @@ function CommandRow({
               {cmd.label}
             </p>
             {cmd.destructive && !blocked && (
-              <span className="flex-shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-[750] uppercase tracking-wide"
+              <span className="flex-shrink-0 rounded-full px-2 py-0.5 text-[12px] font-[750] uppercase tracking-wide"
                 style={{ background: rgba(semantic.danger, 0.10), color: semantic.danger }}>
                 Destructive
               </span>
@@ -268,7 +267,7 @@ function CommandRow({
           <button
             type="button"
             onClick={() => setShowDesc((d) => !d)}
-            className="mt-0.5 block w-full text-left text-[11.5px] leading-snug"
+            className="mt-0.5 block w-full text-left text-[12px] leading-snug"
             style={{ color: 'var(--text-tertiary)' }}
             aria-expanded={showDesc || cmd.destructive}
           >
@@ -285,7 +284,7 @@ function CommandRow({
                      instead of the picker collapsing to its longest option. */
                   value={queue}
                   onChange={(e) => onQueue(e.target.value)}
-                  className="text-[12px] font-[600] sm:text-[11.5px]"
+                  className="text-[12px] font-[600] sm:text-[12px]"
                 >
                   {/* Straight from the server's QUEUE_NAMES — the client never
                       invents a queue name, and an unknown one is a 400 anyway. */}
@@ -296,7 +295,7 @@ function CommandRow({
                   lands. The select alone names the target but not the blast
                   radius; "3 failed" is the number the operator came for. */}
               {stats && (
-                <p className="text-[10px] tabular-nums" style={{ color: stats.failed ? semantic.danger : 'var(--text-tertiary)' }}>
+                <p className="text-[12px] tabular-nums" style={{ color: stats.failed ? semantic.danger : 'var(--text-tertiary)' }}>
                   {stats.waiting ?? 0} waiting · {stats.active ?? 0} active · {stats.failed ?? 0} failed{stats.paused ? ' · paused' : ''}
                 </p>
               )}
@@ -330,7 +329,7 @@ function CommandRow({
       {/* An absent capability explains itself in full. "Unavailable" with no
           reason is the version of this screen that gets a support ticket. */}
       {cmd.unavailable_reason && (
-        <p className="mt-2.5 flex items-start gap-1.5 rounded-[9px] px-2.5 py-2 text-[11px] leading-snug"
+        <p className="mt-2.5 flex items-start gap-1.5 rounded-[9px] px-2.5 py-2 text-[12px] leading-snug"
           style={{ background: 'var(--bg-subtle)', color: 'var(--text-tertiary)' }}>
           <AlertTriangle size={12} className="mt-[1px] flex-shrink-0" />
           {cmd.unavailable_reason}
@@ -338,7 +337,7 @@ function CommandRow({
       )}
 
       {note && (
-        <p className="mt-2.5 flex items-start gap-1.5 rounded-[9px] px-2.5 py-2 text-[11px] leading-snug"
+        <p className="mt-2.5 flex items-start gap-1.5 rounded-[9px] px-2.5 py-2 text-[12px] leading-snug"
           style={{ background: rgba(note.tone, 0.08), color: 'var(--text-primary)' }}>
           <ShieldCheck size={12} className="mt-[1px] flex-shrink-0" color={note.tone} />
           {note.text}
@@ -346,7 +345,7 @@ function CommandRow({
       )}
 
       {outcome && (
-        <p className="mt-2.5 flex items-start gap-1.5 rounded-[9px] px-2.5 py-2 text-[11px] leading-snug font-mono"
+        <p className="mt-2.5 flex items-start gap-1.5 rounded-[9px] px-2.5 py-2 text-[12px] leading-snug font-mono"
           style={{ background: rgba(outcomeTone(outcome.kind), 0.08), color: 'var(--text-primary)' }}>
           {outcome.kind === 'ok'
             ? <Check size={12} className="mt-[1px] flex-shrink-0" color={semantic.success} />
@@ -591,7 +590,7 @@ export default function CommandPanel({ onRan, queueTelemetry }: { onRan?: () => 
         </span>
         <div>
           <p className="text-[14px] font-[800]" style={{ color: 'var(--text-primary)' }}>Commands</p>
-          <p className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+          <p className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
             Every run is recorded in the audit log with who ran it and what happened
           </p>
         </div>
@@ -604,21 +603,21 @@ export default function CommandPanel({ onRan, queueTelemetry }: { onRan?: () => 
             <ShieldCheck size={14} color={semantic.primary} className="mt-[2px] flex-shrink-0" />
             <div>
               <p className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>Two-operator approval</p>
-              <p className="text-[11px] leading-snug" style={{ color: 'var(--text-tertiary)' }}>
+              <p className="text-[12px] leading-snug" style={{ color: 'var(--text-tertiary)' }}>
                 Destructive commands are held until another platform operator approves them.
               </p>
             </div>
           </div>
 
           {approvalError && (
-            <p role="alert" className="mt-2 rounded-[8px] px-2.5 py-1.5 text-[11px]"
+            <p role="alert" className="mt-2 rounded-[8px] px-2.5 py-1.5 text-[12px]"
               style={{ background: rgba(semantic.danger, 0.08), color: semantic.danger }}>
               {approvalError}
             </p>
           )}
 
           {approvalQueue.length === 0 ? (
-            <p className="mt-2 text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="mt-2 text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
               No requests are waiting.
             </p>
           ) : (
@@ -635,14 +634,14 @@ export default function CommandPanel({ onRan, queueTelemetry }: { onRan?: () => 
                       <p className="text-[12px] font-[700]" style={{ color: 'var(--text-primary)' }}>
                         {spec?.label ?? a.command}{a.queue ? ` · ${a.queue}` : ''}
                       </p>
-                      <p className="flex items-center gap-1 text-[10.5px]" style={{ color: 'var(--text-tertiary)' }}>
+                      <p className="flex items-center gap-1 text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
                         <Clock size={10} className="flex-shrink-0" />
                         {own ? 'Requested by you' : `Requested by ${a.requested_by_name ?? 'another operator'}`}
                         {' · '}expires {expiry(a.expires_at)}
                       </p>
                     </div>
                     {own ? (
-                      <span className="text-[10.5px] font-[650]" style={{ color: semantic.warning }}>
+                      <span className="text-[12px] font-[650]" style={{ color: semantic.warning }}>
                         Waiting for another operator
                       </span>
                     ) : (
@@ -674,7 +673,7 @@ export default function CommandPanel({ onRan, queueTelemetry }: { onRan?: () => 
       )}
 
       {!mode.required && (
-        <p className="flex items-start gap-1.5 rounded-[10px] px-3 py-2 text-[11px] leading-snug"
+        <p className="flex items-start gap-1.5 rounded-[10px] px-3 py-2 text-[12px] leading-snug"
           style={{ background: rgba(semantic.warning, 0.08), color: 'var(--text-primary)' }}>
           <AlertTriangle size={12} className="mt-[1px] flex-shrink-0" color={semantic.warning} />
           Only one platform operator — destructive commands run with the typed confirmation, not a

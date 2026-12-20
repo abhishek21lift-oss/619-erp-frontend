@@ -55,11 +55,11 @@ export interface ClientKpiStripProps {
 
 /** Blue, emerald and the two greys are decoration; only Balance's red means something. */
 const DOT = {
-  clients: '#A33757',
-  revenue: '#059669',
-  paid: '#852E4E',
-  balanceOwed: '#DC2626',
-  balanceClear: '#94A3B8',
+  clients: 'var(--brand)',
+  revenue: 'var(--emerald-600)',
+  paid: 'var(--brand-lo)',
+  balanceOwed: 'var(--red-600)',
+  balanceClear: 'var(--gray-400)',
 } as const;
 
 export default function ClientKpiStrip({
@@ -107,7 +107,7 @@ export default function ClientKpiStrip({
           <div className="flex items-center gap-1.5">
             <span aria-hidden className="h-[6px] w-[6px] shrink-0 rounded-full"
               style={{ background: k.dot }} />
-            <span className="truncate text-[10px] font-[750] uppercase tracking-[0.07em]"
+            <span className="truncate text-[12px] font-[750] uppercase tracking-[0.07em]"
               style={{ color: 'var(--text-muted)' }}>
               {k.label}
             </span>
@@ -122,7 +122,7 @@ export default function ClientKpiStrip({
               ? (renderValue ? renderValue(k.value, k.prefix) : `${k.prefix}${k.value.toLocaleString('en-IN')}`)
               : '—'}
             {k.suffix && (
-              <span className="truncate text-[10.5px] font-[600] tracking-normal"
+              <span className="truncate text-[12px] font-[600] tracking-normal"
                 style={{ color: 'var(--text-muted)' }}>
                 {k.suffix}
               </span>

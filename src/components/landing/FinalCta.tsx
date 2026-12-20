@@ -23,7 +23,7 @@ export default function FinalCta({ trialDays = 7 }: { trialDays?: number }) {
             revenue in one place within the hour.
           </p>
           <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-            <Link href="/start-free" className={`${PRIMARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}>
+            <Link href="/start-free" className={`${PRIMARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}>
               Start free
             </Link>
             <Link

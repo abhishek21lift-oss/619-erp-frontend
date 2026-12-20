@@ -92,7 +92,7 @@ function DietBlock({ plan }: { plan: MeDietPlan }) {
   return (
     <>
       <Section title="Daily targets"
-        aside={plan.start_date ? <span className="text-[10.5px] font-[600]" style={{ color: MC.muted }}>Since {longDate(plan.start_date)}</span> : null}>
+        aside={plan.start_date ? <span className="text-[12px] font-[600]" style={{ color: MC.muted }}>Since {longDate(plan.start_date)}</span> : null}>
         <div className="grid grid-cols-2 gap-2.5">
           <Stat label="Calories" value={plan.daily.calories != null ? `${plan.daily.calories} kcal` : '—'} tone={MC.primaryText} />
           <Stat label="Protein" value={g(plan.daily.protein_g)} />
@@ -131,25 +131,25 @@ function MealList({ title, meals }: { title: string; meals: MeDietMeal[] }) {
             style={i === meals.length - 1 ? undefined : { borderBottom: '1px solid var(--border)' }}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <span className="inline-block rounded-full px-2 py-0.5 text-[9.5px] font-[750] uppercase tracking-[0.08em]"
+                <span className="inline-block rounded-full px-2 py-0.5 text-[12px] font-[750] uppercase tracking-[0.08em]"
                   style={{ background: rgba(MC.success, 0.12), color: MC.success }}>
                   {MEAL_LABEL[m.meal_type] ?? m.meal_type}
                 </span>
                 <p className="mt-1 text-[13.5px] font-[720]" style={{ color: MC.ink }}>{m.name}</p>
-                {m.serving_size && <p className="text-[11px] font-[600]" style={{ color: MC.muted }}>{m.serving_size}</p>}
+                {m.serving_size && <p className="text-[12px] font-[600]" style={{ color: MC.muted }}>{m.serving_size}</p>}
               </div>
               <span className="shrink-0 text-[13px] font-[780] tabular-nums" style={{ color: MC.ink }}>{m.calories} kcal</span>
             </div>
             {m.description && (
               <p className="mt-1.5 whitespace-pre-line text-[12px] leading-relaxed" style={{ color: MC.muted }}>{m.description}</p>
             )}
-            <p className="mt-1.5 text-[11px] font-[600] tabular-nums" style={{ color: MC.muted }}>
+            <p className="mt-1.5 text-[12px] font-[600] tabular-nums" style={{ color: MC.muted }}>
               P {g(m.protein_g)} · C {g(m.carbs_g)} · F {g(m.fats_g)}
             </p>
             {m.foods && m.foods.length > 0 && (
               <ul className="mt-2 flex flex-col gap-1" aria-label="Foods in this meal">
                 {m.foods.map((food, i) => (
-                  <li key={`${food.name}-${i}`} className="flex items-baseline justify-between gap-3 text-[11.5px]"
+                  <li key={`${food.name}-${i}`} className="flex items-baseline justify-between gap-3 text-[12px]"
                     style={{ color: MC.muted }}>
                     <span>
                       {food.quantity != null ? `${food.quantity}${food.unit ? ` ${food.unit}` : ''} ` : ''}

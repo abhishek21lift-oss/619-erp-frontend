@@ -96,7 +96,7 @@ interface FloatInputProps {
    * Which accent the field focuses to.
    *
    * 'gold' is the PT-OS assessment language — 39 files use it, and the Slider
-   * on those same screens is `accent-[#F59E0B]`. 'brand' is the Settings
+   * on those same screens is `accent-[var(--amber-500)]`. 'brand' is the Settings
    * language. The anatomy is now shared; only the ring colour differs.
    */
   tone?: 'gold' | 'brand';
@@ -146,8 +146,8 @@ export function clampNumericText(raw: string, mode: 'integer' | 'decimal'): stri
 /** Focus accents. The field's anatomy is shared; only the ring colour differs. */
 const ACCENTS = {
   gold: {
-    accent: 'var(--gold, #F59E0B)',
-    soft: 'color-mix(in srgb, var(--gold, #F59E0B) 14%, transparent)',
+    accent: 'var(--gold, var(--amber-500))',
+    soft: 'color-mix(in srgb, var(--gold, var(--amber-500)) 14%, transparent)',
   },
   brand: {
     accent: 'var(--action)',
@@ -218,7 +218,7 @@ export function FloatInput({
       <FormField
         label={label || ariaLabel || ''}
         labelHidden={!label}
-        labelClassName={upperLifted ? 'uppercase tracking-[0.03em] text-[10px]' : undefined}
+        labelClassName={upperLifted ? 'uppercase tracking-[0.03em] text-[12px]' : undefined}
         error={error}
         required={required}
         disabled={disabled}
@@ -267,7 +267,7 @@ export function FloatInput({
       </FormField>
 
       {nearLimit && (
-        <p className="mt-1 text-right text-[11px] font-medium tabular-nums text-[var(--text-muted)]" aria-live="polite">
+        <p className="mt-1 text-right text-[12px] font-medium tabular-nums text-[var(--text-muted)]" aria-live="polite">
           {value.length} / {maxLength}
         </p>
       )}

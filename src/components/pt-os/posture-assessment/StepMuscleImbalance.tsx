@@ -45,11 +45,11 @@ function Segmented<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className="min-h-[32px] rounded-[8px] px-2.5 text-[10.5px] font-[750] transition-all"
+            className="min-h-[32px] rounded-[8px] px-2.5 text-[12px] font-[750] transition-all"
             style={{
-              background: active ? (option.value === 'tight' ? '#A33757' : option.value === 'weak' ? '#0f172a' : '#fff') : 'transparent',
+              background: active ? (option.value === 'tight' ? 'var(--brand)' : option.value === 'weak' ? 'var(--gray-900)' : '#fff') : 'transparent',
               color: active ? '#fff' : 'var(--text-muted)',
-              boxShadow: active ? '0 2px 7px rgba(15,23,42,0.14)' : 'none',
+              boxShadow: active ? '0 2px 7px rgb(var(--rgb-gray-900) / 0.14)' : 'none',
             }}
           >
             {option.label}
@@ -75,14 +75,14 @@ export function StepMuscleImbalance({ form, set }: StepMuscleImbalanceProps) {
   };
 
   const groups = [
-    { list: TIGHT_MUSCLES, status: 'tight' as const, search: leftSearch, setSearch: setLeftSearch, title: 'Tight / Overactive', icon: TrendingUp, tone: '#A33757' },
-    { list: WEAK_MUSCLES, status: 'weak' as const, search: rightSearch, setSearch: setRightSearch, title: 'Weak / Underactive', icon: TrendingDown, tone: '#0f172a' },
+    { list: TIGHT_MUSCLES, status: 'tight' as const, search: leftSearch, setSearch: setLeftSearch, title: 'Tight / Overactive', icon: TrendingUp, tone: 'var(--brand)' },
+    { list: WEAK_MUSCLES, status: 'weak' as const, search: rightSearch, setSearch: setRightSearch, title: 'Weak / Underactive', icon: TrendingDown, tone: 'var(--gray-900)' },
   ];
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[16px] px-3.5 py-3" style={{ background: 'rgba(163,55,87,0.05)', border: '1px solid rgba(163,55,87,0.14)' }}>
-        <p className="text-[11.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+      <div className="rounded-[16px] px-3.5 py-3" style={{ background: 'rgb(var(--rgb-brand) / 0.05)', border: '1px solid rgb(var(--rgb-brand) / 0.14)' }}>
+        <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
           Muscle findings are recorded only after the trainer confirms them. Static posture alone does not prove weakness, tightness or pain; leaving this section empty means <strong>not assessed</strong>, not normal.
         </p>
       </div>
@@ -94,11 +94,11 @@ export function StepMuscleImbalance({ form, set }: StepMuscleImbalanceProps) {
           return (
             <section key={group.title} className="rounded-[18px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
               <div className="mb-3 flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-[9px]" style={{ background: `${group.tone}14`, color: group.tone }}>
+                <span className="flex h-7 w-7 items-center justify-center rounded-[9px]" style={{ background: `color-mix(in srgb, ${group.tone} 7.84%, transparent)`, color: group.tone }}>
                   <Icon size={14} />
                 </span>
                 <h3 className="text-[12.5px] font-[800]" style={{ color: 'var(--text-primary)' }}>{group.title}</h3>
-                <span className="ml-auto text-[10px] font-[750]" style={{ color: 'var(--text-muted)' }}>
+                <span className="ml-auto text-[12px] font-[750]" style={{ color: 'var(--text-muted)' }}>
                   {group.list.filter((m) => selected.has(m)).length} selected
                 </span>
               </div>
@@ -124,11 +124,11 @@ export function StepMuscleImbalance({ form, set }: StepMuscleImbalanceProps) {
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => add(muscle, group.status)}
-                      className="flex min-h-[34px] items-center gap-1 rounded-[9px] px-2.5 text-left text-[11px] font-[650] transition-all"
+                      className="flex min-h-[34px] items-center gap-1 rounded-[9px] px-2.5 text-left text-[12px] font-[650] transition-all"
                       style={{
-                        background: isSelected ? `${group.tone}12` : 'var(--bg-subtle)',
+                        background: isSelected ? `color-mix(in srgb, ${group.tone} 7.06%, transparent)` : 'var(--bg-subtle)',
                         color: isSelected ? group.tone : 'var(--text-secondary)',
-                        border: isSelected ? `1px solid ${group.tone}44` : '1px solid var(--border)',
+                        border: isSelected ? `1px solid color-mix(in srgb, ${group.tone} 26.67%, transparent)` : '1px solid var(--border)',
                         opacity: isSelected ? 0.7 : 1,
                       }}
                     >
@@ -138,7 +138,7 @@ export function StepMuscleImbalance({ form, set }: StepMuscleImbalanceProps) {
                   );
                 })}
                 {matches.length === 0 && (
-                  <p className="py-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>No muscle matches that search.</p>
+                  <p className="py-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>No muscle matches that search.</p>
                 )}
               </div>
             </section>
@@ -149,7 +149,7 @@ export function StepMuscleImbalance({ form, set }: StepMuscleImbalanceProps) {
       <section className="rounded-[18px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
         <div className="mb-3 flex items-baseline justify-between gap-2">
           <h3 className="text-[13px] font-[800]" style={{ color: 'var(--text-primary)' }}>Confirmed Findings</h3>
-          <span className="text-[10.5px] font-[700]" style={{ color: 'var(--text-muted)' }}>
+          <span className="text-[12px] font-[700]" style={{ color: 'var(--text-muted)' }}>
             {form.muscleImbalances.length} recorded
           </span>
         </div>
@@ -168,7 +168,7 @@ export function StepMuscleImbalance({ form, set }: StepMuscleImbalanceProps) {
                     type="button"
                     onClick={() => set('muscleImbalances', form.muscleImbalances.filter((m) => m.id !== finding.id))}
                     className="flex h-8 w-8 items-center justify-center rounded-[8px]"
-                    style={{ background: 'rgba(220,38,38,0.08)', color: '#dc2626' }}
+                    style={{ background: 'rgb(var(--rgb-red-600) / 0.08)', color: 'var(--red-600)' }}
                     aria-label={`Remove ${finding.muscle}`}
                   >
                     <Trash2 size={13} />

@@ -13,6 +13,6 @@ export function ExerciseMedia({ src, alt, className }: {
   if (!src || !/^https?:\/\//i.test(src)) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- remote demo, not a Next asset
-    <img src={src} alt={alt} loading="lazy" className={className} />
+    <img src={src} alt={alt} loading="lazy" decoding="async" className={className} />
   );
 }

@@ -4,15 +4,13 @@
 //
 // ── Why this is its own file ──────────────────────────────────────────────
 //
-// recharts is the charting library this app already uses, and it is roughly a
-// hundred kilobytes. The dashboard is the home screen — the single most
-// loaded authenticated route in the product — and it did not import recharts
-// at all. Pulling it into that bundle so four 32px sparklines can render
-// would make every trainer wait on a chart library before seeing their day.
-//
-// So it lives here and the dashboard loads it with next/dynamic: first paint
-// costs nothing, the bars arrive a moment later into a box that is already
-// the right size, so nothing on the screen moves when they do.
+// The dashboard is the home screen — the single most loaded authenticated
+// route in the product — and it must not pull a chart library into its
+// initial bundle so four 32px sparklines can render. So it lives here and the
+// dashboard loads it with next/dynamic: first paint costs nothing, the bars
+// arrive a moment later into a box that is already the right size, so nothing
+// on the screen moves when they do. The marks themselves are plain elements:
+// six bars need no charting runtime.
 //
 // ── The marks ─────────────────────────────────────────────────────────────
 //
@@ -23,11 +21,6 @@
 // No axes, no grid, no legend: at 32px tall there is no room for a scale, and
 // a single series is named by the tile it sits in. The last month is solid
 // and the earlier ones are a tint of the same hue, so the eye lands on now.
-
-import { useId } from 'react';
-import {
-  Bar, BarChart, Cell, ResponsiveContainer, Tooltip, YAxis,
-} from 'recharts';
 
 export interface KpiSparklineProps {
   /** Oldest first. */
@@ -52,68 +45,43 @@ export default function KpiSparkline({
   data, color, metric, format = (n) => String(Math.round(n)), height = 32,
   trackFill,
 }: KpiSparklineProps) {
-  // Unique per mount, not a fixed string: PT Revenue and Commission both
-  // render this component at once, and two <linearGradient id="grad">
-  // definitions in one document resolve to whichever painted last — every
-  // bar on the page silently taking one tile's colour.
-  //
-  // Called before the early return below — Hooks cannot be conditional.
-  const gradId = `kpi-spark-${useId().replace(/:/g, '')}`;
-
   if (data.length === 0) return null;
+
+  // Baseline at zero: without a floor a flat six months of the same number
+  // renders as six full-height bars, which reads as growth.
+  const max = Math.max(...data.map((d) => (Number.isFinite(d.value) ? d.value : 0)), 0);
+  const scale = max > 0 ? max : 1;
+  const track = trackFill ?? `color-mix(in srgb, ${color} 21.96%, transparent)`;
+  const lastFill = `linear-gradient(180deg, color-mix(in srgb, ${color} 95%, transparent), color-mix(in srgb, ${color} 55%, transparent))`;
 
   return (
     <div
       // Full-bleed: the chart is the card's bottom edge, not a box inside it.
-      className="w-full"
+      className="flex w-full items-end gap-[3px]"
       style={{ height }}
       // The chart is one image as far as assistive tech is concerned, and the
       // label carries the numbers — a bar chart nobody can read is a decoration.
       role="img"
       aria-label={`${metric}, last ${data.length} months: ${data.map((d) => Math.round(d.value)).join(', ')}`}
     >
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }} barCategoryGap={3}>
-          {/* Same top-to-bottom fade PremiumBarChart already uses, so a
-              sparkline and a full chart in this app read as one family
-              rather than two different ideas of "bar". */}
-          <defs>
-            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity={0.95} />
-              <stop offset="100%" stopColor={color} stopOpacity={0.55} />
-            </linearGradient>
-          </defs>
-          {/* Hidden, but present: without a domain floor at zero a flat six
-              months of the same number renders as six full-height bars, which
-              reads as growth. */}
-          <YAxis hide domain={[0, 'dataMax']} />
-          <Tooltip
-            cursor={false}
-            // No inline `outline: 'none'` on the wrapper, which is the usual
-            // recharts recipe: the app's focus-visible guard rejects it, and
-            // it is right to — an inline outline:none beats the :focus-visible
-            // rule for good, and this wrapper is not focusable anyway.
-            contentStyle={{
-              borderRadius: 10,
-              border: '1px solid var(--border)',
-              background: 'var(--bg-elevated)',
-              padding: '6px 9px',
-              fontSize: 11,
-              fontWeight: 650,
-              boxShadow: '0 8px 24px rgba(15,23,42,0.14)',
+      {data.map((d, i) => {
+        const value = Number.isFinite(d.value) ? Math.max(0, d.value) : 0;
+        const last = i === data.length - 1;
+        return (
+          <div
+            key={d.label}
+            title={`${d.label}: ${format(value)}`}
+            style={{
+              flex: '1 1 0',
+              minWidth: 2,
+              // minPointSize 3: a zero month still shows a sliver at the baseline.
+              height: `${Math.max((value / scale) * 100, 3)}%`,
+              borderRadius: '4px 4px 0 0',
+              background: last ? lastFill : track,
             }}
-            labelStyle={{ color: 'var(--text-muted)', fontSize: 10, fontWeight: 700 }}
-            itemStyle={{ color: 'var(--text-primary)' }}
-            formatter={(v) => [format(Number(v)), metric]}
-            labelFormatter={(l) => l}
           />
-          <Bar dataKey="value" radius={[4, 4, 0, 0]} isAnimationActive={false} minPointSize={3}>
-            {data.map((d, i) => (
-              <Cell key={d.label} fill={i === data.length - 1 ? `url(#${gradId})` : (trackFill ?? `${color}38`)} />
-            ))}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
+        );
+      })}
     </div>
   );
 }

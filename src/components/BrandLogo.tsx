@@ -33,12 +33,12 @@ export default function BrandLogo({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #A33757 0%, #852E4E 100%)',
-        color: '#ffffff',
+        background: 'linear-gradient(135deg, var(--brand) 0%, var(--brand-lo) 100%)',
+        color: 'var(--gray-0)',
         fontWeight: 800,
         fontSize: Math.round(size * 0.32),
         letterSpacing: '-0.02em',
-        boxShadow: '0 6px 20px rgba(76,29,61,0.28), inset 0 1px 0 rgba(255,255,255,0.30)',
+        boxShadow: '0 6px 20px rgb(var(--rgb-indigo-800) / 0.28), inset 0 1px 0 rgb(var(--rgb-white) / 0.30)',
         flexShrink: 0,
       }}
     >
@@ -57,7 +57,7 @@ export default function BrandLogo({
         width: size,
         height: size,
         objectFit: 'contain',
-        filter: 'drop-shadow(0 12px 26px rgba(15,23,42,0.18))',
+        filter: 'drop-shadow(0 12px 26px rgb(var(--rgb-gray-900) / 0.18))',
         flexShrink: 0,
       }}
     />

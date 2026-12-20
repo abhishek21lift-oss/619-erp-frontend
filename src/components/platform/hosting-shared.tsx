@@ -197,9 +197,9 @@ export const SAFETY_FALLBACK: Record<HostingerSafety, string> = {
 };
 
 const SAFETY_STYLE: Record<HostingerSafety, { fg: string; bg: string; border: string; icon: React.ReactNode }> = {
-  read: { fg: '#6B2440', bg: 'rgba(107,36,64,0.10)', border: 'rgba(107,36,64,0.25)', icon: <ShieldCheck size={11} /> },
-  mutate: { fg: '#b45309', bg: 'rgba(180,83,9,0.10)', border: 'rgba(180,83,9,0.25)', icon: <ShieldAlert size={11} /> },
-  destructive: { fg: '#b91c1c', bg: 'rgba(185,28,28,0.10)', border: 'rgba(185,28,28,0.28)', icon: <AlertTriangle size={11} /> },
+  read: { fg: 'var(--indigo-700)', bg: 'rgb(var(--rgb-indigo-700) / 0.10)', border: 'rgb(var(--rgb-indigo-700) / 0.25)', icon: <ShieldCheck size={11} /> },
+  mutate: { fg: 'var(--amber-700)', bg: 'rgb(var(--rgb-amber-700) / 0.10)', border: 'rgb(var(--rgb-amber-700) / 0.25)', icon: <ShieldAlert size={11} /> },
+  destructive: { fg: 'var(--red-700)', bg: 'rgb(var(--rgb-red-700) / 0.10)', border: 'rgb(var(--rgb-red-700) / 0.28)', icon: <AlertTriangle size={11} /> },
 };
 
 export function SafetyBadge({ safety, labels }: { safety: HostingerSafety; labels?: HostingerCatalogue['safetyLabels'] }) {
@@ -207,7 +207,7 @@ export function SafetyBadge({ safety, labels }: { safety: HostingerSafety; label
   const words = labels?.[safety] ?? SAFETY_FALLBACK[safety] ?? safety;
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[10px] font-[750] uppercase"
+      className="inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[12px] font-[750] uppercase"
       style={{ color: style.fg, background: style.bg, border: `1px solid ${style.border}`, letterSpacing: '0.06em' }}
       title={words}
     >
@@ -328,7 +328,7 @@ export function ApprovalGateCard({ gate, onDismiss }: { gate: ApprovalGate; onDi
   if (state.phase === 'failed') {
     return (
       <Shell tone="danger">
-        <p className="flex items-start gap-2 text-[12.5px]" style={{ color: '#b91c1c' }}>
+        <p className="flex items-start gap-2 text-[12.5px]" style={{ color: 'var(--red-700)' }}>
           <AlertTriangle size={14} className="mt-0.5 shrink-0" />
           <span><strong className="font-[750]">{state.operation}</strong> — {state.message}</span>
         </p>
@@ -346,11 +346,11 @@ export function ApprovalGateCard({ gate, onDismiss }: { gate: ApprovalGate; onDi
     const body = previewJson(state.result?.data, 1200);
     return (
       <Shell tone="ok">
-        <p className="flex items-center gap-2 text-[12.5px] font-[700]" style={{ color: '#047857' }}>
+        <p className="flex items-center gap-2 text-[12.5px] font-[700]" style={{ color: 'var(--emerald-700)' }}>
           <CheckCircle2 size={14} /> {state.operation} — done.
         </p>
         {body && (
-          <pre className="mt-2 max-h-48 overflow-auto rounded-[10px] p-2.5 text-[10.5px] leading-relaxed"
+          <pre className="mt-2 max-h-48 overflow-auto rounded-[10px] p-2.5 text-[12px] leading-relaxed"
             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
             {body}
           </pre>
@@ -372,17 +372,17 @@ export function ApprovalGateCard({ gate, onDismiss }: { gate: ApprovalGate; onDi
     <Shell tone={plan.safety === 'destructive' ? 'danger' : 'pending'}>
       <div className="flex flex-wrap items-center gap-2">
         <SafetyBadge safety={plan.safety} />
-        <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>{str(s?.method) ?? ''} {str(s?.path) ?? plan.operation}</span>
+        <span className="font-mono text-[12px]" style={{ color: 'var(--text-muted)' }}>{str(s?.method) ?? ''} {str(s?.path) ?? plan.operation}</span>
       </div>
       <p className="mt-2 text-[13.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{str(s?.summary) ?? plan.operation}</p>
-      <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+      <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
         {str(s?.effect) ?? SAFETY_FALLBACK[plan.safety]} · approval {plan.approval_id.slice(0, 8)} expires {fmtWhen(plan.expires_at)}
       </p>
 
       {requestBody && (
         <>
-          <p className="mt-3 mb-1 text-[10px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>What will be sent</p>
-          <pre className="max-h-52 overflow-auto rounded-[10px] p-2.5 text-[10.5px] leading-relaxed"
+          <p className="mt-3 mb-1 text-[12px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>What will be sent</p>
+          <pre className="max-h-52 overflow-auto rounded-[10px] p-2.5 text-[12px] leading-relaxed"
             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
             {requestBody}
           </pre>
@@ -391,7 +391,7 @@ export function ApprovalGateCard({ gate, onDismiss }: { gate: ApprovalGate; onDi
 
       {secretFields.length > 0 && (
         <>
-          <p className="mt-3 mb-1 text-[10px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>Re-enter now — never stored</p>
+          <p className="mt-3 mb-1 text-[12px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>Re-enter now — never stored</p>
           <div className="flex flex-col gap-2">
             {secretFields.map((field) => (
               <TextInput
@@ -409,7 +409,7 @@ export function ApprovalGateCard({ gate, onDismiss }: { gate: ApprovalGate; onDi
 
       {needsTyped && (
         <>
-          <p className="mt-3 mb-1 text-[10px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>
+          <p className="mt-3 mb-1 text-[12px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>
             Type {plan.operation} to confirm
           </p>
           <TextInput
@@ -427,7 +427,7 @@ export function ApprovalGateCard({ gate, onDismiss }: { gate: ApprovalGate; onDi
         <Button
           onClick={() => { void gate.approve(); }}
           disabled={!typedOk || (secretFields.length > 0 && secretFields.some((f) => !gate.secrets[f]))}
-          className={plan.safety === 'destructive' ? '!bg-[#b91c1c] !text-white hover:!bg-[#991b1b]' : undefined}
+          className={plan.safety === 'destructive' ? '!bg-[var(--red-700)] !text-white hover:!bg-[var(--red-800)]' : undefined}
         >
           {plan.safety === 'destructive' ? 'Run it' : 'Approve and run'}
         </Button>
@@ -438,8 +438,8 @@ export function ApprovalGateCard({ gate, onDismiss }: { gate: ApprovalGate; onDi
 }
 
 function Shell({ tone, children }: { tone: 'pending' | 'danger' | 'ok'; children: React.ReactNode }) {
-  const border = tone === 'danger' ? 'rgba(185,28,28,0.32)' : tone === 'ok' ? 'rgba(4,120,87,0.30)' : 'var(--border)';
-  const bg = tone === 'danger' ? 'rgba(185,28,28,0.05)' : tone === 'ok' ? 'rgba(4,120,87,0.06)' : 'var(--bg-subtle)';
+  const border = tone === 'danger' ? 'rgb(var(--rgb-red-700) / 0.32)' : tone === 'ok' ? 'rgb(var(--rgb-emerald-700) / 0.30)' : 'var(--border)';
+  const bg = tone === 'danger' ? 'rgb(var(--rgb-red-700) / 0.05)' : tone === 'ok' ? 'rgb(var(--rgb-emerald-700) / 0.06)' : 'var(--bg-subtle)';
   return (
     <div className="rounded-[14px] p-3.5" style={{ background: bg, border: `1px solid ${border}` }}>
       {children}
@@ -489,5 +489,5 @@ export function CapabilityGaps({ spec, scope }: { spec?: HostingerCatalogue['spe
 
 /** One line stating where a figure came from, when it is a sample rather than a total. */
 export function SampleNote({ text }: { text: string }) {
-  return <p className="mt-1 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>{text}</p>;
+  return <p className="mt-1 text-[12px]" style={{ color: 'var(--text-disabled)' }}>{text}</p>;
 }

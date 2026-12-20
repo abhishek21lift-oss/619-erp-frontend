@@ -129,7 +129,7 @@ export function ClientLedgerSummaryCard({ clientId }: { clientId: string }) {
         {tracked && (
           <Link
             href={`/pt-os/session-balance?client_id=${encodeURIComponent(clientId)}`}
-            className="inline-flex min-h-[44px] items-center rounded-[10px] px-2.5 text-[11.5px] font-[700]"
+            className="inline-flex min-h-[44px] items-center rounded-[10px] px-2.5 text-[12px] font-[700]"
             style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}>
             Manage sessions
           </Link>
@@ -151,7 +151,7 @@ export function ClientLedgerSummaryCard({ clientId }: { clientId: string }) {
                 { label: 'Next expiry', value: nextExpiry ? fmtDateMedium(nextExpiry) : '—', small: true },
               ].map(({ label, value, small }) => (
                 <div key={label} className="min-w-0 rounded-[14px] p-2.5" style={{ background: 'var(--bg-subtle)' }}>
-                  <p className="text-[11px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-secondary)' }}>{label}</p>
+                  <p className="text-[12px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-secondary)' }}>{label}</p>
                   <p className={`mt-0.5 font-[800] tabular-nums ${small ? 'text-[12.5px] leading-tight' : 'text-[18px] leading-tight'}`}
                     style={{ color: 'var(--text-primary)' }}>
                     {value}
@@ -416,7 +416,7 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                   : 'No session package on this term — sessions aren’t tracked in the ledger.'}
             </p>
           </div>
-          <span className="rounded-full px-2.5 py-1 text-[11px] font-[750] uppercase tracking-[0.05em]"
+          <span className="rounded-full px-2.5 py-1 text-[12px] font-[750] uppercase tracking-[0.05em]"
             style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
             {data.authority === 'ledger' ? 'Ledger authoritative' : data.authority === 'legacy' ? 'Legacy balance' : 'Not tracked'}
           </span>
@@ -430,7 +430,7 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
             { label: 'Terms', value: terms.length },
           ].map(({ label, value }) => (
             <div key={label} className="min-w-0 rounded-[14px] p-3" style={{ background: 'var(--bg-subtle)' }}>
-              <p className="text-[11px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{label}</p>
+              <p className="text-[12px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{label}</p>
               <p className="mt-1 text-[20px] font-[850] leading-none tabular-nums" style={{ color: 'var(--text-primary)' }}>
                 {value}
               </p>
@@ -469,16 +469,16 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-[13.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{label}</p>
-                        <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                        <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                           {fmtDateMedium(term.valid_from)} → {fmtDateMedium(term.valid_until)}
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded-full px-2 py-0.5 text-[11px] font-[750]"
+                        <span className="rounded-full px-2 py-0.5 text-[12px] font-[750]"
                           style={termStatusStyle(term.status)}>
                           {STATUS_LABEL[term.status] || term.status}
                         </span>
-                        <span className="rounded-full px-2 py-0.5 text-[11px] font-[700]"
+                        <span className="rounded-full px-2 py-0.5 text-[12px] font-[700]"
                           style={{ background: 'var(--bg-card)', color: 'var(--text-muted)', border: '1px solid var(--border)' }}>
                           {term.catalogue_mode ? 'Catalogue package' : 'Custom'}
                         </span>
@@ -488,17 +488,17 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                     <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                       <div>
                         <p className="text-[16px] font-[800] tabular-nums" style={{ color: 'var(--success-text)' }}>{term.remaining}</p>
-                        <p className="text-[11px] uppercase tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>
+                        <p className="text-[12px] uppercase tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>
                           Remaining{term.session_count != null ? ` / ${term.session_count}` : ''}
                         </p>
                       </div>
                       <div>
                         <p className="text-[16px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>{term.reserved}</p>
-                        <p className="text-[11px] uppercase tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>Reserved</p>
+                        <p className="text-[12px] uppercase tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>Reserved</p>
                       </div>
                       <div>
                         <p className="text-[16px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>{term.available}</p>
-                        <p className="text-[11px] uppercase tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>Available</p>
+                        <p className="text-[12px] uppercase tracking-[0.04em]" style={{ color: 'var(--text-muted)' }}>Available</p>
                       </div>
                     </div>
 
@@ -506,7 +506,7 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                       {(term.status === 'active' || term.status === 'paused') && (
                         <button type="button" disabled={busy} onClick={() => pauseOrResume(term)}
                           aria-label={`${term.status === 'active' ? 'Pause' : 'Resume'} ${label}`}
-                          className="inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-[700] disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[12px] font-[700] disabled:opacity-50"
                           style={{ background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border)' }}>
                           {term.status === 'active' ? <Pause size={12} aria-hidden /> : <Play size={12} aria-hidden />}
                           {term.status === 'active' ? 'Pause' : 'Resume'}
@@ -517,7 +517,7 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                           aria-expanded={correcting}
                           onClick={() => (correcting ? setOpenCorrect(null) : startCorrection(term))}
                           aria-label={`Correct ${label}`}
-                          className="inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-[700] disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[12px] font-[700] disabled:opacity-50"
                           style={{ background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border)' }}>
                           <SlidersHorizontal size={12} aria-hidden /> {correcting ? 'Close correction' : 'Correct term'}
                         </button>
@@ -527,7 +527,7 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                     {correcting && (
                       <div className="mt-3 space-y-2.5 rounded-[12px] p-3"
                         style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-                        <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                        <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                           The purchased snapshot stays intact. New end date moves the term (overlap-checked);
                           session change posts an audited compensating adjustment.
                         </p>
@@ -567,7 +567,7 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
             <div className="mb-3 flex items-center justify-between gap-3 rounded-[14px] p-3"
               style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
               <div>
-                <p className="text-[11px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Manual balance</p>
+                <p className="text-[12px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Manual balance</p>
                 <p className="text-[22px] font-[850] leading-tight tabular-nums" style={{ color: 'var(--text-primary)' }}>
                   {data.manual_balance}
                 </p>
@@ -649,7 +649,7 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
             </span>
             <ChevronDown size={16} aria-hidden style={{ color: 'var(--text-muted)' }} />
           </summary>
-          <p className="mt-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
             Applies to every client in this studio. Carry-forward only posts when an eligible renewal term activates.
           </p>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -712,17 +712,17 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                   style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full px-2 py-0.5 text-[11px] font-[750]"
+                      <span className="rounded-full px-2 py-0.5 text-[12px] font-[750]"
                         style={{ background: style.bg, color: style.fg }}>{typeLabel}</span>
                       <span className="text-[13px] font-[800] tabular-nums"
                         style={{ color: entry.quantity < 0 ? 'var(--danger-text)' : 'var(--text-primary)' }}>
                         {signed(entry.quantity)}
                       </span>
-                      <span className="truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                      <span className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                         {entry.package_name || (entry.term_id ? 'PT term' : 'Manual bucket')}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                       {fmtDateMedium(entry.created_at?.slice(0, 10))}
                       {entry.valid_until ? ` · valid until ${fmtDateMedium(entry.valid_until)}` : ''}
                       {entry.note ? ` · ${entry.note}` : ''}
@@ -731,7 +731,7 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
                   {reversible && (
                     <button type="button" disabled={busy} onClick={() => reverseEntry(entry)}
                       aria-label={`Reverse ${typeLabel} entry of ${signed(entry.quantity)}`}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-[9px] px-2 py-1.5 text-[11px] font-[700] disabled:opacity-50"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-[9px] px-2 py-1.5 text-[12px] font-[700] disabled:opacity-50"
                       style={{ background: 'var(--bg-card)', color: 'var(--danger-text)', border: '1px solid var(--border)' }}>
                       <RotateCcw size={11} aria-hidden /> Reverse
                     </button>

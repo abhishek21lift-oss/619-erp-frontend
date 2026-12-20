@@ -213,10 +213,10 @@ export default function GenerationContextPanel({ context, clientId }: { context:
       style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-[700] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+        <span className="text-[12px] font-[700] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
           What the AI will use
         </span>
-        <span className="text-[11px] font-[650] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+        <span className="text-[12px] font-[650] tabular-nums" style={{ color: 'var(--text-muted)' }}>
           {dq.completeness_pct}% on file
         </span>
       </div>
@@ -317,9 +317,9 @@ export default function GenerationContextPanel({ context, clientId }: { context:
               </div>
               {/* The record, in words, then the exact column — the column is
                   what someone correcting the data actually needs. */}
-              <dd className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <dd className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 {recordName(facts[field].source) && <>{recordName(facts[field].source)} · </>}
-                <span className="break-all font-mono text-[10.5px]">{facts[field].source}</span>
+                <span className="break-all font-mono text-[12px]">{facts[field].source}</span>
               </dd>
             </div>
           ))}
@@ -330,7 +330,7 @@ export default function GenerationContextPanel({ context, clientId }: { context:
                 <dd className="text-right font-[650]" style={{ color: 'var(--text-muted)' }}>not recorded</dd>
               </div>
               {FIX[m.field] && (
-                <dd className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <dd className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   <Fix field={m.field} clientId={clientId} />
                 </dd>
               )}

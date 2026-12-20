@@ -101,7 +101,7 @@ export const Silences: React.FC<{ cards: string[] }> = ({ cards }) => {
       {silences.map((s) => (
         <span
           key={s.id}
-          className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-[700]"
+          className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[700]"
           style={{ background: rgba(semantic.warning, 0.12), color: semantic.warningLo }}
           title={`${s.reason} — created by ${s.created_by ?? 'unknown'}`}
         >
@@ -123,7 +123,7 @@ export const Silences: React.FC<{ cards: string[] }> = ({ cards }) => {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[11.5px] font-[800]"
+        className="flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[12px] font-[800]"
         style={{
           borderColor: silences.length ? rgba(semantic.warning, 0.35) : 'var(--border)',
           background: 'var(--surface)',
@@ -146,7 +146,7 @@ export const Silences: React.FC<{ cards: string[] }> = ({ cards }) => {
               <SelectInput
                 value={source}
                 onChange={(e) => setSource(e.target.value)}
-                className="h-10 rounded-[8px] px-2 pr-8 text-[11.5px] font-[600]"
+                className="h-10 rounded-[8px] px-2 pr-8 text-[12px] font-[600]"
                 style={{ borderColor: 'var(--border)', background: 'var(--surface)', color: 'var(--text-primary)' }}
               >
                 <option value="">All alerts</option>
@@ -158,7 +158,7 @@ export const Silences: React.FC<{ cards: string[] }> = ({ cards }) => {
               <SelectInput
                 value={minutes}
                 onChange={(e) => setMinutes(DURATIONS.find((d) => String(d.minutes) === e.target.value)?.minutes ?? 60)}
-                className="h-10 rounded-[8px] px-2 pr-8 text-[11.5px] font-[600]"
+                className="h-10 rounded-[8px] px-2 pr-8 text-[12px] font-[600]"
                 style={{ borderColor: 'var(--border)', background: 'var(--surface)', color: 'var(--text-primary)' }}
               >
                 {DURATIONS.map((d) => <option key={d.minutes} value={d.minutes}>{d.label}</option>)}
@@ -172,7 +172,7 @@ export const Silences: React.FC<{ cards: string[] }> = ({ cards }) => {
                 required
                 minLength={3}
                 maxLength={200}
-                className="h-10 rounded-[8px] px-2 text-[11.5px]"
+                className="h-10 rounded-[8px] px-2 text-[12px]"
                 style={{ borderColor: 'var(--border)', background: 'var(--surface)', color: 'var(--text-primary)' }}
               />
             </FormField>
@@ -180,14 +180,14 @@ export const Silences: React.FC<{ cards: string[] }> = ({ cards }) => {
             <button
               type="submit"
               disabled={busy || reason.trim().length < 3}
-              className="flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[11.5px] font-[800] disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[12px] font-[800] disabled:opacity-50"
               style={{ background: semantic.warning, color: semantic.ink }}
             >
               {busy && <Loader2 size={12} className="animate-spin" />}
               Silence
             </button>
           </div>
-          {error && <p className="mt-2 text-[11px]" style={{ color: semantic.dangerLo }}>{error}</p>}
+          {error && <p className="mt-2 text-[12px]" style={{ color: semantic.dangerLo }}>{error}</p>}
         </form>
       )}
     </div>

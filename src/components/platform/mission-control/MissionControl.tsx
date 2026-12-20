@@ -98,7 +98,7 @@ export const MissionControl: React.FC = () => {
           type="button"
           onClick={handleRefresh}
           disabled={refreshing}
-          className="flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[11.5px] font-[800] disabled:opacity-60"
+          className="flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[12px] font-[800] disabled:opacity-60"
           style={{ borderColor: 'var(--border)', background: 'var(--surface)', color: 'var(--text-primary)', boxShadow: 'var(--shadow-sm)' }}
         >
           <RefreshCw size={13} className={refreshing ? 'animate-spin' : ''} />
@@ -140,13 +140,13 @@ export const MissionControl: React.FC = () => {
               type="button"
               onClick={() => setDeck(id)}
               aria-current={active ? 'page' : undefined}
-              className="relative flex shrink-0 items-center gap-1.5 rounded-[11px] px-3 py-1.5 text-[11px] font-[800] transition-colors"
+              className="relative flex shrink-0 items-center gap-1.5 rounded-[11px] px-3 py-1.5 text-[12px] font-[800] transition-colors"
               style={{ color: active ? 'var(--text-primary)' : 'var(--text-tertiary)' }}
             >
               {active && (
                 <span
                   className="absolute inset-0 rounded-[11px]"
-                  style={{ background: 'var(--surface)', boxShadow: '0 2px 8px rgba(15,23,42,.08)' }}
+                  style={{ background: 'var(--surface)', boxShadow: '0 2px 8px rgb(var(--rgb-gray-900) / .08)' }}
                 />
               )}
               <Icon size={13} className="relative" />
@@ -166,7 +166,7 @@ export const MissionControl: React.FC = () => {
         {deck === 'logs' && <LiveLogs />}
       </m.div>
 
-      <footer className="px-1 text-center text-[9.5px]" style={{ color: 'var(--text-disabled)' }}>
+      <footer className="px-1 text-center text-[12px]" style={{ color: 'var(--text-disabled)' }}>
         <span style={surface.inset ? undefined : undefined}>
           Snapshot {new Date(snap.collected_at).toLocaleTimeString()} · collected in {snap.duration_ms}ms ·{' '}
           {snap.observability?.probed ?? 0}/{snap.observability?.total ?? 0} probes returned

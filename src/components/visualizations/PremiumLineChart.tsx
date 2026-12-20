@@ -4,7 +4,7 @@ import * as React from 'react';
 import type { LineCurveFactoryId } from '@nivo/core';
 import {
   ChartShell, ChartLegend, ChartLoading, ChartEmpty, ChartError, LineChartCore,
-  type PremiumSeriesSpec,
+  type ChartMarker, type PremiumSeriesSpec,
 } from './primitives';
 import { series as seriesPalette } from './theme/colors';
 import { chartHeight } from './theme/spacing';
@@ -32,6 +32,8 @@ export interface PremiumLineChartProps {
   formatValue?: (v: number) => string;
   showLegend?: boolean;
   minPoints?: number;
+  /** Dashed reference lines, e.g. a target value. */
+  markers?: readonly ChartMarker[];
   ariaLabel?: string;
   className?: string;
 }
@@ -61,6 +63,7 @@ export function PremiumLineChart({
   formatValue = defaultFormat,
   showLegend,
   minPoints = 2,
+  markers,
   ariaLabel,
   className,
 }: PremiumLineChartProps) {
@@ -111,6 +114,7 @@ export function PremiumLineChart({
         formatValue={formatValue}
         surface={surface}
         showPoints={showPoints}
+        markers={markers}
         ariaLabel={shellProps.ariaLabel}
       />
     </ChartShell>

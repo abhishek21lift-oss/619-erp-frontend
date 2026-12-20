@@ -67,13 +67,13 @@ const EASE_EXPO = [0.16, 1, 0.3, 1] as const;
 // so a studio's own billing screen and the operator's view of it agree on what
 // colour each tier is.
 const PLAN_ACCENT: Record<string, string> = {
-  starter: 'linear-gradient(90deg,#64748b,#475569)',
-  growth: 'linear-gradient(90deg,#A33757,#852E4E)',
-  professional: 'linear-gradient(90deg,#A33757,#852E4E)',
-  elite: 'linear-gradient(90deg,#f59e0b,#d97706)',
+  starter: 'linear-gradient(90deg,var(--gray-500),var(--gray-600))',
+  growth: 'linear-gradient(90deg,var(--brand),var(--brand-lo))',
+  professional: 'linear-gradient(90deg,var(--brand),var(--brand-lo))',
+  elite: 'linear-gradient(90deg,var(--amber-500),var(--amber-600))',
 };
 const NO_PLAN_ACCENT = 'linear-gradient(90deg,var(--border),var(--border))';
-const GOLD = 'linear-gradient(135deg,#F59E0B,#D97706)';
+const GOLD = 'linear-gradient(135deg,var(--amber-500),var(--amber-600))';
 
 /** Per-month price, for comparing plans of different lengths. */
 const perMonth = (p: SubPlan) => (p.duration_months > 0 ? p.effective_price_inr / p.duration_months : p.effective_price_inr);
@@ -110,7 +110,7 @@ function Surface({ children, className = '', accent, style }: {
       style={{
         background: 'var(--bg-elevated)',
         border: `1px solid ${accent ?? 'var(--border)'}`,
-        boxShadow: 'var(--shadow-card), inset 0 1px 0 rgba(255,255,255,0.06)',
+        boxShadow: 'var(--shadow-card), inset 0 1px 0 rgb(var(--rgb-white) / 0.06)',
         ...style,
       }}
     >
@@ -126,12 +126,12 @@ function IconBadge({ icon, colour, size = 40 }: { icon: React.ReactNode; colour:
       style={{
         width: size, height: size,
         background: `linear-gradient(145deg, ${colour} 0%, color-mix(in srgb, ${colour} 60%, #000) 100%)`,
-        boxShadow: `0 6px 16px color-mix(in srgb, ${colour} 34%, transparent), inset 0 1px 0 rgba(255,255,255,0.3)`,
+        boxShadow: `0 6px 16px color-mix(in srgb, ${colour} 34%, transparent), inset 0 1px 0 rgb(var(--rgb-white) / 0.3)`,
         color: '#fff',
       }}
     >
       <span aria-hidden className="pointer-events-none absolute inset-0"
-        style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.25) 0%, transparent 55%)' }} />
+        style={{ background: 'linear-gradient(180deg, rgb(var(--rgb-white) / 0.25) 0%, transparent 55%)' }} />
       <span className="relative">{icon}</span>
     </span>
   );
@@ -141,7 +141,7 @@ function SectionHeading({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="mb-3 flex items-end justify-between gap-3 px-1">
       <h2 className="text-[15px] font-[800] tracking-[-0.01em]" style={{ color: 'var(--text-primary)' }}>{title}</h2>
-      {hint && <p className="text-right text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{hint}</p>}
+      {hint && <p className="text-right text-[12px]" style={{ color: 'var(--text-muted)' }}>{hint}</p>}
     </div>
   );
 }
@@ -163,14 +163,14 @@ function HeroTile({ label, value, detail, bar, barColour, className = '' }: {
   return (
     <div
       className={`min-w-0 rounded-[12px] px-2.5 py-2.5 sm:rounded-[14px] sm:px-3.5 sm:py-3 ${className}`}
-      style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.13)', backdropFilter: 'blur(6px)' }}
+      style={{ background: 'rgb(var(--rgb-white) / 0.08)', border: '1px solid rgb(var(--rgb-white) / 0.13)', backdropFilter: 'blur(6px)' }}
     >
-      <p className="truncate text-[9px] font-[750] uppercase sm:text-[10px]" style={{ color: 'rgba(255,255,255,0.6)', letterSpacing: '0.1em' }}>
+      <p className="truncate text-[12px] font-[750] uppercase sm:text-[12px]" style={{ color: 'rgb(var(--rgb-white) / 0.6)', letterSpacing: '0.1em' }}>
         {label}
       </p>
       <p className="mt-1 truncate text-[14px] font-[820] leading-tight text-white sm:text-[17px]">{value}</p>
       {bar != null && (
-        <div className="mt-2 h-1 w-full overflow-hidden rounded-full" style={{ background: 'rgba(255,255,255,0.14)' }}>
+        <div className="mt-2 h-1 w-full overflow-hidden rounded-full" style={{ background: 'rgb(var(--rgb-white) / 0.14)' }}>
           <m.div className="h-full rounded-full" style={{ background: barColour ?? '#fff' }}
             initial={reduce ? false : { width: 0 }} animate={{ width: `${Math.round(Math.min(1, Math.max(0, bar)) * 100)}%` }}
             transition={{ duration: reduce ? 0 : 0.8, ease: EASE_EXPO }} />
@@ -180,7 +180,7 @@ function HeroTile({ label, value, detail, bar, barColour, className = '' }: {
         // The detail line is the first thing to go on a phone: three tiles in
         // one row keep the hero compact, and every detail is restated in the
         // cards below it.
-        <p className="mt-1.5 hidden truncate text-[11.5px] sm:block" style={{ color: 'rgba(255,255,255,0.7)' }}>{detail}</p>
+        <p className="mt-1.5 hidden truncate text-[12px] sm:block" style={{ color: 'rgb(var(--rgb-white) / 0.7)' }}>{detail}</p>
       )}
     </div>
   );
@@ -202,7 +202,7 @@ function PlanCard({
     : isCurrent
       ? 'color-mix(in srgb, var(--success) 55%, var(--border))'
       : isElite
-        ? 'color-mix(in srgb, #F59E0B 45%, var(--border))'
+        ? 'color-mix(in srgb, var(--amber-500) 45%, var(--border))'
         : undefined;
 
   return (
@@ -219,24 +219,24 @@ function PlanCard({
           <div className="min-w-0">
             <h3 className="text-[16px] font-[820] tracking-[-0.01em]" style={{ color: 'var(--text-primary)' }}>{plan.name}</h3>
             {plan.best_for && (
-              <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{plan.best_for}</p>
+              <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>{plan.best_for}</p>
             )}
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1">
             {isCurrent && (
-              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[800]"
+              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[800]"
                 style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>
                 <Check size={10} /> Current
               </span>
             )}
             {isPendingTarget && (
-              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[800]"
+              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[800]"
                 style={{ background: 'var(--info-bg)', color: 'var(--info)' }}>
                 <CalendarClock size={10} /> Scheduled
               </span>
             )}
             {!isCurrent && !isPendingTarget && bestValue && (
-              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[800] text-white" style={{ background: GOLD }}>
+              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[800] text-white" style={{ background: GOLD }}>
                 <Sparkles size={10} /> Best value
               </span>
             )}
@@ -252,12 +252,12 @@ function PlanCard({
               <span className="text-[12.5px] tabular-nums line-through" style={{ color: 'var(--text-disabled)' }}>{fmtINR(plan.price_inr)}</span>
             )}
           </div>
-          <p className="mt-1.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
             for {plural(plan.duration_months, 'month')}
             {plan.duration_months > 1 && <> · <span className="tabular-nums">{fmtINR(Math.round(monthly))}</span>/month</>}
           </p>
           {plan.is_launch && (
-            <span className="mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[800] text-white" style={{ background: GOLD }}>
+            <span className="mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[800] text-white" style={{ background: GOLD }}>
               <Flame size={10} /> Launch price
             </span>
           )}
@@ -344,7 +344,7 @@ function ChangePreview({ quote, busy, checkoutAvailable, onConfirm, onPay, onDis
             <span className="tabular-nums" style={{ color: 'var(--text-primary)' }}>{isDowngrade ? '₹0' : fmtINR(quote.amount_due_inr)}</span>
           </div>
           {!isDowngrade && quote.founder_locked && (
-            <p className="flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--warning-text)' }}>
+            <p className="flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--warning-text)' }}>
               <Crown size={11} /> Founder pricing locked in
             </p>
           )}
@@ -608,7 +608,7 @@ function SubscriptionScreen() {
   const used = status?.client_count ?? 0;
   const limit = status?.client_limit ?? null;
   const seatsFull = limit != null && used >= limit;
-  const seatColour = seatsFull ? '#F87171' : limit != null && (status?.client_remaining ?? limit - used) <= 1 ? '#FBBF24' : '#34D399';
+  const seatColour = seatsFull ? 'var(--red-400)' : limit != null && (status?.client_remaining ?? limit - used) <= 1 ? 'var(--amber-400)' : 'var(--emerald-400)';
 
   const heroTiles = status && (
     <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
@@ -626,7 +626,7 @@ function SubscriptionScreen() {
           label="Trial"
           value={trialDays > 0 ? `${plural(trialDays, 'day')} left` : 'Ends today'}
           bar={trialPct}
-          barColour="#FCD34D"
+          barColour="var(--amber-300)"
           detail={status.trial_ends_at ? `Ends ${fmtDate(status.trial_ends_at)}` : undefined}
         />
       ) : active ? (
@@ -634,7 +634,7 @@ function SubscriptionScreen() {
           label={status.renewal_due ? 'Renews soon' : 'Renews'}
           value={status.current_period_end ? fmtShortDate(status.current_period_end) : 'No expiry'}
           bar={periodPct ?? undefined}
-          barColour={status.renewal_due ? '#FCD34D' : '#FFBB94'}
+          barColour={status.renewal_due ? 'var(--amber-300)' : 'var(--indigo-300)'}
           detail={status.period_days_left != null ? `${plural(status.period_days_left, 'day')} left` : undefined}
         />
       ) : (
@@ -777,12 +777,12 @@ function SubscriptionScreen() {
           <div
             className="relative overflow-hidden rounded-[18px] p-4 sm:rounded-[20px] sm:p-5"
             style={{
-              background: 'linear-gradient(135deg, color-mix(in srgb, #F59E0B 14%, var(--bg-elevated)), var(--bg-elevated) 70%)',
-              border: '1px solid color-mix(in srgb, #F59E0B 38%, var(--border))',
+              background: 'linear-gradient(135deg, color-mix(in srgb, var(--amber-500) 14%, var(--bg-elevated)), var(--bg-elevated) 70%)',
+              border: '1px solid color-mix(in srgb, var(--amber-500) 38%, var(--border))',
             }}
           >
             <div className="flex items-start gap-3.5">
-              <IconBadge icon={<Crown size={18} />} colour="#D97706" />
+              <IconBadge icon={<Crown size={18} />} colour="var(--amber-600)" />
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] font-[820]" style={{ color: 'var(--text-primary)' }}>Founder&apos;s Club</p>
                 <p className="mt-0.5 text-[12.5px]" style={{ color: 'var(--text-secondary)' }}>
@@ -807,7 +807,7 @@ function SubscriptionScreen() {
           <h2 id="plans-heading" className="text-[15px] font-[800] tracking-[-0.01em]" style={{ color: 'var(--text-primary)' }}>
             {frozen ? 'Choose a plan to reactivate' : active ? 'Change plan' : 'Choose your plan'}
           </h2>
-          <p className="text-right text-[11.5px]" style={{ color: 'var(--text-muted)' }}>Every plan includes every feature</p>
+          <p className="text-right text-[12px]" style={{ color: 'var(--text-muted)' }}>Every plan includes every feature</p>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -939,7 +939,7 @@ function SubscriptionScreen() {
                 </Button>
               </div>
               {coupon && (
-                <p id="coupon-result" role="status" className="mt-2 text-[11.5px]" style={{ color: coupon.valid ? 'var(--success-text)' : 'var(--danger-text)' }}>
+                <p id="coupon-result" role="status" className="mt-2 text-[12px]" style={{ color: coupon.valid ? 'var(--success-text)' : 'var(--danger-text)' }}>
                   {coupon.valid
                     ? `${fmtINR(coupon.discount_inr ?? 0)} off${coupon.net_amount_inr != null && coupon.gross_amount_inr > 0 ? ` — ${fmtINR(coupon.net_amount_inr)} due instead of ${fmtINR(coupon.gross_amount_inr)}` : ''}. It will be applied when your subscription is activated.`
                     : coupon.reason}
@@ -978,14 +978,14 @@ function SubscriptionScreen() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[13px] font-[700]" style={{ color: 'var(--text-primary)' }}>{inv.invoice_number}</p>
-                        <p className="truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{period}</p>
+                        <p className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>{period}</p>
                       </div>
                       <div className="shrink-0 text-right">
                         <p className="text-[13px] font-[750] tabular-nums"
                           style={{ color: refunded ? 'var(--text-disabled)' : 'var(--text-primary)', textDecoration: refunded ? 'line-through' : 'none' }}>
                           {fmtINR(inv.amount_inr)}
                         </p>
-                        <span className="mt-0.5 inline-block rounded-full px-1.5 py-px text-[9.5px] font-[800] uppercase tracking-wide"
+                        <span className="mt-0.5 inline-block rounded-full px-1.5 py-px text-[12px] font-[800] uppercase tracking-wide"
                           style={refunded
                             ? { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }
                             : { background: 'var(--success-bg)', color: 'var(--success-text)' }}>
@@ -1001,7 +1001,7 @@ function SubscriptionScreen() {
         </Reveal>
       </div>
 
-      <p className="flex items-center justify-center gap-1.5 px-4 text-center text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+      <p className="flex items-center justify-center gap-1.5 px-4 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
         <ShieldCheck size={13} className="shrink-0" style={{ color: 'var(--success-text)' }} />
         Your clients, workouts, assessments and files are preserved whatever your plan status.
       </p>
@@ -1035,14 +1035,14 @@ function SubscriptionScreen() {
   // the shared body and design-system children resolve against a dark surface
   // rather than the light theme's near-black ink on a near-black background.
   return (
-    <div className="min-h-dvh px-4 sm:px-6" data-theme="dark" style={{ background: 'linear-gradient(180deg,#0F172A 0%,#1e293b 100%)' }}>
+    <div className="min-h-dvh px-4 sm:px-6" data-theme="dark" style={{ background: 'linear-gradient(180deg,var(--gray-900) 0%,var(--gray-800) 100%)' }}>
       {/* Floor the notch reserve rather than trusting env() alone: an installed
           PWA with statusBarStyle 'black-translucent' reports a 0 top inset on
           iOS while still painting under the status bar, which put the studio
           name directly behind the clock. Same guard the login screen uses. */}
       <div style={{
         paddingTop: 'max(env(safe-area-inset-top), 2.75rem)',
-        borderBottom: '1px solid rgba(255,255,255,0.07)',
+        borderBottom: '1px solid rgb(var(--rgb-white) / 0.07)',
       }}>
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 pb-4">
           <div className="flex min-w-0 items-center gap-3">
@@ -1055,7 +1055,7 @@ function SubscriptionScreen() {
                     here the badge is an explanation rather than a decoration. */}
                 <FounderBadge number={founderNumber} size="sm" />
               </div>
-              <p className="text-[11px]" style={{ color: '#94a3b8' }}>Subscription &amp; billing</p>
+              <p className="text-[12px]" style={{ color: 'var(--gray-400)' }}>Subscription &amp; billing</p>
             </div>
           </div>
           <button onClick={() => logout()}

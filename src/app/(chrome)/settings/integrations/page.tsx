@@ -46,7 +46,7 @@ interface Integration {
 // below with its own lifecycle (a device pairing, a model health check) rather
 // than a stored string.
 const STATIC_INTEGRATIONS: Integration[] = [
-  { id: 'razorpay', name: 'Razorpay', description: 'Razorpay keys, held by your operator. Online checkout is not enabled — record payments manually.', category: 'payments', icon: 'CreditCard', color: '#A33757', bg: '#f1f5f9', status: 'unavailable', managed: 'server' },
+  { id: 'razorpay', name: 'Razorpay', description: 'Razorpay keys, held by your operator. Online checkout is not enabled — record payments manually.', category: 'payments', icon: 'CreditCard', color: 'var(--brand)', bg: 'var(--gray-100)', status: 'unavailable', managed: 'server' },
 ];
 
 const CATEGORIES = [
@@ -68,7 +68,7 @@ const glass = {
   boxShadow: 'var(--shadow-card)',
 } as const;
 
-const sc: Record<Status, string> = { connected: '#10b981', error: '#ef4444', pending: '#f59e0b', unavailable: 'var(--text-disabled)' };
+const sc: Record<Status, string> = { connected: 'var(--emerald-500)', error: 'var(--red-500)', pending: 'var(--amber-500)', unavailable: 'var(--text-disabled)' };
 const sl: Record<Status, string> = { connected: 'Connected', error: 'Error', pending: 'Pending', unavailable: 'Unavailable' };
 
 // ── OpenRouter AI Card (live status) ─────────────────────────────────────────
@@ -122,11 +122,11 @@ function OpenRouterCard() {
 
   return (
     <m.div layout initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }}
-      whileHover={{ y: -4, boxShadow: '0 16px 48px rgba(0,0,0,0.2)' }}
+      whileHover={{ y: -4, boxShadow: '0 16px 48px rgb(var(--rgb-black) / 0.2)' }}
       style={{ ...glass, borderRadius: 20, padding: 20 }}
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, marginBottom: 14 }}>
-        <div style={{ width: 44, height: 44, borderRadius: 14, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', color: '#A33757' }}>
+        <div style={{ width: 44, height: 44, borderRadius: 14, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--gray-50)', color: 'var(--brand)' }}>
           <Bot size={20} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -143,20 +143,20 @@ function OpenRouterCard() {
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
         {loading ? (
-          <span style={{ fontSize: 11, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 5 }}>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 5 }}>
             <m.span animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: 'linear' }} style={{ display: 'inline-flex' }}><Loader2 size={11} /></m.span>
             Checking…
           </span>
         ) : (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 600, color: callError ? '#f59e0b' : sc[currentStatus] }}>
-            {settings?.configured ? <CheckCircle2 size={12} /> : <span style={{ width: 8, height: 8, borderRadius: '50%', background: callError ? '#f59e0b' : sc[currentStatus], display: 'inline-block' }} />}
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: callError ? 'var(--amber-500)' : sc[currentStatus] }}>
+            {settings?.configured ? <CheckCircle2 size={12} /> : <span style={{ width: 8, height: 8, borderRadius: '50%', background: callError ? 'var(--amber-500)' : sc[currentStatus], display: 'inline-block' }} />}
             {callError ? 'Error — backend unreachable' : (settings?.configured ? 'Configured' : 'Not Configured')}
           </span>
         )}
       </div>
 
       {settings?.configured && (
-        <div style={{ marginBottom: 14, fontSize: 11, color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ marginBottom: 14, fontSize: 12, color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', gap: 6 }}>
           {modelEntries.filter((e) => e.name).map(({ label, key, name }) => {
             const h = health[key];
             const isError = h && h.status !== 'ok';
@@ -164,15 +164,15 @@ function OpenRouterCard() {
               <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ minWidth: 58 }}>{label}:</span>
-                  <code style={{ fontSize: 10, background: 'var(--bg-subtle)', padding: '1px 6px', borderRadius: 6, color: 'var(--text-secondary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</code>
+                  <code style={{ fontSize: 12, background: 'var(--bg-subtle)', padding: '1px 6px', borderRadius: 6, color: 'var(--text-secondary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</code>
                   {h && (
-                    <span style={{ fontSize: 9, fontWeight: 700, flexShrink: 0, color: h.status === 'ok' ? '#10b981' : '#ef4444' }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, flexShrink: 0, color: h.status === 'ok' ? 'var(--emerald-500)' : 'var(--red-500)' }}>
                       {h.status === 'ok' ? `● ${h.latency_ms}ms` : '✕'}
                     </span>
                   )}
                 </div>
                 {isError && h.error && (
-                  <div style={{ paddingLeft: 66, fontSize: 10, color: '#ef4444', lineHeight: 1.3, wordBreak: 'break-all' }}>
+                  <div style={{ paddingLeft: 66, fontSize: 12, color: 'var(--red-500)', lineHeight: 1.3, wordBreak: 'break-all' }}>
                     {h.error.slice(0, 120)}
                   </div>
                 )}
@@ -183,9 +183,9 @@ function OpenRouterCard() {
       )}
 
       {checkedAt && !healthError && (
-        <div style={{ marginBottom: 10, padding: '6px 10px', borderRadius: 8, fontSize: 11, fontWeight: 600,
-          background: okCount === healthValues.length ? '#d1fae5' : okCount > 0 ? '#fef3c7' : '#fee2e2',
-          color:      okCount === healthValues.length ? '#065f46' : okCount > 0 ? '#92400e' : '#991b1b' }}>
+        <div style={{ marginBottom: 10, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 600,
+          background: okCount === healthValues.length ? 'var(--emerald-100)' : okCount > 0 ? 'var(--amber-100)' : 'var(--red-100)',
+          color:      okCount === healthValues.length ? 'var(--emerald-800)' : okCount > 0 ? 'var(--amber-800)' : 'var(--red-800)' }}>
           {okCount === healthValues.length
             ? `All ${okCount} models healthy`
             : okCount > 0
@@ -196,7 +196,7 @@ function OpenRouterCard() {
       )}
 
       {healthError && (
-        <div style={{ marginBottom: 10, padding: '6px 10px', borderRadius: 8, fontSize: 11, background: '#fee2e2', color: '#991b1b' }}>
+        <div style={{ marginBottom: 10, padding: '6px 10px', borderRadius: 8, fontSize: 12, background: 'var(--red-100)', color: 'var(--red-800)' }}>
           {healthError}
           <span style={{ float: 'right', fontWeight: 400, opacity: 0.7 }}>{checkedAt}</span>
         </div>
@@ -205,7 +205,7 @@ function OpenRouterCard() {
       <button
         onClick={checkHealth}
         disabled={checking || !settings?.configured}
-        style={{ width: '100%', padding: '8px 0', borderRadius: 12, border: 'none', fontSize: 12, fontWeight: 600, cursor: (checking || !settings?.configured) ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: settings?.configured ? 'linear-gradient(135deg,#A33757,#852E4E)' : 'var(--bg-subtle)', color: settings?.configured ? '#ffffff' : 'var(--text-disabled)', opacity: !settings?.configured ? 0.6 : 1, boxShadow: settings?.configured ? '0 4px 12px rgba(163,55,87,0.3)' : 'none' }}
+        style={{ width: '100%', padding: '8px 0', borderRadius: 12, border: 'none', fontSize: 12, fontWeight: 600, cursor: (checking || !settings?.configured) ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: settings?.configured ? 'linear-gradient(135deg,var(--brand),var(--brand-lo))' : 'var(--bg-subtle)', color: settings?.configured ? 'var(--gray-0)' : 'var(--text-disabled)', opacity: !settings?.configured ? 0.6 : 1, boxShadow: settings?.configured ? '0 4px 12px rgb(var(--rgb-brand) / 0.3)' : 'none' }}
       >
         {checking ? <m.span animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: 'linear' }} style={{ display: 'inline-flex' }}><Loader2 size={13} /></m.span> : <Activity size={13} />}
         {checking ? 'Pinging models…' : 'Check Model Health'}
@@ -223,7 +223,7 @@ function StaticCard({ integration, isConnected, connectedAt }: {
 
   return (
     <m.div layout initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.92 }} transition={{ duration: 0.25 }}
-      whileHover={{ y: -4, boxShadow: '0 16px 48px rgba(0,0,0,0.2)' }}
+      whileHover={{ y: -4, boxShadow: '0 16px 48px rgb(var(--rgb-black) / 0.2)' }}
       style={{ ...glass, borderRadius: 20, padding: 20 }}
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, marginBottom: 14 }}>
@@ -236,14 +236,14 @@ function StaticCard({ integration, isConnected, connectedAt }: {
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 600, color: sc[status] }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: sc[status] }}>
           {isConnected ? <CheckCircle2 size={12} /> : <span style={{ width: 8, height: 8, borderRadius: '50%', background: sc[status], display: 'inline-block', boxShadow: `0 0 8px ${sc[status]}` }} />}
           {/* "Connected" would claim a working payment channel. All this card
               knows is that the operator's keys are present. */}
           {isConnected ? 'Keys configured' : sl[status]}
         </span>
         {isConnected && connectedAt && (
-          <span style={{ fontSize: 10, color: 'var(--text-disabled)' }}>Configured {new Date(connectedAt).toLocaleDateString()}</span>
+          <span style={{ fontSize: 12, color: 'var(--text-disabled)' }}>Configured {new Date(connectedAt).toLocaleDateString()}</span>
         )}
       </div>
       {/* Server-managed: say who holds the credential rather than offering a
@@ -251,7 +251,7 @@ function StaticCard({ integration, isConnected, connectedAt }: {
           form; a studio admin cannot change this and should not be invited to
           try. */}
       {integration.managed === 'server' && (
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 7, padding: '9px 12px', borderRadius: 12, background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: 11, lineHeight: 1.45, color: 'var(--text-muted)' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 7, padding: '9px 12px', borderRadius: 12, background: 'var(--bg-subtle)', border: '1px solid var(--border)', fontSize: 12, lineHeight: 1.45, color: 'var(--text-muted)' }}>
           <Settings size={13} style={{ flexShrink: 0, marginTop: 1 }} />
           <span>
             {isConnected
@@ -321,7 +321,7 @@ export default function IntegrationsPage() {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {CATEGORIES.map((cat) => (
               <button key={cat.id} onClick={() => setCategory(cat.id)}
-                style={{ padding: '6px 16px', borderRadius: 20, fontSize: 12, fontWeight: 600, border: 'none', cursor: 'pointer', transition: 'all 0.2s', background: category === cat.id ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'var(--bg-subtle)', color: category === cat.id ? '#ffffff' : 'var(--text-secondary)', boxShadow: category === cat.id ? '0 4px 12px rgba(245,158,11,0.3)' : 'none' }}
+                style={{ padding: '6px 16px', borderRadius: 20, fontSize: 12, fontWeight: 600, border: 'none', cursor: 'pointer', transition: 'all 0.2s', background: category === cat.id ? 'linear-gradient(135deg, var(--amber-500), var(--amber-600))' : 'var(--bg-subtle)', color: category === cat.id ? 'var(--gray-0)' : 'var(--text-secondary)', boxShadow: category === cat.id ? '0 4px 12px rgb(var(--rgb-amber-500) / 0.3)' : 'none' }}
               >
                 {cat.label}
               </button>

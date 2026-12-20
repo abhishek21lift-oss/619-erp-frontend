@@ -66,7 +66,7 @@ export function BaselineScreeningCard({
         <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {metrics.map((m) => (
             <div key={m.label} className="rounded-[12px] px-3.5 py-2.5" style={{ background: gray[50] }}>
-              <p className="text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: gray[500] }}>{m.label}</p>
+              <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: gray[500] }}>{m.label}</p>
               <p className="mt-0.5 text-[13px] font-[760]" style={{ color: m.value === '—' ? gray[400] : gray[800] }}>{m.value}</p>
             </div>
           ))}
@@ -88,14 +88,14 @@ export function BaselineScreeningCard({
               </div>
               <div className="flex items-center gap-2">
                 <span
-                  className="rounded-full px-2.5 py-1 text-[11px] font-[760]"
+                  className="rounded-full px-2.5 py-1 text-[12px] font-[760]"
                   style={{ background: chip.wash, color: chip.color }}
                 >
                   {chip.label}
                 </span>
                 <Link
                   href={s.href}
-                  className="inline-flex items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-[700]"
+                  className="inline-flex items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-[12px] font-[700]"
                   style={{ background: tint(indigo[500], 0.1), color: indigo[700] }}
                 >
                   Open <ArrowUpRight size={12} />

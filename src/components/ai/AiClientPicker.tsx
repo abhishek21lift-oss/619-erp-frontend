@@ -85,12 +85,12 @@ export function AiClientPicker({
 
   return (
     <div className="mb-6">
-      <div className="mb-2 text-[11px] font-[700] uppercase tracking-[0.08em]" style={{ color: 'var(--text-secondary)' }}>
+      <div className="mb-2 text-[12px] font-[700] uppercase tracking-[0.08em]" style={{ color: 'var(--text-secondary)' }}>
         Client
       </div>
       <div className="relative">
         <div className="relative">
-          <User size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" style={{ color: '#94a3b8' }} />
+          <User size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" style={{ color: 'var(--gray-400)' }} />
           <input
             aria-label="Search clients by name"
             role="combobox"
@@ -157,7 +157,7 @@ export function AiClientPicker({
                   <div className="text-[14px] font-[600]" style={{ color: 'var(--text-primary)' }}>{c.name}</div>
                   {c.email && <div className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>{c.email}</div>}
                 </div>
-                <ChevronRight size={14} style={{ color: '#94a3b8' }} />
+                <ChevronRight size={14} style={{ color: 'var(--gray-400)' }} />
               </button>
             ))}
           </div>

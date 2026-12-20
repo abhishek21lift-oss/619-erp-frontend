@@ -69,7 +69,7 @@ export default function QueueCard({ item, busy, error, onOpen, onApprove }: Queu
             <Badge tone={BAND_TONE[item.priority_band]} className="shrink-0">
               {BAND_LABEL[item.priority_band]}
             </Badge>
-            <span className="text-[11px] font-semibold tabular-nums text-[var(--text-muted)]">
+            <span className="text-[12px] font-semibold tabular-nums text-[var(--text-muted)]">
               {item.priority_score}
             </span>
           </div>

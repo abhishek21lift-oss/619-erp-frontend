@@ -110,7 +110,7 @@ function DaysArc({ days_left }: { days_left: number | null }) {
         <text x={sz / 2} y={sz / 2} textAnchor="middle" dominantBaseline="central"
           fill={info.color} fontSize="8" fontWeight="900">{days_left}</text>
       </svg>
-      <span className="text-[9px] font-bold mt-0.5" style={{ color: info.color }}>days</span>
+      <span className="text-[12px] font-bold mt-0.5" style={{ color: info.color }}>days</span>
     </div>
   );
 }
@@ -155,7 +155,7 @@ function ClientTableRow({ client }: { client: PtClient }) {
                 this list is mostly read on. */}
             <div className="mt-0.5 flex items-center gap-1.5">
               <Phone size={10} className="shrink-0 text-[var(--text-muted)]" />
-              <span className="text-[11.5px] font-[600] tabular-nums text-[var(--text-muted)]">
+              <span className="text-[12px] font-[600] tabular-nums text-[var(--text-muted)]">
                 {client.mobile || '—'}
               </span>
             </div>
@@ -166,13 +166,13 @@ function ClientTableRow({ client }: { client: PtClient }) {
         <span className="text-[12px] font-[600] text-[var(--text-secondary)]">{client.trainer_name || '—'}</span>
       </td>
       <td className="hidden px-3 py-3 md:table-cell">
-        <span className="inline-block rounded-full px-2.5 py-1 text-[10px] font-[700] uppercase tracking-wide"
+        <span className="inline-block rounded-full px-2.5 py-1 text-[12px] font-[700] uppercase tracking-wide"
           style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
           {client.package_type || '—'}
         </span>
       </td>
       <td className="px-3 py-3">
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-[700] uppercase tracking-wide"
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-[700] uppercase tracking-wide"
           style={{ background: statusInfo.bg, color: statusInfo.color }}>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: statusInfo.dot }} />
           {statusInfo.label}
@@ -330,7 +330,7 @@ export default function PtClientsPage() {
                   />
                 </div>
 
-                <span className="ml-auto shrink-0 text-[11.5px] font-[600] text-[var(--text-muted)]">
+                <span className="ml-auto shrink-0 text-[12px] font-[600] text-[var(--text-muted)]">
                   <span className="font-[800] text-[var(--text-primary)]">{total}</span>
                   {total === 1 ? ' client' : ' clients'}
                 </span>
@@ -342,7 +342,7 @@ export default function PtClientsPage() {
                 {STATUS_FILTERS.map(f => (
                   <button key={f.value} type="button" onClick={() => setStatusFilter(f.value)}
                     aria-pressed={statusFilter === f.value}
-                    className="shrink-0 rounded-full px-3.5 py-2 text-[11.5px] font-[700] transition-all duration-200"
+                    className="shrink-0 rounded-full px-3.5 py-2 text-[12px] font-[700] transition-all duration-200"
                     style={statusFilter === f.value
                       ? { background: 'var(--gradient-brand)', color: '#fff', boxShadow: 'var(--shadow-sm)' }
                       : { color: 'var(--text-muted)' }}>
@@ -368,7 +368,7 @@ export default function PtClientsPage() {
                         { label: 'Commission', cls: 'hidden text-right xl:table-cell' },
                         { label: 'Days', cls: 'text-right pr-4 sm:pr-5' },
                       ].map(col => (
-                        <th key={col.label} className={`px-3 py-3 text-[9px] font-[750] uppercase tracking-[0.12em] text-[var(--text-muted)] ${col.cls}`}>
+                        <th key={col.label} className={`px-3 py-3 text-[12px] font-[750] uppercase tracking-[0.12em] text-[var(--text-muted)] ${col.cls}`}>
                           {col.label}
                         </th>
                       ))}
@@ -395,7 +395,7 @@ export default function PtClientsPage() {
               {total > PAGE_SIZE && (
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3.5"
                   style={{ borderColor: 'var(--border)' }}>
-                  <span className="text-[11.5px] font-[600] text-[var(--text-muted)]">
+                  <span className="text-[12px] font-[600] text-[var(--text-muted)]">
                     Showing {firstRow}–{lastRow} of {total}
                   </span>
                   <div className="flex items-center gap-2">

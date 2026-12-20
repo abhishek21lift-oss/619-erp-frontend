@@ -41,7 +41,7 @@ const glass = {
 } as const;
 
 /** The communication accent (emerald) for this card's status and action colour. */
-const ACCENT = '#10b981';
+const ACCENT = 'var(--emerald-500)';
 
 /**
  * How each state reads to a studio owner.
@@ -52,13 +52,13 @@ const ACCENT = '#10b981';
  */
 const STATE_COPY: Record<WhatsAppState, { label: string; colour: string; hint?: string }> = {
   never_connected: { label: 'Not connected', colour: 'var(--text-disabled)' },
-  connecting:      { label: 'Waiting for scan', colour: '#f59e0b' },
+  connecting:      { label: 'Waiting for scan', colour: 'var(--amber-500)' },
   connected:       { label: 'Connected', colour: ACCENT },
-  disconnected:    { label: 'Disconnected', colour: '#f59e0b', hint: 'Reconnect to start again — no new QR needed.' },
-  reconnecting:    { label: 'Reconnecting…', colour: '#f59e0b' },
-  logged_out:      { label: 'Signed out on the phone', colour: '#ef4444', hint: 'Scan a new QR code to reconnect.' },
-  qr_timeout:      { label: 'Code expired', colour: '#f59e0b', hint: 'Nobody scanned the code in time.' },
-  failed:          { label: 'Connection failed', colour: '#ef4444', hint: 'Try reconnecting. If it keeps failing, check with support.' },
+  disconnected:    { label: 'Disconnected', colour: 'var(--amber-500)', hint: 'Reconnect to start again — no new QR needed.' },
+  reconnecting:    { label: 'Reconnecting…', colour: 'var(--amber-500)' },
+  logged_out:      { label: 'Signed out on the phone', colour: 'var(--red-500)', hint: 'Scan a new QR code to reconnect.' },
+  qr_timeout:      { label: 'Code expired', colour: 'var(--amber-500)', hint: 'Nobody scanned the code in time.' },
+  failed:          { label: 'Connection failed', colour: 'var(--red-500)', hint: 'Try reconnecting. If it keeps failing, check with support.' },
 };
 
 /** Poll cadence while the pairing modal is open. See §3.2 — 30 requests, once. */
@@ -237,13 +237,13 @@ export default function WhatsAppCard() {
         initial={{ opacity: 0, scale: 0.92 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.25 }}
-        whileHover={{ y: -4, boxShadow: '0 16px 48px rgba(0,0,0,0.2)' }}
+        whileHover={{ y: -4, boxShadow: '0 16px 48px rgb(var(--rgb-black) / 0.2)' }}
         style={{ ...glass, borderRadius: 20, padding: 20 }}
       >
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, marginBottom: 14 }}>
           <div style={{
             width: 44, height: 44, borderRadius: 14, flexShrink: 0, display: 'flex',
-            alignItems: 'center', justifyContent: 'center', background: '#ecfdf5', color: ACCENT,
+            alignItems: 'center', justifyContent: 'center', background: 'var(--emerald-50)', color: ACCENT,
           }}>
             <MessageSquare size={20} />
           </div>
@@ -258,7 +258,7 @@ export default function WhatsAppCard() {
         {/* ── Status line ── */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
           {loading ? (
-            <span style={{ fontSize: 11, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 5 }}>
+            <span style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 5 }}>
               <m.span
                 animate={{ rotate: 360 }}
                 transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
@@ -272,7 +272,7 @@ export default function WhatsAppCard() {
             <>
               <span style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,
-                fontSize: 11, fontWeight: 600, color: copy.colour,
+                fontSize: 12, fontWeight: 600, color: copy.colour,
               }}>
                 {isConnected
                   ? <CheckCircle2 size={12} />
@@ -280,34 +280,34 @@ export default function WhatsAppCard() {
                 {copy.label}
               </span>
               {isConnected && status?.phone_e164 && (
-                <span style={{ fontSize: 11, color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
+                <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
                   {maskPhone(status.phone_e164)}
                 </span>
               )}
               {/* `stale` means we could not reach the gateway, NOT that WhatsApp
                   is broken. Those read very differently to a studio owner. */}
               {status?.stale && !notConfigured && (
-                <span style={{ fontSize: 10, color: 'var(--text-disabled)' }}>· last known</span>
+                <span style={{ fontSize: 12, color: 'var(--text-disabled)' }}>· last known</span>
               )}
             </>
           )}
         </div>
 
         {isConnected && status?.connected_at && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, color: 'var(--text-disabled)', marginBottom: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--text-disabled)', marginBottom: 12 }}>
             <RefreshCw size={9} /> Connected {fmtDate(status.connected_at)}
           </div>
         )}
 
         {!isConnected && copy.hint && !loading && (
-          <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '0 0 12px', lineHeight: 1.4 }}>
+          <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '0 0 12px', lineHeight: 1.4 }}>
             {copy.hint}
           </p>
         )}
 
         {notConfigured && (
           <div style={{
-            marginBottom: 12, padding: '8px 10px', borderRadius: 8, fontSize: 11,
+            marginBottom: 12, padding: '8px 10px', borderRadius: 8, fontSize: 12,
             background: 'var(--bg-subtle)', color: 'var(--text-muted)', lineHeight: 1.4,
           }}>
             WhatsApp is not set up on this server yet. Contact support to enable it.
@@ -339,8 +339,8 @@ export default function WhatsAppCard() {
                 aria-label="Disconnect"
                 title="Pause sending. Your session is kept, so reconnecting needs no new QR."
                 style={{
-                  ...btn, padding: '8px 14px', background: 'rgba(239,68,68,0.1)', color: '#ef4444',
-                  border: '1px solid rgba(239,68,68,0.2)',
+                  ...btn, padding: '8px 14px', background: 'rgb(var(--rgb-red-500) / 0.1)', color: 'var(--red-500)',
+                  border: '1px solid rgb(var(--rgb-red-500) / 0.2)',
                   cursor: busy ? 'not-allowed' : 'pointer', opacity: busy ? 0.6 : 1,
                 }}
               >
@@ -354,9 +354,9 @@ export default function WhatsAppCard() {
               onClick={() => setModal('risk')}
               disabled={loading || notConfigured || busy !== null}
               style={{
-                ...btn, flex: 1, color: '#ffffff',
-                background: `linear-gradient(135deg,${ACCENT},#059669)`,
-                boxShadow: '0 4px 12px rgba(16,185,129,0.3)',
+                ...btn, flex: 1, color: 'var(--gray-0)',
+                background: `linear-gradient(135deg,${ACCENT},var(--emerald-600))`,
+                boxShadow: '0 4px 12px rgb(var(--rgb-emerald-500) / 0.3)',
                 cursor: (loading || notConfigured) ? 'not-allowed' : 'pointer',
                 opacity: (loading || notConfigured) ? 0.6 : 1,
               }}
@@ -372,7 +372,7 @@ export default function WhatsAppCard() {
             disabled={busy !== null}
             style={{
               marginTop: 10, width: '100%', background: 'none', border: 'none', padding: 0,
-              fontSize: 11, color: 'var(--text-disabled)', textDecoration: 'underline',
+              fontSize: 12, color: 'var(--text-disabled)', textDecoration: 'underline',
               cursor: busy ? 'not-allowed' : 'pointer',
             }}
           >
@@ -426,7 +426,7 @@ function Overlay({ children, onClose }: { children: React.ReactNode; onClose: ()
       style={{
         position: 'fixed', inset: 0, zIndex: 1000, display: 'flex',
         alignItems: 'center', justifyContent: 'center',
-        background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)',
+        background: 'rgb(var(--rgb-black) / 0.6)', backdropFilter: 'blur(8px)',
       }}
     >
       {/*
@@ -460,7 +460,7 @@ function ModalHeader({ title, subtitle, onClose }: { title: string; subtitle: st
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
       <div style={{
         width: 44, height: 44, borderRadius: 14, display: 'flex', alignItems: 'center',
-        justifyContent: 'center', background: '#ecfdf5', color: ACCENT, flexShrink: 0,
+        justifyContent: 'center', background: 'var(--emerald-50)', color: ACCENT, flexShrink: 0,
       }}>
         <MessageSquare size={20} />
       </div>
@@ -500,9 +500,9 @@ function RiskModal({ onCancel, onAccept }: { onCancel: () => void; onAccept: () 
 
       <div style={{
         display: 'flex', gap: 10, padding: '12px 14px', borderRadius: 12, marginBottom: 16,
-        background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.25)',
+        background: 'rgb(var(--rgb-amber-500) / 0.10)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)',
       }}>
-        <AlertTriangle size={16} color="#f59e0b" style={{ flexShrink: 0, marginTop: 1 }} />
+        <AlertTriangle size={16} color="var(--amber-500)" style={{ flexShrink: 0, marginTop: 1 }} />
         <div style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--text-secondary)' }}>
           This links your own WhatsApp account the same way WhatsApp Web does.
           It is <strong>not</strong> the official WhatsApp Business API and is not
@@ -532,7 +532,7 @@ function RiskModal({ onCancel, onAccept }: { onCancel: () => void; onAccept: () 
           onClick={onAccept}
           style={{
             flex: 1, padding: '10px 0', borderRadius: 12, fontSize: 13, fontWeight: 600,
-            border: 'none', background: `linear-gradient(135deg,${ACCENT},#059669)`,
+            border: 'none', background: `linear-gradient(135deg,${ACCENT},var(--emerald-600))`,
             color: '#fff', cursor: 'pointer',
           }}
         >
@@ -558,7 +558,7 @@ function PairingModal({
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         width: '100%', aspectRatio: '1 / 1', maxHeight: 260, marginBottom: 18,
-        borderRadius: 16, background: '#ffffff', padding: 16, boxSizing: 'border-box',
+        borderRadius: 16, background: 'var(--gray-0)', padding: 16, boxSizing: 'border-box',
       }}>
         {qrSvg ? (
           // The QR must render on white regardless of theme — a dark-mode
@@ -570,7 +570,7 @@ function PairingModal({
             dangerouslySetInnerHTML={{ __html: qrSvg }}
           />
         ) : (
-          <div style={{ textAlign: 'center', color: '#64748b' }}>
+          <div style={{ textAlign: 'center', color: 'var(--gray-500)' }}>
             <m.span
               animate={{ rotate: 360 }}
               transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
@@ -596,14 +596,14 @@ function PairingModal({
 
       {error && (
         <div style={{
-          marginBottom: 14, padding: '8px 10px', borderRadius: 8, fontSize: 11,
-          background: 'rgba(245,158,11,0.12)', color: '#92400e', lineHeight: 1.4,
+          marginBottom: 14, padding: '8px 10px', borderRadius: 8, fontSize: 12,
+          background: 'rgb(var(--rgb-amber-500) / 0.12)', color: 'var(--amber-800)', lineHeight: 1.4,
         }}>
           {error}
         </div>
       )}
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: 'var(--text-disabled)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--text-disabled)' }}>
         <Smartphone size={12} />
         This screen updates by itself once the code is scanned.
       </div>
@@ -660,8 +660,8 @@ function ConfirmUnlinkModal({
           disabled={busy}
           style={{
             flex: 1, padding: '10px 0', borderRadius: 12, fontSize: 13, fontWeight: 600,
-            border: '1px solid rgba(239,68,68,0.3)', background: 'rgba(239,68,68,0.12)',
-            color: '#ef4444', cursor: busy ? 'not-allowed' : 'pointer',
+            border: '1px solid rgb(var(--rgb-red-500) / 0.3)', background: 'rgb(var(--rgb-red-500) / 0.12)',
+            color: 'var(--red-500)', cursor: busy ? 'not-allowed' : 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
           }}
         >

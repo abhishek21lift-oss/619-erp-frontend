@@ -36,13 +36,13 @@ const inputStyle = { ...cardStyle, color: 'var(--text-primary)' } as const;
    breach rather than the amber of a routine bad password: a wrong second factor
    against a CORRECT password means the password is already compromised. */
 const OUTCOME: Record<string, { label: string; bg: string; fg: string }> = {
-  success:      { label: 'Success',        bg: 'rgba(16,185,129,0.12)', fg: '#059669' },
-  bad_password: { label: 'Wrong password', bg: 'rgba(245,158,11,0.14)', fg: '#b45309' },
+  success:      { label: 'Success',        bg: 'rgb(var(--rgb-emerald-500) / 0.12)', fg: 'var(--emerald-600)' },
+  bad_password: { label: 'Wrong password', bg: 'rgb(var(--rgb-amber-500) / 0.14)', fg: 'var(--amber-700)' },
   unknown_user: { label: 'No such account', bg: 'var(--bg-subtle)',     fg: 'var(--text-muted)' },
   inactive:     { label: 'Deactivated',    bg: 'var(--bg-subtle)',      fg: 'var(--text-muted)' },
-  mfa_required: { label: 'MFA required',   bg: 'rgba(163,55,87,0.12)', fg: '#A33757' },
-  mfa_failed:   { label: 'MFA failed',     bg: 'rgba(239,68,68,0.12)',  fg: '#dc2626' },
-  wrong_portal: { label: 'Wrong sign-in page', bg: 'rgba(245,158,11,0.14)', fg: '#b45309' },
+  mfa_required: { label: 'MFA required',   bg: 'rgb(var(--rgb-brand) / 0.12)', fg: 'var(--brand)' },
+  mfa_failed:   { label: 'MFA failed',     bg: 'rgb(var(--rgb-red-500) / 0.12)',  fg: 'var(--red-600)' },
+  wrong_portal: { label: 'Wrong sign-in page', bg: 'rgb(var(--rgb-amber-500) / 0.14)', fg: 'var(--amber-700)' },
 };
 
 const METHOD_LABEL: Record<string, string> = {
@@ -173,8 +173,8 @@ export default function SecurityCentre() {
       {/* The two things that are true right now and need acting on, above
           everything else. */}
       {breaches.length > 0 && (
-        <div className="rounded-[14px] p-3.5" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)' }}>
-          <p className="flex items-start gap-2 text-[12.5px] font-[700]" style={{ color: '#dc2626' }}>
+        <div className="rounded-[14px] p-3.5" style={{ background: 'rgb(var(--rgb-red-500) / 0.08)', border: '1px solid rgb(var(--rgb-red-500) / 0.25)' }}>
+          <p className="flex items-start gap-2 text-[12.5px] font-[700]" style={{ color: 'var(--red-600)' }}>
             <ShieldAlert size={15} className="mt-0.5 shrink-0" />
             <span>
               {breaches.length} account{breaches.length === 1 ? '' : 's'} signed in successfully
@@ -183,7 +183,7 @@ export default function SecurityCentre() {
           </p>
           <ul className="mt-1.5 space-y-0.5 pl-6">
             {breaches.map((b) => (
-              <li key={b.email_attempted} className="text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+              <li key={b.email_attempted} className="text-[12px]" style={{ color: 'var(--text-secondary)' }}>
                 <span className="font-mono">{b.email_attempted}</span> — {b.failures} failures
                 from {b.distinct_ips} address{b.distinct_ips === 1 ? '' : 'es'}, then a success
               </li>
@@ -193,8 +193,8 @@ export default function SecurityCentre() {
       )}
 
       {noMfa > 0 && (
-        <div className="rounded-[14px] p-3.5" style={{ background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.28)' }}>
-          <p className="flex items-start gap-2 text-[12.5px] font-[700]" style={{ color: '#b45309' }}>
+        <div className="rounded-[14px] p-3.5" style={{ background: 'rgb(var(--rgb-amber-500) / 0.10)', border: '1px solid rgb(var(--rgb-amber-500) / 0.28)' }}>
+          <p className="flex items-start gap-2 text-[12.5px] font-[700]" style={{ color: 'var(--amber-700)' }}>
             <KeyRound size={15} className="mt-0.5 shrink-0" />
             <span>
               {noMfa} platform operator account{noMfa === 1 ? ' has' : 's have'} no second factor.
@@ -203,7 +203,7 @@ export default function SecurityCentre() {
           </p>
           <ul className="mt-1.5 space-y-0.5 pl-6">
             {overview?.operators.accounts.filter((a) => !a.mfa_enabled).map((a) => (
-              <li key={a.id} className="text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+              <li key={a.id} className="text-[12px]" style={{ color: 'var(--text-secondary)' }}>
                 {a.name} — {a.email}
               </li>
             ))}
@@ -256,7 +256,7 @@ export default function SecurityCentre() {
       {(threats?.by_account.length || threats?.by_ip.length) ? (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div className="overflow-hidden rounded-[16px]" style={cardStyle}>
-            <p className="px-3.5 py-2.5 text-[11px] font-[750] uppercase tracking-[0.08em]"
+            <p className="px-3.5 py-2.5 text-[12px] font-[750] uppercase tracking-[0.08em]"
               style={{ color: 'var(--text-disabled)', borderBottom: '1px solid var(--border)' }}>
               Accounts under attack
             </p>
@@ -269,20 +269,20 @@ export default function SecurityCentre() {
               <div key={a.email_attempted} className="flex items-center gap-3 px-3.5 py-2"
                 style={{ borderTop: '1px solid var(--border)' }}>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-mono text-[11.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>
+                  <p className="truncate font-mono text-[12px] font-[650]" style={{ color: 'var(--text-primary)' }}>
                     {a.email_attempted}
                   </p>
-                  <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                     {a.distinct_ips} address{a.distinct_ips === 1 ? '' : 'es'} · {fmtWhen(a.last_attempt)}
                   </p>
                 </div>
                 {a.succeeded_after && (
-                  <span className="shrink-0 rounded-[6px] px-1.5 py-0.5 text-[10px] font-[750]"
-                    style={{ background: 'rgba(239,68,68,0.12)', color: '#dc2626' }}>
+                  <span className="shrink-0 rounded-[6px] px-1.5 py-0.5 text-[12px] font-[750]"
+                    style={{ background: 'rgb(var(--rgb-red-500) / 0.12)', color: 'var(--red-600)' }}>
                     then succeeded
                   </span>
                 )}
-                <span className="shrink-0 text-[13px] font-[800] tabular-nums" style={{ color: '#b45309' }}>
+                <span className="shrink-0 text-[13px] font-[800] tabular-nums" style={{ color: 'var(--amber-700)' }}>
                   {a.failures}
                 </span>
               </div>
@@ -290,7 +290,7 @@ export default function SecurityCentre() {
           </div>
 
           <div className="overflow-hidden rounded-[16px]" style={cardStyle}>
-            <p className="px-3.5 py-2.5 text-[11px] font-[750] uppercase tracking-[0.08em]"
+            <p className="px-3.5 py-2.5 text-[12px] font-[750] uppercase tracking-[0.08em]"
               style={{ color: 'var(--text-disabled)', borderBottom: '1px solid var(--border)' }}>
               Addresses sweeping accounts
             </p>
@@ -303,14 +303,14 @@ export default function SecurityCentre() {
               <div key={i.ip_address} className="flex items-center gap-3 px-3.5 py-2"
                 style={{ borderTop: '1px solid var(--border)' }}>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-mono text-[11.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>
+                  <p className="truncate font-mono text-[12px] font-[650]" style={{ color: 'var(--text-primary)' }}>
                     {i.ip_address}
                   </p>
-                  <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                     {i.accounts_targeted} account{i.accounts_targeted === 1 ? '' : 's'} · {fmtWhen(i.last_attempt)}
                   </p>
                 </div>
-                <span className="shrink-0 text-[13px] font-[800] tabular-nums" style={{ color: '#b45309' }}>
+                <span className="shrink-0 text-[13px] font-[800] tabular-nums" style={{ color: 'var(--amber-700)' }}>
                   {i.failures}
                 </span>
               </div>
@@ -334,7 +334,7 @@ export default function SecurityCentre() {
           aria-pressed={failuresOnlyOn}
           className="flex h-10 items-center gap-1.5 rounded-[11px] px-3 text-[12px] font-[700]"
           style={failuresOnlyOn
-            ? { background: 'rgba(239,68,68,0.10)', color: '#dc2626', border: '1px solid rgba(239,68,68,0.22)' }
+            ? { background: 'rgb(var(--rgb-red-500) / 0.10)', color: 'var(--red-600)', border: '1px solid rgb(var(--rgb-red-500) / 0.22)' }
             : inputStyle}
         >
           <ShieldAlert size={13} /> Failures only
@@ -376,7 +376,7 @@ export default function SecurityCentre() {
 
       <div className="overflow-hidden rounded-[16px]" style={cardStyle}>
         <div className="flex items-center justify-between gap-3 px-3 py-2.5 sm:px-4" style={{ borderBottom: '1px solid var(--border)' }}>
-          <p className="text-[11.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
             {feedError
               ? 'Sign-in attempts unavailable'
               : <>{total.toLocaleString('en-IN')}{totalCapped ? '+' : ''} attempt{total === 1 ? '' : 's'}</>}
@@ -388,7 +388,7 @@ export default function SecurityCentre() {
                 style={{ border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
                 <ChevronLeft size={14} />
               </button>
-              <span className="px-1.5 text-[11.5px] font-[650] tabular-nums" style={{ color: 'var(--text-muted)' }}>{page} / {pages}</span>
+              <span className="px-1.5 text-[12px] font-[650] tabular-nums" style={{ color: 'var(--text-muted)' }}>{page} / {pages}</span>
               <button onClick={() => setOffset(offset + PAGE_SIZE)} disabled={offset + PAGE_SIZE >= total}
                 aria-label="Next page" className="flex h-11 w-11 items-center justify-center rounded-[8px] disabled:opacity-40"
                 style={{ border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
@@ -421,19 +421,19 @@ export default function SecurityCentre() {
             <div key={String(e.id)} className="flex items-center gap-3 px-3 py-2.5 sm:px-4" style={{ borderBottom: '1px solid var(--border)' }}>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="rounded-[6px] px-1.5 py-0.5 text-[10px] font-[750]" style={{ background: o.bg, color: o.fg }}>
+                  <span className="rounded-[6px] px-1.5 py-0.5 text-[12px] font-[750]" style={{ background: o.bg, color: o.fg }}>
                     {o.label}
                   </span>
-                  <span className="truncate font-mono text-[11.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>
+                  <span className="truncate font-mono text-[12px] font-[650]" style={{ color: 'var(--text-primary)' }}>
                     {e.email_attempted || e.user_name || '—'}
                   </span>
                 </div>
-                <p className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-0.5 truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {e.organization_name ? `${e.organization_name} · ` : ''}
                   {METHOD_LABEL[e.method] ?? e.method} · {fmtWhen(e.created_at)}
                 </p>
               </div>
-              <div className="shrink-0 text-right text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+              <div className="shrink-0 text-right text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                 {e.ip_address && (
                   <p className="flex items-center justify-end gap-1 font-mono"><Globe size={9} />{e.ip_address}</p>
                 )}
@@ -449,7 +449,7 @@ export default function SecurityCentre() {
       {/* Sessions last: useful context, never the thing you open the page for. */}
       {sessions && sessions.length > 0 && (
         <div className="overflow-hidden rounded-[16px]" style={cardStyle}>
-          <p className="flex items-center gap-1.5 px-3.5 py-2.5 text-[11px] font-[750] uppercase tracking-[0.08em]"
+          <p className="flex items-center gap-1.5 px-3.5 py-2.5 text-[12px] font-[750] uppercase tracking-[0.08em]"
             style={{ color: 'var(--text-disabled)', borderBottom: '1px solid var(--border)' }}>
             <Eye size={11} /> Signed in now
           </p>
@@ -457,11 +457,11 @@ export default function SecurityCentre() {
             <div key={s.user_id} className="flex items-center gap-3 px-3.5 py-2" style={{ borderTop: '1px solid var(--border)' }}>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[12px] font-[650]" style={{ color: 'var(--text-primary)' }}>{s.name}</p>
-                <p className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {s.organization_name || 'Platform'} · {roleLabel(s.role)}
                 </p>
               </div>
-              <span className="shrink-0 text-[11.5px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+              <span className="shrink-0 text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                 {s.sessions} session{s.sessions === 1 ? '' : 's'}
               </span>
             </div>
@@ -469,7 +469,7 @@ export default function SecurityCentre() {
           {/* Stated rather than implied: force logout lives with the account it
               acts on, and duplicating it here would give one act two audit
               shapes and two permission checks to get right. */}
-          <p className="px-3.5 py-2 text-[10.5px]" style={{ color: 'var(--text-disabled)', borderTop: '1px solid var(--border)' }}>
+          <p className="px-3.5 py-2 text-[12px]" style={{ color: 'var(--text-disabled)', borderTop: '1px solid var(--border)' }}>
             To end someone&rsquo;s sessions, use Force logout on their account under Studios (studio accounts) or Users (platform accounts).
           </p>
         </div>

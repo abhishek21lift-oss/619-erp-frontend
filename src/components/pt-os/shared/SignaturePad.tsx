@@ -198,9 +198,9 @@ export function SignaturePad({ label, value, onChange, onClear, aspectRatio = 3,
   return (
     <div>
       {label && (
-        <p id={labelId} className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+        <p id={labelId} className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
           {label}
-          {required && <span className="ml-0.5 text-[var(--gold,#F59E0B)]" aria-hidden>*</span>}
+          {required && <span className="ml-0.5 text-[var(--gold)]" aria-hidden>*</span>}
         </p>
       )}
       <div
@@ -208,7 +208,7 @@ export function SignaturePad({ label, value, onChange, onClear, aspectRatio = 3,
         className="relative w-full overflow-hidden rounded-[14px]"
         style={{
           background: disabled ? 'var(--bg-subtle)' : '#fff',
-          border: error ? '1.5px solid rgba(239,68,68,0.5)' : '1.5px dashed rgba(15,23,42,0.18)',
+          border: error ? '1.5px solid rgb(var(--rgb-red-500) / 0.5)' : '1.5px dashed rgb(var(--rgb-gray-900) / 0.18)',
           touchAction: 'none',
         }}
       >
@@ -277,22 +277,22 @@ export function SignaturePad({ label, value, onChange, onClear, aspectRatio = 3,
           type="button"
           onClick={applyTypedSignature}
           disabled={disabled || !typedName.trim()}
-          className="flex-shrink-0 rounded-[8px] px-2.5 py-1.5 text-[11.5px] font-[650] transition-all disabled:opacity-40"
-          style={{ color: '#fff', background: '#0F172A' }}
+          className="flex-shrink-0 rounded-[8px] px-2.5 py-1.5 text-[12px] font-[650] transition-all disabled:opacity-40"
+          style={{ color: '#fff', background: 'var(--gray-900)' }}
         >
           Sign
         </button>
       </div>
       <div className="mt-2 flex items-center justify-between">
         {error ? (
-          <p id={errorId} role="alert" className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>
+          <p id={errorId} role="alert" className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>
         ) : <span />}
         <button
           type="button"
           onClick={handleClear}
           disabled={disabled}
           aria-label={`Clear ${label || 'signature'}`}
-          className="flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[11.5px] font-[650] transition-all disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[12px] font-[650] transition-all disabled:opacity-40"
           style={{ color: 'var(--text-muted)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
         >
           <Eraser size={12} aria-hidden /> Clear

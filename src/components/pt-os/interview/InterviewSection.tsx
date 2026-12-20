@@ -57,17 +57,17 @@ export function InterviewSection({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="text-[10.5px] font-[800] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
+            <span className="text-[12px] font-[800] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
               {String(index + 1).padStart(2, '0')} · {section.label}
             </span>
             {complete && (
-              <span className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[10.5px] font-[750]"
+              <span className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-[12px] font-[750]"
                 style={{ background: rgba(semantic.success, 0.12), border: `1px solid ${rgba(semantic.success, 0.18)}`, color: semantic.successLo }}>
                 <Check size={11} strokeWidth={3} aria-hidden /> Answered
               </span>
             )}
             {!complete && progress.answered > 0 && (
-              <span className="ml-auto shrink-0 text-[10.5px] font-[750] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+              <span className="ml-auto shrink-0 text-[12px] font-[750] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                 {progress.answered}/{progress.total}
               </span>
             )}
@@ -267,7 +267,7 @@ export function SourceFactsCard({ clientId, lifestyle, legacy, unavailable = fal
           <HeartPulse size={19} color={indigo[600]} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[10.5px] font-[800] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-[12px] font-[800] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
             From the Lifestyle Assessment
           </p>
           <h2 id={titleId} className="mt-0.5 text-[16px] font-[780] tracking-[-0.015em]"
@@ -279,7 +279,7 @@ export function SourceFactsCard({ clientId, lifestyle, legacy, unavailable = fal
           </p>
         </div>
         <Link href={`/pt-os/lifestyle-assessment?client_id=${clientId}`}
-          className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[11.5px] font-[720] transition-colors hover:bg-[var(--bg-subtle)]"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[12px] font-[720] transition-colors hover:bg-[var(--bg-subtle)]"
           style={{ color: indigo[600] }}>
           <Pencil size={11} aria-hidden /> Edit
         </Link>
@@ -288,7 +288,7 @@ export function SourceFactsCard({ clientId, lifestyle, legacy, unavailable = fal
       <dl className="grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-5" style={{ background: 'var(--border)' }}>
         {facts.map((fact) => (
           <div key={fact.label} className="px-4 py-3 sm:px-5" style={{ background: 'var(--bg-card)' }}>
-            <dt className="text-[10.5px] font-[760] uppercase tracking-[0.10em]" style={{ color: 'var(--text-muted)' }}>
+            <dt className="text-[12px] font-[760] uppercase tracking-[0.10em]" style={{ color: 'var(--text-muted)' }}>
               {fact.label}
             </dt>
             <dd className="mt-0.5 text-[13.5px] font-[700]" style={{ color: fact.value && !unavailable ? 'var(--text-primary)' : 'var(--text-muted)' }}>

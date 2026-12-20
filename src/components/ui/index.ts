@@ -21,7 +21,6 @@ export { KpiCard } from './KpiCard';
 
 export { DonutChart } from './DonutChart';
 
-export { PageHeader } from './PageHeader';
 
 // The form system. FormField is the layout + accessibility primitive that
 // wraps any control; the natives and SearchField consume its wiring. FloatInput

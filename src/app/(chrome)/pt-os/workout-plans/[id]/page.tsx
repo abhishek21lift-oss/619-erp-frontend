@@ -198,7 +198,7 @@ function Inner() {
                   <p className="text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>Session protocols</p>
                   {!editingProtocols && (
                     <button type="button" onClick={openProtocolEditor}
-                      className="min-h-[36px] rounded-[10px] px-3 text-[11.5px] font-[750]"
+                      className="min-h-[36px] rounded-[10px] px-3 text-[12px] font-[750]"
                       style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}>
                       {protocols.length === 0 ? 'Add protocols' : 'Edit'}
                     </button>
@@ -239,7 +239,7 @@ function Inner() {
                   <div className="grid gap-4 sm:grid-cols-3">
                     {protocols.map(([heading, lines]) => (
                       <div key={heading}>
-                        <p className="text-[10.5px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{heading}</p>
+                        <p className="text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{heading}</p>
                         <ul className="mt-1.5 space-y-1">
                           {lines.map((line, n) => (
                             <li key={`${heading}-${n}`} className="text-[12.5px] leading-relaxed" style={{ color: 'var(--text-primary)' }}>{line}</li>
@@ -263,7 +263,7 @@ function Inner() {
                     <div key={ex.id} className="flex items-center justify-between gap-3 rounded-[12px] px-3.5 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
                       <div className="min-w-0">
                         <p className="truncate text-[13px] font-[650]" style={{ color: 'var(--text-primary)' }}>{ex.name}</p>
-                        {ex.muscle_group && <p className="text-[11px] capitalize" style={{ color: 'var(--text-disabled)' }}>{ex.muscle_group}</p>}
+                        {ex.muscle_group && <p className="text-[12px] capitalize" style={{ color: 'var(--text-disabled)' }}>{ex.muscle_group}</p>}
                       </div>
                       <span className="flex-shrink-0 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
                         {ex.sets} &times; {ex.reps} &middot; {ex.rest_seconds}s rest

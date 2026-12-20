@@ -213,13 +213,13 @@ export default function PtOsLanding() {
                 <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
                   <Link
                     href="/start-free"
-                    className={`${PRIMARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}
+                    className={`${PRIMARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}
                   >
                     Start free
                   </Link>
                   <a
                     href="#product"
-                    className={`${SECONDARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}
+                    className={`${SECONDARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}
                   >
                     See what’s inside
                   </a>
@@ -244,7 +244,7 @@ export default function PtOsLanding() {
                     The coaching loop
                   </p>
                     <span
-                      className="rounded-full px-2.5 py-1 text-[11px] font-[500]"
+                      className="rounded-full px-2.5 py-1 text-[12px] font-[500]"
                       style={{ background: C.blueWash, color: C.blueHi }}
                     >
                       PT OS
@@ -266,7 +266,7 @@ export default function PtOsLanding() {
                             <span className="text-[13.5px] font-[600]" style={{ color: C.ink }}>
                               {step.title}
                             </span>
-                            <span className="text-[11px] tabular-nums" style={{ color: C.faint }}>
+                            <span className="text-[12px] tabular-nums" style={{ color: C.faint }}>
                               {step.n}
                             </span>
                           </span>

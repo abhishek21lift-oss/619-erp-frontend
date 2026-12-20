@@ -263,7 +263,7 @@ function StatsRow({ stats, loading }: { stats: UpiQueueStats | null; loading: bo
       {tiles.map((t) => (
         <div key={t.label} className={cn('rounded-xl p-3.5', loading && 'animate-pulse')}
           style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
-          <p className="text-[11px] font-[650] uppercase tracking-[0.08em]"
+          <p className="text-[12px] font-[650] uppercase tracking-[0.08em]"
             style={{ color: 'var(--text-muted)' }}>{t.label}</p>
           <p className="mt-1.5 text-[19px] font-[800] tabular-nums"
             style={{ color: `var(--${t.tone === 'brand' ? 'brand' : t.tone})` }}>
@@ -323,7 +323,7 @@ function PaymentRow({
             {fmtMoneyExact(row.total_amount)}
           </p>
           {row.submitted_at && (
-            <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
               submitted {new Date(row.submitted_at).toLocaleString('en-IN',
                 { dateStyle: 'medium', timeStyle: 'short' })}
             </p>
@@ -335,7 +335,7 @@ function PaymentRow({
       {row.utr && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl px-3 py-2.5"
           style={{ background: 'var(--bg-subtle)' }}>
-          <span className="text-[11px] font-[700] uppercase tracking-[0.08em]"
+          <span className="text-[12px] font-[700] uppercase tracking-[0.08em]"
             style={{ color: 'var(--text-muted)' }}>UTR</span>
           {/* Selectable and monospaced: this gets pasted into a bank portal. */}
           <span className="select-all font-mono text-[15px] font-[650] tracking-[0.02em]"
@@ -581,7 +581,7 @@ function ActionDialog({
                   </div>
                 </fieldset>
                 {fieldErrors.reason && (
-                  <p id="reject-reason-error" className="mt-1.5 text-[11.5px] leading-[1.35]"
+                  <p id="reject-reason-error" className="mt-1.5 text-[12px] leading-[1.35]"
                     style={{ color: 'var(--danger-text)' }}>
                     {fieldErrors.reason}
                   </p>
@@ -605,7 +605,7 @@ function ActionDialog({
                   }}
                 />
                 {fieldErrors.note && (
-                  <p id="reject-note-error" className="mt-1.5 text-[11.5px] leading-[1.35]"
+                  <p id="reject-note-error" className="mt-1.5 text-[12px] leading-[1.35]"
                     style={{ color: 'var(--danger-text)' }}>
                     {fieldErrors.note}
                   </p>
@@ -660,7 +660,7 @@ function ProofDialog({ row, onClose }: { row: UpiQueueRow | null; onClose: () =>
         {/* aria-hidden: the click-outside target is a mouse affordance only.
             A key handler here would add a tab stop that does nothing; Escape
             is the keyboard equivalent and the hook provides it. */}
-        <div aria-hidden="true" className="absolute inset-0" style={{ background: 'rgba(15,23,42,0.82)' }} onClick={onClose} />
+        <div aria-hidden="true" className="absolute inset-0" style={{ background: 'rgb(var(--rgb-gray-900) / 0.82)' }} onClick={onClose} />
         <m.div
           className="relative flex max-h-[88vh] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl"
           initial={{ scale: 0.97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
@@ -691,7 +691,7 @@ function ProofDialog({ row, onClose }: { row: UpiQueueRow | null; onClose: () =>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={row.screenshot_url} alt={`Payment proof for ${row.client_name}`}
-                decoding="async" className="mx-auto max-h-full w-auto rounded-lg" />
+                decoding="async" loading="lazy" className="mx-auto max-h-full w-auto rounded-lg" />
             )}
           </div>
 

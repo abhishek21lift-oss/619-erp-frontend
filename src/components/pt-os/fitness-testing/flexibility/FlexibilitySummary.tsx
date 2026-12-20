@@ -118,11 +118,11 @@ export function FlexibilitySummary({ form, derived, previous }: SummaryProps) {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-2">
                   <p className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{FLEXIBILITY_PROTOCOLS[key].name}</p>
-                  <span className="rounded-full px-2 py-0.5 text-[10.5px] font-[700]" style={{ background: status.bg, color: status.color }}>{status.text}</span>
+                  <span className="rounded-full px-2 py-0.5 text-[12px] font-[700]" style={{ background: status.bg, color: status.color }}>{status.text}</span>
                 </div>
-                <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{values[key]}</p>
+                <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>{values[key]}</p>
                 {state.unable && state.unableReason.trim() && (
-                  <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--warning-text)' }}>Not performed: {state.unableReason.trim()}</p>
+                  <p className="mt-0.5 text-[12px]" style={{ color: 'var(--warning-text)' }}>Not performed: {state.unableReason.trim()}</p>
                 )}
               </div>
             </div>
@@ -137,7 +137,7 @@ export function FlexibilitySummary({ form, derived, previous }: SummaryProps) {
       )}
 
       {previous && (
-        <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
           Previous assessment · {previousLine(previous)}
         </p>
       )}

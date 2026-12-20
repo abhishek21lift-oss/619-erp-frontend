@@ -14,7 +14,7 @@ export default function NotFound() {
           alignItems: 'center',
           justifyContent: 'center',
           fontFamily: 'Inter, sans-serif',
-          background: '#f1f5f9',
+          background: 'var(--gray-100)',
           padding: '24px',
           textAlign: 'center',
         }}
@@ -24,7 +24,7 @@ export default function NotFound() {
           fontSize: 96,
           fontWeight: 900,
           letterSpacing: '-0.04em',
-          color: '#F59E0B',
+          color: 'var(--amber-500)',
           lineHeight: 1,
           marginBottom: 16,
         }}
@@ -35,7 +35,7 @@ export default function NotFound() {
         style={{
           fontSize: 22,
           fontWeight: 700,
-          color: '#0f172a',
+          color: 'var(--gray-900)',
           marginBottom: 8,
         }}
       >
@@ -44,7 +44,7 @@ export default function NotFound() {
       <p
         style={{
           fontSize: 14,
-          color: '#64748b',
+          color: 'var(--gray-500)',
           maxWidth: 360,
           marginBottom: 32,
           lineHeight: 1.6,
@@ -60,13 +60,13 @@ export default function NotFound() {
           alignItems: 'center',
           gap: 8,
           padding: '12px 24px',
-          background: 'linear-gradient(135deg,#F59E0B,#D97706)',
+          background: 'linear-gradient(135deg,var(--amber-500),var(--amber-600))',
           color: '#fff',
           borderRadius: 10,
           fontSize: 14,
           fontWeight: 700,
           textDecoration: 'none',
-          boxShadow: '0 4px 14px rgba(245,158,11,0.35)',
+          boxShadow: '0 4px 14px rgb(var(--rgb-amber-500) / 0.35)',
         }}
       >
         ← Go to Dashboard

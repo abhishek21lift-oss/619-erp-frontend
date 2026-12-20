@@ -157,7 +157,7 @@ export default function AssignedWorkoutsPage({ params }: { params: Promise<{ id:
                   style={{
                     background: 'var(--bg-card)',
                     border: '1px solid var(--border)',
-                    boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
+                    boxShadow: '0 1px 4px rgb(var(--rgb-black) / 0.05)',
                   }}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -171,20 +171,20 @@ export default function AssignedWorkoutsPage({ params }: { params: Promise<{ id:
                       </p>
                     </div>
                     <span
-                      className="shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-[700] uppercase tracking-wide"
+                      className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-[700] uppercase tracking-wide"
                       style={{ background: tone.bg, color: tone.color }}
                     >
                       {tone.label}
                     </span>
                   </div>
 
-                  <div className="mt-3 flex items-center gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                  <div className="mt-3 flex items-center gap-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                     <CalendarDays size={13} />
                     {fmtDate(a.start_date)}{a.end_date ? ` → ${fmtDate(a.end_date)}` : ''}
                   </div>
 
                   <div className="mt-3">
-                    <div className="mb-1 flex items-center justify-between text-[11px] font-[650]">
+                    <div className="mb-1 flex items-center justify-between text-[12px] font-[650]">
                       <span style={{ color: 'var(--text-muted)' }}>Progress</span>
                       <span style={{ color: 'var(--text-primary)' }}>{pct}%</span>
                     </div>

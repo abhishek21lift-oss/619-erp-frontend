@@ -37,7 +37,7 @@ export default function StudioMark({
    * anywhere that follows the theme.
    *
    * The side drawer does not: it is a hardcoded navy gradient in BOTH themes,
-   * so --bg-white resolved there to #1E293B in dark mode and put a dark plate
+   * so --bg-white resolved there to var(--gray-800) in dark mode and put a dark plate
    * behind a logo with black in it. A caller on a permanently-dark surface
    * passes its own colour rather than inheriting a token that means
    * "whatever the page is".
@@ -54,17 +54,18 @@ export default function StudioMark({
           width: size, height: size, borderRadius: r, flexShrink: 0,
           overflow: 'hidden', background: background ?? 'var(--bg-white)',
           border: '1px solid var(--border)',
-          boxShadow: '0 1px 4px rgba(0,0,0,0.12)',
+          boxShadow: '0 1px 4px rgb(var(--rgb-black) / 0.12)',
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         }}
       >
         {/* Plain <img>: /uploads/* is proxied to the backend by next.config rewrites. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/no-noninteractive-element-interactions */}
         <img
           src={logoUrl}
           alt={name}
           width={size}
           height={size}
+          decoding="async"
           onError={() => setFailed(true)}
           style={{ width: '100%', height: '100%', objectFit: 'contain' }}
         />
@@ -84,7 +85,7 @@ export default function StudioMark({
         fontWeight: 800,
         fontSize: Math.round(size * 0.38),
         letterSpacing: '-0.02em',
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35), 0 2px 8px rgba(0,0,0,0.18)',
+        boxShadow: 'inset 0 1px 0 rgb(var(--rgb-white) / 0.35), 0 2px 8px rgb(var(--rgb-black) / 0.18)',
       }}
     >
       {monogram(name)}

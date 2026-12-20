@@ -69,7 +69,7 @@ function FormsBody() {
 function Pill({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   const tone = ok ? MC.success : MC.warning;
   return (
-    <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-[720]"
+    <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[720]"
       style={{ background: rgba(tone, 0.12), color: 'var(--text-secondary)' }}>
       {ok ? <CheckCircle2 size={11} aria-hidden style={{ color: tone }} /> : <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: tone }} />}
       {children}
@@ -136,7 +136,7 @@ function ParqCard({ p }: { p: MeParq }) {
 
       {yes.length > 0 ? (
         <div className="mt-3 rounded-[12px] p-3" style={{ background: 'var(--bg-subtle)' }}>
-          <p className="mb-2 text-[10px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
+          <p className="mb-2 text-[12px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
             You answered yes to
           </p>
           <ul className="space-y-2">
@@ -154,7 +154,7 @@ function ParqCard({ p }: { p: MeParq }) {
         </p>
       ) : null}
 
-      <p className="mt-3 text-[11.5px]" style={{ color: MC.muted }}>
+      <p className="mt-3 text-[12px]" style={{ color: MC.muted }}>
         Health changed since? Tell your trainer before your next session.
       </p>
     </Card>

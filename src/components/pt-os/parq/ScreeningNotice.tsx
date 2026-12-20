@@ -69,10 +69,10 @@ export function ScreeningNotice({ form, issues, onOpen, onNewScreening, onMarkRe
           <div
             key={issue.kind} role="status"
             className="flex flex-col gap-3 rounded-[16px] px-4 py-3.5 sm:flex-row sm:items-center"
-            style={{ background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.28)' }}
+            style={{ background: 'rgb(var(--rgb-amber-500) / 0.10)', border: '1px solid rgb(var(--rgb-amber-500) / 0.28)' }}
           >
             <div className="flex flex-1 items-start gap-2.5">
-              <AlertTriangle size={16} style={{ color: '#d97706', flexShrink: 0, marginTop: 1 }} />
+              <AlertTriangle size={16} style={{ color: 'var(--amber-600)', flexShrink: 0, marginTop: 1 }} />
               <div>
                 <p className="text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>{title}</p>
                 <p className="mt-0.5 text-[12.5px] leading-snug" style={{ color: 'var(--text-muted)' }}>{body}</p>

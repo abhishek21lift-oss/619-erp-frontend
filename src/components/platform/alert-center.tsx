@@ -84,7 +84,7 @@ function ago(iso: string | null): string {
  */
 const ACTION_BTN =
   'flex min-w-[92px] items-center justify-center gap-1 rounded-[10px] px-3 py-2.5 text-[12px] '
-  + 'font-[650] disabled:opacity-50 sm:min-w-0 sm:rounded-[9px] sm:px-2 sm:py-1.5 sm:text-[11.5px]';
+  + 'font-[650] disabled:opacity-50 sm:min-w-0 sm:rounded-[9px] sm:px-2 sm:py-1.5 sm:text-[12px]';
 
 function AlertRow({
   alert, busy, onAck, onResolve,
@@ -138,21 +138,21 @@ function AlertRow({
               <p className="text-[13.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>
                 {alert.title}
               </p>
-              <span className="rounded-full px-1.5 py-0.5 text-[9.5px] font-[750] uppercase tracking-wide"
+              <span className="rounded-full px-1.5 py-0.5 text-[12px] font-[750] uppercase tracking-wide"
                 style={{ background: rgba(tone.color, 0.10), color: tone.color }}>
                 {tone.label}
               </span>
               {alert.escalation_attempts > 0 && (
                 // Age-driven re-announcements. Shown because "why did I get
                 // paged three times" has no other answer on this row.
-                <span className="flex items-center gap-1 text-[10.5px] font-[650]"
+                <span className="flex items-center gap-1 text-[12px] font-[650]"
                   style={{ color: tone.color }}>
                   <TrendingUp size={11} />
                   escalated ×{alert.escalation_attempts}
                 </span>
               )}
               {acked && (
-                <span className="flex items-center gap-1 text-[10.5px] font-[650]"
+                <span className="flex items-center gap-1 text-[12px] font-[650]"
                   style={{ color: 'var(--text-tertiary)' }}>
                   <UserCheck size={11} />
                   {alert.acknowledged_by_name ?? 'acknowledged'}
@@ -161,7 +161,7 @@ function AlertRow({
               {done && (
                 // auto vs manual, always. A history full of manual closures
                 // means the detection is wrong, and nothing else would show it.
-                <span className="rounded-full px-1.5 py-0.5 text-[9.5px] font-[700] uppercase tracking-wide"
+                <span className="rounded-full px-1.5 py-0.5 text-[12px] font-[700] uppercase tracking-wide"
                   style={{ background: 'var(--bg-subtle)', color: 'var(--text-tertiary)' }}>
                   {alert.resolution === 'auto' ? 'cleared itself' : 'closed by hand'}
                 </span>
@@ -176,7 +176,7 @@ function AlertRow({
               </p>
             )}
 
-            <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px]"
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]"
               style={{ color: 'var(--text-tertiary)' }}>
               <span className="flex items-center gap-1">
                 <Clock size={10} />
@@ -393,7 +393,7 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
                   panel that failed to load. */}
               {quiet ? 'No open alerts' : `${sorted.length} open alert${sorted.length === 1 ? '' : 's'}`}
             </p>
-            <p className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
               {quiet
                 ? 'Checked every minute, whether or not this page is open'
                 : [
@@ -408,7 +408,7 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
         <div className="flex items-center gap-2">
           <button
             onClick={() => { setShowSettings((s) => !s); if (!settings) void loadSettings(); }}
-            className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-[650]"
+            className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[12px] font-[650]"
             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
           >
             <Settings2 size={12} />
@@ -416,7 +416,7 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
           </button>
           <button
             onClick={() => { setShowHistory((s) => !s); if (!history) loadHistory(); }}
-            className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-[650]"
+            className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[12px] font-[650]"
             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
           >
             <History size={12} />
@@ -431,7 +431,7 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
           style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
           <div>
             <p className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>Delivery & thresholds</p>
-            <p className="text-[11px] leading-snug" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="text-[12px] leading-snug" style={{ color: 'var(--text-tertiary)' }}>
               Alerts always land in-app; email, SMS and WhatsApp are best-effort on top. The
               webhook is a Slack incoming webhook or any receiver that accepts a JSON POST.
               Numbers use E.164 (+country code). Thresholds apply to the host card.
@@ -501,7 +501,7 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
       )}
 
       {error && (
-        <p className="rounded-[10px] px-3 py-2 text-[11.5px]"
+        <p className="rounded-[10px] px-3 py-2 text-[12px]"
           style={{ background: rgba(semantic.danger, 0.08), color: semantic.danger }}>
           {error}
         </p>
@@ -519,12 +519,12 @@ export default function AlertCenter({ onChanged }: { onChanged?: () => void }) {
 
       {showHistory && (
         <div className="space-y-2.5 pt-1">
-          <p className="text-[11px] font-[650] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
+          <p className="text-[12px] font-[650] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
             Resolved
           </p>
           {history === null && <div className="h-[60px] animate-pulse rounded-[14px]" style={{ background: 'var(--bg-subtle)' }} />}
           {history?.length === 0 && (
-            <p className="text-[11.5px]" style={{ color: 'var(--text-tertiary)' }}>Nothing has alerted yet.</p>
+            <p className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>Nothing has alerted yet.</p>
           )}
           {history?.map((a) => (
             <AlertRow key={a.id} alert={a} busy={false} onAck={() => {}} onResolve={() => {}} />

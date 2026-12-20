@@ -111,10 +111,10 @@ export default function ClientJourneyCard({ clientId }: { clientId: string }) {
                     {STEP_LABEL[step.key]}{step.optional ? <span className="font-[500]" style={{ color: 'var(--text-muted)' }}> · optional</span> : null}
                   </span>
                   {step.detail && (
-                    <span className="block text-[11.5px] leading-snug" style={{ color: 'var(--text-muted)' }}>{step.detail}</span>
+                    <span className="block text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>{step.detail}</span>
                   )}
                 </span>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-[700]"
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[700]"
                   style={{ color: chip.fg, background: chip.bg }}>
                   {chip.icon}{chip.label}
                 </span>

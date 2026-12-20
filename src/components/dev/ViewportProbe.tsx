@@ -111,7 +111,7 @@ export default function ViewportProbe() {
       style={{
         position: 'fixed', top: 0, left: 0, zIndex: 2147483647,
         font: '10px/1.35 ui-monospace, Menlo, monospace',
-        background: 'rgba(0,0,0,0.82)', color: '#fff',
+        background: 'rgb(var(--rgb-black) / 0.82)', color: '#fff',
         padding: '6px 8px', maxWidth: '62vw', pointerEvents: 'none',
         whiteSpace: 'pre',
       }}

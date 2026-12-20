@@ -80,15 +80,15 @@ export default function LandingPage({
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div
           className="absolute -left-48 -top-48 h-[560px] w-[560px] rounded-full"
-          style={{ background: `radial-gradient(circle, ${C.blueGlow}2e, transparent 68%)` }}
+          style={{ background: `radial-gradient(circle, color-mix(in srgb, ${C.blueGlow} 18.04%, transparent), transparent 68%)` }}
         />
         <div
           className="absolute -right-48 top-40 h-[600px] w-[600px] rounded-full"
-          style={{ background: `radial-gradient(circle, ${C.goldGlow}24, transparent 68%)` }}
+          style={{ background: `radial-gradient(circle, color-mix(in srgb, ${C.goldGlow} 14.12%, transparent), transparent 68%)` }}
         />
         <div
           className="absolute inset-0"
-          style={{ background: 'radial-gradient(120% 90% at 50% -8%, rgba(163,55,87,0.08), transparent 60%)' }}
+          style={{ background: 'radial-gradient(120% 90% at 50% -8%, rgb(var(--rgb-brand) / 0.08), transparent 60%)' }}
         />
       </div>
 

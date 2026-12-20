@@ -488,7 +488,7 @@ export function ExercisePickerPanel({
           <p
             role="status"
             aria-live="polite"
-            className={cn('mt-1.5 text-[11px]', !voiceNote && 'sr-only')}
+            className={cn('mt-1.5 text-[12px]', !voiceNote && 'sr-only')}
             style={{ color: voice.error ? 'var(--danger-text)' : 'var(--text-muted)' }}
           >
             {voiceNote}
@@ -522,7 +522,7 @@ export function ExercisePickerPanel({
 
         {showRecentChips && (
           <div className="mb-3">
-            <p className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-[650] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>
+            <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-[650] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>
               <Clock size={11} /> This client&apos;s recent
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -531,7 +531,7 @@ export function ExercisePickerPanel({
                   key={name}
                   onClick={() => { onSelect({ id: '', name }); onClose(); }}
                   className="flex h-[44px] items-center rounded-full px-3.5 text-[12px] font-[650] transition hover:opacity-80"
-                  style={{ background: 'rgba(245,158,11,0.1)', color: '#d97706', border: '1px solid rgba(245,158,11,0.25)' }}
+                  style={{ background: 'rgb(var(--rgb-amber-500) / 0.1)', color: 'var(--amber-600)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)' }}
                 >
                   {name}
                 </button>
@@ -541,7 +541,7 @@ export function ExercisePickerPanel({
         )}
 
         {showRecentList && (
-          <p className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-[650] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>
+          <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-[650] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>
             <Clock size={11} /> You programme often
           </p>
         )}
@@ -555,16 +555,16 @@ export function ExercisePickerPanel({
             onClick={() => onCreateExercise!(customName)}
             data-testid="create-exercise"
             className="mb-2 flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left transition hover:opacity-90"
-            style={{ background: 'rgba(163,55,87,0.07)', border: '1px dashed rgba(163,55,87,0.38)', minHeight: 48 }}
+            style={{ background: 'rgb(var(--rgb-brand) / 0.07)', border: '1px dashed rgb(var(--rgb-brand) / 0.38)', minHeight: 48 }}
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]" style={{ background: '#A33757', color: '#fff' }}>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]" style={{ background: 'var(--brand)', color: '#fff' }}>
               <PlusCircle size={15} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13px] font-[650]" style={{ color: 'var(--text-primary)' }}>
                 Create “{customName}”
               </span>
-              <span className="block truncate text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+              <span className="block truncate text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                 Not in the library — add it to your studio’s exercises.
               </span>
             </span>
@@ -580,13 +580,13 @@ export function ExercisePickerPanel({
             data-testid="custom-exercise"
             className="mb-2 flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left transition hover:opacity-90"
             style={{
-              background: customName ? 'rgba(163,55,87,0.07)' : 'var(--bg-subtle)',
-              border: `1px dashed ${customName ? 'rgba(163,55,87,0.38)' : 'var(--border)'}`,
+              background: customName ? 'rgb(var(--rgb-brand) / 0.07)' : 'var(--bg-subtle)',
+              border: `1px dashed ${customName ? 'rgb(var(--rgb-brand) / 0.38)' : 'var(--border)'}`,
               minHeight: 48,
             }}
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]"
-              style={{ background: customName ? '#A33757' : 'var(--bg-card)', color: customName ? '#fff' : '#94a3b8' }}>
+              style={{ background: customName ? 'var(--brand)' : 'var(--bg-card)', color: customName ? '#fff' : 'var(--gray-400)' }}>
               <PlusCircle size={15} />
             </span>
             <span className="min-w-0 flex-1">
@@ -594,12 +594,12 @@ export function ExercisePickerPanel({
                 <span className="truncate text-[13px] font-[650]" style={{ color: 'var(--text-primary)' }}>
                   {customName ? `Use “${customName}”` : 'Custom exercise'}
                 </span>
-                <span className="shrink-0 rounded px-1 py-px text-[9px] font-bold uppercase tracking-wide"
-                  style={{ background: 'rgba(163,55,87,0.12)', color: '#852E4E' }}>
+                <span className="shrink-0 rounded px-1 py-px text-[12px] font-bold uppercase tracking-wide"
+                  style={{ background: 'rgb(var(--rgb-brand) / 0.12)', color: 'var(--brand-lo)' }}>
                   Custom
                 </span>
               </span>
-              <span className="block truncate text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+              <span className="block truncate text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                 {customName
                   ? 'Not in the library — logged against this session by name.'
                   : 'Type a name above to log something not in the library.'}
@@ -654,27 +654,27 @@ export function ExercisePickerPanel({
                       <span
                         className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[8px] transition"
                         style={{
-                          background: chosen ? 'linear-gradient(135deg, #A33757, #FB9590)' : 'var(--bg-subtle)',
+                          background: chosen ? 'linear-gradient(135deg, var(--brand), var(--indigo-400))' : 'var(--bg-subtle)',
                           color: chosen ? '#fff' : undefined,
                         }}
                       >
                         {already
-                          ? <Check size={14} style={{ color: '#10b981' }} />
+                          ? <Check size={14} style={{ color: 'var(--emerald-500)' }} />
                           : chosen
                             ? <Check size={14} />
-                            : <Dumbbell size={14} style={{ color: '#94a3b8' }} />}
+                            : <Dumbbell size={14} style={{ color: 'var(--gray-400)' }} />}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5">
                           <span className="truncate text-[13px] font-[650] text-[var(--text-primary)]">{ex.name}</span>
                           {ex.is_favorite && <Star size={9} className="shrink-0 text-amber-500" fill="currentColor" />}
                           {ex.is_custom && (
-                            <span className="shrink-0 rounded px-1 py-px text-[9px] font-bold uppercase tracking-wide text-[var(--brand)]" style={{ background: 'var(--brand-glow, rgba(239,68,68,0.1))' }}>
+                            <span className="shrink-0 rounded px-1 py-px text-[12px] font-bold uppercase tracking-wide text-[var(--brand)]" style={{ background: 'var(--brand-glow, rgb(var(--rgb-red-500) / 0.1))' }}>
                               Custom
                             </span>
                           )}
                         </span>
-                        <span className="block truncate text-[11px] capitalize text-slate-400">
+                        <span className="block truncate text-[12px] capitalize text-slate-400">
                           {already
                             ? 'Already in this day'
                             : <>
@@ -706,12 +706,12 @@ export function ExercisePickerPanel({
                   ? 'Nothing selected yet'
                   : `${selected.length} selected`}
               </p>
-              <p className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 {selected.length === 0
                   ? 'Tap exercises to build the day — they are added in the order you pick them.'
                   : selected.map((e) => e.name).join(' · ')}
               </p>
-              <p className="hidden text-[10.5px] sm:block" style={{ color: 'var(--text-disabled)' }}>
+              <p className="hidden text-[12px] sm:block" style={{ color: 'var(--text-disabled)' }}>
                 ↑↓ navigate · ↵ toggle · ⌘↵ add
               </p>
             </div>
@@ -729,8 +729,8 @@ export function ExercisePickerPanel({
               disabled={selected.length === 0 || busy}
               className="flex h-[44px] shrink-0 items-center gap-1.5 rounded-[12px] px-4 text-[13px] font-[700] text-white transition-transform active:scale-[0.98] disabled:opacity-40"
               style={{
-                background: 'linear-gradient(135deg, #A33757, #FB9590)',
-                boxShadow: selected.length > 0 ? '0 4px 14px -4px rgba(163,55,87,0.5)' : 'none',
+                background: 'linear-gradient(135deg, var(--brand), var(--indigo-400))',
+                boxShadow: selected.length > 0 ? '0 4px 14px -4px rgb(var(--rgb-brand) / 0.5)' : 'none',
               }}
             >
               {busy ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
@@ -743,11 +743,11 @@ export function ExercisePickerPanel({
           </div>
         ) : (
           <div className="mt-2 flex items-center justify-between">
-            <span className="hidden text-[10.5px] text-slate-400 sm:block">↑↓ navigate · ↵ add</span>
+            <span className="hidden text-[12px] text-slate-400 sm:block">↑↓ navigate · ↵ add</span>
             <button
               onClick={onClose}
               className="flex h-[44px] items-center gap-1.5 rounded-[10px] px-3.5 text-[12px] font-[650]"
-              style={{ color: '#64748b' }}
+              style={{ color: 'var(--gray-500)' }}
             >
               <X size={13} /> Cancel
             </button>
@@ -803,11 +803,11 @@ function Chip({
       aria-pressed={active}
       className={cn(
         'flex items-center justify-center rounded-full font-[650] transition',
-        small ? 'h-[36px] px-3 text-[10.5px]' : 'h-[44px] min-w-[44px] px-3.5 text-[11px]',
+        small ? 'h-[36px] px-3 text-[12px]' : 'h-[44px] min-w-[44px] px-3.5 text-[12px]',
       )}
       style={{
-        background: active ? '#0f172a' : 'var(--bg-subtle)',
-        color: active ? '#fff' : '#64748b',
+        background: active ? 'var(--gray-900)' : 'var(--bg-subtle)',
+        color: active ? '#fff' : 'var(--gray-500)',
       }}
     >
       {children}

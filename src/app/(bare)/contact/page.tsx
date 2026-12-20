@@ -53,7 +53,7 @@ export default function ContactPage() {
         actions={
           <a
             href="mailto:support@myptstudio.com"
-            className={`${PRIMARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}
+            className={`${PRIMARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}
           >
             support@myptstudio.com
           </a>

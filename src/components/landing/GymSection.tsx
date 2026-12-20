@@ -82,7 +82,7 @@ export default function GymSection() {
             </p>
             <Link
               href="/start-free"
-              className={`${PRIMARY_BUTTON} h-10 shrink-0 px-5 text-[14px]`}
+              className={`${PRIMARY_BUTTON} h-[44px] shrink-0 px-5 text-[14px]`}
             >
               Start your free trial
             </Link>

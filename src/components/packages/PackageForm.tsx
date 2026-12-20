@@ -21,8 +21,8 @@ import {
   TextField, NumberField, SelectField, TextAreaField, FormErrorBanner,
 } from '@/components/ui/form';
 
-const a = '#F59E0B';
-const grad = `linear-gradient(135deg,${a},#D97706)`;
+const a = 'var(--amber-500)';
+const grad = `linear-gradient(135deg,${a},var(--amber-600))`;
 
 export interface PtPackage {
   id: string; name: string; session_count: number; duration_days: number;
@@ -113,7 +113,7 @@ export function PackageForm({ editing, onCancel, onSaved }: {
       <div className="mt-6 flex flex-wrap justify-end gap-2.5">
         <button type="button" onClick={onCancel} disabled={isSubmitting}
           className="h-[44px] rounded-[10px] px-4 text-[13px] font-[600]"
-          style={{ border: '1px solid #cbd5e1', background: 'var(--bg-subtle)', color: 'var(--text-secondary)', cursor: isSubmitting ? 'not-allowed' : 'pointer' }}>Cancel</button>
+          style={{ border: '1px solid var(--gray-300)', background: 'var(--bg-subtle)', color: 'var(--text-secondary)', cursor: isSubmitting ? 'not-allowed' : 'pointer' }}>Cancel</button>
         {/* No longer gated on four boxes being non-empty. The old button
             was disabled until something was typed and then accepted
             whatever it was — so a blank price could not be submitted but
@@ -121,7 +121,7 @@ export function PackageForm({ editing, onCancel, onSaved }: {
         <m.button type="submit" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
           disabled={isSubmitting}
           className="inline-flex h-[44px] items-center gap-2 rounded-[10px] px-5 text-[13px] font-[700] text-white"
-          style={{ border: 'none', background: grad, cursor: isSubmitting ? 'not-allowed' : 'pointer', opacity: isSubmitting ? 0.6 : 1, boxShadow: `0 4px 16px ${a}44` }}>
+          style={{ border: 'none', background: grad, cursor: isSubmitting ? 'not-allowed' : 'pointer', opacity: isSubmitting ? 0.6 : 1, boxShadow: `0 4px 16px color-mix(in srgb, ${a} 26.67%, transparent)` }}>
           {isSubmitting ? <Spin /> : <Check size={15} />}
           {editing ? 'Update' : 'Create'}
         </m.button>

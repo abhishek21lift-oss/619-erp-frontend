@@ -33,8 +33,8 @@ export function StepParqQuestionnaire({ form, set, error, stepLabel }: StepParqQ
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-4">
-        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-          <ListChecks size={20} color="#FFBB94" />
+        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+          <ListChecks size={20} color="var(--indigo-300)" />
         </div>
         <div>
           <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">PAR-Q Questionnaire</h2>
@@ -55,21 +55,21 @@ export function StepParqQuestionnaire({ form, set, error, stepLabel }: StepParqQ
                   key={q.id}
                   className="rounded-[18px] p-5"
                   style={{
-                    background: expanded ? 'rgba(239,68,68,0.03)' : 'var(--bg-subtle)',
-                    border: expanded ? '1.5px solid rgba(239,68,68,0.25)' : '1px solid rgba(15,23,42,0.07)',
+                    background: expanded ? 'rgb(var(--rgb-red-500) / 0.03)' : 'var(--bg-subtle)',
+                    border: expanded ? '1.5px solid rgb(var(--rgb-red-500) / 0.25)' : '1px solid rgb(var(--rgb-gray-900) / 0.07)',
                   }}
                 >
                   <div className="flex items-start gap-3 mb-3.5">
-                    <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-[800]" style={{ background: '#0f172a', color: '#fff' }}>
+                    <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-[800]" style={{ background: 'var(--gray-900)', color: '#fff' }}>
                       {i + 1}
                     </span>
-                    <p className="text-[13.5px] font-[650] leading-snug" style={{ color: '#1e293b' }}>{q.text}</p>
+                    <p className="text-[13.5px] font-[650] leading-snug" style={{ color: 'var(--gray-800)' }}>{q.text}</p>
                   </div>
 
                   <div className="flex flex-wrap gap-2 ml-9">
                     {ANSWER_OPTIONS.map((opt) => {
                       const selected = a.answer === opt.value;
-                      const color = opt.value === 'yes' ? '#dc2626' : '#059669';
+                      const color = opt.value === 'yes' ? 'var(--red-600)' : 'var(--emerald-600)';
                       return (
                         <button
                           key={opt.value} type="button"
@@ -102,7 +102,7 @@ export function StepParqQuestionnaire({ form, set, error, stepLabel }: StepParqQ
             })}
           </div>
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </div>
   );
 }

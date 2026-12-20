@@ -26,8 +26,8 @@ export function StepDeadline({ form, set, step, error }: StepDeadlineProps) {
       </div>
 
       {days != null && (
-        <div className="mt-6 rounded-[16px] p-6 text-center" style={{ background: 'linear-gradient(135deg,#0f172a 0%,#1e293b 100%)' }}>
-          <p className="text-[40px] font-[900] leading-none" style={{ color: days < 0 ? '#ef4444' : '#852E4E' }}>
+        <div className="mt-6 rounded-[16px] p-6 text-center" style={{ background: 'linear-gradient(135deg,var(--gray-900) 0%,var(--gray-800) 100%)' }}>
+          <p className="text-[40px] font-[900] leading-none" style={{ color: days < 0 ? 'var(--red-500)' : 'var(--brand-lo)' }}>
             {days < 0 ? `${Math.abs(days)} Days Overdue` : `${days} Days Remaining`}
           </p>
           {days >= 0 && (

@@ -79,7 +79,7 @@ function StatusBadge({ status, days_left }: { status: string; days_left: number 
   if (status === 'active' && days_left !== null && days_left <= 7)
     s = { label: 'Expiring', bg: 'var(--danger-bg)', fg: 'var(--danger-text)' };
   return (
-    <span className="text-[11px] font-bold uppercase tracking-[0.06em] px-2.5 py-1 rounded-[8px]"
+    <span className="text-[12px] font-bold uppercase tracking-[0.06em] px-2.5 py-1 rounded-[8px]"
       style={{ background: s.bg, color: s.fg }}>
       {s.label}
     </span>
@@ -95,7 +95,7 @@ function PaymentStatusBadge({ status }: { status: string }) {
   };
   const c = colors[status] || { label: status, bg: 'var(--bg-subtle)', fg: 'var(--text-muted)' };
   return (
-    <span className="text-[10px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 rounded-[6px]"
+    <span className="text-[12px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 rounded-[6px]"
       style={{ background: c.bg, color: c.fg }}>
       {c.label}
     </span>
@@ -214,12 +214,12 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
               <div className="flex flex-wrap items-center gap-3">
                 <StatusBadge status={client.status} days_left={client.days_left} />
                 {client.trainer_name && (
-                  <span className="flex items-center gap-1 text-[11px]" style={{ color: 'rgba(255,255,255,0.7)' }}>
+                  <span className="flex items-center gap-1 text-[12px]" style={{ color: 'rgb(var(--rgb-white) / 0.7)' }}>
                     <User size={11} /> {client.trainer_name}
                   </span>
                 )}
                 {client.package_type && (
-                  <span className="flex items-center gap-1 text-[11px]" style={{ color: 'rgba(255,255,255,0.7)' }}>
+                  <span className="flex items-center gap-1 text-[12px]" style={{ color: 'rgb(var(--rgb-white) / 0.7)' }}>
                     <Dumbbell size={11} /> {client.package_type}
                   </span>
                 )}
@@ -298,10 +298,10 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
                 />
               </div>
               <div className="flex justify-between mt-1.5">
-                <span className="text-[10px]" style={{ color: 'var(--text-disabled)' }}>
+                <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                   {progressPct < 100 ? `${progressPct.toFixed(0)}% paid` : 'Fully paid'}
                 </span>
-                <span className="text-[10px] font-[600]" style={{
+                <span className="text-[12px] font-[600]" style={{
                   color: currentTermBalance > 0 ? 'var(--warning-text)' : 'var(--success-text)',
                 }}>
                   {currentTermBalance > 0 ? `${fmtINR(currentTermBalance)} remaining` : 'No balance'}
@@ -326,7 +326,7 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
                 <div className="flex items-center gap-2.5">
                   <Wallet size={14} style={{ color: 'var(--text-muted)' }} />
                   <h3 className="text-[14px] font-[700]" style={{ color: 'var(--text-primary)' }}>Payment History</h3>
-                  <span className="text-[11px] px-2 py-0.5 rounded-[6px] font-[600]" style={{
+                  <span className="text-[12px] px-2 py-0.5 rounded-[6px] font-[600]" style={{
                     background: 'var(--brand-soft)',
                     color: 'var(--text-brand)',
                   }}>
@@ -382,7 +382,7 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
                   <thead>
                     <tr className="bg-zinc-50" style={{ borderBottom: '1px solid var(--border)' }}>
                       {['Date', 'Method', 'Reference', 'Amount', 'Incentive', 'Status', 'Notes'].map(h => (
-                        <th key={h} className="py-3 px-4 text-[10px] font-bold uppercase tracking-[0.06em]"
+                        <th key={h} className="py-3 px-4 text-[12px] font-bold uppercase tracking-[0.06em]"
                           style={{ color: 'var(--text-muted)' }}>
                           {h}
                         </th>
@@ -436,7 +436,7 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
                             <PaymentStatusBadge status={p.status} />
                           </td>
                           <td className="py-3.5 px-4 max-w-[160px]">
-                            <span className="text-[11.5px] truncate block" style={{ color: 'var(--text-disabled)' }}>
+                            <span className="text-[12px] truncate block" style={{ color: 'var(--text-disabled)' }}>
                               {p.notes || '—'}
                             </span>
                           </td>
@@ -453,7 +453,7 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
                             <p className="text-[13px] font-[500]" style={{ color: 'var(--text-muted)' }}>
                               No payments recorded yet
                             </p>
-                            <p className="text-[11px] mt-1" style={{ color: 'var(--text-disabled)' }}>
+                            <p className="text-[12px] mt-1" style={{ color: 'var(--text-disabled)' }}>
                               {searchTerm || statusFilter !== 'all' ? 'Try adjusting your filters' : 'Record the first payment for this client'}
                             </p>
                             {!searchTerm && statusFilter === 'all' && (
@@ -472,7 +472,7 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
 
               {filteredPayments.length > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t" style={{ borderColor: 'var(--border)' }}>
-                  <span className="text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+                  <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                     Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filteredPayments.length)} of {filteredPayments.length} payments
                   </span>
                   {totalPages > 1 && (
@@ -480,21 +480,21 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
                       <button
                         onClick={() => setPage(p => Math.max(0, p - 1))}
                         disabled={page === 0}
-                        className="px-2.5 py-1 rounded-[6px] text-[11px] font-[600] transition-all disabled:opacity-30"
+                        className="px-2.5 py-1 rounded-[6px] text-[12px] font-[600] transition-all disabled:opacity-30"
                         style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)', border: '1px solid var(--border)' }}
                       >← Prev</button>
-                      <span className="text-[11px] px-2" style={{ color: 'var(--text-disabled)' }}>
+                      <span className="text-[12px] px-2" style={{ color: 'var(--text-disabled)' }}>
                         {page + 1} / {totalPages}
                       </span>
                       <button
                         onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
                         disabled={page >= totalPages - 1}
-                        className="px-2.5 py-1 rounded-[6px] text-[11px] font-[600] transition-all disabled:opacity-30"
+                        className="px-2.5 py-1 rounded-[6px] text-[12px] font-[600] transition-all disabled:opacity-30"
                         style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)', border: '1px solid var(--border)' }}
                       >Next →</button>
                     </div>
                   )}
-                  <div className="flex items-center gap-2 text-[11px] font-[600]" style={{ color: 'var(--success-text)' }}>
+                  <div className="flex items-center gap-2 text-[12px] font-[600]" style={{ color: 'var(--success-text)' }}>
                     <TrendingDown size={12} />
                     Total: {fmtINR(filteredPayments.reduce((s, p) => s + Number(p.amount), 0))}
                   </div>
@@ -597,7 +597,7 @@ function RecordPaymentSheet({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         data-no-pull-refresh className="fixed inset-0 z-[65]"
-        style={{ background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(6px)' }}
+        style={{ background: 'rgb(var(--rgb-black) / 0.45)', backdropFilter: 'blur(6px)' }}
         onClick={() => !isSubmitting && onClose()}
       />
       <m.div
@@ -615,7 +615,7 @@ function RecordPaymentSheet({
         style={{
           background: 'var(--bg-card)',
           border: '1px solid var(--border)',
-          boxShadow: '0 -12px 48px rgba(0,0,0,0.20)',
+          boxShadow: '0 -12px 48px rgb(var(--rgb-black) / 0.20)',
         }}
       >
         <form
@@ -631,7 +631,7 @@ function RecordPaymentSheet({
           {/* Header (fixed) */}
           <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-3 pb-3">
             <div className="min-w-0">
-              <p className="text-[10px] font-[700] uppercase tracking-[0.12em]" style={{ color: 'var(--text-disabled)' }}>Record Payment</p>
+              <p className="text-[12px] font-[700] uppercase tracking-[0.12em]" style={{ color: 'var(--text-disabled)' }}>Record Payment</p>
               <p className="truncate text-[19px] font-[800] tracking-[-0.025em] mt-0.5" style={{ color: 'var(--text-primary)' }}>{client.name}</p>
             </div>
             <button
@@ -711,11 +711,11 @@ function RecordPaymentSheet({
                                   type="button"
                                   aria-pressed={sel}
                                   onClick={() => methodField.handleChange(pill.value as PtPaymentMethod)}
-                                  className="flex-1 flex items-center justify-center gap-1 py-2.5 rounded-full text-[11px] font-[700] transition-all"
+                                  className="flex-1 flex items-center justify-center gap-1 py-2.5 rounded-full text-[12px] font-[700] transition-all"
                                   style={{
                                     background: sel ? pill.color : 'var(--bg-subtle)',
                                     color: sel ? '#fff' : 'var(--text-muted)',
-                                    boxShadow: sel ? `0 4px 16px ${pill.color}40` : 'none',
+                                    boxShadow: sel ? `0 4px 16px color-mix(in srgb, ${pill.color} 25.1%, transparent)` : 'none',
                                   }}
                                 >
                                   <Icon size={13} />
@@ -760,11 +760,11 @@ function RecordPaymentSheet({
               type="button"
               onClick={() => setShowOptional((v) => !v)}
               aria-expanded={showOptional}
-              className="flex items-center justify-between w-full px-3.5 py-2.5 rounded-[12px] text-[11px] font-[600] transition-colors hover:bg-zinc-50 mt-4"
+              className="flex items-center justify-between w-full px-3.5 py-2.5 rounded-[12px] text-[12px] font-[600] transition-colors hover:bg-zinc-50 mt-4"
               style={{ color: 'var(--text-muted)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
             >
               <span>Reference / Date / Notes</span>
-              <span aria-hidden style={{ fontSize: '9px', display: 'inline-block', transition: 'transform 0.2s', transform: showOptional ? 'rotate(180deg)' : 'rotate(0deg)' }}>▼</span>
+              <span aria-hidden style={{ fontSize: '12px', display: 'inline-block', transition: 'transform 0.2s', transform: showOptional ? 'rotate(180deg)' : 'rotate(0deg)' }}>▼</span>
             </button>
             <AnimatePresence>
               {showOptional && (
@@ -850,7 +850,7 @@ function RecordPaymentSheet({
                         is allowed — an advance is real — but it should never
                         be invisible. */}
                     {overpaymentInr > 0 && (
-                      <p className="flex items-start gap-1.5 text-[11.5px] font-[600]" style={{ color: 'var(--warning-text)' }}>
+                      <p className="flex items-start gap-1.5 text-[12px] font-[600]" style={{ color: 'var(--warning-text)' }}>
                         <AlertTriangle size={12} className="mt-px shrink-0" />
                         {fmtINR(overpaymentInr)} more than the outstanding balance. It will be recorded as paid in advance.
                       </p>
@@ -883,7 +883,7 @@ function RecordPaymentSheet({
                     className="w-full py-4 rounded-[18px] text-[16px] font-[800] tracking-[-0.01em] transition-all select-none"
                     style={{
                       background: ready ? 'var(--gradient-brand)' : 'var(--bg-subtle)',
-                      color: ready ? '#ffffff' : 'var(--text-disabled)',
+                      color: ready ? 'var(--gray-0)' : 'var(--text-disabled)',
                       boxShadow: ready ? 'var(--shadow-brand)' : 'none',
                       cursor: isSubmitting ? 'not-allowed' : 'pointer',
                     }}

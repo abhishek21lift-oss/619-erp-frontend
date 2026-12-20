@@ -144,13 +144,13 @@ export default function MemberAiThread({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center justify-between px-4 pt-3">
-        <p className="text-[11px] font-[650]" style={{ color: MC.muted }}>
+        <p className="text-[12px] font-[650]" style={{ color: MC.muted }}>
           Private to you and your studio
         </p>
         <button
           type="button"
           onClick={clearChat}
-          className="cursor-pointer rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-[700] transition-opacity hover:opacity-70"
+          className="cursor-pointer rounded-[10px] px-2.5 py-1.5 text-[12px] font-[700] transition-opacity hover:opacity-70"
           style={{ color: MC.muted }}
         >
           Clear chat
@@ -284,7 +284,7 @@ export default function MemberAiThread({
 
       <div className="shrink-0 px-4 pb-3" style={{ borderTop: '1px solid var(--border)' }}>
         {!configured && (
-          <p className="pt-2 text-[11.5px] font-[650]" style={{ color: MC.warningText }}>
+          <p className="pt-2 text-[12px] font-[650]" style={{ color: MC.warningText }}>
             AI isn&apos;t set up for your studio yet.
           </p>
         )}
@@ -327,7 +327,7 @@ export default function MemberAiThread({
             </button>
           )}
         </form>
-        <p className="mt-2 text-center text-[10.5px] leading-relaxed" style={{ color: MC.muted }}>
+        <p className="mt-2 text-center text-[12px] leading-relaxed" style={{ color: MC.muted }}>
           AI can make mistakes. For pain, injury or medical advice, talk to your trainer.
         </p>
       </div>

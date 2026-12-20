@@ -80,7 +80,7 @@ function MessagesBody() {
           <h1 className="truncate text-[15px] font-[820] leading-tight tracking-[-0.02em]" style={{ color: MC.ink }}>
             {who}
           </h1>
-          <p className="mt-0.5 truncate text-[11.5px] font-[600]" style={{ color: MC.muted }}>
+          <p className="mt-0.5 truncate text-[12px] font-[600]" style={{ color: MC.muted }}>
             Your trainer · {thread.with.studio_name ?? 'your studio'}
           </p>
         </div>

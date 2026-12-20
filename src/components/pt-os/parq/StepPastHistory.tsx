@@ -43,8 +43,8 @@ export function StepPastHistory({ form, set, error, stepLabel }: StepPastHistory
   return (
     <div className="space-y-7">
       <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-            <ClipboardList size={20} color="#FFBB94" />
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+            <ClipboardList size={20} color="var(--indigo-300)" />
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Past Medical History</h2>
@@ -59,9 +59,9 @@ export function StepPastHistory({ form, set, error, stepLabel }: StepPastHistory
               <button
                 key={c.key} type="button" onClick={() => toggleBool(c.key)}
                 className="flex items-center gap-2 rounded-[12px] px-3 py-2.5 text-left transition-all"
-                style={{ background: checked ? 'rgba(163,55,87,0.06)' : 'var(--bg-subtle)', border: checked ? '1.5px solid #A33757' : '1.5px solid var(--border)' }}
+                style={{ background: checked ? 'rgb(var(--rgb-brand) / 0.06)' : 'var(--bg-subtle)', border: checked ? '1.5px solid var(--brand)' : '1.5px solid var(--border)' }}
               >
-                <span className="flex h-4.5 w-4.5 flex-shrink-0 items-center justify-center rounded-[5px]" style={{ background: checked ? '#A33757' : 'var(--bg-card)', border: checked ? 'none' : '1.5px solid var(--border-2)', width: 18, height: 18 }}>
+                <span className="flex h-4.5 w-4.5 flex-shrink-0 items-center justify-center rounded-[5px]" style={{ background: checked ? 'var(--brand)' : 'var(--bg-card)', border: checked ? 'none' : '1.5px solid var(--border-2)', width: 18, height: 18 }}>
                   {checked && <Check size={11} color="#fff" strokeWidth={3} />}
                 </span>
                 <span className="text-[12px] font-[650]" style={{ color: checked ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{c.label}</span>
@@ -78,15 +78,15 @@ export function StepPastHistory({ form, set, error, stepLabel }: StepPastHistory
         <button
           type="button" onClick={() => toggleBool('previous_physiotherapy')}
           className="flex w-full items-center gap-2.5 rounded-[12px] px-3.5 py-3 text-left transition-all sm:w-auto"
-          style={{ background: ph.previous_physiotherapy ? 'rgba(163,55,87,0.06)' : 'var(--bg-subtle)', border: ph.previous_physiotherapy ? '1.5px solid #A33757' : '1.5px solid var(--border)' }}
+          style={{ background: ph.previous_physiotherapy ? 'rgb(var(--rgb-brand) / 0.06)' : 'var(--bg-subtle)', border: ph.previous_physiotherapy ? '1.5px solid var(--brand)' : '1.5px solid var(--border)' }}
         >
-          <span className="flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-[5px]" style={{ background: ph.previous_physiotherapy ? '#A33757' : 'var(--bg-card)', border: ph.previous_physiotherapy ? 'none' : '1.5px solid var(--border-2)' }}>
+          <span className="flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-[5px]" style={{ background: ph.previous_physiotherapy ? 'var(--brand)' : 'var(--bg-card)', border: ph.previous_physiotherapy ? 'none' : '1.5px solid var(--border-2)' }}>
             {ph.previous_physiotherapy && <Check size={11} color="#fff" strokeWidth={3} />}
           </span>
           <span className="text-[12.5px] font-[650]" style={{ color: ph.previous_physiotherapy ? 'var(--text-primary)' : 'var(--text-secondary)' }}>Previous Physiotherapy</span>
         </button>
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </div>
   );
 }

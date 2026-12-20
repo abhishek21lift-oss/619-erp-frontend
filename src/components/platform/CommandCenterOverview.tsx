@@ -192,7 +192,7 @@ export default function CommandCenterOverview() {
       </PageActions>
 
       {failed.length > 0 && (
-        <div role="status" className="flex items-start gap-2.5 rounded-[16px] px-4 py-3 text-[12px]" style={{ background: 'var(--warning-bg, rgba(245,158,11,0.1))', border: '1px solid var(--warning-border, rgba(245,158,11,0.3))', color: 'var(--text-secondary)' }}>
+        <div role="status" className="flex items-start gap-2.5 rounded-[16px] px-4 py-3 text-[12px]" style={{ background: 'var(--warning-bg, rgb(var(--rgb-amber-500) / 0.1))', border: '1px solid var(--warning-border, rgb(var(--rgb-amber-500) / 0.3))', color: 'var(--text-secondary)' }}>
           <AlertTriangle size={15} style={{ color: ccState.warning, flexShrink: 0, marginTop: 1 }} />
           <span>Some sources did not answer and are shown as unavailable, not as zero: <b>{failed.join(', ')}</b>.</span>
         </div>
@@ -231,7 +231,7 @@ export default function CommandCenterOverview() {
                   ['Refunded', inrCompact((money.revenue_trend ?? []).reduce((a, x) => a + x.refunded_inr, 0))],
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-[14px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
-                    <p className="text-[10px] font-[750] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>{k}</p>
+                    <p className="text-[12px] font-[750] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>{k}</p>
                     <p className="mt-0.5 text-[16px] font-[850] tabular-nums" style={{ color: 'var(--text-primary)' }}>{v}</p>
                   </div>
                 ))}
@@ -283,7 +283,7 @@ export default function CommandCenterOverview() {
                 sub={money.trial_conversion.started ? `${money.trial_conversion.converted} of ${money.trial_conversion.started}` : 'no trial yet'} />
               <CcRing tone="pink" size={112} pct={money.churn.rate_30d_pct} label="Churn · 30d"
                 sub={money.churn.rate_30d_pct == null ? 'nobody paying yet' : `${money.churn.cancelled_30d} cancelled`} />
-              <div className="col-span-2 rounded-[14px] px-3 py-2.5 text-[11.5px]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
+              <div className="col-span-2 rounded-[14px] px-3 py-2.5 text-[12px]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                 Founder slots: <b style={{ color: 'var(--text-primary)' }}>{money.founders.granted}</b> of {money.founders.limit} granted · {money.founders.slots_remaining} left
               </div>
             </div>
@@ -308,7 +308,7 @@ export default function CommandCenterOverview() {
                   ['Check-ins', usage.reduce((a, p) => a + p.check_ins, 0)],
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-[14px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
-                    <p className="text-[10px] font-[750] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>{k}</p>
+                    <p className="text-[12px] font-[750] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>{k}</p>
                     <p className="mt-0.5 text-[16px] font-[850] tabular-nums" style={{ color: 'var(--text-primary)' }}>{nfIN(Number(v))}</p>
                   </div>
                 ))}
@@ -331,7 +331,7 @@ export default function CommandCenterOverview() {
                   ['Fell back', ai.requests ? `${ai.fallback_pct}%` : '—'],
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-[14px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
-                    <p className="text-[10px] font-[750] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>{k}</p>
+                    <p className="text-[12px] font-[750] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>{k}</p>
                     <p className="mt-0.5 text-[16px] font-[850] tabular-nums" style={{ color: 'var(--text-primary)' }}>{v}</p>
                   </div>
                 ))}
@@ -349,7 +349,7 @@ export default function CommandCenterOverview() {
                 <CheckCircle2 size={20} style={{ color: ccState.healthy }} />
                 <div>
                   <p className="text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>Nothing needs you</p>
-                  <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>No live alert, and every Guardian rule ran clean.</p>
+                  <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>No live alert, and every Guardian rule ran clean.</p>
                 </div>
               </div>
             ) : (
@@ -360,7 +360,7 @@ export default function CommandCenterOverview() {
                       <p className="min-w-0 truncate text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{a.title}</p>
                       <CcChip color={a.severity === 'critical' ? ccState.critical : ccState.warning}>{a.severity}</CcChip>
                     </div>
-                    {a.reason && <p className="mt-0.5 line-clamp-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>{a.reason}</p>}
+                    {a.reason && <p className="mt-0.5 line-clamp-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>{a.reason}</p>}
                   </li>
                 ))}
                 {findings.slice(0, Math.max(0, 5 - Math.min(4, liveAlerts.length))).map((f) => (
@@ -369,7 +369,7 @@ export default function CommandCenterOverview() {
                       <p className="min-w-0 truncate text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{f.title}</p>
                       <CcChip color={f.severity === 'critical' ? ccState.critical : f.severity === 'warning' ? ccState.warning : ccState.info}>Guardian</CcChip>
                     </div>
-                    <p className="mt-0.5 line-clamp-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>{f.conclusion}</p>
+                    <p className="mt-0.5 line-clamp-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>{f.conclusion}</p>
                   </li>
                 ))}
               </ul>
@@ -399,7 +399,7 @@ export default function CommandCenterOverview() {
                 { label: 'Never answered', value: support.awaiting_first_reply },
                 { label: 'Resolved', value: support.resolved },
               ]} />
-              <p className="mt-3 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 Median first reply {support.median_first_response_hours == null ? '—' : `${support.median_first_response_hours}h`} · median resolution {support.median_resolution_hours == null ? '—' : `${support.median_resolution_hours}h`}
               </p>
             </>
@@ -409,7 +409,7 @@ export default function CommandCenterOverview() {
 
       {/* ── Modules — the eight that exist, nothing more ─────────────── */}
       <div>
-        <p className="mb-3 text-[10.5px] font-[800] uppercase tracking-[0.16em]" style={{ color: 'var(--text-muted)' }}>Jump to</p>
+        <p className="mb-3 text-[12px] font-[800] uppercase tracking-[0.16em]" style={{ color: 'var(--text-muted)' }}>Jump to</p>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {MODULES.filter((m) => m.id !== 'overview').map((m) => {
             const meta = MODULE_META[m.id];
@@ -423,9 +423,9 @@ export default function CommandCenterOverview() {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <span className="text-[13.5px] font-[800]" style={{ color: 'var(--text-primary)' }}>{m.label}</span>
-                    {live != null && <span className="rounded-full px-1.5 text-[10px] font-[800] tabular-nums" style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>{live}</span>}
+                    {live != null && <span className="rounded-full px-1.5 text-[12px] font-[800] tabular-nums" style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>{live}</span>}
                   </span>
-                  <span className="block truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>{meta.copy}</span>
+                  <span className="block truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>{meta.copy}</span>
                 </span>
               </button>
             );

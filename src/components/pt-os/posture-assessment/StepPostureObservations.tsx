@@ -29,10 +29,10 @@ function ObservationChip({
       onClick={onClick}
       className="min-h-[40px] rounded-[11px] px-3.5 py-2 text-left text-[12.5px] font-[640] leading-tight transition-all duration-200"
       style={{
-        background: selected ? 'linear-gradient(135deg, #A33757, #852E4E)' : 'var(--bg-subtle)',
+        background: selected ? 'linear-gradient(135deg, var(--brand), var(--brand-lo))' : 'var(--bg-subtle)',
         color: selected ? '#fff' : 'var(--text-secondary)',
         border: selected ? '1px solid transparent' : '1px solid var(--border)',
-        boxShadow: selected ? '0 4px 14px rgba(163,55,87,0.28)' : 'none',
+        boxShadow: selected ? '0 4px 14px rgb(var(--rgb-brand) / 0.28)' : 'none',
       }}
     >
       {option.value}
@@ -74,7 +74,7 @@ export function StepPostureObservations({ form, set }: StepPostureObservationsPr
                 aria-current={selected ? 'true' : undefined}
                 className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[12px] px-3 py-2 text-[12.5px] font-[740] transition-all sm:flex-none sm:px-5"
                 style={{
-                  background: selected ? 'linear-gradient(135deg, #A33757, #852E4E)' : 'var(--bg-subtle)',
+                  background: selected ? 'linear-gradient(135deg, var(--brand), var(--brand-lo))' : 'var(--bg-subtle)',
                   color: selected ? '#fff' : 'var(--text-secondary)',
                   border: selected ? '1px solid transparent' : '1px solid var(--border)',
                 }}
@@ -82,10 +82,10 @@ export function StepPostureObservations({ form, set }: StepPostureObservationsPr
                 {POSTURE_VIEWS[key].short}
                 {count > 0 && (
                   <span
-                    className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-[800]"
+                    className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[12px] font-[800]"
                     style={{
-                      background: selected ? 'rgba(255,255,255,0.22)' : 'rgba(163,55,87,0.12)',
-                      color: selected ? '#fff' : '#A33757',
+                      background: selected ? 'rgb(var(--rgb-white) / 0.22)' : 'rgb(var(--rgb-brand) / 0.12)',
+                      color: selected ? '#fff' : 'var(--brand)',
                     }}
                   >
                     {count}
@@ -102,11 +102,11 @@ export function StepPostureObservations({ form, set }: StepPostureObservationsPr
           <div className="mb-4 flex items-baseline justify-between gap-3">
             <div>
               <h3 className="text-[15px] font-[800] tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>{view.label}</h3>
-              <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 Leave a category empty when it was not assessed. Empty never means normal.
               </p>
             </div>
-            <span className="shrink-0 text-[11px] font-[700]" style={{ color: 'var(--text-muted)' }}>
+            <span className="shrink-0 text-[12px] font-[700]" style={{ color: 'var(--text-muted)' }}>
               {issues.length} selected
             </span>
           </div>
@@ -118,11 +118,11 @@ export function StepPostureObservations({ form, set }: StepPostureObservationsPr
               return (
                 <div key={category.name}>
                   <div className="mb-2 flex items-center gap-2">
-                    <p className="text-[11px] font-[760] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
+                    <p className="text-[12px] font-[760] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
                       {category.name}
                     </p>
                     {inCategory.length > 0 && (
-                      <span className="h-1.5 w-1.5 rounded-full" style={{ background: '#A33757' }} />
+                      <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--brand)' }} />
                     )}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -170,11 +170,11 @@ export function StepPostureObservations({ form, set }: StepPostureObservationsPr
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
             <h3 className="text-[14px] font-[800]" style={{ color: 'var(--text-primary)' }}>Posture Photographs</h3>
-            <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
               Optional visual evidence. Photos are stored with this assessment and support the recorded findings.
             </p>
           </div>
-          <ImagePlus size={18} style={{ color: '#A33757', flexShrink: 0 }} />
+          <ImagePlus size={18} style={{ color: 'var(--brand)', flexShrink: 0 }} />
         </div>
 
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
@@ -197,12 +197,12 @@ export function StepPostureObservations({ form, set }: StepPostureObservationsPr
                       >
                         <RefreshCw size={13} />
                       </button>
-                      <span className="text-[9.5px] font-[750] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{label}</span>
+                      <span className="text-[12px] font-[750] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{label}</span>
                       <button
                         type="button"
                         onClick={() => set(field, '')}
                         className="flex h-8 w-8 items-center justify-center rounded-[9px]"
-                        style={{ background: 'rgba(220,38,38,0.08)', color: '#dc2626' }}
+                        style={{ background: 'rgb(var(--rgb-red-600) / 0.08)', color: 'var(--red-600)' }}
                         aria-label={`Remove ${label.toLowerCase()} photograph`}
                       >
                         <Trash2 size={13} />
@@ -216,9 +216,9 @@ export function StepPostureObservations({ form, set }: StepPostureObservationsPr
                     className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-1.5 px-2 text-center transition-colors hover:bg-[color:var(--bg-card)]"
                     aria-label={`Add ${label.toLowerCase()} photograph`}
                   >
-                    <Camera size={18} style={{ color: '#A33757' }} />
-                    <span className="text-[10.5px] font-[750]" style={{ color: 'var(--text-secondary)' }}>{label}</span>
-                    <span className="text-[9px] font-[600]" style={{ color: 'var(--text-disabled)' }}>Camera or gallery</span>
+                    <Camera size={18} style={{ color: 'var(--brand)' }} />
+                    <span className="text-[12px] font-[750]" style={{ color: 'var(--text-secondary)' }}>{label}</span>
+                    <span className="text-[12px] font-[600]" style={{ color: 'var(--text-disabled)' }}>Camera or gallery</span>
                   </button>
                 )}
               </div>
@@ -265,11 +265,11 @@ export function StepPostureObservations({ form, set }: StepPostureObservationsPr
 
       {/* A compact reminder for the sticky footer's Next button. */}
       {!hasFindings && (
-        <div className="flex items-center gap-2 rounded-[12px] px-3 py-2" style={{ background: 'rgba(163,55,87,0.06)' }}>
+        <div className="flex items-center gap-2 rounded-[12px] px-3 py-2" style={{ background: 'rgb(var(--rgb-brand) / 0.06)' }}>
           <Button type="button" variant="ghost" size="sm" onClick={() => set('noIssuesNoted', true)}>
             Confirm no findings
           </Button>
-          <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>or record at least one observation.</span>
+          <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>or record at least one observation.</span>
         </div>
       )}
     </div>

@@ -59,15 +59,15 @@ function fmtDate(d?: string) {
 
 function StatusBadge({ status, days_left }: { status: string; days_left: number | null }) {
   const styles: Record<string, { label: string; bg: string; fg: string }> = {
-    active: { label: 'Active', bg: '#10b98118', fg: '#10b981' },
-    expired: { label: 'Expired', bg: '#f43f5e18', fg: '#ef4444' },
-    frozen: { label: 'Frozen', bg: '#3b82f618', fg: '#A33757' },
+    active: { label: 'Active', bg: 'rgb(var(--rgb-emerald-500) / 0.094)', fg: 'var(--emerald-500)' },
+    expired: { label: 'Expired', bg: 'rgb(var(--rgb-red-500) / 0.09)', fg: 'var(--red-500)' },
+    frozen: { label: 'Frozen', bg: 'rgb(var(--rgb-brand) / 0.09)', fg: 'var(--brand)' },
   };
-  let s = styles[status] || { label: status, bg: '#6b728018', fg: '#64748b' };
+  let s = styles[status] || { label: status, bg: 'rgb(var(--rgb-gray-500) / 0.09)', fg: 'var(--gray-500)' };
   if (status === 'active' && days_left !== null && days_left <= 7)
-    s = { label: 'Expiring', bg: '#dc262618', fg: '#dc2626' };
+    s = { label: 'Expiring', bg: 'rgb(var(--rgb-red-600) / 0.094)', fg: 'var(--red-600)' };
   return (
-    <span className="text-[11px] font-bold uppercase tracking-[0.06em] px-2.5 py-1 rounded-[8px]"
+    <span className="text-[12px] font-bold uppercase tracking-[0.06em] px-2.5 py-1 rounded-[8px]"
       style={{ background: s.bg, color: s.fg }}>
       {s.label}
     </span>
@@ -76,12 +76,12 @@ function StatusBadge({ status, days_left }: { status: string; days_left: number 
 
 function termStatus(startDate?: string, endDate?: string) {
   const now = new Date();
-  if (!endDate) return { label: 'Active', bg: 'rgba(16,185,129,0.12)', color: '#059669' };
+  if (!endDate) return { label: 'Active', bg: 'rgb(var(--rgb-emerald-500) / 0.12)', color: 'var(--emerald-600)' };
   const end = new Date(endDate);
   const start = startDate ? new Date(startDate) : null;
-  if (end < now) return { label: 'Expired', bg: 'rgba(100,116,139,0.10)', color: '#64748b' };
-  if (start && start > now) return { label: 'Upcoming', bg: 'rgba(163,55,87,0.12)', color: '#852E4E' };
-  return { label: 'Active', bg: 'rgba(16,185,129,0.12)', color: '#059669' };
+  if (end < now) return { label: 'Expired', bg: 'rgb(var(--rgb-gray-500) / 0.10)', color: 'var(--gray-500)' };
+  if (start && start > now) return { label: 'Upcoming', bg: 'rgb(var(--rgb-brand) / 0.12)', color: 'var(--brand-lo)' };
+  return { label: 'Active', bg: 'rgb(var(--rgb-emerald-500) / 0.12)', color: 'var(--emerald-600)' };
 }
 
 const GradientCard = ({ children, from, to }: { children: React.ReactNode; from: string; to: string }) => (
@@ -92,7 +92,7 @@ const GradientCard = ({ children, from, to }: { children: React.ReactNode; from:
     style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}
   >
     <div className="absolute inset-0 opacity-10" style={{
-      backgroundImage: 'radial-gradient(circle at 20% 50%, rgba(255,255,255,0.8) 0%, transparent 60%)',
+      backgroundImage: 'radial-gradient(circle at 20% 50%, rgb(var(--rgb-white) / 0.8) 0%, transparent 60%)',
     }} />
     {children}
   </m.div>
@@ -163,8 +163,8 @@ export default function PtClientSubscriptionsPage({ params }: { params: Promise<
           <Skeleton />
         ) : error ? (
           <div className="flex flex-col items-center justify-center min-h-[60vh] p-8">
-            <div className="flex h-14 w-14 items-center justify-center rounded-[16px] mb-4" style={{ background: 'rgba(239,68,68,0.10)' }}>
-              <RefreshCw size={22} style={{ color: '#ef4444' }} />
+            <div className="flex h-14 w-14 items-center justify-center rounded-[16px] mb-4" style={{ background: 'rgb(var(--rgb-red-500) / 0.10)' }}>
+              <RefreshCw size={22} style={{ color: 'var(--red-500)' }} />
             </div>
             <p className="text-[14px]" style={{ color: 'var(--text-muted)' }}>{error}</p>
             <Button variant="primary" iconLeft={<RefreshCw size={13} />} onClick={fetchAll} className="mt-4">Retry</Button>
@@ -203,55 +203,55 @@ export default function PtClientSubscriptionsPage({ params }: { params: Promise<
 
             {/* ── Summary Cards ── */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-              <GradientCard from="#A33757" to="#A33757">
+              <GradientCard from="var(--brand)" to="var(--brand)">
                 <div className="relative z-10">
                   <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: 'rgba(255,255,255,0.15)' }}>
-                      <Layers size={15} style={{ color: 'rgba(255,255,255,0.9)' }} />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: 'rgb(var(--rgb-white) / 0.15)' }}>
+                      <Layers size={15} style={{ color: 'rgb(var(--rgb-white) / 0.9)' }} />
                     </div>
                   </div>
-                  <p className="text-[11px] font-[600] uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.65)' }}>Total Terms</p>
+                  <p className="text-[12px] font-[600] uppercase tracking-wider" style={{ color: 'rgb(var(--rgb-white) / 0.65)' }}>Total Terms</p>
                   <p className="text-[22px] font-[800] tracking-[-0.02em] mt-0.5" style={{ color: '#fff' }}>{totalTerms}</p>
                 </div>
               </GradientCard>
 
-              <GradientCard from="#A33757" to="#852E4E">
+              <GradientCard from="var(--brand)" to="var(--brand-lo)">
                 <div className="relative z-10">
                   <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: 'rgba(255,255,255,0.15)' }}>
-                      <PiggyBank size={15} style={{ color: 'rgba(255,255,255,0.9)' }} />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: 'rgb(var(--rgb-white) / 0.15)' }}>
+                      <PiggyBank size={15} style={{ color: 'rgb(var(--rgb-white) / 0.9)' }} />
                     </div>
                   </div>
-                  <p className="text-[11px] font-[600] uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.65)' }}>Lifetime Paid</p>
+                  <p className="text-[12px] font-[600] uppercase tracking-wider" style={{ color: 'rgb(var(--rgb-white) / 0.65)' }}>Lifetime Paid</p>
                   <p className="text-[22px] font-[800] tracking-[-0.02em] mt-0.5" style={{ color: '#fff' }}>{fmtINR(lifetimePaid)}</p>
                 </div>
               </GradientCard>
 
-              <GradientCard from="#A33757" to="#A33757">
+              <GradientCard from="var(--brand)" to="var(--brand)">
                 <div className="relative z-10">
                   <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: 'rgba(255,255,255,0.15)' }}>
-                      <IndianRupee size={15} style={{ color: 'rgba(255,255,255,0.9)' }} />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: 'rgb(var(--rgb-white) / 0.15)' }}>
+                      <IndianRupee size={15} style={{ color: 'rgb(var(--rgb-white) / 0.9)' }} />
                     </div>
                   </div>
-                  <p className="text-[11px] font-[600] uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.65)' }}>Lifetime Fee</p>
+                  <p className="text-[12px] font-[600] uppercase tracking-wider" style={{ color: 'rgb(var(--rgb-white) / 0.65)' }}>Lifetime Fee</p>
                   <p className="text-[22px] font-[800] tracking-[-0.02em] mt-0.5" style={{ color: '#fff' }}>{fmtINR(lifetimeFee)}</p>
                 </div>
               </GradientCard>
 
               <GradientCard
-                from={lifetimeBalance > 0 ? '#f59e0b' : '#10b981'}
-                to={lifetimeBalance > 0 ? '#92400e' : '#065f46'}
+                from={lifetimeBalance > 0 ? 'var(--amber-500)' : 'var(--emerald-500)'}
+                to={lifetimeBalance > 0 ? 'var(--amber-800)' : 'var(--emerald-800)'}
               >
                 <div className="relative z-10">
                   <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: 'rgba(255,255,255,0.15)' }}>
+                    <div className="flex h-8 w-8 items-center justify-center rounded-[9px]" style={{ background: 'rgb(var(--rgb-white) / 0.15)' }}>
                       {lifetimeBalance > 0
-                        ? <AlertTriangle size={15} style={{ color: 'rgba(255,255,255,0.9)' }} />
-                        : <CheckCircle size={15} style={{ color: 'rgba(255,255,255,0.9)' }} />}
+                        ? <AlertTriangle size={15} style={{ color: 'rgb(var(--rgb-white) / 0.9)' }} />
+                        : <CheckCircle size={15} style={{ color: 'rgb(var(--rgb-white) / 0.9)' }} />}
                     </div>
                   </div>
-                  <p className="text-[11px] font-[600] uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.65)' }}>Outstanding Balance</p>
+                  <p className="text-[12px] font-[600] uppercase tracking-wider" style={{ color: 'rgb(var(--rgb-white) / 0.65)' }}>Outstanding Balance</p>
                   <p className="text-[22px] font-[800] tracking-[-0.02em] mt-0.5" style={{ color: '#fff' }}>{fmtINR(lifetimeBalance)}</p>
                 </div>
               </GradientCard>
@@ -262,16 +262,16 @@ export default function PtClientSubscriptionsPage({ params }: { params: Promise<
               <m.div
                 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
                 className="lg:col-span-2 rounded-[18px] p-6"
-                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}
+                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 4px rgb(var(--rgb-black) / 0.05)' }}
               >
                 <div className="flex items-center gap-3 mb-5">
                   <div className="flex h-9 w-9 items-center justify-center rounded-[11px]"
-                    style={{ background: 'rgba(163,55,87,0.12)', border: '1px solid rgba(163,55,87,0.2)' }}>
+                    style={{ background: 'rgb(var(--rgb-brand) / 0.12)', border: '1px solid rgb(var(--rgb-brand) / 0.2)' }}>
                     <Repeat size={15} className="text-indigo-500" />
                   </div>
                   <div>
                     <h3 className="text-[14px] font-[740]" style={{ color: 'var(--text-primary)' }}>Term-by-Term History</h3>
-                    <p className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{totalTerms} term{totalTerms !== 1 ? 's' : ''} total, oldest first</p>
+                    <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{totalTerms} term{totalTerms !== 1 ? 's' : ''} total, oldest first</p>
                   </div>
                 </div>
 
@@ -281,7 +281,7 @@ export default function PtClientSubscriptionsPage({ params }: { params: Promise<
                       <Repeat size={22} style={{ color: 'var(--text-disabled)' }} />
                     </div>
                     <p className="text-[13px] font-[500]" style={{ color: 'var(--text-muted)' }}>No subscription terms recorded yet</p>
-                    <p className="text-[11px] mt-1" style={{ color: 'var(--text-disabled)' }}>Enroll or renew this client's PT to start their history</p>
+                    <p className="text-[12px] mt-1" style={{ color: 'var(--text-disabled)' }}>Enroll or renew this client's PT to start their history</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -293,39 +293,39 @@ export default function PtClientSubscriptionsPage({ params }: { params: Promise<
                           initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.03 }}
                           className="overflow-hidden rounded-[16px] p-4"
                           style={isLast
-                            ? { background: 'rgba(163,55,87,0.06)', border: '1.5px solid rgba(163,55,87,0.18)' }
+                            ? { background: 'rgb(var(--rgb-brand) / 0.06)', border: '1.5px solid rgb(var(--rgb-brand) / 0.18)' }
                             : { background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
                           <div className="flex items-start justify-between gap-3 mb-3">
                             <div className="flex min-w-0 items-center gap-2.5">
-                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[9px] font-[800] text-indigo-600"
-                                style={{ background: 'rgba(163,55,87,0.12)' }}>{idx + 1}</span>
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-[800] text-indigo-600"
+                                style={{ background: 'rgb(var(--rgb-brand) / 0.12)' }}>{idx + 1}</span>
                               <div className="min-w-0">
                                 <div className="flex min-w-0 items-center gap-2">
                                   <p className="min-w-0 truncate text-[13px] font-[700]" style={{ color: 'var(--text-primary)' }}>{t.plan_name || '—'}</p>
                                   {isLast && (
-                                    <span className="shrink-0 rounded-[5px] px-1.5 py-0.5 text-[9px] font-[800] uppercase tracking-wider text-indigo-600"
-                                      style={{ background: 'rgba(163,55,87,0.12)' }}>Current</span>
+                                    <span className="shrink-0 rounded-[5px] px-1.5 py-0.5 text-[12px] font-[800] uppercase tracking-wider text-indigo-600"
+                                      style={{ background: 'rgb(var(--rgb-brand) / 0.12)' }}>Current</span>
                                   )}
                                 </div>
-                                <p className="text-[10.5px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                                <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
                                   {t.duration_months ? `${t.duration_months}m · ` : ''}
                                   {fmtDate(t.start_date)} → {fmtDate(t.end_date)}
                                   {t.trainer_name ? ` · ${t.trainer_name}` : ''}
                                 </p>
                               </div>
                             </div>
-                            <span className="shrink-0 rounded-[7px] px-2 py-0.5 text-[9.5px] font-[700] uppercase tracking-wider"
+                            <span className="shrink-0 rounded-[7px] px-2 py-0.5 text-[12px] font-[700] uppercase tracking-wider"
                               style={{ background: st.bg, color: st.color }}>{st.label}</span>
                           </div>
                           <div className={`grid gap-2 ${isLast ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3'}`}>
                             {[
                               { label: 'Fee', value: fmtINR(t.selling_price), color: 'var(--text-primary)' },
-                              { label: 'Paid', value: fmtINR(t.amount_paid), color: '#059669' },
-                              { label: 'Balance', value: fmtINR(t.balance_amount), color: Number(t.balance_amount) > 0 ? '#ef4444' : '#059669' },
-                              ...(isLast ? [{ label: 'Days Left', value: client.days_left !== null ? `${client.days_left}d` : '—', color: '#852E4E' }] : []),
+                              { label: 'Paid', value: fmtINR(t.amount_paid), color: 'var(--emerald-600)' },
+                              { label: 'Balance', value: fmtINR(t.balance_amount), color: Number(t.balance_amount) > 0 ? 'var(--red-500)' : 'var(--emerald-600)' },
+                              ...(isLast ? [{ label: 'Days Left', value: client.days_left !== null ? `${client.days_left}d` : '—', color: 'var(--brand-lo)' }] : []),
                             ].map((f) => (
                               <div key={f.label} className="rounded-[10px] p-2.5" style={{ background: 'var(--bg-card)' }}>
-                                <p className="text-[9px] font-[700] uppercase tracking-wider mb-0.5" style={{ color: 'var(--text-muted)' }}>{f.label}</p>
+                                <p className="text-[12px] font-[700] uppercase tracking-wider mb-0.5" style={{ color: 'var(--text-muted)' }}>{f.label}</p>
                                 <p className="text-[12.5px] font-[760] tabular-nums" style={{ color: f.color }}>{f.value}</p>
                               </div>
                             ))}
@@ -341,25 +341,25 @@ export default function PtClientSubscriptionsPage({ params }: { params: Promise<
               <m.div
                 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
                 className="rounded-[18px] p-6"
-                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}
+                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 4px rgb(var(--rgb-black) / 0.05)' }}
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-[8px]" style={{ background: 'rgba(163,55,87,0.12)' }}>
-                    <PiggyBank size={13} style={{ color: '#852E4E' }} />
+                  <div className="flex h-7 w-7 items-center justify-center rounded-[8px]" style={{ background: 'rgb(var(--rgb-brand) / 0.12)' }}>
+                    <PiggyBank size={13} style={{ color: 'var(--brand-lo)' }} />
                   </div>
                   <span className="text-[12px] font-[700]" style={{ color: 'var(--text-primary)' }}>Payments by Term</span>
                 </div>
                 {paymentsByTermData.length < 2 ? (
                   <div className="flex flex-col items-center justify-center py-10 text-center">
                     <Calendar size={26} style={{ color: 'var(--text-disabled)', opacity: 0.5 }} className="mb-2" />
-                    <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                       {totalTerms === 0 ? 'No terms to chart yet.' : 'Renew this client to see the split across terms.'}
                     </p>
                   </div>
                 ) : (
                   <DonutChart data={paymentsByTermData} centerLabel="lifetime paid" valueFormatter={fmtINR} height={220} thin />
                 )}
-                <p className="mt-3 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {totalTerms} term{totalTerms !== 1 ? 's' : ''} · {fmtINR(lifetimePaid)} total paid
                 </p>
               </m.div>
@@ -369,16 +369,16 @@ export default function PtClientSubscriptionsPage({ params }: { params: Promise<
               <m.div
                 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
                 className="mt-5 rounded-[18px] p-6"
-                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}
+                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 4px rgb(var(--rgb-black) / 0.05)' }}
               >
                 <div className="flex items-center gap-3 mb-4">
                   <div className="flex h-9 w-9 items-center justify-center rounded-[11px]"
-                    style={{ background: 'rgba(163,55,87,0.12)', border: '1px solid rgba(163,55,87,0.2)' }}>
-                    <CalendarPlus size={15} style={{ color: '#852E4E' }} />
+                    style={{ background: 'rgb(var(--rgb-brand) / 0.12)', border: '1px solid rgb(var(--rgb-brand) / 0.2)' }}>
+                    <CalendarPlus size={15} style={{ color: 'var(--brand-lo)' }} />
                   </div>
                   <div>
                     <h3 className="text-[14px] font-[740]" style={{ color: 'var(--text-primary)' }}>Period Extensions</h3>
-                    <p className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                       {extensionsError
                         ? 'Extension history could not be loaded'
                         : `${extensions.length} extension${extensions.length !== 1 ? 's' : ''} · days given back when the studio was closed`}
@@ -401,21 +401,21 @@ export default function PtClientSubscriptionsPage({ params }: { params: Promise<
                         <div className="min-w-0">
                           <p className="text-[13px] font-[700]" style={{ color: 'var(--text-primary)' }}>
                             +{e.days} day{e.days === 1 ? '' : 's'}
-                            <span className="ml-2 rounded-[5px] px-1.5 py-0.5 text-[9.5px] font-[800] uppercase tracking-wider"
-                              style={{ background: 'rgba(163,55,87,0.12)', color: '#852E4E' }}>
+                            <span className="ml-2 rounded-[5px] px-1.5 py-0.5 text-[12px] font-[800] uppercase tracking-wider"
+                              style={{ background: 'rgb(var(--rgb-brand) / 0.12)', color: 'var(--brand-lo)' }}>
                               {e.source === 'gym_closure' ? 'Gym closure' : 'Manual'}
                             </span>
                           </p>
-                          <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                          <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                             {fmtDate(e.old_end_date)} → {fmtDate(e.new_end_date)}
                             {e.closure_start_date && e.closure_end_date
                               ? ` · closure ${fmtDate(e.closure_start_date)}–${fmtDate(e.closure_end_date)}` : ''}
                           </p>
                           {e.reason && (
-                            <p className="mt-1 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>{e.reason}</p>
+                            <p className="mt-1 text-[12px]" style={{ color: 'var(--text-secondary)' }}>{e.reason}</p>
                           )}
                         </div>
-                        <span className="shrink-0 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+                        <span className="shrink-0 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                           {fmtDate(e.created_at)}
                         </span>
                       </div>

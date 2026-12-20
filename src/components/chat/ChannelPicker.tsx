@@ -29,7 +29,7 @@ export default function ChannelPicker({ value, onChange, whatsappAvailable, conn
         aria-pressed={active}
         disabled={disabled}
         onClick={() => onChange(channel)}
-        className="rounded-full px-2.5 py-1 text-[11px] font-[700] transition-colors disabled:cursor-not-allowed disabled:opacity-45"
+        className="rounded-full px-2.5 py-1 text-[12px] font-[700] transition-colors disabled:cursor-not-allowed disabled:opacity-45"
         style={{
           background: active ? 'var(--bg-card)' : 'transparent',
           color: active ? 'var(--text-primary)' : 'var(--text-muted)',
@@ -48,7 +48,7 @@ export default function ChannelPicker({ value, onChange, whatsappAvailable, conn
       {!whatsappAvailable && (
         <Link
           href={connectHref}
-          className="text-[11px] font-[650] underline-offset-2 hover:underline"
+          className="text-[12px] font-[650] underline-offset-2 hover:underline"
           style={{ color: 'var(--text-muted)' }}
         >
           Connect WhatsApp

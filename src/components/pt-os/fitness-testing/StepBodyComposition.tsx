@@ -43,7 +43,7 @@ export function StepBodyComposition({ form, set, age, gender, error }: StepBodyC
       badge="Step 3 of 7"
     >
       {(gender === null || gender === 'Other') && (
-        <p className="mb-4 rounded-[14px] px-4 py-3 text-[12px] leading-snug" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)', color: 'var(--text-secondary)' }}>
+        <p className="mb-4 rounded-[14px] px-4 py-3 text-[12px] leading-snug" style={{ background: 'rgb(var(--rgb-amber-500) / 0.08)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)', color: 'var(--text-secondary)' }}>
           Body Composition score needs a male/female reference range, so it is not computed for this client — body-fat % and the other measurements are still recorded. No score is invented.
         </p>
       )}
@@ -74,24 +74,24 @@ export function StepBodyComposition({ form, set, age, gender, error }: StepBodyC
         </div>
       </div>
 
-      {error && <p className="mt-3 text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="mt-3 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
 
       {(leanBodyMass != null || fatMass != null || bodyFatCategory != null) && (
         <div className="mt-6 rounded-[18px] p-5" style={{ background: stepTones[3].wash, border: '1px solid var(--border)' }}>
-          <p className="mb-3 text-[11px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Body Composition Summary</p>
+          <p className="mb-3 text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Body Composition Summary</p>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <div>
-              <p className="text-[10px] font-[600]" style={{ color: 'var(--text-muted)' }}>Lean Body Mass</p>
+              <p className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>Lean Body Mass</p>
               <p className="mt-0.5 text-[18px] font-[780] tabular-nums" style={{ color: 'var(--text-primary)' }}>{leanBodyMass ?? '—'} kg</p>
             </div>
             <div>
-              <p className="text-[10px] font-[600]" style={{ color: 'var(--text-muted)' }}>Fat Mass</p>
+              <p className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>Fat Mass</p>
               <p className="mt-0.5 text-[18px] font-[780] tabular-nums" style={{ color: 'var(--text-primary)' }}>{fatMass ?? '—'} kg</p>
             </div>
             <div>
-              <p className="text-[10px] font-[600]" style={{ color: 'var(--text-muted)' }}>Body Fat Category</p>
+              <p className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>Body Fat Category</p>
               {bodyFatCategory && bodyFatTone ? (
-                <span className="mt-1 inline-block rounded-full px-2.5 py-1 text-[11px] font-[700]" style={{ background: bodyFatTone.bg, color: bodyFatTone.color }}>
+                <span className="mt-1 inline-block rounded-full px-2.5 py-1 text-[12px] font-[700]" style={{ background: bodyFatTone.bg, color: bodyFatTone.color }}>
                   {bodyFatCategory}
                 </span>
               ) : (
@@ -100,7 +100,7 @@ export function StepBodyComposition({ form, set, age, gender, error }: StepBodyC
             </div>
           </div>
           {bodyFatCategory === 'Above Ideal Range' && (
-            <p className="mt-4 text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-4 text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>
               The supplied table leaves this range between its Acceptable and Overfat rows undefined, so it is shown as above ideal without a health-risk label.
             </p>
           )}

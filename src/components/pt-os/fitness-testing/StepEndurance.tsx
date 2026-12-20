@@ -87,12 +87,12 @@ export function StepEndurance({ form, set, gender, age, error }: StepEndurancePr
         />
       </div>
 
-      {error && <p className="mt-3 text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="mt-3 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
 
       {combinedScore != null && (
         <div className="mt-6 flex flex-wrap items-center gap-4 rounded-[18px] p-5" style={{ background: TONE.wash, border: '1px solid var(--border)' }}>
           <div>
-            <p className="text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Combined Endurance Score</p>
+            <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Combined Endurance Score</p>
             <p className="mt-1 text-[24px] font-[820] leading-none tabular-nums tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>{combinedScore}</p>
           </div>
           {t1.category && p1 && (
@@ -129,7 +129,7 @@ function EnduranceTestBlock({ label, options, testType, onTestType, valueType, r
     <div>
       <div className="mb-3 flex items-center gap-2">
         <span className="h-2.5 w-2.5 rounded-[4px]" style={{ background: gradient(TONE) }} aria-hidden />
-        <p className="text-[11.5px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
+        <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
       </div>
       <div className="mb-4">
         <SearchableSelect label="Test" required allowCustom={false} value={testType} onChange={onTestType} options={options} />
@@ -142,7 +142,7 @@ function EnduranceTestBlock({ label, options, testType, onTestType, valueType, r
       {result.category && pill && (
         <div className="mt-3 flex items-center gap-2">
           <span className="text-[12px] font-[700]" style={{ color: 'var(--text-secondary)' }}>{result.value} {valueType === 'reps' ? 'reps' : 'sec'}</span>
-          <span className="rounded-full px-2.5 py-0.5 text-[11px] font-[700]" style={{ background: pill.bg, color: pill.color }}>{result.category}</span>
+          <span className="rounded-full px-2.5 py-0.5 text-[12px] font-[700]" style={{ background: pill.bg, color: pill.color }}>{result.category}</span>
         </div>
       )}
     </div>

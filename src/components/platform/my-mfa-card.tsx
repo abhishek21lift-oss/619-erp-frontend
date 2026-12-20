@@ -129,9 +129,9 @@ export default function MyMfaCard() {
         ) : enabled ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5"
-              style={{ background: 'rgba(16,185,129,0.10)', border: '1px solid rgba(16,185,129,0.22)' }}>
-              <ShieldCheck size={14} style={{ color: '#059669' }} />
-              <span className="text-[12.5px] font-[650]" style={{ color: '#059669' }}>
+              style={{ background: 'rgb(var(--rgb-emerald-500) / 0.10)', border: '1px solid rgb(var(--rgb-emerald-500) / 0.22)' }}>
+              <ShieldCheck size={14} style={{ color: 'var(--emerald-600)' }} />
+              <span className="text-[12.5px] font-[650]" style={{ color: 'var(--emerald-600)' }}>
                 Active — password plus an authenticator code.
               </span>
             </div>
@@ -154,7 +154,7 @@ export default function MyMfaCard() {
                 </p>
                 <div className="flex items-center gap-2 rounded-[10px] px-3 py-2"
                   style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-                  <code className="min-w-0 flex-1 truncate text-[11.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
+                  <code className="min-w-0 flex-1 truncate text-[12px] font-[700]" style={{ color: 'var(--text-primary)' }}>
                     {setup.secret}
                   </code>
                   <button type="button" onClick={() => void copy(setup.secret, 'Secret')}
@@ -182,7 +182,7 @@ export default function MyMfaCard() {
             </form>
             <button type="button"
               onClick={() => { setSetup(null); setCode(''); setCodeError(''); }}
-              className="self-start text-[11.5px] font-[640]" style={{ color: 'var(--text-muted)' }}>
+              className="self-start text-[12px] font-[640]" style={{ color: 'var(--text-muted)' }}>
               Cancel setup
             </button>
           </div>

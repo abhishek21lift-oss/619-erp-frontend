@@ -317,12 +317,12 @@ export default function GuidedWorkout({
                     <SetTable ex={ex} onField={setField} onStep={step} onToggle={toggleDone} onRemove={removeSet} onMeta={setMeta} />
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       <button type="button" onClick={addSet}
-                        className="flex h-11 items-center justify-center gap-1.5 rounded-[12px] text-[13px] font-[700]"
+                        className="flex h-[44px] items-center justify-center gap-1.5 rounded-[12px] text-[13px] font-[700]"
                         style={{ border: '1px dashed var(--border)', color: MC.muted }}>
                         <Plus size={15} aria-hidden /> Add a set
                       </button>
                       <button type="button" onClick={() => setPicker({ mode: 'add', index: draft.current })}
-                        className="flex h-11 items-center justify-center gap-1.5 rounded-[12px] text-[13px] font-[700]"
+                        className="flex h-[44px] items-center justify-center gap-1.5 rounded-[12px] text-[13px] font-[700]"
                         style={{ border: '1px dashed var(--border)', color: MC.muted }}>
                         <Plus size={15} aria-hidden /> Add exercise
                       </button>
@@ -444,13 +444,13 @@ function Header({ draft, titleId, startedAt, onClose, saveState }: {
       style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-card)' }}>
       <div className="mx-auto flex max-w-[560px] items-center gap-3 pb-3">
         <button type="button" onClick={onClose} aria-label="Close workout"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full"
+          className="grid h-[44px] w-[44px] shrink-0 place-items-center rounded-full"
           style={{ background: 'var(--bg-subtle)', color: MC.ink }}>
           <X size={18} aria-hidden />
         </button>
         <div className="min-w-0 flex-1">
           <h2 id={titleId} className="truncate text-[15px] font-[800]" style={{ color: MC.ink }}>{draft.title}</h2>
-          <p className="text-[11.5px] font-[650] tabular-nums" style={{ color: MC.muted }}>
+          <p className="text-[12px] font-[650] tabular-nums" style={{ color: MC.muted }}>
             <Elapsed since={startedAt} /> · {done}/{draft.exercises.length} exercises{saved ? ` · ${saved}` : ''}
           </p>
         </div>
@@ -523,44 +523,44 @@ function ExerciseCard({ ex, onSwap }: { ex: DraftExercise; onSwap: () => void })
         <div className="flex items-start justify-between gap-2">
           <h3 className="min-w-0 text-[20px] font-[820] leading-tight tracking-[-0.02em]" style={{ color: MC.ink }}>{ex.name}</h3>
           <button type="button" onClick={onSwap}
-            className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-[750]"
+            className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-[750]"
             style={{ background: 'var(--bg-subtle)', color: MC.muted, minHeight: 32 }}>
             <Repeat size={12} aria-hidden /> Swap
           </button>
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {ex.prescription && (
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-[700]"
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-[700]"
               style={{ background: rgba(MC.primary, 0.12), color: MC.primary }}>
               <Dumbbell size={12} aria-hidden /> {ex.prescription}
             </span>
           )}
           {ex.rest_seconds ? (
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-[700]"
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-[700]"
               style={{ background: 'var(--bg-subtle)', color: MC.muted }}>
               <Timer size={12} aria-hidden /> Rest {ex.rest_seconds}s
             </span>
           ) : null}
           {ex.tempo ? (
-            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-[700]"
+            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-[700]"
               style={{ background: 'var(--bg-subtle)', color: MC.muted }}>
               Tempo {ex.tempo}
             </span>
           ) : null}
           {ex.superset_group ? (
-            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-[700]"
+            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-[700]"
               style={{ background: rgba(MC.primary, 0.12), color: MC.primary }}>
               Superset {ex.superset_group}
             </span>
           ) : null}
           {ex.warmup_sets ? (
-            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-[700]"
+            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-[700]"
               style={{ background: 'var(--bg-subtle)', color: MC.muted }}>
               {ex.warmup_sets} warm-up {ex.warmup_sets === 1 ? 'set' : 'sets'} first
             </span>
           ) : null}
           {ex.best_kg !== null && (
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-[700]"
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-[700]"
               style={{ background: rgba(GOOD, 0.1), color: GOOD }}>
               <Trophy size={12} aria-hidden /> Best {fmtKg(ex.best_kg)} kg
             </span>
@@ -617,7 +617,7 @@ function SetTable({ ex, onField, onStep, onToggle, onRemove, onMeta }: {
   const columns = setColumns(ex.kind);
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-[28px_1fr_1fr_48px] items-center gap-2 px-1 text-[10px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
+      <div className="grid grid-cols-[28px_1fr_1fr_48px] items-center gap-2 px-1 text-[12px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
         <span>Set</span>
         {columns.map((c) => <span key={c.field} className="text-center">{c.label}</span>)}
         <span className="sr-only">Done</span>
@@ -651,10 +651,10 @@ function SetRow({ n, s, best, canRemove, columns, onField, onStep, onToggle, onR
         background: s.done ? rgba(GOOD, 0.08) : 'var(--bg-card)',
         border: `1px solid ${s.done ? rgba(GOOD, 0.35) : 'var(--border)'}`,
       }}>
-      <div className="grid grid-cols-[28px_1fr_1fr_48px] items-center gap-2">
+      <div className="grid grid-cols-[44px_1fr_1fr_48px] items-center gap-2">
         <button type="button" onClick={canRemove && !s.done ? onRemove : undefined} disabled={!canRemove || s.done}
           aria-label={canRemove && !s.done ? `Remove set ${n}` : `Set ${n}`}
-          className="grid h-9 w-7 place-items-center text-[13px] font-[800] tabular-nums" style={{ color: pr ? GOOD : MC.muted }}>
+          className="grid h-[44px] w-[44px] place-items-center text-[13px] font-[800] tabular-nums" style={{ color: pr ? GOOD : MC.muted }}>
           {pr ? <Trophy size={14} aria-label="New best" />
             : s.set_type === 'warmup' ? <span aria-label={`Set ${n}, warm-up`}>W</span> : n}
         </button>
@@ -664,7 +664,7 @@ function SetRow({ n, s, best, canRemove, columns, onField, onStep, onToggle, onR
         ))}
         <m.button type="button" onClick={onToggle} disabled={!ready && !s.done} whileTap={{ scale: 0.9 }}
           aria-pressed={s.done} aria-label={s.done ? `Set ${n} done — tap to undo` : `Mark set ${n} done`}
-          className="grid h-11 w-12 place-items-center rounded-[12px] transition-colors disabled:opacity-40"
+          className="grid h-[44px] w-[44px] place-items-center rounded-[12px] transition-colors disabled:opacity-40"
           style={s.done ? { background: GOOD, color: '#fff' } : { background: 'var(--bg-subtle)', color: MC.muted }}>
           <Check size={20} strokeWidth={3} aria-hidden />
         </m.button>
@@ -674,7 +674,7 @@ function SetRow({ n, s, best, canRemove, columns, onField, onStep, onToggle, onR
         <div className="flex min-w-0 items-center gap-2.5">
           <button type="button" onClick={() => setDetails((v) => !v)} aria-expanded={details}
             aria-label={`Set ${n} effort and notes`}
-            className="shrink-0 text-[10.5px] font-[700]" style={{ color: MC.muted }}>
+            className="relative shrink-0 text-[12px] font-[700] after:absolute after:-inset-x-1 after:-inset-y-[14px] after:content-['']" style={{ color: MC.muted }}>
             {details ? 'Hide effort' : 'Effort & notes'}
           </button>
           {SET_TYPES.map((t) => {
@@ -684,7 +684,7 @@ function SetRow({ n, s, best, canRemove, columns, onField, onStep, onToggle, onR
                 onClick={() => onMeta({ set_type: on ? 'working' : t.value })}
                 aria-pressed={on}
                 aria-label={`Set ${n} ${t.label}`}
-                className="shrink-0 text-[10.5px] font-[750]"
+                className="relative shrink-0 text-[12px] font-[750] after:absolute after:-inset-x-1 after:-inset-y-[14px] after:content-['']"
                 style={{ color: on ? GOOD : MC.muted }}>
                 {t.label}{on ? ' ✓' : ''}
               </button>
@@ -692,27 +692,27 @@ function SetRow({ n, s, best, canRemove, columns, onField, onStep, onToggle, onR
           })}
         </div>
         {!details && effort && (
-          <span className="truncate text-[10.5px] font-[650] tabular-nums" style={{ color: MC.muted }}>{effort}</span>
+          <span className="truncate text-[12px] font-[650] tabular-nums" style={{ color: MC.muted }}>{effort}</span>
         )}
       </div>
 
       {details && (
         <div className="mt-1 grid grid-cols-2 gap-2 px-1 pb-1">
-          <label className="text-[10.5px] font-[700]" style={{ color: MC.muted }}>
+          <label className="text-[12px] font-[700]" style={{ color: MC.muted }}>
             RPE (0–10)
             <input value={s.rpe ?? ''} inputMode="numeric" maxLength={2} aria-label={`Set ${n} RPE`}
               onChange={(e) => onMeta({ rpe: e.target.value.replace(/[^\d]/g, '').slice(0, 2) })}
               className="mt-1 h-9 w-full rounded-[10px] px-2 text-center text-[13px] font-[750] tabular-nums outline-none"
               style={{ background: 'var(--bg-subtle)', color: MC.ink }} />
           </label>
-          <label className="text-[10.5px] font-[700]" style={{ color: MC.muted }}>
+          <label className="text-[12px] font-[700]" style={{ color: MC.muted }}>
             RIR (0–5)
             <input value={s.rir ?? ''} inputMode="numeric" maxLength={1} aria-label={`Set ${n} RIR`}
               onChange={(e) => onMeta({ rir: e.target.value.replace(/[^\d]/g, '').slice(0, 1) })}
               className="mt-1 h-9 w-full rounded-[10px] px-2 text-center text-[13px] font-[750] tabular-nums outline-none"
               style={{ background: 'var(--bg-subtle)', color: MC.ink }} />
           </label>
-          <label className="col-span-2 text-[10.5px] font-[700]" style={{ color: MC.muted }}>
+          <label className="col-span-2 text-[12px] font-[700]" style={{ color: MC.muted }}>
             Note
             <input value={s.notes ?? ''} maxLength={200} aria-label={`Set ${n} note`}
               onChange={(e) => onMeta({ notes: e.target.value })}
@@ -730,9 +730,9 @@ function Stepper({ label, value, inputMode, disabled, onChange, onMinus, onPlus 
   onChange: (v: string) => void; onMinus: () => void; onPlus: () => void;
 }) {
   return (
-    <div className="flex h-11 items-center overflow-hidden rounded-[12px]" style={{ background: 'var(--bg-subtle)' }}>
+    <div className="flex h-[44px] items-center overflow-hidden rounded-[12px]" style={{ background: 'var(--bg-subtle)' }}>
       <button type="button" onClick={onMinus} disabled={disabled} aria-label={`${label}: less`}
-        className="grid h-full w-8 shrink-0 place-items-center disabled:opacity-30" style={{ color: MC.muted }}>
+        className="relative grid h-full w-8 shrink-0 place-items-center after:absolute after:-inset-x-[8px] after:inset-y-0 after:content-[''] disabled:opacity-30" style={{ color: MC.muted }}>
         <Minus size={14} aria-hidden />
       </button>
       <input value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled}
@@ -740,7 +740,7 @@ function Stepper({ label, value, inputMode, disabled, onChange, onMinus, onPlus 
         className="h-full w-full min-w-0 bg-transparent text-center text-[16px] font-[800] tabular-nums outline-none disabled:opacity-100"
         style={{ color: MC.ink }} />
       <button type="button" onClick={onPlus} disabled={disabled} aria-label={`${label}: more`}
-        className="grid h-full w-8 shrink-0 place-items-center disabled:opacity-30" style={{ color: MC.muted }}>
+        className="relative grid h-full w-8 shrink-0 place-items-center after:absolute after:-inset-x-[8px] after:inset-y-0 after:content-[''] disabled:opacity-30" style={{ color: MC.muted }}>
         <Plus size={14} aria-hidden />
       </button>
     </div>
@@ -762,7 +762,7 @@ function Footer({ canBack, isLast, saving, logged, onBack, onNext, onSubmit, onP
             page through the rest to find the button. */}
         {!isLast && logged > 0 && (
           <button type="button" onClick={onSubmit} disabled={saving}
-            className="mb-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-[10px] text-[12.5px] font-[750] disabled:opacity-50"
+            className="mb-2 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[10px] text-[12.5px] font-[750] disabled:opacity-50"
             style={{ color: GOOD }}>
             {saving ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Flag size={14} aria-hidden />}
             Finish workout now
@@ -835,7 +835,7 @@ function RestTimer({ rest, onChange, onDone }: {
       style={{ background: palette.gray[900], color: '#fff' }}>
       <div className="relative grid h-[80px] w-[80px] shrink-0 place-items-center">
         <svg viewBox="0 0 80 80" className="absolute inset-0 -rotate-90" aria-hidden>
-          <circle cx="40" cy="40" r={r} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="6" />
+          <circle cx="40" cy="40" r={r} fill="none" stroke="rgb(var(--rgb-white) / 0.14)" strokeWidth="6" />
           <circle cx="40" cy="40" r={r} fill="none" stroke={left === 0 ? GOOD : palette.blue[400]} strokeWidth="6"
             strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)}
             style={{ transition: 'stroke-dashoffset 0.25s linear' }} />
@@ -847,11 +847,11 @@ function RestTimer({ rest, onChange, onDone }: {
       <div className="min-w-0 flex-1">
         <p className="text-[13.5px] font-[780]">{left === 0 ? 'Next set' : 'Rest'}</p>
         <div className="mt-2 flex gap-1.5">
-          <button type="button" onClick={() => onChange(-15)} className="h-9 rounded-full px-3 text-[12px] font-[750]"
-            style={{ background: 'rgba(255,255,255,0.12)' }}>−15s</button>
-          <button type="button" onClick={() => onChange(15)} className="h-9 rounded-full px-3 text-[12px] font-[750]"
-            style={{ background: 'rgba(255,255,255,0.12)' }}>+15s</button>
-          <button type="button" onClick={onDone} className="h-9 rounded-full px-3 text-[12px] font-[750]"
+          <button type="button" onClick={() => onChange(-15)} className="h-[44px] rounded-full px-4 text-[12px] font-[750]"
+            style={{ background: 'rgb(var(--rgb-white) / 0.12)' }}>−15s</button>
+          <button type="button" onClick={() => onChange(15)} className="h-[44px] rounded-full px-4 text-[12px] font-[750]"
+            style={{ background: 'rgb(var(--rgb-white) / 0.12)' }}>+15s</button>
+          <button type="button" onClick={onDone} className="h-[44px] rounded-full px-4 text-[12px] font-[750]"
             style={{ background: '#fff', color: palette.gray[900] }}>Skip</button>
         </div>
       </div>
@@ -921,7 +921,7 @@ function ExercisePickerSheet({ mode, alternatives, onPick, onClose }: {
 
   return (
     <div data-no-pull-refresh className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center">
-      <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.5)' }} onClick={onClose} aria-hidden />
+      <div className="absolute inset-0" style={{ background: 'rgb(var(--rgb-black) / 0.5)' }} onClick={onClose} aria-hidden />
       <m.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
         initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, ease: EASE }}
         className="relative m-3 flex max-h-[80vh] w-full max-w-[460px] flex-col rounded-[20px] p-5 pb-[max(20px,env(safe-area-inset-bottom))]"
@@ -935,7 +935,7 @@ function ExercisePickerSheet({ mode, alternatives, onPick, onClose }: {
             : 'It is added after your planned exercises and saved with the workout.'}
         </p>
 
-        <label className="mt-3 flex h-11 items-center gap-2 rounded-[12px] px-3"
+        <label className="mt-3 flex h-[44px] items-center gap-2 rounded-[12px] px-3"
           style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
           <Search size={15} aria-hidden style={{ color: MC.muted }} />
           <input
@@ -950,7 +950,7 @@ function ExercisePickerSheet({ mode, alternatives, onPick, onClose }: {
         <div className="mt-2 min-h-0 flex-1 overflow-y-auto">
           {named.length > 0 && (
             <>
-              <p className="mt-2 text-[10.5px] font-[780] uppercase tracking-[0.1em]" style={{ color: MC.muted }}>
+              <p className="mt-2 text-[12px] font-[780] uppercase tracking-[0.1em]" style={{ color: MC.muted }}>
                 From your trainer
               </p>
               {named.map((a) => (
@@ -971,7 +971,7 @@ function ExercisePickerSheet({ mode, alternatives, onPick, onClose }: {
           )}
 
           {results.length > 0 && (
-            <p className="mt-2 text-[10.5px] font-[780] uppercase tracking-[0.1em]" style={{ color: MC.muted }}>
+            <p className="mt-2 text-[12px] font-[780] uppercase tracking-[0.1em]" style={{ color: MC.muted }}>
               Library
             </p>
           )}
@@ -981,7 +981,7 @@ function ExercisePickerSheet({ mode, alternatives, onPick, onClose }: {
               style={{ color: MC.ink }}>
               <span className="truncate">{r.name}</span>
               {r.equipment_name && (
-                <span className="shrink-0 text-[11px] font-[650]" style={{ color: MC.muted }}>{r.equipment_name}</span>
+                <span className="shrink-0 text-[12px] font-[650]" style={{ color: MC.muted }}>{r.equipment_name}</span>
               )}
             </button>
           ))}
@@ -1002,7 +1002,7 @@ function ExercisePickerSheet({ mode, alternatives, onPick, onClose }: {
         </div>
 
         <button type="button" onClick={onClose}
-          className="mt-3 h-11 w-full shrink-0 rounded-[13px] text-[13.5px] font-[700]" style={{ color: MC.muted }}>
+          className="mt-3 h-[44px] w-full shrink-0 rounded-[13px] text-[13.5px] font-[700]" style={{ color: MC.muted }}>
           Cancel
         </button>
       </m.div>
@@ -1015,7 +1015,7 @@ function CloseSheet({ onKeep, onDiscard, onCancel }: { onKeep: () => void; onDis
   const id = useId();
   return (
     <div data-no-pull-refresh className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center">
-      <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.5)' }} onClick={onCancel} aria-hidden />
+      <div className="absolute inset-0" style={{ background: 'rgb(var(--rgb-black) / 0.5)' }} onClick={onCancel} aria-hidden />
       <m.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
         initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, ease: EASE }}
         className="relative m-3 w-full max-w-[420px] rounded-[20px] p-5 pb-[max(20px,env(safe-area-inset-bottom))]"
@@ -1034,7 +1034,7 @@ function CloseSheet({ onKeep, onDiscard, onCancel }: { onKeep: () => void; onDis
             Discard workout
           </button>
           <button type="button" onClick={onCancel}
-            className="h-11 w-full rounded-[13px] text-[13.5px] font-[700]" style={{ color: MC.muted }}>
+            className="h-[44px] w-full rounded-[13px] text-[13.5px] font-[700]" style={{ color: MC.muted }}>
             Keep training
           </button>
         </div>
@@ -1078,7 +1078,7 @@ function Summary({ summary, draft, titleId, onDone }: {
             <m.div key={s.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + i * 0.07, ease: EASE }}
               className="rounded-[16px] p-3 text-center" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
               <p className="text-[22px] font-[850] tabular-nums tracking-[-0.02em]" style={{ color: MC.ink }}>{s.value}</p>
-              <p className="text-[10px] font-[750] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>{s.label}</p>
+              <p className="text-[12px] font-[750] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>{s.label}</p>
             </m.div>
           ))}
         </div>

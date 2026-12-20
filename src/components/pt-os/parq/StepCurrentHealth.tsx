@@ -22,8 +22,8 @@ export function StepCurrentHealth({ form, set, error, stepLabel }: StepCurrentHe
   return (
     <div className="space-y-7">
       <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-            <HeartPulse size={20} color="#FFBB94" />
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+            <HeartPulse size={20} color="var(--indigo-300)" />
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Current Health</h2>
@@ -39,9 +39,9 @@ export function StepCurrentHealth({ form, set, error, stepLabel }: StepCurrentHe
           <ToggleDetailCard label="Currently Under Treatment" checked={ch.current_treatment} onToggle={(v) => setCh('current_treatment', v)} details={ch.current_treatment_details} onDetailsChange={(v) => setCh('current_treatment_details', v)} detailsLabel="Treatment details" />
         </div>
 
-        <div className="rounded-[16px] overflow-hidden" style={{ border: ch.has_pain ? '2px solid #A33757' : '2px solid var(--border)', background: ch.has_pain ? 'rgba(163,55,87,0.04)' : 'var(--bg-subtle)' }}>
+        <div className="rounded-[16px] overflow-hidden" style={{ border: ch.has_pain ? '2px solid var(--brand)' : '2px solid var(--border)', background: ch.has_pain ? 'rgb(var(--rgb-brand) / 0.04)' : 'var(--bg-subtle)' }}>
           <button type="button" onClick={() => set('currentHealth', { ...ch, has_pain: !ch.has_pain, pain_scale: !ch.has_pain && !ch.pain_scale ? '5' : ch.pain_scale })} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
-            <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[6px]" style={{ background: ch.has_pain ? '#A33757' : 'var(--bg-card)', border: ch.has_pain ? 'none' : '1.5px solid var(--border-2)' }} />
+            <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[6px]" style={{ background: ch.has_pain ? 'var(--brand)' : 'var(--bg-card)', border: ch.has_pain ? 'none' : '1.5px solid var(--border-2)' }} />
             <span className="text-[13.5px] font-[700]" style={{ color: ch.has_pain ? 'var(--text-primary)' : 'var(--text-secondary)' }}>Currently Experiencing Pain</span>
           </button>
           {ch.has_pain && (
@@ -55,7 +55,7 @@ export function StepCurrentHealth({ form, set, error, stepLabel }: StepCurrentHe
           )}
         </div>
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </div>
   );
 }

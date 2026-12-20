@@ -330,13 +330,13 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                 aria-label={photoUrl ? "Change client's photo" : "Add a photo for this client"}
                 className="group relative flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-[22px] text-[24px] font-[860] text-white disabled:opacity-60"
                 style={{
-                  background: 'rgba(255,255,255,0.09)',
-                  border: '1px solid rgba(255,255,255,0.16)',
-                  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 24px rgba(0,0,0,0.28)',
+                  background: 'rgb(var(--rgb-white) / 0.09)',
+                  border: '1px solid rgb(var(--rgb-white) / 0.16)',
+                  boxShadow: 'inset 0 1px 0 rgb(var(--rgb-white) / 0.14), 0 10px 24px rgb(var(--rgb-black) / 0.28)',
                 }}>
                 {photoUrl && !photoBroken ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photoUrl} alt={form.name} onError={() => setPhotoBroken(true)}
+                  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/no-noninteractive-element-interactions
+                  <img src={photoUrl} alt={form.name} width={72} height={72} decoding="async" onError={() => setPhotoBroken(true)}
                     className="h-full w-full object-cover" />
                 ) : (
                   initials(form.name || '?')
@@ -344,7 +344,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                 {/* Always visible, not hover-only: on a touch screen a
                     hover-revealed control is a control that does not exist. */}
                 <span className="absolute inset-x-0 bottom-0 flex items-center justify-center py-1"
-                  style={{ background: 'rgba(15,23,42,0.55)' }}>
+                  style={{ background: 'rgb(var(--rgb-gray-900) / 0.55)' }}>
                   {photoBusy
                     ? <Loader2 size={13} className="animate-spin text-white" />
                     : <Camera size={13} className="text-white" />}
@@ -413,7 +413,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
           {/* ── Save footer ── */}
           <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             className="flex items-center justify-end rounded-[16px] px-5 py-4"
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 12px rgba(15,23,42,0.04)' }}>
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 12px rgb(var(--rgb-gray-900) / 0.04)' }}>
             <div className="flex gap-3">
               <Button variant="outline" onClick={() => router.push(`/pt-os/clients/${id}`)}>
                 Cancel
@@ -434,7 +434,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
               <AlertTriangle size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--danger-text)' }} />
               <div className="min-w-0 flex-1">
                 <p className="text-[12.5px] font-[780]" style={{ color: 'var(--danger-text)' }}>Delete this client</p>
-                <p className="mt-0.5 max-w-[60ch] text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-0.5 max-w-[60ch] text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   Removes {form.name || 'this client'} along with their assessments, payments and
                   workout history. This cannot be undone.
                 </p>

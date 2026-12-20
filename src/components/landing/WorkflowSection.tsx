@@ -123,13 +123,13 @@ export default function WorkflowSection() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <h3 className="text-[15px] font-[600] tracking-[-0.01em]" style={{ color: C.ink }}>
-                        <span className="mr-2 text-[11px] font-bold" style={{ color: C.faint }}>
+                        <span className="mr-2 text-[12px] font-bold" style={{ color: C.faint }}>
                           {String(i + 1).padStart(2, '0')}
                         </span>
                         {s.title}
                       </h3>
                       <span
-                        className="rounded-full px-2.5 py-0.5 text-[11px]"
+                        className="rounded-full px-2.5 py-0.5 text-[12px]"
                         style={{ background: C.blueWash, color: C.blueHi }}
                       >
                         {s.tag}

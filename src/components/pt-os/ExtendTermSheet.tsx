@@ -62,7 +62,7 @@ export default function ExtendTermSheet({ client, onClose, onExtended }: {
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center" data-no-pull-refresh>
-      <div className="absolute inset-0" style={{ background: 'rgba(15,23,42,0.5)' }} onClick={onClose} aria-hidden />
+      <div className="absolute inset-0" style={{ background: 'rgb(var(--rgb-gray-900) / 0.5)' }} onClick={onClose} aria-hidden />
       <m.div ref={ref} role="dialog" aria-modal="true" aria-labelledby="extend-term-title"
         initial={reduce ? false : { y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}

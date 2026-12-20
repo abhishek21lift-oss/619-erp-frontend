@@ -40,12 +40,12 @@ interface CoachNotesPanelProps<T> {
  *  meant migrating them and losing the card. */
 export function CoachNotesPanel<T>({ fields, notes, onChange, title = 'Coach Notes', subtitle = 'Optional — free-form notes per focus area.' }: CoachNotesPanelProps<T>) {
   return (
-    <div className="rounded-[24px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 4px 24px rgba(15,23,42,0.06)' }}>
-      <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg,#0f172a,#334155)' }} />
+    <div className="rounded-[24px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 4px 24px rgb(var(--rgb-gray-900) / 0.06)' }}>
+      <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg,var(--gray-900),var(--gray-700))' }} />
       <div className="p-7 sm:p-10">
         <div className="flex items-start gap-4 mb-6">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-            <NotebookPen size={20} color="#FFBB94" />
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+            <NotebookPen size={20} color="var(--indigo-300)" />
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">{title}</h2>

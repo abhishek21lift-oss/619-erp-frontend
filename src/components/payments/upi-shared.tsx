@@ -159,7 +159,7 @@ export function UpiStatusBadge({
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full font-[650] whitespace-nowrap',
-        size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-[12.5px]',
+        size === 'sm' ? 'px-2 py-0.5 text-[12px]' : 'px-2.5 py-1 text-[12.5px]',
         className,
       )}
       style={{ background: tone.bg, color: tone.fg, boxShadow: `inset 0 0 0 1px ${tone.ring}` }}

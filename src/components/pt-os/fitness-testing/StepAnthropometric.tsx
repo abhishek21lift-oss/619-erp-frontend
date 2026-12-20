@@ -33,12 +33,12 @@ function ClassificationTile({
   const text = category ?? risk ?? null;
   return (
     <div>
-      <p className="text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
+      <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
       <p className="mt-1 text-[24px] font-[820] leading-none tabular-nums tracking-[-0.02em]" style={{ color: value == null ? 'var(--text-muted)' : 'var(--text-primary)' }}>
         {value ?? '—'}{value != null && unit ? ` ${unit}` : ''}
       </p>
       {text && badge && (
-        <span className="mt-2 inline-block rounded-full px-2.5 py-1 text-[11px] font-[700]" style={{ background: badge.bg, color: badge.color }}>
+        <span className="mt-2 inline-block rounded-full px-2.5 py-1 text-[12px] font-[700]" style={{ background: badge.bg, color: badge.color }}>
           {text}
         </span>
       )}
@@ -101,10 +101,10 @@ export function StepAnthropometric({ form, set, error, gender = null }: StepAnth
         </div>
       </div>
 
-      {error && <p className="mt-3 text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="mt-3 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
 
       {sexUnsupported && (
-        <p className="mt-4 rounded-[14px] px-4 py-3 text-[12px] leading-snug" style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)', color: 'var(--text-secondary)' }}>
+        <p className="mt-4 rounded-[14px] px-4 py-3 text-[12px] leading-snug" style={{ background: 'rgb(var(--rgb-amber-500) / 0.08)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)', color: 'var(--text-secondary)' }}>
           Waist-circumference and waist-to-hip risk bands are sex-specific. No classification is shown for this client until their profile records male or female. The measurements are still saved.
         </p>
       )}
@@ -116,7 +116,7 @@ export function StepAnthropometric({ form, set, error, gender = null }: StepAnth
             <ClassificationTile label="Waist Circumference (Iliac)" value={waistIliacCm} unit="cm" risk={waistRisk} />
             <ClassificationTile label="Waist-Hip Ratio" value={whr} risk={whrRisk} />
           </div>
-          <p className="mt-4 text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-4 text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>
             BMI uses the adult Asian bands. Waist-circumference risk uses Waist Iliac, the table&apos;s umbilicus/iliac landmark; WHR uses Waist Narrowest ÷ Hip. The published norms define only the low-risk cut-off, so a reading at or above it is shown as above that threshold, not given an invented risk band.
           </p>
         </div>

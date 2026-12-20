@@ -190,7 +190,7 @@ export function ExerciseDetailDrawer({
                     </IconButton>
                   </>
                 )}
-                <IconButton label="Version history" onClick={loadVersions} className={showVersions ? 'bg-[rgba(163,55,87,0.1)] text-[var(--brand)]' : undefined}>
+                <IconButton label="Version history" onClick={loadVersions} className={showVersions ? 'bg-[rgb(var(--rgb-brand) / 0.1)] text-[var(--brand)]' : undefined}>
                   <History size={15} />
                 </IconButton>
               </>
@@ -206,7 +206,7 @@ export function ExerciseDetailDrawer({
           style={{ paddingBottom: 'calc(2rem + env(safe-area-inset-bottom, 0px))' }}
         >
           {error && (
-            <div className="rounded-xl border border-[rgba(239,68,68,0.2)] bg-[rgba(239,68,68,0.05)] p-4 text-sm text-[var(--danger-text)]">
+            <div className="rounded-xl border border-[rgb(var(--rgb-red-500) / 0.2)] bg-[rgb(var(--rgb-red-500) / 0.05)] p-4 text-sm text-[var(--danger-text)]">
               {error}
             </div>
           )}
@@ -290,7 +290,7 @@ export function ExerciseDetailDrawer({
                     {ex.instructions.split('\n').filter(Boolean).map((step, i) => (
                       <li key={i} className="flex gap-2.5 text-[13px] leading-relaxed text-[var(--text-primary)]">
                         <span
-                          className="mt-px flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[11px] font-[750] text-white"
+                          className="mt-px flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[12px] font-[750] text-white"
                           style={{ background: 'linear-gradient(135deg, var(--rg-from), var(--rg-to))' }}
                         >
                           {i + 1}
@@ -407,7 +407,7 @@ function DetailHero({ exercise: ex }: { exercise: LibraryExercise }) {
       className="relative overflow-hidden rounded-[24px] p-5 text-white shadow-[0_18px_40px_-20px_var(--rg-glow)]"
       style={{ background: toneGradient(tone, 150) }}
     >
-      <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_0%,rgba(255,255,255,0.26),transparent_55%)]" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_0%,rgb(var(--rgb-white) / 0.26),transparent_55%)]" />
       <span aria-hidden className="pointer-events-none absolute -bottom-8 -right-6 opacity-[0.16]">
         <Icon size={150} strokeWidth={1.4} />
       </span>
@@ -417,13 +417,13 @@ function DetailHero({ exercise: ex }: { exercise: LibraryExercise }) {
           <Icon size={22} strokeWidth={2.2} />
         </span>
         <div className="min-w-0">
-          <p className="text-[11px] font-[700] uppercase tracking-[0.08em] text-white/75">{region || 'Exercise'}</p>
+          <p className="text-[12px] font-[700] uppercase tracking-[0.08em] text-white/75">{region || 'Exercise'}</p>
           <p className="mt-0.5 text-[13px] font-[600] text-white/90">
             {ex.primary_muscle || ex.target_muscle}
             {ex.equipment_name ? ` · ${ex.equipment_name}` : ''}
           </p>
           {!!ex.equipment_alternatives?.length && (
-            <p className="mt-0.5 text-[11.5px] font-[550] text-white/70">
+            <p className="mt-0.5 text-[12px] font-[550] text-white/70">
               Also with: {ex.equipment_alternatives.join(', ')}
             </p>
           )}
@@ -433,15 +433,15 @@ function DetailHero({ exercise: ex }: { exercise: LibraryExercise }) {
       <h3 className="relative mt-4 text-[24px] font-[800] leading-tight tracking-[-0.022em]">{ex.name}</h3>
 
       <div className="relative mt-3.5 flex flex-wrap gap-1.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11.5px] font-[700] capitalize text-slate-900">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12px] font-[700] capitalize text-slate-900">
           <span aria-hidden className={cn('h-2 w-2 rounded-full', DIFFICULTY_DOT[ex.difficulty] || 'bg-slate-400')} />
           {ex.difficulty}
         </span>
         {facts.map((f) => (
-          <span key={f} className="rounded-full bg-white/20 px-2.5 py-1 text-[11.5px] font-[650] backdrop-blur-xs">{f}</span>
+          <span key={f} className="rounded-full bg-white/20 px-2.5 py-1 text-[12px] font-[650] backdrop-blur-xs">{f}</span>
         ))}
-        {ex.is_custom && <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11.5px] font-[650]">Custom</span>}
-        {ex.version ? <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11.5px] font-[650]">v{ex.version}</span> : null}
+        {ex.is_custom && <span className="rounded-full bg-white/20 px-2.5 py-1 text-[12px] font-[650]">Custom</span>}
+        {ex.version ? <span className="rounded-full bg-white/20 px-2.5 py-1 text-[12px] font-[650]">v{ex.version}</span> : null}
         {ex.archived_at && <Badge tone="warning">Archived</Badge>}
         {ex.verification_status === 'needs_review' && <Badge tone="warning">Needs review</Badge>}
       </div>
@@ -461,7 +461,7 @@ function MuscleMap({ exercise: ex }: { exercise: LibraryExercise }) {
       <div className="space-y-3">
         {stretched.length > 0 && (
           <div>
-            <p className="mb-1.5 text-[11px] font-[650] text-[var(--text-muted)]">Stretched</p>
+            <p className="mb-1.5 text-[12px] font-[650] text-[var(--text-muted)]">Stretched</p>
             <div className="flex flex-wrap gap-1.5">
               {stretched.map((m) => (
                 <span
@@ -476,7 +476,7 @@ function MuscleMap({ exercise: ex }: { exercise: LibraryExercise }) {
         )}
         {primary.length > 0 && (
           <div>
-            <p className="mb-1.5 text-[11px] font-[650] text-[var(--text-muted)]">Primary</p>
+            <p className="mb-1.5 text-[12px] font-[650] text-[var(--text-muted)]">Primary</p>
             <div className="flex flex-wrap gap-1.5">
               {primary.map((m) => (
                 <span
@@ -492,7 +492,7 @@ function MuscleMap({ exercise: ex }: { exercise: LibraryExercise }) {
         )}
         {secondary.length > 0 && (
           <div>
-            <p className="mb-1.5 text-[11px] font-[650] text-[var(--text-muted)]">Secondary</p>
+            <p className="mb-1.5 text-[12px] font-[650] text-[var(--text-muted)]">Secondary</p>
             <div className="flex flex-wrap gap-1.5">
               {secondary.map((m) => (
                 <span
@@ -507,7 +507,7 @@ function MuscleMap({ exercise: ex }: { exercise: LibraryExercise }) {
         )}
         {stabilizers.length > 0 && (
           <div>
-            <p className="mb-1.5 text-[11px] font-[650] text-[var(--text-muted)]">Stabilizers</p>
+            <p className="mb-1.5 text-[12px] font-[650] text-[var(--text-muted)]">Stabilizers</p>
             <div className="flex flex-wrap gap-1.5">
               {stabilizers.map((m) => (
                 <span
@@ -562,7 +562,7 @@ function Prescription({ exercise: ex }: { exercise: LibraryExercise }) {
               <p className="truncate text-[17px] font-[800] tracking-[-0.02em] text-[var(--rg-ink)] tabular-nums dark:text-[var(--rg-ink-d)]">
                 {c.value}
               </p>
-              <p className="mt-0.5 text-[10.5px] font-[650] uppercase tracking-[0.06em] text-[var(--text-muted)]">{c.label}</p>
+              <p className="mt-0.5 text-[12px] font-[650] uppercase tracking-[0.06em] text-[var(--text-muted)]">{c.label}</p>
             </div>
           ))}
         </div>
@@ -632,7 +632,7 @@ function BulletSection({
 function LevelNote({ label, text }: { label: string; text: string }) {
   return (
     <div className="rounded-2xl bg-slate-50 px-3.5 py-3 dark:bg-white/[0.04]">
-      <p className="text-[11px] font-[700] uppercase tracking-[0.06em] text-[var(--rg-ink)] dark:text-[var(--rg-ink-d)]">{label}</p>
+      <p className="text-[12px] font-[700] uppercase tracking-[0.06em] text-[var(--rg-ink)] dark:text-[var(--rg-ink-d)]">{label}</p>
       <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-primary)]">{text}</p>
     </div>
   );

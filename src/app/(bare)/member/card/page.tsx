@@ -136,7 +136,7 @@ function MemberCardFace({ profile, end, active, badge }: { profile: MeProfile; e
     >
       {/* Sheen: one slow pass, then still. */}
       <m.span aria-hidden className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12"
-        style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent)' }}
+        style={{ background: 'linear-gradient(90deg, transparent, rgb(var(--rgb-white) / 0.14), transparent)' }}
         initial={{ left: '-40%' }} animate={{ left: '130%' }} transition={{ duration: 1.6, delay: 0.4, ease: 'easeInOut' }} />
 
       <div className="flex h-full flex-col justify-between">
@@ -144,7 +144,7 @@ function MemberCardFace({ profile, end, active, badge }: { profile: MeProfile; e
           <div className="flex min-w-0 items-center gap-2.5">
             {profile.studio_logo ? (
               // eslint-disable-next-line @next/next/no-img-element -- a studio-uploaded logo from /uploads, not a build asset
-              <img src={profile.studio_logo} alt="" className="h-8 w-8 rounded-[9px] bg-white/10 object-cover" />
+              <img src={profile.studio_logo} alt="" width={32} height={32} decoding="async" className="h-8 w-8 rounded-[9px] bg-white/10 object-cover" />
             ) : (
               <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-white/15 text-[13px] font-[850]">
                 {(profile.studio_name ?? 'S').charAt(0)}
@@ -152,8 +152,8 @@ function MemberCardFace({ profile, end, active, badge }: { profile: MeProfile; e
             )}
             <span className="truncate text-[13px] font-[780] tracking-[-0.01em]">{profile.studio_name ?? 'Your studio'}</span>
           </div>
-          <span className="shrink-0 rounded-full px-2.5 py-1 text-[9.5px] font-[780] uppercase tracking-[0.12em]"
-            style={{ background: active ? 'rgba(255,255,255,0.16)' : rgba(palette.red[500], 0.9) }}>
+          <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-[780] uppercase tracking-[0.12em]"
+            style={{ background: active ? 'rgb(var(--rgb-white) / 0.16)' : rgba(palette.red[500], 0.9) }}>
             {badge}
           </span>
         </div>
@@ -162,12 +162,12 @@ function MemberCardFace({ profile, end, active, badge }: { profile: MeProfile; e
           <p className="truncate text-[22px] font-[820] leading-tight tracking-[-0.02em]">{profile.name}</p>
           <div className="mt-2 flex items-end justify-between gap-3">
             <div>
-              <p className="text-[9px] font-[750] uppercase tracking-[0.16em] text-white/55">Member ID</p>
+              <p className="text-[12px] font-[750] uppercase tracking-[0.16em] text-white/55">Member ID</p>
               <p className="font-mono text-[15px] font-[700] tracking-[0.12em]">{profile.member_code ?? '—'}</p>
             </div>
             {thru && (
               <div className="text-right">
-                <p className="text-[9px] font-[750] uppercase tracking-[0.16em] text-white/55">Valid thru</p>
+                <p className="text-[12px] font-[750] uppercase tracking-[0.16em] text-white/55">Valid thru</p>
                 <p className="font-mono text-[15px] font-[700] tracking-[0.08em]">{thru}</p>
               </div>
             )}
@@ -232,7 +232,7 @@ function CheckInCode() {
               style={{ border: '1px solid var(--border)' }}>
               {qr ? (
                 // eslint-disable-next-line @next/next/no-img-element -- a generated data: URL
-                <img src={qr.dataUrl} alt="Your check-in QR code" className="h-full w-full" style={{ imageRendering: 'pixelated' }} />
+                <img src={qr.dataUrl} alt="Your check-in QR code" width={132} height={132} decoding="async" className="h-full w-full" style={{ imageRendering: 'pixelated' }} />
               ) : (
                 <div className="h-full w-full animate-pulse rounded-[8px]" style={{ background: palette.gray[100] }} />
               )}
@@ -243,7 +243,7 @@ function CheckInCode() {
                 Your trainer scans this to mark you present. It refreshes on its own, so a screenshot will not work.
               </p>
               {secs !== null && (
-                <p className="mt-2 text-[11px] font-[650] tabular-nums" style={{ color: MC.muted }} aria-live="off">
+                <p className="mt-2 text-[12px] font-[650] tabular-nums" style={{ color: MC.muted }} aria-live="off">
                   Refreshes in {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}
                 </p>
               )}
@@ -274,7 +274,7 @@ function DaysRing({ left, pct }: { left: number | null; pct: number | null }) {
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
           <p className="text-[20px] font-[860] leading-none tabular-nums" style={{ color: MC.ink }}>{left ?? '—'}</p>
-          <p className="mt-0.5 text-[9px] font-[720] uppercase tracking-[0.04em]" style={{ color: MC.muted }}>days left</p>
+          <p className="mt-0.5 text-[12px] font-[720] uppercase tracking-[0.04em]" style={{ color: MC.muted }}>days left</p>
         </div>
       </div>
     </div>

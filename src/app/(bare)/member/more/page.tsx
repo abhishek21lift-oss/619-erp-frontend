@@ -222,7 +222,7 @@ function ProfileBody() {
           initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: EASE, delay: 0.12 + i * 0.04 }}
           className="mb-5" aria-labelledby={`group-${i}`}>
-          <h2 id={`group-${i}`} className="mb-2 px-1 text-[11px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
+          <h2 id={`group-${i}`} className="mb-2 px-1 text-[12px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
             {g.title}
           </h2>
           <ul className="overflow-hidden rounded-[18px]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
@@ -253,7 +253,7 @@ function ProfileBody() {
         style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: MC.dangerText }}>
         <LogOut size={16} aria-hidden /> Sign out
       </button>
-      <p className="mt-4 text-center text-[11px] font-[600]" style={{ color: MC.muted }}>
+      <p className="mt-4 text-center text-[12px] font-[600]" style={{ color: MC.muted }}>
         {profile?.studio_name ? `${profile.studio_name} · ` : ''}Member app
       </p>
       <PhotoCropModal open={photoOpen} onClose={() => setPhotoOpen(false)}
@@ -310,7 +310,7 @@ function ProfileHero({ profile, plan, stats, onEditPhoto, photoBusy }: {
       <div className="relative flex items-center gap-4">
         <div className="relative grid h-[100px] w-[100px] shrink-0 place-items-center">
           <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden>
-            <circle cx="50" cy="50" r={R} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="5" />
+            <circle cx="50" cy="50" r={R} fill="none" stroke="rgb(var(--rgb-white) / 0.22)" strokeWidth="5" />
             {remaining != null && (
               <m.circle cx="50" cy="50" r={R} fill="none" stroke={ended ? palette.amber[400] : '#fff'}
                 strokeWidth="5" strokeLinecap="round" strokeDasharray={C}
@@ -322,7 +322,7 @@ function ProfileHero({ profile, plan, stats, onEditPhoto, photoBusy }: {
             <>
               <ClientAvatar name={profile.name} photoUrl={profile.photo_url}
                 className="grid h-[80px] w-[80px] place-items-center rounded-full text-[24px] font-[820]"
-                style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.18)' }} />
+                style={{ background: 'rgb(var(--rgb-white) / 0.12)', color: '#fff', boxShadow: 'inset 0 0 0 1px rgb(var(--rgb-white) / 0.18)' }} />
               {/* A transparent target over the whole avatar: tapping the face
                   opens the same crop tool the Account page uses. */}
               <button type="button" onClick={onEditPhoto} disabled={photoBusy}
@@ -330,12 +330,12 @@ function ProfileHero({ profile, plan, stats, onEditPhoto, photoBusy }: {
                 aria-busy={photoBusy || undefined}
                 className="absolute inset-0 z-10 cursor-pointer rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait" />
               <span aria-hidden className="pointer-events-none absolute bottom-0 right-0 z-20 grid h-8 w-8 place-items-center rounded-full text-white"
-                style={{ background: MC.primary, border: '2px solid rgba(255,255,255,0.9)', boxShadow: '0 4px 12px rgba(15,23,42,0.25)' }}>
+                style={{ background: MC.primary, border: '2px solid rgb(var(--rgb-white) / 0.9)', boxShadow: '0 4px 12px rgb(var(--rgb-gray-900) / 0.25)' }}>
                 <Camera size={14} />
               </span>
             </>
           ) : (
-            <span className="h-[80px] w-[80px] animate-pulse rounded-full" style={{ background: 'rgba(255,255,255,0.12)' }} />
+            <span className="h-[80px] w-[80px] animate-pulse rounded-full" style={{ background: 'rgb(var(--rgb-white) / 0.12)' }} />
           )}
         </div>
 
@@ -346,7 +346,7 @@ function ProfileHero({ profile, plan, stats, onEditPhoto, photoBusy }: {
               <div className="mt-0.5 flex items-center gap-1.5">
                 <span aria-hidden className="inline-flex shrink-0">
                   <StudioMark name={profile.studio_name || 'Your studio'} logoUrl={profile.studio_logo}
-                    size={18} radius={9} background="#FFFFFF" />
+                    size={18} radius={9} background="var(--gray-0)" />
                 </span>
                 <p className="min-w-0 truncate text-[13px] font-[600] opacity-75">
                   {profile.studio_name || 'Your studio'}
@@ -356,13 +356,13 @@ function ProfileHero({ profile, plan, stats, onEditPhoto, photoBusy }: {
             </>
           ) : (
             <>
-              <span className="block h-5 w-3/4 animate-pulse rounded" style={{ background: 'rgba(255,255,255,0.14)' }} />
-              <span className="mt-2 block h-3.5 w-1/2 animate-pulse rounded" style={{ background: 'rgba(255,255,255,0.1)' }} />
+              <span className="block h-5 w-3/4 animate-pulse rounded" style={{ background: 'rgb(var(--rgb-white) / 0.14)' }} />
+              <span className="mt-2 block h-3.5 w-1/2 animate-pulse rounded" style={{ background: 'rgb(var(--rgb-white) / 0.1)' }} />
             </>
           )}
           {status && (
-            <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-[750]"
-              style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.14)' }}>
+            <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[750]"
+              style={{ background: 'rgb(var(--rgb-white) / 0.1)', border: '1px solid rgb(var(--rgb-white) / 0.14)' }}>
               <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: status.tone }} />
               {status.label}
               {since && <span className="opacity-60">· since {since}</span>}
@@ -372,7 +372,7 @@ function ProfileHero({ profile, plan, stats, onEditPhoto, photoBusy }: {
       </div>
 
       <dl className="relative mt-5 grid grid-cols-3 overflow-hidden rounded-[16px]"
-        style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.2)' }}>
+        style={{ background: 'rgb(var(--rgb-white) / 0.14)', border: '1px solid rgb(var(--rgb-white) / 0.2)' }}>
         <HeroStat icon={Dumbbell} label="Sessions" value={stats?.totals.sessions} />
         <HeroStat icon={Flame} label="Week streak" value={stats?.training.current} divider />
         <HeroStat icon={Trophy} label="Personal bests" value={stats?.totals.prs} divider />
@@ -385,8 +385,8 @@ function HeroStat({ icon: Icon, label, value, divider = false }: {
   icon: LucideIcon; label: string; value: number | undefined; divider?: boolean;
 }) {
   return (
-    <div className="flex flex-col-reverse px-3 py-3 text-center" style={divider ? { borderLeft: '1px solid rgba(255,255,255,0.2)' } : undefined}>
-      <dt className="mt-1.5 text-[11px] font-[650] opacity-85">{label}</dt>
+    <div className="flex flex-col-reverse px-3 py-3 text-center" style={divider ? { borderLeft: '1px solid rgb(var(--rgb-white) / 0.2)' } : undefined}>
+      <dt className="mt-1.5 text-[12px] font-[650] opacity-85">{label}</dt>
       <dd className="flex items-center justify-center gap-1.5 text-[22px] font-[820] leading-none tabular-nums tracking-[-0.02em]">
         <Icon size={15} aria-hidden className="opacity-80" />
         {value == null ? '—' : <CountUp to={value} />}
@@ -421,7 +421,7 @@ function StudioCard({ profile, delay }: { profile: MeProfile; delay: number }) {
     <m.section aria-label="Studio contact" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: EASE, delay }} className="mb-4">
       <div className="rounded-[18px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-        <p className="mb-2 text-[11px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
+        <p className="mb-2 text-[12px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
           {profile.studio_name ?? 'Your studio'}
         </p>
         <ul className="space-y-2">
@@ -468,11 +468,11 @@ function MembershipCard({ plan, profile, sessions, ledger }: {
           <IdCard size={18} aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-[780] uppercase tracking-[0.13em]" style={{ color: MC.muted }}>Membership</p>
+          <p className="text-[12px] font-[780] uppercase tracking-[0.13em]" style={{ color: MC.muted }}>Membership</p>
           <p className="mt-0.5 truncate text-[15px] font-[800]" style={{ color: MC.ink }}>{packageName}</p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="text-[10px] font-[780] uppercase tracking-[0.13em]" style={{ color: MC.muted }}>Balance</p>
+          <p className="text-[12px] font-[780] uppercase tracking-[0.13em]" style={{ color: MC.muted }}>Balance</p>
           <p className="mt-0.5 text-[17px] font-[850] tabular-nums"
             style={{ color: balance == null ? MC.muted : balance > 0 ? 'var(--warning-text)' : 'var(--success-text)' }}>
             {balance == null ? '—' : balance > 0 ? inr(balance) : 'Paid up'}
@@ -552,7 +552,7 @@ function MenuRow({ row, accent, last, count }: { row: Row; accent: Accent; last:
           <span className="block truncate text-[12px]" style={{ color: MC.muted }}>{sub}</span>
         </span>
         {count > 0 && (
-          <span aria-hidden className="rounded-full px-2 py-0.5 text-[11px] font-[800] text-white tabular-nums" style={{ background: MC.danger }}>
+          <span aria-hidden className="rounded-full px-2 py-0.5 text-[12px] font-[800] text-white tabular-nums" style={{ background: MC.danger }}>
             {count > 99 ? '99+' : count}
           </span>
         )}

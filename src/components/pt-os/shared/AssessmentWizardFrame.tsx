@@ -8,7 +8,7 @@ import StepperTimeline from './StepperTimeline';
 
 /** The brand CTA every assessment wizard's primary action uses. */
 export const WIZARD_PRIMARY_STYLE = {
-  background: 'linear-gradient(135deg, #A33757, #852E4E)',
+  background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))',
   color: '#fff',
 } as const;
 
@@ -21,7 +21,7 @@ export function WizardPrimaryButton({ style, ...props }: ButtonProps) {
 export function AssessmentLoading() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center">
-      <Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} />
+      <Loader2 size={28} className="animate-spin" style={{ color: 'var(--brand-lo)' }} />
     </div>
   );
 }

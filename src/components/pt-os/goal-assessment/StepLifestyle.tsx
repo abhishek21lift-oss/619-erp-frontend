@@ -91,7 +91,7 @@ export function StepLifestyle({ form, set, step, context, clientId, error }: Ste
             <div key={q.key} className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] px-4 py-3" style={{ background: gray[50] }}>
               <div className="min-w-0">
                 <p className="text-[13.5px] font-[640]" style={{ color: 'var(--text-secondary)' }}>{q.label}</p>
-                <p className="text-[11.5px]" style={{ color: gray[500] }}>{q.hint}</p>
+                <p className="text-[12px]" style={{ color: gray[500] }}>{q.hint}</p>
               </div>
               <div className="flex gap-2">
                 {(['Yes', 'No'] as const).map((opt) => {
@@ -126,7 +126,7 @@ export function StepLifestyle({ form, set, step, context, clientId, error }: Ste
       icon={HeartHandshake} title="Lifestyle & Daily Routine" step={step}
       badge={score != null ? (
         <div className="text-right">
-          <p className="text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: gray[500] }}>Readiness</p>
+          <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: gray[500] }}>Readiness</p>
           <p className="text-[20px] font-[900] leading-none" style={{ color: scoreColor(score) }}>{score}%</p>
         </div>
       ) : undefined}
@@ -145,7 +145,7 @@ export function StepLifestyle({ form, set, step, context, clientId, error }: Ste
                 <Link
                   key={s.path}
                   href={`/pt-os/${s.path}?client_id=${encodeURIComponent(clientId)}`}
-                  className="inline-flex items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-[700]"
+                  className="inline-flex items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-[12px] font-[700]"
                   style={{ background: 'var(--bg-card)', color: indigo[700], border: `1px solid ${tint(indigo[500], 0.25)}` }}
                 >
                   {s.label} <ArrowUpRight size={11} />
@@ -157,7 +157,7 @@ export function StepLifestyle({ form, set, step, context, clientId, error }: Ste
           <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
             {contextRows(context).map((row) => (
               <div key={row.label} className="flex items-baseline justify-between gap-3 border-b py-1.5" style={{ borderColor: gray[100] }}>
-                <dt className="text-[11.5px] font-[600]" style={{ color: gray[500] }}>{row.label}</dt>
+                <dt className="text-[12px] font-[600]" style={{ color: gray[500] }}>{row.label}</dt>
                 <dd className="text-right text-[12px] font-[700]" style={{ color: row.value === '—' ? gray[400] : gray[700] }}>{row.value}</dd>
               </div>
             ))}
@@ -172,7 +172,7 @@ export function StepLifestyle({ form, set, step, context, clientId, error }: Ste
           <FloatInput label="Notes (optional)" multiline autoGrow maxLength={2000} value={form.notes} onChange={(v) => set('notes', v)} />
         </div>
 
-        {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+        {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
       </div>
     </GoalStepCard>
   );

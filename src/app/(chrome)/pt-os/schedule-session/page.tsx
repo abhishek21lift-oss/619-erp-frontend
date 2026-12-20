@@ -401,7 +401,7 @@ function SchedulePageContent() {
                 <button
                   key={v.id}
                   onClick={() => setView(v.id)}
-                  className="flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[11px] font-[660] transition-all"
+                  className="flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[12px] font-[660] transition-all"
                   style={{
                     background: view === v.id ? 'var(--gradient-brand)' : 'transparent',
                     color: view === v.id ? '#fff' : 'var(--text-disabled)',
@@ -423,13 +423,13 @@ function SchedulePageContent() {
 
             {/* Date Nav */}
             <div className="flex items-center gap-1.5">
-              <button onClick={() => navigateMonth(-1)} className="flex h-7 w-7 items-center justify-center rounded-[8px] transition hover:bg-black/5">
+              <button onClick={() => navigateMonth(-1)} aria-label="Previous month" className="relative flex h-7 w-7 items-center justify-center rounded-[8px] transition hover:bg-black/5 after:absolute after:-inset-[10px] after:content-['']">
                 <ChevronLeft size={13} style={{ color: 'var(--text-muted)' }} />
               </button>
               <span className="text-[13px] font-[680] min-w-[140px] text-center" style={{ color: 'var(--text-primary)' }}>
                 {MONTHS[month]} {year}
               </span>
-              <button onClick={() => navigateMonth(1)} className="flex h-7 w-7 items-center justify-center rounded-[8px] transition hover:bg-black/5">
+              <button onClick={() => navigateMonth(1)} aria-label="Next month" className="relative flex h-7 w-7 items-center justify-center rounded-[8px] transition hover:bg-black/5 after:absolute after:-inset-[10px] after:content-['']">
                 <ChevronRight size={13} style={{ color: 'var(--text-muted)' }} />
               </button>
             </div>
@@ -464,7 +464,7 @@ function SchedulePageContent() {
                 <div className="rounded-[20px] p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
                   <div className="grid grid-cols-7 gap-1 mb-2">
                     {WEEKDAYS.map((d) => (
-                      <div key={d} className="text-center text-[11px] font-[700] uppercase tracking-wider py-2" style={{ color: 'var(--text-disabled)' }}>{d}</div>
+                      <div key={d} className="text-center text-[12px] font-[700] uppercase tracking-wider py-2" style={{ color: 'var(--text-disabled)' }}>{d}</div>
                     ))}
                   </div>
                   <div className="grid grid-cols-7 gap-1">
@@ -491,7 +491,7 @@ function SchedulePageContent() {
                           }}
                         >
                           <span className={cn(
-                            'flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-[700]',
+                            'flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-[700]',
                             isSelected ? 'text-white' : '',
                           )}
                             style={{ color: isSelected ? '#fff' : 'var(--text-primary)' }}>
@@ -506,7 +506,7 @@ function SchedulePageContent() {
                                 />
                               ))}
                               {daySessions.length > 3 && (
-                                <span className="text-[8px] font-[700]" style={{ color: 'var(--text-disabled)' }}>+{daySessions.length - 3}</span>
+                                <span className="text-[12px] font-[700]" style={{ color: 'var(--text-disabled)' }}>+{daySessions.length - 3}</span>
                               )}
                             </div>
                           )}
@@ -543,17 +543,17 @@ function SchedulePageContent() {
                               label: `Open ${session.client} at ${session.time}`,
                             })}
                           >
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-[11px] font-[700] text-white"
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-[12px] font-[700] text-white"
                               style={{ background: AVATAR_COLORS[parseInt(session.id) % AVATAR_COLORS.length] }}>
                               {session.clientAvatar}
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-[12.5px] font-[680]" style={{ color: 'var(--text-primary)' }}>{session.client}</p>
-                              <p className="text-[11px]" style={{ color: 'var(--text-disabled)' }}>{session.time} · {session.duration}min · {session.trainer}</p>
+                              <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>{session.time} · {session.duration}min · {session.trainer}</p>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="rounded-full px-2 py-0.5 text-[10px] font-[700]"
-                                style={{ background: `${TYPE_COLORS[session.type]}12`, color: TYPE_COLORS[session.type] }}>
+                              <span className="rounded-full px-2 py-0.5 text-[12px] font-[700]"
+                                style={{ background: `color-mix(in srgb, ${TYPE_COLORS[session.type]} 7.06%, transparent)`, color: TYPE_COLORS[session.type] }}>
                                 {session.type}
                               </span>
                               <StatusPill status={session.status} />
@@ -602,23 +602,23 @@ function SchedulePageContent() {
                                   background: session.status === 'completed' ? 'var(--success)' : session.status === 'cancelled' ? 'var(--text-disabled)' : 'var(--bg-card)',
                                   borderColor: session.status === 'completed' ? 'var(--success)' : session.status === 'cancelled' ? 'var(--text-disabled)' : 'var(--brand)',
                                 }}>
-                                {session.status === 'completed' ? <CheckCircle2 size={12} color="white" /> : <span className="text-[10px] font-[800]" style={{ color: 'var(--brand)' }}>{session.time.split(':')[0]}</span>}
+                                {session.status === 'completed' ? <CheckCircle2 size={12} color="white" /> : <span className="text-[12px] font-[800]" style={{ color: 'var(--brand)' }}>{session.time.split(':')[0]}</span>}
                               </div>
-                              <span className="mt-1 text-[10px] font-[600]" style={{ color: 'var(--text-disabled)' }}>{session.time}</span>
+                              <span className="mt-1 text-[12px] font-[600]" style={{ color: 'var(--text-disabled)' }}>{session.time}</span>
                             </div>
                             <div className="flex-1 rounded-[14px] p-3.5 transition-all border"
-                              style={{ background: 'var(--bg-card)', borderColor: 'rgba(0,0,0,0.07)' }}>
+                              style={{ background: 'var(--bg-card)', borderColor: 'rgb(var(--rgb-black) / 0.07)' }}>
                               <div className="flex items-center justify-between gap-3">
                                 <div>
                                   <p className="text-[13px] font-[700]" style={{ color: 'var(--text-primary)' }}>{session.client}</p>
-                                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-disabled)' }}>
+                                  <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-disabled)' }}>
                                     {session.trainer} · {session.duration}min · {session.type}
                                   </p>
                                 </div>
                                 <StatusPill status={session.status} />
                               </div>
                               {session.notes && (
-                                <p className="mt-2 text-[11.5px] italic" style={{ color: 'var(--text-disabled)' }}>{session.notes}</p>
+                                <p className="mt-2 text-[12px] italic" style={{ color: 'var(--text-disabled)' }}>{session.notes}</p>
                               )}
                             </div>
                           </m.div>
@@ -634,14 +634,14 @@ function SchedulePageContent() {
             {view === 'weekly' && (
               <m.div key="weekly" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                 <div className="rounded-[20px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-                  <div className="grid grid-cols-7 border-b" style={{ borderColor: 'rgba(0,0,0,0.07)' }}>
+                  <div className="grid grid-cols-7 border-b" style={{ borderColor: 'rgb(var(--rgb-black) / 0.07)' }}>
                     {WEEKDAYS.map((day, i) => {
                       const dateStr = weekDates[i];
                       const isToday = dateStr === today;
                       return (
                         <div key={day} className={cn('p-3 text-center border-r', i === 6 && 'border-r-0')}
                           style={{ borderColor: 'var(--border)', background: isToday ? 'var(--brand-soft)' : 'transparent' }}>
-                          <p className="text-[10px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>{day}</p>
+                          <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>{day}</p>
                           <p className={cn('text-[16px] font-[800] mt-0.5', isToday && 'text-[var(--brand)]')}
                             style={{ color: isToday ? 'var(--brand)' : 'var(--text-primary)' }}>
                             {dateStr.split('-')[2]}
@@ -655,9 +655,9 @@ function SchedulePageContent() {
                       const daySessions = filteredSessions.filter((s) => s.date === dateStr);
                       return (
                         <div key={dateStr} className={cn('p-2 border-r min-h-[200px]', colIdx === 6 && 'border-r-0')}
-                          style={{ borderColor: 'rgba(0,0,0,0.07)' }}>
+                          style={{ borderColor: 'rgb(var(--rgb-black) / 0.07)' }}>
                           {daySessions.length === 0 ? (
-                            <p className="text-[10px] text-center mt-6" style={{ color: 'var(--text-disabled)' }}>No sessions</p>
+                            <p className="text-[12px] text-center mt-6" style={{ color: 'var(--text-disabled)' }}>No sessions</p>
                           ) : (
                             <div className="space-y-1">
                               {daySessions.map((s) => (
@@ -671,8 +671,8 @@ function SchedulePageContent() {
                                     label: `Open session with ${s.client} at ${s.time}`,
                                   })}
                                 >
-                                  <p className="text-[10px] font-[700] truncate" style={{ color: 'var(--text-primary)' }}>{s.client}</p>
-                                  <p className="text-[9px]" style={{ color: 'var(--text-disabled)' }}>{s.time} · {s.duration}min</p>
+                                  <p className="text-[12px] font-[700] truncate" style={{ color: 'var(--text-primary)' }}>{s.client}</p>
+                                  <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>{s.time} · {s.duration}min</p>
                                 </div>
                               ))}
                             </div>
@@ -693,7 +693,7 @@ function SchedulePageContent() {
                     columns={[
                       { key: 'client', header: 'Client', render: (s: PTSession) => (
                         <div className="flex items-center gap-3">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-[9px] text-[10px] font-[700] text-white"
+                          <div className="flex h-8 w-8 items-center justify-center rounded-[9px] text-[12px] font-[700] text-white"
                             style={{ background: AVATAR_COLORS[parseInt(s.id) % AVATAR_COLORS.length] }}>{s.clientAvatar}</div>
                           <div>
                             <p className="text-[12.5px] font-[660]" style={{ color: 'var(--text-primary)' }}>{s.client}</p>
@@ -710,12 +710,12 @@ function SchedulePageContent() {
                         <div className="flex items-center gap-2">
                           <Clock size={12} style={{ color: 'var(--text-disabled)' }} />
                           <span className="text-[12px] font-[600]" style={{ color: 'var(--text-primary)' }}>{s.time}</span>
-                          <span className="text-[11px]" style={{ color: 'var(--text-disabled)' }}>({s.duration}min)</span>
+                          <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>({s.duration}min)</span>
                         </div>
                       )},
                       { key: 'type', header: 'Type', render: (s: PTSession) => (
-                        <span className="rounded-full px-2 py-0.5 text-[10px] font-[700]"
-                          style={{ background: `${TYPE_COLORS[s.type]}12`, color: TYPE_COLORS[s.type] }}>
+                        <span className="rounded-full px-2 py-0.5 text-[12px] font-[700]"
+                          style={{ background: `color-mix(in srgb, ${TYPE_COLORS[s.type]} 7.06%, transparent)`, color: TYPE_COLORS[s.type] }}>
                           {s.type}
                         </span>
                       )},
@@ -733,19 +733,19 @@ function SchedulePageContent() {
                           const busySessions = sessionsForDate.filter((s) => s.trainer === trainer.name && s.status === 'scheduled');
                           return (
                             <div key={trainer.id} className="flex items-center gap-3">
-                              <div className="flex h-7 w-7 items-center justify-center rounded-[8px] text-[9px] font-[700] text-white"
+                              <div className="flex h-7 w-7 items-center justify-center rounded-[8px] text-[12px] font-[700] text-white"
                                 style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length] }}>
                                 {initials(trainer.name)}
                               </div>
                               <div className="flex-1">
-                                <p className="text-[11.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>{trainer.name}</p>
+                                <p className="text-[12px] font-[650]" style={{ color: 'var(--text-primary)' }}>{trainer.name}</p>
                               </div>
                               {busySessions.length > 0 ? (
-                                <span className="text-[10px] font-[600] rounded-full px-2 py-0.5" style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
+                                <span className="text-[12px] font-[600] rounded-full px-2 py-0.5" style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
                                   {busySessions.length} booked
                                 </span>
                               ) : (
-                                <span className="text-[10px] font-[600] rounded-full px-2 py-0.5" style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>
+                                <span className="text-[12px] font-[600] rounded-full px-2 py-0.5" style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>
                                   Available
                                 </span>
                               )}
@@ -923,9 +923,9 @@ function CreateSessionModal({
           {/* Client */}
           <div>
             <div className="mb-2 flex items-center justify-between gap-3">
-              <p className="text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Client *</p>
+              <p className="text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Client *</p>
               {!clientOptionsLoading && (
-                <span className="text-[11px] font-[600]" style={{ color: 'var(--text-disabled)' }}>
+                <span className="text-[12px] font-[600]" style={{ color: 'var(--text-disabled)' }}>
                   {resolvedClients.length} of {clientOptions.length}
                 </span>
               )}
@@ -971,7 +971,7 @@ function CreateSessionModal({
                       }}
                     >
                       <span className="w-full truncate">{c.name}</span>
-                      <span className="rounded-full px-1.5 py-0.5 text-[9.5px] font-[700] uppercase tracking-wide"
+                      <span className="rounded-full px-1.5 py-0.5 text-[12px] font-[700] uppercase tracking-wide"
                         style={{ background: meta.bg, color: meta.color }}>
                         {meta.label}
                       </span>
@@ -985,7 +985,7 @@ function CreateSessionModal({
           {/* Trainer — not a choice. The studio belongs to one trainer, so this
               is shown as fact rather than asked for. */}
           <div>
-            <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Trainer</p>
+            <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Trainer</p>
             <div className="flex items-center gap-2 rounded-[10px] px-3 py-2.5 text-[12px] font-[600]"
               style={{ background: 'var(--bg-subtle)', border: '1.5px solid var(--border)', color: 'var(--text-secondary)' }}>
               <User size={13} style={{ color: 'var(--text-disabled)' }} />
@@ -1018,7 +1018,7 @@ function CreateSessionModal({
 
           {/* Session Type */}
           <div>
-            <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Session Type</p>
+            <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Session Type</p>
             <div className="grid grid-cols-3 gap-2">
               {(['1-on-1', 'Group', 'Assessment'] as const).map((t) => (
                 <button key={t} type="button" onClick={() => form.setFieldValue('type', t)}
@@ -1070,7 +1070,7 @@ function CreateSessionModal({
             { k: 'Recurring', v: values.recurring ? 'Yes (weekly)' : 'No' },
             { k: 'Notes', v: values.notes || '—' },
           ].map((item) => (
-            <div key={item.k} className="flex justify-between py-1.5 border-b" style={{ borderColor: 'rgba(0,0,0,0.07)' }}>
+            <div key={item.k} className="flex justify-between py-1.5 border-b" style={{ borderColor: 'rgb(var(--rgb-black) / 0.07)' }}>
               <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>{item.k}</span>
               <span className="text-[12px] font-[650]" style={{ color: 'var(--text-primary)' }}>{item.v}</span>
             </div>
@@ -1108,12 +1108,12 @@ function SessionDetailPanel({
         {/* Status & Type */}
         <div className="flex items-center gap-3">
           <StatusPill status={session.status} pulse={session.status === 'scheduled'} />
-          <span className="rounded-full px-2.5 py-0.5 text-[11px] font-[700]"
-            style={{ background: `${TYPE_COLORS[session.type]}12`, color: TYPE_COLORS[session.type] }}>
+          <span className="rounded-full px-2.5 py-0.5 text-[12px] font-[700]"
+            style={{ background: `color-mix(in srgb, ${TYPE_COLORS[session.type]} 7.06%, transparent)`, color: TYPE_COLORS[session.type] }}>
             {session.type}
           </span>
           {session.recurring && (
-            <span className="flex items-center gap-1 text-[11px] font-[600]" style={{ color: 'var(--text-disabled)' }}>
+            <span className="flex items-center gap-1 text-[12px] font-[600]" style={{ color: 'var(--text-disabled)' }}>
               <Repeat size={11} /> Weekly
             </span>
           )}
@@ -1130,7 +1130,7 @@ function SessionDetailPanel({
             { label: 'ID', value: `#${session.id}` },
           ].map((item) => (
             <div key={item.label} className="rounded-[10px] p-3" style={{ background: 'var(--bg-subtle)' }}>
-              <p className="text-[10px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>{item.label}</p>
+              <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>{item.label}</p>
               <p className="mt-1 text-[13px] font-[650]" style={{ color: 'var(--text-primary)' }}>{item.value}</p>
             </div>
           ))}
@@ -1139,7 +1139,7 @@ function SessionDetailPanel({
         {/* Notes */}
         {session.notes && (
           <div className="rounded-[12px] p-3.5" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-            <p className="text-[10px] font-[700] uppercase tracking-wider mb-1.5" style={{ color: 'var(--text-disabled)' }}>Session Notes</p>
+            <p className="text-[12px] font-[700] uppercase tracking-wider mb-1.5" style={{ color: 'var(--text-disabled)' }}>Session Notes</p>
             <p className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>{session.notes}</p>
           </div>
         )}
@@ -1147,15 +1147,15 @@ function SessionDetailPanel({
         {/* Actions */}
         {session.status === 'completed' ? (
           <div>
-            <p className="text-[10px] font-[700] uppercase tracking-wider mb-2" style={{ color: 'var(--text-disabled)' }}>Completed Session</p>
-            <p className="mb-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[12px] font-[700] uppercase tracking-wider mb-2" style={{ color: 'var(--text-disabled)' }}>Completed Session</p>
+            <p className="mb-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
               A completed session is final. If it was marked complete by mistake, reverse the completion —
               any session credit consumed is restored on the ledger.
             </p>
             <button
               type="button"
               onClick={() => { void onReverseCompletion(session.id); onClose(); }}
-              className="w-full rounded-[10px] px-3 py-2 text-[11.5px] font-[700]"
+              className="w-full rounded-[10px] px-3 py-2 text-[12px] font-[700]"
               style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)', border: '1.5px solid var(--warning-border)' }}
             >
               Reverse completion
@@ -1163,7 +1163,7 @@ function SessionDetailPanel({
           </div>
         ) : (
           <div>
-            <p className="text-[10px] font-[700] uppercase tracking-wider mb-2" style={{ color: 'var(--text-disabled)' }}>Update Status</p>
+            <p className="text-[12px] font-[700] uppercase tracking-wider mb-2" style={{ color: 'var(--text-disabled)' }}>Update Status</p>
             <div className="flex gap-2">
               {(['scheduled', 'completed', 'cancelled'] as const).map((status) => (
                 <button
@@ -1171,7 +1171,7 @@ function SessionDetailPanel({
                   type="button"
                   onClick={() => { onUpdateStatus(session.id, status); onClose(); }}
                   className={cn(
-                    'flex-1 rounded-[10px] px-3 py-2 text-[11px] font-[700] transition-all',
+                    'flex-1 rounded-[10px] px-3 py-2 text-[12px] font-[700] transition-all',
                     session.status === status && 'ring-2',
                   )}
                   style={{

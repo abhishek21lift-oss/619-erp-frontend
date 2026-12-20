@@ -201,7 +201,7 @@ export default function MacrocyclePage() {
               ))}
             </ul>
             {createError?.key === key && (
-              <p role="alert" className="mt-3 text-[12px]" style={{ color: '#b91c1c' }}>
+              <p role="alert" className="mt-3 text-[12px]" style={{ color: 'var(--red-700)' }}>
                 {createError.message}
               </p>
             )}
@@ -213,7 +213,7 @@ export default function MacrocyclePage() {
               Create {payloads.length} programme{payloads.length === 1 ? '' : 's'}
             </Button>
             {createError?.key === key && (
-              <p role="alert" className="mt-3 text-[12px]" style={{ color: '#b91c1c' }}>
+              <p role="alert" className="mt-3 text-[12px]" style={{ color: 'var(--red-700)' }}>
                 {createError.message}
               </p>
             )}

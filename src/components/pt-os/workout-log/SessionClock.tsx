@@ -65,7 +65,7 @@ export default function SessionClock({ startedAt, completed, durationMinutes }: 
   return (
     <span
       className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-[750] tabular-nums"
-      style={{ background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.78)' }}
+      style={{ background: 'rgb(var(--rgb-white) / 0.1)', color: 'rgb(var(--rgb-white) / 0.78)' }}
       // Read out as a duration rather than as the digits, which a screen
       // reader would otherwise announce as a time.
       aria-label={completed

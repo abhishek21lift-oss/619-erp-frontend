@@ -152,6 +152,8 @@ export default function PhotoCropModal({
 
         {mode === 'select' && (
           <div className="flex flex-col gap-3">
+            {/* activatable() below supplies role="button", tabIndex and keyboard activation. */}
+            {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
             <div
               onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
               onDragLeave={() => setDragOver(false)}
@@ -159,15 +161,15 @@ export default function PhotoCropModal({
               {...activatable(() => fileRef.current?.click(), { label: 'Choose a photo to upload' })}
               className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors"
               style={{
-                borderColor: dragOver ? 'var(--action, #A33757)' : 'var(--border-2)',
-                background: dragOver ? 'color-mix(in srgb, var(--action, #A33757) 6%, transparent)' : 'var(--bg-subtle)',
+                borderColor: dragOver ? 'var(--action, var(--brand))' : 'var(--border-2)',
+                background: dragOver ? 'color-mix(in srgb, var(--action, var(--brand)) 6%, transparent)' : 'var(--bg-subtle)',
               }}
             >
-              <UploadCloud size={30} style={{ color: dragOver ? 'var(--action, #A33757)' : 'var(--text-muted)' }} />
+              <UploadCloud size={30} style={{ color: dragOver ? 'var(--action, var(--brand))' : 'var(--text-muted)' }} />
               <p className="text-[13.5px] font-semibold text-[var(--text-secondary)]">
                 {dragOver ? 'Drop here' : 'Tap to choose a photo, or drag & drop'}
               </p>
-              <p className="text-[11px] text-[var(--text-disabled)]">JPG or PNG</p>
+              <p className="text-[12px] text-[var(--text-disabled)]">JPG or PNG</p>
             </div>
             <input aria-label="Choose a photo"
               ref={fileRef} type="file" accept="image/*" className="hidden"
@@ -204,7 +206,7 @@ export default function PhotoCropModal({
                   onClick={flipCamera}
                   aria-label="Switch camera"
                   className="absolute right-3 top-3 z-[2] flex h-9 w-9 items-center justify-center rounded-xl border-0 text-white"
-                  style={{ background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(4px)' }}
+                  style={{ background: 'rgb(var(--rgb-black) / 0.45)', backdropFilter: 'blur(4px)' }}
                 >
                   <SwitchCamera size={17} />
                 </button>
@@ -218,7 +220,7 @@ export default function PhotoCropModal({
                 type="button" fullWidth disabled={camera.status !== 'active'}
                 iconLeft={<Camera size={15} />}
                 onClick={capturePhoto}
-                style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
+                style={{ background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', color: '#fff' }}
               >
                 Capture
               </Button>
@@ -242,11 +244,11 @@ export default function PhotoCropModal({
               />
             </div>
             <div className="flex items-center gap-3 px-1">
-              <span className="text-[11px] font-medium text-[var(--text-muted)]">Zoom</span>
+              <span className="text-[12px] font-medium text-[var(--text-muted)]">Zoom</span>
               <input
                 type="range" min={1} max={3} step={0.05} value={zoom}
                 onChange={(e) => setZoom(Number(e.target.value))}
-                className="flex-1 accent-[#A33757]"
+                className="flex-1 accent-[var(--brand)]"
                 aria-label="Zoom"
               />
             </div>
@@ -261,7 +263,7 @@ export default function PhotoCropModal({
               <Button
                 type="button" fullWidth loading={saving} iconLeft={!saving ? <Check size={15} /> : undefined}
                 onClick={handleConfirm}
-                style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
+                style={{ background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', color: '#fff' }}
               >
                 {saving ? 'Saving...' : 'Use Photo'}
               </Button>

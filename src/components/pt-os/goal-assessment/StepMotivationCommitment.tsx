@@ -57,7 +57,7 @@ export function StepMotivationCommitment({ form, set, step }: StepMotivationComm
 
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Motivation Level</p>
+            <p className="text-[12px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Motivation Level</p>
             {(() => {
               const Face = motivationFace(motivation);
               return <Face size={24} strokeWidth={1.75} style={{ color: commitmentColor(motivation) }} />;
@@ -69,14 +69,14 @@ export function StepMotivationCommitment({ form, set, step }: StepMotivationComm
 
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Confidence Level</p>
+            <p className="text-[12px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Confidence Level</p>
             <span className="text-[12px] font-[760]" style={{ color: commitmentColor(confidence) }}>{confidence} / 10</span>
           </div>
           <Slider label="" ariaLabel="Confidence Level" value={confidence} min={1} max={10} onChange={(v) => set('confidenceLevel', String(v))}
             scaleLabels={['1 · Not Confident', '5 · Fairly Confident', '10 · Certain']} />
           {gap >= 3 && (
             <p className="mt-3 rounded-[12px] px-3.5 py-2.5 text-[12.5px]" role="status"
-              style={{ background: 'rgba(217,119,6,0.10)', color: gray[800], border: '1px solid rgba(217,119,6,0.35)' }}>
+              style={{ background: 'rgb(var(--rgb-amber-600) / 0.10)', color: gray[800], border: '1px solid rgb(var(--rgb-amber-600) / 0.35)' }}>
               Wants this a lot, but is not sure they can do it. The barrier plans on the next step are where that gap gets closed.
             </p>
           )}
@@ -84,7 +84,7 @@ export function StepMotivationCommitment({ form, set, step }: StepMotivationComm
 
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Commitment Level</p>
+            <p className="text-[12px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Commitment Level</p>
             <span className="h-3 w-3 rounded-full" style={{ background: commitmentColor(commitment) }} />
           </div>
           <Slider label="" ariaLabel="Commitment Level" value={commitment} min={1} max={10} onChange={(v) => set('commitmentLevel', String(v))}

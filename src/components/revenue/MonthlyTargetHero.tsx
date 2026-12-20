@@ -69,13 +69,13 @@ function daysLeftInMonth(): number {
 function toneFor(pct: number, daysLeft: number, totalDays: number): {
   ring: string; label: string; glow: string;
 } {
-  if (pct >= 100) return { ring: '#10B981', label: 'Target smashed', glow: '#10B981' };
+  if (pct >= 100) return { ring: 'var(--emerald-500)', label: 'Target smashed', glow: 'var(--emerald-500)' };
   const elapsed = 1 - daysLeft / totalDays;
   // "Expected" progress if revenue arrived evenly across the month.
   const pace = elapsed * 100;
-  if (pct >= pace) return { ring: '#10B981', label: 'On track', glow: '#10B981' };
-  if (pct >= pace * 0.7) return { ring: '#F59E0B', label: 'Slightly behind', glow: '#F59E0B' };
-  return { ring: '#EF4444', label: 'Behind pace', glow: '#EF4444' };
+  if (pct >= pace) return { ring: 'var(--emerald-500)', label: 'On track', glow: 'var(--emerald-500)' };
+  if (pct >= pace * 0.7) return { ring: 'var(--amber-500)', label: 'Slightly behind', glow: 'var(--amber-500)' };
+  return { ring: 'var(--red-500)', label: 'Behind pace', glow: 'var(--red-500)' };
 }
 
 /** Count-up on the headline figure. The number is the point of this card. */
@@ -125,7 +125,7 @@ function ProgressRing({ pct, colour, size = 148 }: { pct: number; colour: string
           initial={{ strokeDashoffset: reduce ? circ - dash : circ }}
           animate={{ strokeDashoffset: circ - dash }}
           transition={{ duration: reduce ? 0 : 1.1, ease: EASE_EXPO }}
-          style={{ filter: `drop-shadow(0 0 8px ${colour}66)` }}
+          style={{ filter: `drop-shadow(0 0 8px color-mix(in srgb, ${colour} 40%, transparent))` }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -139,7 +139,7 @@ function ProgressRing({ pct, colour, size = 148 }: { pct: number; colour: string
           }}>
           {Math.round(shown)}%
         </span>
-        <span className="mt-0.5 text-[9.5px] font-[750] uppercase tracking-[0.12em]"
+        <span className="mt-0.5 text-[12px] font-[750] uppercase tracking-[0.12em]"
           style={{ color: 'var(--text-muted)' }}>
           of target
         </span>
@@ -160,7 +160,7 @@ function Figure({ label, value, colour, icon }: {
     <div className="flex-1 basis-[104px]">
       <div className="mb-1 flex items-center gap-1.5">
         <span style={{ color: colour ?? 'var(--text-muted)' }}>{icon}</span>
-        <span className="text-[10px] font-[750] uppercase tracking-[0.12em]"
+        <span className="text-[12px] font-[750] uppercase tracking-[0.12em]"
           style={{ color: 'var(--text-muted)' }}>{label}</span>
       </div>
       <p className="truncate tabular-nums text-[19px] font-[820] leading-tight sm:text-[21px]"
@@ -184,7 +184,7 @@ const Shell = ({ children, glow }: { children: React.ReactNode; glow?: string })
     style={{
       background: 'var(--bg-elevated)',
       border: '1px solid var(--border)',
-      boxShadow: 'var(--shadow-card), inset 0 1px 0 rgba(255,255,255,0.06)',
+      boxShadow: 'var(--shadow-card), inset 0 1px 0 rgb(var(--rgb-white) / 0.06)',
     }}
   >
     {glow && (
@@ -292,8 +292,8 @@ export default function MonthlyTargetHero({ onTargetSet }: { onTargetSet?: () =>
       <div className="flex items-center gap-2.5">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
           style={{
-            background: 'linear-gradient(145deg,#A33757,#852E4E)',
-            boxShadow: '0 6px 16px rgba(163,55,87,0.35), inset 0 1px 0 rgba(255,255,255,0.3)',
+            background: 'linear-gradient(145deg,var(--brand),var(--brand-lo))',
+            boxShadow: '0 6px 16px rgb(var(--rgb-brand) / 0.35), inset 0 1px 0 rgb(var(--rgb-white) / 0.3)',
             color: '#fff',
           }}>
           <Target size={17} />
@@ -302,13 +302,13 @@ export default function MonthlyTargetHero({ onTargetSet }: { onTargetSet?: () =>
           <h2 className="text-[15px] font-[820] leading-tight" style={{ color: 'var(--text-primary)' }}>
             {monthLabel()} target
           </h2>
-          <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
             {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left this month
           </p>
         </div>
       </div>
       {data?.locked && (
-        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-[750]"
+        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[750]"
           style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
           <Lock size={11} /> Locked for this month
         </span>
@@ -319,7 +319,7 @@ export default function MonthlyTargetHero({ onTargetSet }: { onTargetSet?: () =>
   // ── Not set yet ───────────────────────────────────────────────────────────
   if (!data?.locked) {
     return (
-      <Shell glow="#A33757">
+      <Shell glow="var(--brand)">
         {header}
 
         {!data?.can_set ? (
@@ -347,7 +347,7 @@ export default function MonthlyTargetHero({ onTargetSet }: { onTargetSet?: () =>
             <div className="mt-3.5 flex flex-wrap gap-2">
               <button onClick={submit} disabled={saving}
                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] px-4 text-[12.5px] font-[750] text-white disabled:opacity-60"
-                style={{ background: 'linear-gradient(135deg,#A33757,#852E4E)' }}>
+                style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-lo))' }}>
                 {saving ? <Loader2 size={14} className="animate-spin" /> : <Lock size={14} />}
                 Confirm &amp; lock
               </button>
@@ -378,18 +378,18 @@ export default function MonthlyTargetHero({ onTargetSet }: { onTargetSet?: () =>
                   style={{ color: 'var(--text-primary)' }}
                 />
                 {amountValid && (
-                  <span className="shrink-0 text-[11.5px] font-[700]" style={{ color: 'var(--text-muted)' }}>
+                  <span className="shrink-0 text-[12px] font-[700]" style={{ color: 'var(--text-muted)' }}>
                     {fmtCompact(amount)}
                   </span>
                 )}
               </div>
               <button onClick={() => setConfirming(true)} disabled={!amountValid}
                 className="inline-flex min-h-[46px] shrink-0 items-center gap-1.5 rounded-[12px] px-4 text-[13px] font-[750] text-white disabled:opacity-40"
-                style={{ background: 'linear-gradient(135deg,#A33757,#852E4E)' }}>
+                style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-lo))' }}>
                 <Target size={15} /> Set target
               </button>
             </div>
-            <p className="mt-2.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-2.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
               Already collected this month: <strong style={{ color: 'var(--text-primary)' }}>{fmtINR(data?.achieved ?? 0)}</strong>
             </p>
           </div>
@@ -411,7 +411,7 @@ export default function MonthlyTargetHero({ onTargetSet }: { onTargetSet?: () =>
 
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-[800] uppercase tracking-wider"
+            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[800] uppercase tracking-wider"
               style={{ background: `color-mix(in srgb, ${tone.ring} 15%, transparent)`, color: tone.ring }}>
               {beat && <PartyPopper size={11} />} {tone.label}
             </span>
@@ -428,9 +428,9 @@ export default function MonthlyTargetHero({ onTargetSet }: { onTargetSet?: () =>
 
           <div className="mt-4 flex flex-wrap gap-4 border-t pt-4" style={{ borderColor: 'var(--border)' }}>
             <Figure label="Target" value={fmtINR(target)} icon={<Target size={12} />} />
-            <Figure label="Achieved" value={fmtINR(data.achieved)} colour="#10B981" icon={<TrendingUp size={12} />} />
+            <Figure label="Achieved" value={fmtINR(data.achieved)} colour="var(--emerald-500)" icon={<TrendingUp size={12} />} />
             {beat ? (
-              <Figure label="Surplus" value={`+${fmtINR(data.surplus ?? 0)}`} colour="#10B981"
+              <Figure label="Surplus" value={`+${fmtINR(data.surplus ?? 0)}`} colour="var(--emerald-500)"
                 icon={<PartyPopper size={12} />} />
             ) : (
               <Figure label="Balance to go" value={fmtINR(data.balance ?? 0)} colour={tone.ring}
@@ -439,14 +439,14 @@ export default function MonthlyTargetHero({ onTargetSet }: { onTargetSet?: () =>
           </div>
 
           {!beat && (data.balance ?? 0) > 0 && daysLeft > 0 && (
-            <p className="mt-3 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>
               Needs <strong style={{ color: 'var(--text-primary)' }}>
                 {fmtINR(Math.ceil((data.balance ?? 0) / daysLeft))}
               </strong>/day for the remaining {daysLeft} {daysLeft === 1 ? 'day' : 'days'}.
             </p>
           )}
           {data.set_by_name && (
-            <p className="mt-1.5 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+            <p className="mt-1.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
               Set by {data.set_by_name}
             </p>
           )}

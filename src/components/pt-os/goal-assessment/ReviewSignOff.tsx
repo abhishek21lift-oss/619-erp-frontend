@@ -40,7 +40,7 @@ export function ReviewSignOff({ form, set, error }: ReviewSignOffProps) {
           </span>
         </button>
 
-        {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+        {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
 
         <FloatInput
           label="What the client expects from this goal (optional)"

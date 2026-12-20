@@ -20,8 +20,8 @@ export function StepFunctionalTests({ form, set }: StepFunctionalTestsProps) {
   return (
     <div className="space-y-7">
       <div className="flex items-start gap-4">
-        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-          <ClipboardCheck size={20} color="#FFBB94" />
+        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+          <ClipboardCheck size={20} color="var(--indigo-300)" />
         </div>
         <div>
           <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Functional Tests</h2>
@@ -57,16 +57,16 @@ interface ToggleFieldProps { label: string; value: boolean; onChange: (v: boolea
 function ToggleField({ label, value, onChange }: ToggleFieldProps) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-[11.5px] font-[620] text-[color:var(--text-muted)]">{label}</span>
+      <span className="text-[12px] font-[620] text-[color:var(--text-muted)]">{label}</span>
       <div className="flex gap-1.5">
         {[{ v: true, label: 'Yes' }, { v: false, label: 'No' }].map((o) => {
           const selected = value === o.v;
           return (
             <button
               key={o.label} type="button" onClick={() => onChange(o.v)}
-              className="rounded-[8px] px-2.5 py-1 text-[11px] font-[700] transition-all"
+              className="rounded-[8px] px-2.5 py-1 text-[12px] font-[700] transition-all"
               style={{
-                background: selected ? (o.v ? '#dc2626' : 'var(--text-primary)') : 'var(--bg-subtle)',
+                background: selected ? (o.v ? 'var(--red-600)' : 'var(--text-primary)') : 'var(--bg-subtle)',
                 color: selected ? 'var(--bg-card)' : 'var(--text-muted)',
                 border: selected ? 'none' : '1.5px solid var(--border)',
               }}

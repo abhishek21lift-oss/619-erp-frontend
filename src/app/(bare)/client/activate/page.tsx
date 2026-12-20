@@ -89,7 +89,7 @@ function DeadLink({ message }: { message: string }) {
             // page is a client, and /login refuses member accounts outright —
             // sending them there ends in a second dead end.
             href="/member-login"
-            className={`${PRIMARY_BUTTON} h-11 text-[14px]`}
+            className={`${PRIMARY_BUTTON} h-[44px] text-[14px]`}
           >
             Go to sign in
           </Link>
@@ -134,7 +134,7 @@ function Activated({ email }: { email: string }) {
         </p>
         <button
           onClick={() => router.replace('/member-login')}
-          className={`${PRIMARY_BUTTON} h-12 w-full text-[15px]`}
+          className={`${PRIMARY_BUTTON} h-[44px] w-full text-[15px]`}
         >
           Sign in now <ArrowRight size={15} />
         </button>
@@ -276,7 +276,6 @@ function ActivateForm() {
             value={password}
             onChange={(e) => { setPassword(e.target.value); clearFieldError('password'); }}
             autoComplete="new-password"
-            autoFocus
             className="h-12"
             style={inputStyle}
             trailing={
@@ -338,7 +337,7 @@ function ActivateForm() {
         <button
           type="submit"
           disabled={!allOk || busy}
-          className={`${PRIMARY_BUTTON} h-12 w-full text-[15px]`}
+          className={`${PRIMARY_BUTTON} h-[44px] w-full text-[15px]`}
         >
           {busy ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
           {busy ? 'Activating…' : 'Activate my account'}
@@ -354,7 +353,7 @@ function ActivateForm() {
 
         {/* On the page a phishing copy would imitate. Saying it here is the
             only place the client will read it at the moment it matters. */}
-        <p className="text-center text-[11.5px] leading-[1.5]" style={{ color: C.faint }}>
+        <p className="text-center text-[12px] leading-[1.5]" style={{ color: C.faint }}>
           MY PT STUDIO and your trainer will never ask for your password by email or message.
         </p>
       </form>

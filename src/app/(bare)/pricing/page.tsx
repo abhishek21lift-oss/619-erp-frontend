@@ -65,10 +65,10 @@ export default async function PricingPage() {
         sub="Every plan is billed in Indian rupees (INR) and shown live from the same catalogue checkout uses. Start with a 7-day free trial — no card required, and your trial begins once our team approves your studio."
         actions={
           <>
-            <Link href="/start-free" className={`${PRIMARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}>
+            <Link href="/start-free" className={`${PRIMARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}>
               Start free
             </Link>
-            <Link href="/pt-os" className={`${SECONDARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}>
+            <Link href="/pt-os" className={`${SECONDARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}>
               See what PT OS includes
             </Link>
           </>

@@ -52,7 +52,7 @@ export function YesNoChips({ label, value, onChange, compact }: YesNoChipsProps)
       <span className="flex items-center gap-2">
         {chip(true, 'Yes')}
         {chip(false, 'No')}
-        {value === null && <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>not answered</span>}
+        {value === null && <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>not answered</span>}
       </span>
     </div>
   );
@@ -126,14 +126,14 @@ export function Insight({ label, tone, rows, children }: {
   const t = INSIGHT_TOKENS[tone];
   return (
     <div className="rounded-[14px] p-3" style={{ background: t.bg, border: `1px solid ${t.border}` }}>
-      <p className="text-[10.5px] font-[750] uppercase tracking-wider" style={{ color: t.color }}>{label}</p>
+      <p className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: t.color }}>{label}</p>
       {rows && (
         <div className="mt-1.5 space-y-1">
           {rows.map((r) => (
             <div key={r.side} className="flex flex-wrap items-baseline gap-x-2">
-              <span className="w-10 text-[11.5px] font-[700]" style={{ color: 'var(--text-muted)' }}>{r.side}</span>
+              <span className="w-10 text-[12px] font-[700]" style={{ color: 'var(--text-muted)' }}>{r.side}</span>
               <span className="text-[12.5px] font-[700]" style={{ color: t.color }}>{r.verdict}</span>
-              {r.detail && <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{r.detail}</span>}
+              {r.detail && <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{r.detail}</span>}
             </div>
           ))}
         </div>
@@ -151,7 +151,7 @@ export function Insight({ label, tone, rows, children }: {
 export function InsightUnavailable() {
   return (
     <div className="rounded-[14px] p-3" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-      <p className="text-[10.5px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Live interpretation</p>
+      <p className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Live interpretation</p>
       <p className="mt-1.5 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
         Marked as unable to complete — no interpretation is derived for this test.
       </p>

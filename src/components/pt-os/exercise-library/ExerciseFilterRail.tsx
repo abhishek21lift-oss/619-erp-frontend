@@ -42,7 +42,7 @@ export function ExerciseFilterRail({
             <button
               type="button"
               onClick={onReset}
-              className="flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11.5px] font-[650] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] dark:bg-white/10"
+              className="flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[12px] font-[650] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] dark:bg-white/10"
             >
               <RotateCcw size={11} /> Clear
             </button>
@@ -245,7 +245,7 @@ function ChipGrid({
   regionOf?: (o: ExerciseFacet) => string | undefined;
 }) {
   if (!options.length) {
-    return <p className="px-1 py-2 text-[11px] text-[var(--text-muted)]">No options</p>;
+    return <p className="px-1 py-2 text-[12px] text-[var(--text-muted)]">No options</p>;
   }
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -262,7 +262,7 @@ function ChipGrid({
             onClick={() => onSelect(active ? '' : o.slug)}
             style={region ? toneVars(regionTone(region)) : undefined}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-[600] transition-all active:scale-[0.96]',
+              'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-[600] transition-all active:scale-[0.96]',
               capitalize && 'capitalize',
               active && region
                 ? 'border-transparent bg-[var(--rg-wash-hi)] text-[var(--rg-ink)] dark:text-[var(--rg-ink-d)]'
@@ -295,7 +295,7 @@ function ToggleRow({
     <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-slate-100/60 dark:hover:bg-white/[0.03]">
       <span className="min-w-0 flex-1">
         <span className="block text-[12.5px] font-[600] text-[var(--text-primary)]">{label}</span>
-        {hint && <span className="block text-[10.5px] text-[var(--text-muted)]">{hint}</span>}
+        {hint && <span className="block text-[12px] text-[var(--text-muted)]">{hint}</span>}
       </span>
       {/* A real checkbox, drawn as an iOS switch: it keeps the native
           keyboard and screen-reader behaviour, and role="switch" says on/off
@@ -311,7 +311,7 @@ function ToggleRow({
         aria-hidden
         className={cn(
           'relative h-[22px] w-[38px] shrink-0 rounded-full transition-colors duration-200',
-          'peer-focus-visible:ring-2 peer-focus-visible:ring-[rgba(163,55,87,0.4)]',
+          'peer-focus-visible:ring-2 peer-focus-visible:ring-[rgb(var(--rgb-brand) / 0.4)]',
           checked ? 'bg-[var(--success)]' : 'bg-slate-300 dark:bg-white/20',
         )}
       >

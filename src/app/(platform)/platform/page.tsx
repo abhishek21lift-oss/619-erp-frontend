@@ -150,8 +150,8 @@ function PlatformContent() {
                   <button key={t} type="button" onClick={() => setTab(t)} aria-current={on ? 'page' : undefined}
                     className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-[750] transition-colors"
                     style={on
-                      ? { background: '#FFFFFF', color: '#0F172A', boxShadow: '0 6px 16px -6px rgba(0,0,0,0.35)' }
-                      : { background: 'rgba(255,255,255,0.14)', color: 'rgba(255,255,255,0.92)', border: '1px solid rgba(255,255,255,0.22)' }}>
+                      ? { background: 'var(--gray-0)', color: 'var(--gray-900)', boxShadow: '0 6px 16px -6px rgb(var(--rgb-black) / 0.35)' }
+                      : { background: 'rgb(var(--rgb-white) / 0.14)', color: 'rgb(var(--rgb-white) / 0.92)', border: '1px solid rgb(var(--rgb-white) / 0.22)' }}>
                     {TAB_ICON[t]}{TAB_LABELS[t]}
                   </button>
                 );

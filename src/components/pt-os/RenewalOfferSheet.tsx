@@ -77,7 +77,7 @@ export default function RenewalOfferSheet({ client, onClose }: { client: OfferCl
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center" data-no-pull-refresh>
-      <div className="absolute inset-0" style={{ background: 'rgba(15,23,42,0.5)' }} onClick={onClose} aria-hidden />
+      <div className="absolute inset-0" style={{ background: 'rgb(var(--rgb-gray-900) / 0.5)' }} onClick={onClose} aria-hidden />
       <m.div ref={ref} role="dialog" aria-modal="true" aria-labelledby="renewal-offer-title"
         initial={reduce ? false : { y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
         className="relative max-h-[92vh] w-full max-w-[520px] overflow-y-auto rounded-t-[24px] p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:m-4 sm:rounded-[24px]"
@@ -155,7 +155,7 @@ function CurrentOffer({ order }: { order: UpiOrder }) {
       {paid ? (
         <Link href="/finance/verify-payments" className="mt-2 inline-flex min-h-[44px] items-center text-[12.5px] font-[750]" style={{ color: stateTone.info.fg }}>Verify the payment →</Link>
       ) : (
-        <p className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>Sending a new offer replaces this one.</p>
+        <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>Sending a new offer replaces this one.</p>
       )}
     </div>
   );

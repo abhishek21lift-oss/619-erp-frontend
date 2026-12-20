@@ -23,10 +23,10 @@ const Chip: React.FC<{
     title={title}
   >
     <Icon size={11} style={{ color: color ?? 'var(--text-tertiary)' }} />
-    <span className="text-[9.5px] font-[800] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
+    <span className="text-[12px] font-[800] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
       {label}
     </span>
-    <b className="text-[10.5px] tabular-nums" style={{ color: color ?? 'var(--text-primary)' }}>{value}</b>
+    <b className="text-[12px] tabular-nums" style={{ color: color ?? 'var(--text-primary)' }}>{value}</b>
   </span>
 );
 
@@ -92,7 +92,7 @@ export const ObservabilityBar: React.FC<{
           title={`A collector graded itself healthy while its payload lost fields the console renders: ${violations.slice(0, 6).join(', ')}`}
         />
       )}
-      <span className="text-[9.5px] tabular-nums" style={{ color: 'var(--text-disabled)' }}>
+      <span className="text-[12px] tabular-nums" style={{ color: 'var(--text-disabled)' }}>
         {refreshing ? 'refreshing…' : new Date(snap.collected_at).toLocaleTimeString()}
       </span>
     </div>

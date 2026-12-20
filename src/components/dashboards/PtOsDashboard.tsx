@@ -250,7 +250,7 @@ function TrendBadge({ pct }: { pct: number | null }) {
   if (pct === null) return null;
   const up = pct >= 0;
   return (
-    <span className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10.5px] font-[750] tabular-nums"
+    <span className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[12px] font-[750] tabular-nums"
       style={up ? trendUp : trendDown}>
       {up ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}{Math.abs(pct).toFixed(0)}%
     </span>
@@ -275,6 +275,7 @@ function Glass({ children, className = '', style, onClick, wash }: {
   onClick?: () => void;
 }) {
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- inner control is the keyboard path
     <div className={`rounded-[20px] sm:rounded-[24px] ${className}`}
       onClick={onClick}
       data-a11y-exempt="function is reachable from an inner control"
@@ -301,7 +302,7 @@ function SectionLabel({ children, icon, tone = C.primary }: {
   // 18px titles, and two display sizes this close competed instead of
   // grouping. Inter, because 21st section labels are neutral UI text.
   return (
-    <h2 className="mb-2 flex items-center gap-1.5 px-1 text-[11.5px] font-[800] uppercase tracking-[0.15em]"
+    <h2 className="mb-2 flex items-center gap-1.5 px-1 text-[12px] font-[800] uppercase tracking-[0.15em]"
       // Fixed warm ink: the ambient canvas is light in both themes.
       style={{ color: C.muted }}>
       {icon && (
@@ -376,7 +377,7 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
               : 'Add your first client and the dashboard fills in as you go. Already added someone? Open Clients to finish their enrolment.'}
           </p>
           {!complete && (
-            <p className="mt-1.5 text-[11px] font-[700] tabular-nums" style={{ color: C.primary }}>
+            <p className="mt-1.5 text-[12px] font-[700] tabular-nums" style={{ color: C.primary }}>
               {doneCount} of 3 done
             </p>
           )}
@@ -392,7 +393,7 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
                 style={{
                   ...wellSurface,
                   backgroundImage: s.done
-                    ? `linear-gradient(160deg, white 0%, ${palette.emerald[500]}18 100%)`
+                    ? `linear-gradient(160deg, white 0%, color-mix(in srgb, ${palette.emerald[500]} 9.41%, transparent) 100%)`
                     : wellSurface.backgroundImage,
                 }}>
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px]"
@@ -402,11 +403,11 @@ function NewStudioCard({ setup }: { setup?: SetupProgress | null }) {
                   {s.done ? <CheckCircle2 size={14} /> : <s.icon size={14} />}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[11.5px] font-[750]" style={{ color: C.ink }}>
+                  <p className="text-[12px] font-[750]" style={{ color: C.ink }}>
                     {s.done ? s.title : `${i + 1}. ${s.title}`}
                     {s.done && <span className="sr-only"> — done</span>}
                   </p>
-                  <p className="mt-0.5 text-[10.5px] leading-[1.45]" style={{ color: C.muted }}>{s.body}</p>
+                  <p className="mt-0.5 text-[12px] leading-[1.45]" style={{ color: C.muted }}>{s.body}</p>
                 </div>
               </Link>
             </li>
@@ -463,19 +464,19 @@ function HeroHeader({ coach, studioName, founderNumber }: {
           `radial-gradient(120% 140% at 100% 0%, ${rgba(vivid.sage, 0.95)} 0%, ${rgba(vivid.sage, 0)} 55%),`
           + ` radial-gradient(100% 120% at 0% 100%, ${rgba(vivid.mist, 0.48)} 0%, ${rgba(vivid.mist, 0)} 60%),`
           + ` linear-gradient(160deg, ${vivid.white} 0%, ${rgba(vivid.sage, 0.38)} 100%)`,
-        border: '1px solid rgba(255,255,255,0.95)',
-        boxShadow: '0 1px 2px rgba(32,32,32,0.04), 0 20px 44px -32px rgba(32,32,32,0.25)',
+        border: '1px solid rgb(var(--rgb-white) / 0.95)',
+        boxShadow: '0 1px 2px rgb(var(--rgb-pastel-ink) / 0.04), 0 20px 44px -32px rgb(var(--rgb-pastel-ink) / 0.25)',
       }}
     >
       {/* Shared depth layers, re-lit for a light surface. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <span className="hero-spec" style={{ background: 'linear-gradient(115deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 38%)', opacity: 1 }} />
-        <span className="hero-vignette" style={{ background: `radial-gradient(105% 100% at 50% 34%, rgba(255,255,255,0) 40%, ${rgba(vivid.mist, 0.30)} 100%)` }} />
+        <span className="hero-spec" style={{ background: 'linear-gradient(115deg, rgb(var(--rgb-white) / 0.55) 0%, rgb(var(--rgb-white) / 0) 38%)', opacity: 1 }} />
+        <span className="hero-vignette" style={{ background: `radial-gradient(105% 100% at 50% 34%, rgb(var(--rgb-white) / 0) 40%, ${rgba(vivid.mist, 0.30)} 100%)` }} />
         <span className="hero-grain" style={{ opacity: 0.06, mixBlendMode: 'soft-light' }} />
       </div>
-      <span aria-hidden className="hero-hair-t" style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)' }} />
+      <span aria-hidden className="hero-hair-t" style={{ background: 'linear-gradient(90deg, transparent, rgb(var(--rgb-white) / 0.95), transparent)' }} />
       <span aria-hidden className="hero-hair-b" style={{ background: `linear-gradient(90deg, transparent, ${rgba(vivid.mist, 0.55)}, transparent)` }} />
-      <span aria-hidden className="hero-bevel" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.95), rgba(32,32,32,0.04) 24%, rgba(32,32,32,0.06) 100%)' }} />
+      <span aria-hidden className="hero-bevel" style={{ background: 'linear-gradient(180deg, rgb(var(--rgb-white) / 0.95), rgb(var(--rgb-pastel-ink) / 0.04) 24%, rgb(var(--rgb-pastel-ink) / 0.06) 100%)' }} />
 
       {/* ── Two passes of trimming, measured off the CSS, not eyeballed ─────
           It started at ~224px on a phone and ~248px from sm up. The first pass
@@ -499,13 +500,13 @@ function HeroHeader({ coach, studioName, founderNumber }: {
         <div className="hero-coin mb-2 flex h-10 w-10 items-center justify-center rounded-full"
           style={{
             background: `radial-gradient(circle at 35% 30%, ${vivid.white} 0%, ${vivid.sage} 62%, ${vivid.mist} 100%)`,
-            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.95), 0 8px 18px -10px rgba(32,32,32,0.30)',
+            boxShadow: 'inset 0 1px 0 rgb(var(--rgb-white) / 0.95), 0 8px 18px -10px rgb(var(--rgb-pastel-ink) / 0.30)',
           }}>
           <Crown size={17} style={{ color: vivid.ink }} />
         </div>
 
         {/* Greeting eyebrow */}
-        <p className="mb-1 text-[9.5px] sm:text-[10.5px] font-[750] uppercase tracking-[0.24em]"
+        <p className="mb-1 text-[12px] sm:text-[12px] font-[750] uppercase tracking-[0.24em]"
           style={{ color: vivid.muted }}>
           {greeting()} · {coach}
         </p>
@@ -526,8 +527,8 @@ function HeroHeader({ coach, studioName, founderNumber }: {
           </div>
         )}
 
-        <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[10px] sm:text-[11px] font-[700] uppercase tracking-[0.14em]"
-          style={{ background: 'rgba(255,255,255,0.72)', color: vivid.ink, border: '1px solid rgba(32,32,32,0.07)' }}>
+        <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] sm:text-[12px] font-[700] uppercase tracking-[0.14em]"
+          style={{ background: 'rgb(var(--rgb-white) / 0.72)', color: vivid.ink, border: '1px solid rgb(var(--rgb-pastel-ink) / 0.07)' }}>
           <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: vivid.greenDeep }} />
           {dateStr}
         </p>
@@ -611,7 +612,7 @@ export function ScreeningGaps() {
             <h3 id="screening-gaps-title" className="text-[15px] font-[820] tracking-[-0.015em]" style={{ color: C.ink }}>
               {total === 1 ? '1 client is not cleared to train' : `${total} clients are not cleared to train`}
             </h3>
-            <p className="mt-0.5 text-[11.5px] leading-[1.5]" style={{ color: C.muted }}>
+            <p className="mt-0.5 text-[12px] leading-[1.5]" style={{ color: C.muted }}>
               {blocked
                 ? `${blocked} with a hard stop. Close these before their next session.`
                 : 'Missing consent or PAR-Q. Close these before their next session.'}
@@ -625,7 +626,7 @@ export function ScreeningGaps() {
               <Link href={gapHref(g)}
                 className="flex items-center gap-3 rounded-[16px] px-2.5 py-2 transition-transform active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ ...wellSurface, outlineColor: C.primary }}>
-                <ClientAvatar name={g.client_name} photoUrl={g.client_photo} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10.5px] font-[820]"
+                <ClientAvatar name={g.client_name} photoUrl={g.client_photo} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-[820]"
                   style={{ background: `linear-gradient(135deg, ${vivid.rose}, ${vivid.roseDeep})`, color: vivid.ink }} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[12.5px] font-[750]" style={{ color: C.ink }}>{g.client_name}</span>
@@ -633,10 +634,10 @@ export function ScreeningGaps() {
                     {gapChips(g).map((chip) => {
                       const c = chip.severity === 'danger' ? C.danger : C.warningText;
                       return (
-                        <span key={chip.label} className="rounded-full px-2 py-[1px] text-[10px] font-[750]"
+                        <span key={chip.label} className="rounded-full px-2 py-[1px] text-[12px] font-[750]"
                           // Dark text on a tint, not the hue as text: amber on
                           // white is under 3:1, so the colour stays a mark.
-                          style={{ background: `${c}1f`, color: C.ink, boxShadow: `inset 0 0 0 1px ${c}4d` }}>
+                          style={{ background: `color-mix(in srgb, ${c} 12.16%, transparent)`, color: C.ink, boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${c} 30.2%, transparent)` }}>
                           {chip.label}
                         </span>
                       );
@@ -651,7 +652,7 @@ export function ScreeningGaps() {
 
         {total > GAPS_SHOWN && (
           <Link href="/pt-os/clients"
-            className="mt-2 inline-flex items-center gap-1 px-2.5 text-[11.5px] font-[750]" style={{ color: C.primary }}>
+            className="mt-2 inline-flex items-center gap-1 px-2.5 text-[12px] font-[750]" style={{ color: C.primary }}>
             {total - GAPS_SHOWN} more in Clients <ChevronRight size={13} aria-hidden />
           </Link>
         )}
@@ -679,7 +680,7 @@ function MobileQuickActions() {
               style={enamelFill((['rose', 'amber', 'green', 'blue', 'violet'] as EnamelTone[])[i % 5])}>
               <a.icon size={17} />
             </span>
-            <span className="text-[10.5px] font-[700] leading-tight text-center whitespace-nowrap" style={{ color: C.ink }}>
+            <span className="text-[12px] font-[700] leading-tight text-center whitespace-nowrap" style={{ color: C.ink }}>
               {a.label}
             </span>
           </Link>
@@ -771,7 +772,7 @@ function StatCard({
           overflow-hidden sliced the sparkline in half. */}
       <div className="relative z-10 flex min-h-0 flex-1 flex-col p-3 sm:p-3.5">
         <div className="flex items-start justify-between gap-2">
-          <p className="mt-1 text-[10.5px] font-[800] uppercase tracking-[0.1em]" style={{ color: C.muted }}>{label}</p>
+          <p className="mt-1 text-[12px] font-[800] uppercase tracking-[0.1em]" style={{ color: C.muted }}>{label}</p>
           <span aria-hidden
             className={`flex shrink-0 items-center justify-center [&>svg]:h-[15px] [&>svg]:w-[15px] ${tone?.icon ? 'h-8 w-8 rounded-[11px] sm:h-9 sm:w-9 sm:rounded-[12px]' : 'h-6 w-6 rounded-[8px]'}`}
             style={tone?.icon ? enamelFill(tone.icon) : undefined}>{icon}</span>
@@ -781,7 +782,7 @@ function StatCard({
           <p className="text-[28px] font-[900] leading-none tracking-[-0.04em] tabular-nums sm:text-[32px]" style={{ color: C.ink }}>{value}</p>
           {(sub || (pct !== undefined && pct !== null)) && (
             <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
-              {sub && <p className="line-clamp-2 text-[10.5px] font-[650] leading-tight" style={{ color: C.muted }}>{sub}</p>}
+              {sub && <p className="line-clamp-2 text-[12px] font-[650] leading-tight" style={{ color: C.muted }}>{sub}</p>}
               {pct !== undefined && <TrendBadge pct={pct ?? null} />}
             </div>
           )}
@@ -805,18 +806,18 @@ function StatCard({
           passed. */}
       {trend && trend.length >= 3 ? (
         <div data-kpi-foot className="relative z-10 h-[30px] w-full border-t border-[var(--border)] px-2.5"
-          style={{ background: tone ? `${tone.wash}14` : 'var(--bg-subtle)' }}>
+          style={{ background: tone ? `color-mix(in srgb, ${tone.wash} 7.84%, transparent)` : 'var(--bg-subtle)' }}>
           {/* Padded clear of the tile's own corner radius. Full-bleed, the
               outermost bar on each side ran into the rounded corner and came
               out as a half-bar with a diagonal bite taken out of it. */}
           <KpiSparkline
             data={trend} color={tone?.chart ?? palette.indigo[500]} metric={label} format={format} height={30}
-            trackFill={tone ? `${tone.wash}2e` : 'var(--action-soft)'}
+            trackFill={tone ? `color-mix(in srgb, ${tone.wash} 18.04%, transparent)` : 'var(--action-soft)'}
           />
         </div>
       ) : (
         <div data-kpi-foot aria-hidden className="relative z-10 h-[30px] w-full border-t border-[var(--border)]"
-          style={{ background: tone ? `${tone.wash}14` : 'var(--bg-subtle)' }} />
+          style={{ background: tone ? `color-mix(in srgb, ${tone.wash} 7.84%, transparent)` : 'var(--bg-subtle)' }} />
       )}
     </MotionLink>
   );
@@ -1007,7 +1008,7 @@ function TargetRing({ pct, colour, size = 136 }: { pct: number; colour: string; 
           }}>
           {Math.round(pct)}%
         </span>
-        <span className="mt-1 text-[10px] font-[800] uppercase tracking-[0.13em]"
+        <span className="mt-1 text-[12px] font-[800] uppercase tracking-[0.13em]"
           style={{ color: C.muted }}>
           of target
         </span>
@@ -1069,7 +1070,7 @@ function MonthlyTarget() {
             <p className="text-[14px] font-[820]" style={{ color: C.ink }}>
               No target for {month}
             </p>
-            <p className="mt-0.5 text-[11px] leading-[1.5]" style={{ color: C.muted }}>
+            <p className="mt-0.5 text-[12px] leading-[1.5]" style={{ color: C.muted }}>
               {data.can_set
                 ? `${fmtINR(data.achieved)} collected so far. Set a target to track the month against it.`
                 : `${fmtINR(data.achieved)} collected so far. An admin can set this month's target.`}
@@ -1106,7 +1107,7 @@ function MonthlyTarget() {
               says how the month is going and what is left is the month, what
               came in, what it was measured against, and whether that is over
               or still to go. */}
-          <p className="text-[10.5px] font-[800] uppercase tracking-[0.16em]"
+          <p className="text-[12px] font-[800] uppercase tracking-[0.16em]"
             style={{ color: C.muted }}>
             {month}
           </p>
@@ -1118,16 +1119,16 @@ function MonthlyTarget() {
             style={{ color: vivid.ink, letterSpacing: '-0.04em' }}>
             <CountUp value={Number(data.achieved)} format={fmtCompact} reduce={!!reduce} />
           </p>
-          <p className="mt-2 text-[11.5px]" style={{ color: C.muted }}>
+          <p className="mt-2 text-[12px]" style={{ color: C.muted }}>
             of <span className="font-[800]" style={{ color: C.ink }}>{fmtCompact(data.target_amount)}</span>
             {' · '}{daysLeft} day{daysLeft === 1 ? '' : 's'} left
           </p>
 
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-[6px] text-[12px] font-[850] tabular-nums"
             style={{
-              background: `${tone.ring}1c`,
+              background: `color-mix(in srgb, ${tone.ring} 10.98%, transparent)`,
               color: tone.ink,
-              boxShadow: `inset 0 0 0 1px ${tone.ring}40`,
+              boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${tone.ring} 25.1%, transparent)`,
             }}>
             {beat ? <PartyPopper size={12} /> : <TrendingUp size={12} />}
             {beat ? `${fmtCompact(surplus)} over` : `${fmtCompact(balance)} to go`}
@@ -1184,7 +1185,7 @@ function RevenueBar({
           {icon}
         </span>
         <div className="min-w-0 flex-1">
-          <span className="text-[10.5px] font-[800] uppercase tracking-[0.09em]" style={{ color: C.muted }}>
+          <span className="text-[12px] font-[800] uppercase tracking-[0.09em]" style={{ color: C.muted }}>
             {label}
           </span>
           {/* The number is the point of the card, so it gets the size — in ink,
@@ -1194,14 +1195,14 @@ function RevenueBar({
             <CountUp value={value} format={fmtINR} reduce={reduce} />
           </p>
         </div>
-        <span className="shrink-0 text-[11px] font-[800] tabular-nums" style={{ color: C.muted }}>
+        <span className="shrink-0 text-[12px] font-[800] tabular-nums" style={{ color: C.muted }}>
           {Math.round(width)}%
         </span>
       </div>
 
       {/* This figure's share of the money in play today, on a track the other
           bar shares — so the two lengths are directly comparable. */}
-      <div className="h-[7px] w-full overflow-hidden rounded-full" style={{ background: `${toneInk}24` }}>
+      <div className="h-[7px] w-full overflow-hidden rounded-full" style={{ background: `color-mix(in srgb, ${toneInk} 14.12%, transparent)` }}>
         <m.div
           className="h-full rounded-full"
           style={{ background: `linear-gradient(90deg, ${toneInk}, ${toneLight})` }}
@@ -1211,7 +1212,7 @@ function RevenueBar({
         />
       </div>
 
-      <p className="truncate text-[10.5px] font-[600]" style={{ color: C.muted }}>{sub}</p>
+      <p className="truncate text-[12px] font-[600]" style={{ color: C.muted }}>{sub}</p>
     </m.button>
   );
 }
@@ -1243,7 +1244,7 @@ function TodayRevenue({ d, loading }: { d: DashData; loading: boolean }) {
           </span>
           <div className="min-w-0 flex-1">
             <h3 className="text-[15px] font-[820] tracking-[-0.015em]" style={{ color: C.ink }}>Today&apos;s Revenue</h3>
-            <p className="mt-0.5 text-[11.5px] font-[600]" style={{ color: C.muted }}>
+            <p className="mt-0.5 text-[12px] font-[600]" style={{ color: C.muted }}>
               No payments today · nothing pending.
             </p>
           </div>
@@ -1276,14 +1277,14 @@ function TodayRevenue({ d, loading }: { d: DashData; loading: boolean }) {
               <h3 className="text-[17px] font-[840] tracking-[-0.025em] sm:text-[18px]" style={{ color: C.ink }}>
                 Today&apos;s Revenue
               </h3>
-              <p className="mt-0.5 text-[11px] font-[550]" style={{ color: C.muted }}>
+              <p className="mt-0.5 text-[12px] font-[550]" style={{ color: C.muted }}>
                 {loading ? 'Refreshing…' : `${payments} payment${payments === 1 ? '' : 's'} today`}
               </p>
             </div>
           </div>
           {overdue > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-[750] uppercase tracking-[0.08em]"
-              style={{ background: `${C.danger}1c`, color: C.danger, boxShadow: `inset 0 0 0 1px ${C.danger}38` }}>
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-[750] uppercase tracking-[0.08em]"
+              style={{ background: `color-mix(in srgb, ${C.danger} 10.98%, transparent)`, color: C.danger, boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${C.danger} 21.96%, transparent)` }}>
               {overdue} overdue
             </span>
           )}
@@ -1335,7 +1336,7 @@ function TodayRevenue({ d, loading }: { d: DashData; loading: boolean }) {
           </div>
           {/* Direct labels rather than a legend box: two series, both named
               right here, so identity never rests on the colour alone. */}
-          <div className="mt-2 flex items-center justify-between text-[10.5px] font-[650]" style={{ color: C.muted }}>
+          <div className="mt-2 flex items-center justify-between text-[12px] font-[650]" style={{ color: C.muted }}>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-[7px] w-[7px] rounded-full" style={{ background: palette.emerald[500] }} aria-hidden />
               {Math.round(pct)}% collected
@@ -1471,7 +1472,7 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
           </span>
           <div className="min-w-0 flex-1">
             <h3 className="text-[14px] font-[820] tracking-[-0.015em]" style={{ color: obsidianInk.primary }}>AI Coach</h3>
-            <p className="mt-0.5 truncate text-[11.5px] font-[600]" style={{ color: obsidianInk.soft }}>
+            <p className="mt-0.5 truncate text-[12px] font-[600]" style={{ color: obsidianInk.soft }}>
               {promotedOnly
                 ? (opsFailed ? 'Some checks did not load.' : 'Nothing else to review.')
                 : (opsFailed ? 'Some checks did not load.' : 'Nothing needs you right now.')}
@@ -1496,12 +1497,12 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
           <h3 className="text-[15px] font-[820] tracking-[-0.015em] sm:text-[16px]" style={{ color: obsidianInk.primary }}>
             AI Coach
           </h3>
-          <p className="text-[11px] font-[600]" style={{ color: obsidianInk.soft }}>
+          <p className="text-[12px] font-[600]" style={{ color: obsidianInk.soft }}>
             <span aria-hidden>💡</span> Today
           </p>
         </div>
         {!done && (
-          <span className="shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-[800] tabular-nums"
+          <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-[800] tabular-nums"
             style={{ background: obsidianTones.info.bg, color: obsidianTones.info.fg, border: `1px solid ${obsidianTones.info.border}` }}>
             {shown.length} to review
           </span>
@@ -1524,7 +1525,7 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
           <p className="mt-2.5 text-[13px] font-[750]" style={{ color: obsidianInk.primary }}>
             {opsFailed ? 'Some checks did not load' : 'Nothing needs you right now'}
           </p>
-          <p className="mt-0.5 text-[11.5px]" style={{ color: obsidianInk.soft }}>
+          <p className="mt-0.5 text-[12px]" style={{ color: obsidianInk.soft }}>
             {opsFailed
               ? 'Renewals and dues could not be checked. Try again before treating the day as clear.'
               : 'No expiries, dues or birthdays in the next seven days.'}
@@ -1565,16 +1566,16 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
                         </p>
                         {/* Urgency in words as well as colour — colour alone is
                             not a signal for everyone. */}
-                        <span className="shrink-0 rounded-full px-1.5 py-[1px] text-[10px] font-[800] uppercase tracking-wide"
+                        <span className="shrink-0 rounded-full px-1.5 py-[1px] text-[12px] font-[800] uppercase tracking-wide"
                           style={{ background: t.bg, color: t.fg, border: `1px solid ${t.border}` }}>
                           {t.label}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[10.5px] font-[500] leading-snug" style={{ color: obsidianInk.soft }}>
+                      <p className="mt-0.5 text-[12px] font-[500] leading-snug" style={{ color: obsidianInk.soft }}>
                         {ins.detail}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-[800] tabular-nums"
+                    <span className="shrink-0 rounded-full px-2 py-0.5 text-[12px] font-[800] tabular-nums"
                       style={{ background: t.bg, color: t.fg, border: `1px solid ${t.border}` }} aria-label={`${ins.count} affected`}>
                       {ins.count}
                     </span>
@@ -1585,7 +1586,7 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
           </div>
 
           {opsFailed && (
-            <p className="mt-2.5 rounded-[10px] px-2.5 py-1.5 text-[10.5px] font-[650] leading-snug"
+            <p className="mt-2.5 rounded-[10px] px-2.5 py-1.5 text-[12px] font-[650] leading-snug"
               style={{ background: obsidianTones.warning.bg, color: obsidianTones.warning.fg, border: `1px solid ${obsidianTones.warning.border}` }}>
               Renewals and dues could not be checked, so this list may be incomplete.
             </p>
@@ -1601,11 +1602,11 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
               className="mt-4 rounded-[16px] p-3"
               style={obsidianPanel}>
               <div className="mb-2.5 flex items-baseline justify-between gap-2">
-                <p className="text-[11px] font-[800] uppercase tracking-[0.1em]" style={{ color: obsidianInk.soft }}>
+                <p className="text-[12px] font-[800] uppercase tracking-[0.1em]" style={{ color: obsidianInk.soft }}>
                   Suggested action
                 </p>
                 {targets.length > 0 && (
-                  <span className="text-[10.5px] font-[650] tabular-nums" style={{ color: obsidianInk.muted }} aria-live="polite">
+                  <span className="text-[12px] font-[650] tabular-nums" style={{ color: obsidianInk.muted }} aria-live="polite">
                     {remaining > 0 ? `${remaining} of ${targets.length} left` : 'All contacted'}
                   </span>
                 )}
@@ -1624,7 +1625,7 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
                       An insight WITH contacts, none of them reachable, has
                       genuinely looked and found nothing. Only that one has
                       earned the original sentence. */}
-                  <p className="mb-2.5 text-[11.5px] leading-snug" style={{ color: obsidianInk.soft }}>
+                  <p className="mb-2.5 text-[12px] leading-snug" style={{ color: obsidianInk.soft }}>
                     {selected.openHint ?? (selected.contacts.length === 0
                       ? 'Not loaded here — open the list to see who they are.'
                       : 'No mobile number on file for these clients.')}
@@ -1637,14 +1638,14 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
                 </>
               ) : (
                 <>
-                  <p className="mb-2.5 truncate text-[11.5px] font-[600]" style={{ color: obsidianInk.soft }}>
+                  <p className="mb-2.5 truncate text-[12px] font-[600]" style={{ color: obsidianInk.soft }}>
                     {remaining > 0 ? <>Next: <span style={{ color: obsidianInk.highlight }}>{next?.name}</span></> : 'Everyone on this list has been contacted.'}
                   </p>
                   {/* h-11 = 44px: the minimum a thumb can hit reliably. */}
                   {confirming ? (
                     <div role="group" aria-label="Confirm contact" className="rounded-[12px] p-2"
                       style={{ background: obsidianInk.secondary, border: `1px solid ${obsidianInk.panelBorder}` }}>
-                      <p className="text-[11.5px] font-[650]" style={{ color: obsidianInk.primary }}>
+                      <p className="text-[12px] font-[650]" style={{ color: obsidianInk.primary }}>
                         Did you contact {next?.name}?
                       </p>
                       <div className="mt-2 flex gap-2">
@@ -1932,7 +1933,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
               <p className="mt-2 text-[14px] font-[800] tracking-[-0.015em]" style={{ color: C.ink }}>
                 Today&apos;s list didn&apos;t load.
               </p>
-              <p className="mt-0.5 max-w-[34ch] text-[11.5px] leading-[1.5]" style={{ color: C.muted }}>
+              <p className="mt-0.5 max-w-[34ch] text-[12px] leading-[1.5]" style={{ color: C.muted }}>
                 Check the connection, then open Today for the full list.
               </p>
               <Link href="/pt-os/today"
@@ -1956,7 +1957,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                   {reviewsFailed ? 'Sessions done for today' : 'All done for today'}
                 </p>
                 {reviewsFailed && (
-                  <p className="mt-0.5 text-[11px] leading-[1.45]" style={{ color: C.muted }}>
+                  <p className="mt-0.5 text-[12px] leading-[1.45]" style={{ color: C.muted }}>
                     The review queue did not come back — check it before closing the day.
                   </p>
                 )}
@@ -1972,13 +1973,13 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
               <p className="mt-2 text-[14px] font-[800] tracking-[-0.015em]" style={{ color: C.ink }}>
                 Nothing on today
               </p>
-              <p className="mt-0.5 max-w-[34ch] text-[11.5px] leading-[1.5]" style={{ color: C.muted }}>
+              <p className="mt-0.5 max-w-[34ch] text-[12px] leading-[1.5]" style={{ color: C.muted }}>
                 {/* Names all three sources: a studio whose training days live on
                     the enrolment form must not be told nobody trains today. */}
                 No bookings, programme day or enrolment today.
               </p>
               {reviewsFailed && (
-                <p className="mt-1 max-w-[34ch] text-[11px] leading-[1.5]" style={{ color: C.muted }}>
+                <p className="mt-1 max-w-[34ch] text-[12px] leading-[1.5]" style={{ color: C.muted }}>
                   The review queue did not come back — check it before closing the day.
                 </p>
               )}
@@ -2038,12 +2039,12 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                         <span className="text-[15px] font-[800] tabular-nums tracking-[-0.02em]" style={{ color: C.ink }}>
                           {t12.replace(/\s?[AP]M$/i, '')}
                         </span>
-                        <span className="mt-1 text-[10.5px] font-[750] uppercase tracking-[0.06em]" style={{ color: C.muted }}>
+                        <span className="mt-1 text-[12px] font-[750] uppercase tracking-[0.06em]" style={{ color: C.muted }}>
                           {/[AP]M$/i.exec(t12)?.[0] ?? ''}
                         </span>
                       </>
                     ) : (
-                      <span className="text-center text-[10.5px] font-[700] leading-[1.2]" style={{ color: C.muted }}>Any<br />time</span>
+                      <span className="text-center text-[12px] font-[700] leading-[1.2]" style={{ color: C.muted }}>Any<br />time</span>
                     )}
                   </span>
 
@@ -2052,7 +2053,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                     <ClientAvatar
                       name={r.name}
                       photoUrl={r.photo}
-                      className="flex h-10 w-10 items-center justify-center rounded-full text-[11px] font-[820] ring-2 ring-white"
+                      className="flex h-10 w-10 items-center justify-center rounded-full text-[12px] font-[820] ring-2 ring-white"
                       style={{ background: 'white', color: tone.ink }} />
                     {r.live && (
                       <span aria-hidden className={cn('absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-white', !reduce && 'animate-pulse')}
@@ -2064,7 +2065,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                     {/* The state sits ABOVE the name, not beside it: beside it,
                         a phone row had room for "M" of "Myself". */}
                     {stateLabel && (
-                      <span className="mb-0.5 inline-flex items-center rounded-full px-1.5 py-[1px] text-[10px] font-[820] uppercase tracking-[0.08em]"
+                      <span className="mb-0.5 inline-flex items-center rounded-full px-1.5 py-[1px] text-[12px] font-[820] uppercase tracking-[0.08em]"
                         style={r.live
                           ? enamelFill('green')
                           : nextUp
@@ -2076,7 +2077,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                     <span className="block truncate text-[14px] font-[750] tracking-[-0.01em]" style={{ color: C.ink }}>
                       {r.name ?? 'Unknown client'}
                     </span>
-                    <span className="mt-0.5 block truncate text-[11.5px] font-[560]" style={{ color: C.muted }}>
+                    <span className="mt-0.5 block truncate text-[12px] font-[560]" style={{ color: C.muted }}>
                       {/* Kept as one string with the time for the full list's
                           parity: fmtTime12(r.time) is what both screens show. */}
                       <span className="sr-only">{r.time ? `${fmtTime12(r.time)} · ` : ''}</span>
@@ -2100,7 +2101,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
                   {/* A programme warning gets the row's full width — squeezed
                       into the text column it read "Finished 1 we…". */}
                   {r.note && (
-                    <span className="mt-2 flex w-full items-center gap-1.5 rounded-[12px] px-2.5 py-1.5 text-[11px] font-[700]"
+                    <span className="mt-2 flex w-full items-center gap-1.5 rounded-[12px] px-2.5 py-1.5 text-[12px] font-[700]"
                       style={softIcon(vivid.orange, vivid.amberInk)}>
                       <AlertTriangle size={12} className="shrink-0" />
                       <span className="min-w-0">{r.note}</span>
@@ -2124,7 +2125,7 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
         )}
 
         {reviewsFailed && shown.length > 0 && (
-          <p className="mt-2 px-1 text-[11px] leading-[1.5]" style={{ color: C.muted }}>
+          <p className="mt-2 px-1 text-[12px] leading-[1.5]" style={{ color: C.muted }}>
             The review queue did not come back — check it before closing the day.
           </p>
         )}
@@ -2149,12 +2150,12 @@ function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }
               <span className="block text-[12.5px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>
                 {reviewCount} self-{reviewCount === 1 ? 'workout' : 'workouts'} to review
               </span>
-              <span className="mt-0.5 block truncate text-[11px] font-[560]" style={{ color: C.muted }}>
+              <span className="mt-0.5 block truncate text-[12px] font-[560]" style={{ color: C.muted }}>
                 {done > 0 ? 'Today’s sessions are done. ' : ''}
                 Latest: {latestReview.client_name}
               </span>
             </span>
-            <span className="inline-flex h-[32px] shrink-0 items-center gap-0.5 rounded-full px-3 text-[11.5px] font-[800]"
+            <span className="inline-flex h-[32px] shrink-0 items-center gap-0.5 rounded-full px-3 text-[12px] font-[800]"
               style={softIcon(vivid.orange, vivid.amberInk)}>
               Review <ChevronRight size={12} />
             </span>
@@ -2195,7 +2196,7 @@ function DayRing({ done, total, reduce }: { done: number; total: number; reduce:
           transition={{ duration: reduce ? 0 : 0.9, ease: EASE }}
         />
       </svg>
-      <span className="absolute text-[11px] font-[820] tabular-nums tracking-[-0.02em]" style={{ color: C.ink }}>
+      <span className="absolute text-[12px] font-[820] tabular-nums tracking-[-0.02em]" style={{ color: C.ink }}>
         {done}/{total}
       </span>
     </span>
@@ -2218,13 +2219,13 @@ function RenewalsDue({ ops, loading, failed, onRetry }: {
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="text-[14px] font-[820] tracking-[-0.015em]" style={{ color: C.ink }}>Renewals Due</h3>
-          <p className="mt-0.5 text-[11.5px] font-[600]" style={{ color: C.ink }}>
+          <p className="mt-0.5 text-[12px] font-[600]" style={{ color: C.ink }}>
             Renewals didn&apos;t load — don&apos;t assume none are due.
           </p>
         </div>
         {onRetry && (
           <button type="button" onClick={onRetry}
-            className="inline-flex h-9 shrink-0 items-center rounded-full px-3 text-[11.5px] font-[750] transition active:scale-[0.98]"
+            className="inline-flex h-9 shrink-0 items-center rounded-full px-3 text-[12px] font-[750] transition active:scale-[0.98]"
             style={{ ...chipSurface, color: vivid.amberInk }}>
             Try again
           </button>
@@ -2242,7 +2243,7 @@ function RenewalsDue({ ops, loading, failed, onRetry }: {
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="text-[14px] font-[820] tracking-[-0.015em]" style={{ color: C.ink }}>Renewals Due</h3>
-          <p className="mt-0.5 text-[11.5px] font-[600]" style={{ color: C.muted }}>None in the next 7 days.</p>
+          <p className="mt-0.5 text-[12px] font-[600]" style={{ color: C.muted }}>None in the next 7 days.</p>
         </div>
       </Glass>
     );
@@ -2257,11 +2258,11 @@ function RenewalsDue({ ops, loading, failed, onRetry }: {
           </span>
           <div>
             <h3 className="text-[17px] sm:text-[18px] font-[840] tracking-[-0.025em]" style={{ color: C.ink }}>Renewals Due</h3>
-            <p className="text-[11px] font-[500]" style={{ color: C.muted }}>Next 7 days</p>
+            <p className="text-[12px] font-[500]" style={{ color: C.muted }}>Next 7 days</p>
           </div>
         </div>
         {renewals.length > 0 && (
-          <span className="rounded-full px-2.5 py-1 text-[10.5px] font-[800]"
+          <span className="rounded-full px-2.5 py-1 text-[12px] font-[800]"
             style={softIcon(vivid.orange, vivid.amberInk)}>{renewals.length}</span>
         )}
       </div>
@@ -2288,28 +2289,28 @@ function RenewalsDue({ ops, loading, failed, onRetry }: {
                 initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.05 }}
                 className="flex items-center gap-1.5 rounded-[16px] p-2.5"
-                style={{ ...wellSurface, border: `1px solid ${color}1f` }}>
+                style={{ ...wellSurface, border: `1px solid color-mix(in srgb, ${color} 12.16%, transparent)` }}>
                 <Link href={`/pt-os/clients/${r.id}`}
                   className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[12px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ outlineColor: color }}>
                   <ClientAvatar
                     name={r.name}
                     photoUrl={r.photo_url}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] text-[10px] font-[820] text-white"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] text-[12px] font-[820] text-white"
                     style={enamelFill(tone)} />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[11.5px] font-[720] truncate" style={{ color: C.ink }}>{r.name}</p>
-                    <p className="text-[10.5px] font-[500] truncate" style={{ color: C.muted }}>
+                    <p className="text-[12px] font-[720] truncate" style={{ color: C.ink }}>{r.name}</p>
+                    <p className="text-[12px] font-[500] truncate" style={{ color: C.muted }}>
                       {r.trainer_name ?? '—'} · {r.package_type ?? 'PT'}
                     </p>
                   </div>
                 </Link>
                 <div className="flex flex-col items-end shrink-0">
-                  <span className="text-[11px] font-[800] tabular-nums" style={{ color }}>
+                  <span className="text-[12px] font-[800] tabular-nums" style={{ color }}>
                     {r.days_left === 0 ? 'Today!' : `${r.days_left}d`}
                   </span>
                   {r.balance_amount > 0 && (
-                    <span className="text-[10.5px] font-[640]" style={{ color: C.danger }}>{fmtCompact(r.balance_amount)} due</span>
+                    <span className="text-[12px] font-[640]" style={{ color: C.danger }}>{fmtCompact(r.balance_amount)} due</span>
                   )}
                 </div>
                 {wa && (
@@ -2370,7 +2371,7 @@ function SessionActivity({ ops, loading }: { ops: OpsData | null | undefined; lo
           </span>
           <div>
             <h3 className="text-[17px] sm:text-[18px] font-[840] tracking-[-0.025em]" style={{ color: C.ink }}>Session Activity</h3>
-            <p className="text-[11px] font-[500]" style={{ color: C.muted }}>Workouts logged this month</p>
+            <p className="text-[12px] font-[500]" style={{ color: C.muted }}>Workouts logged this month</p>
           </div>
         </div>
         {momDelta !== null && (
@@ -2379,7 +2380,7 @@ function SessionActivity({ ops, loading }: { ops: OpsData | null | undefined; lo
             {/* The comparison is equal-period: this month so far against last
                 month up to the same day. Unlabelled, the same percentage read
                 as a full-month comparison and distorted a normal month. */}
-            <span className="text-[9.5px] font-[600]" style={{ color: C.muted }}>
+            <span className="text-[12px] font-[600]" style={{ color: C.muted }}>
               vs same point last mo.
             </span>
           </div>
@@ -2411,7 +2412,7 @@ function SessionActivity({ ops, loading }: { ops: OpsData | null | undefined; lo
               { label: 'Last mo. to date', value: stats.last_month_completed_to_date, color: palette.indigo[700] },
             ].map(t => (
               <div key={t.label} className="rounded-[16px] p-2.5" style={wellSurface}>
-                <p className="mb-0.5 flex items-center gap-1 text-[10.5px] font-[700] uppercase tracking-[0.06em]" style={{ color: C.muted }}>
+                <p className="mb-0.5 flex items-center gap-1 text-[12px] font-[700] uppercase tracking-[0.06em]" style={{ color: C.muted }}>
                   <span className="h-[6px] w-[6px] shrink-0 rounded-full" style={{ background: t.color }} aria-hidden />
                   {t.label}
                 </p>
@@ -2423,10 +2424,10 @@ function SessionActivity({ ops, loading }: { ops: OpsData | null | undefined; lo
           {completionRate !== null && (
             <div className="mb-4">
               <div className="flex justify-between mb-1.5">
-                <span className="text-[11px] font-[650]" style={{ color: C.muted }}>Completion rate</span>
-                <span className="text-[11px] font-[750]" style={{ color: C.successText }}>{completionRate.toFixed(0)}%</span>
+                <span className="text-[12px] font-[650]" style={{ color: C.muted }}>Completion rate</span>
+                <span className="text-[12px] font-[750]" style={{ color: C.successText }}>{completionRate.toFixed(0)}%</span>
               </div>
-              <div className="h-2 rounded-full overflow-hidden" style={{ background: `${vivid.greenDeep}26` }}>
+              <div className="h-2 rounded-full overflow-hidden" style={{ background: `color-mix(in srgb, ${vivid.greenDeep} 14.9%, transparent)` }}>
                 <m.div className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${vivid.greenDeep}, ${vivid.green})` }}
                   initial={{ width: 0 }} animate={{ width: `${completionRate}%` }}
                   transition={{ duration: 0.8, ease: [0.16,1,0.3,1] }} />
@@ -2436,7 +2437,7 @@ function SessionActivity({ ops, loading }: { ops: OpsData | null | undefined; lo
 
           {showTrainerBreakdown && (
             <div className="space-y-2.5">
-              <p className="text-[11px] font-[700] uppercase tracking-[0.08em]" style={{ color: C.muted }}>By Trainer</p>
+              <p className="text-[12px] font-[700] uppercase tracking-[0.08em]" style={{ color: C.muted }}>By Trainer</p>
               {trainerSessions.map((t, i) => {
                 const color = TRAINER_COLORS[i % TRAINER_COLORS.length];
                 const pct = (t.completed / maxCompleted) * 100;
@@ -2444,14 +2445,14 @@ function SessionActivity({ ops, loading }: { ops: OpsData | null | undefined; lo
                   <m.div key={t.trainer_name}
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.06 }}>
                     <div className="mb-1 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                      <span className="min-w-0 flex-1 truncate text-[11.5px] font-[640]" style={{ color: C.ink }}>{t.trainer_name}</span>
-                      <div className="ml-auto flex items-center gap-x-1.5 text-[10.5px] font-[650]">
+                      <span className="min-w-0 flex-1 truncate text-[12px] font-[640]" style={{ color: C.ink }}>{t.trainer_name}</span>
+                      <div className="ml-auto flex items-center gap-x-1.5 text-[12px] font-[650]">
                         <span style={{ color: C.successText }}>{t.completed} done</span>
                         {t.scheduled > 0 && <span style={{ color: C.primary }}>{t.scheduled} booked</span>}
                         {t.missed > 0 && <span style={{ color: C.warningText }}>{t.missed} missed</span>}
                       </div>
                     </div>
-                    <div className="h-1.5 rounded-full overflow-hidden" style={{ background: `${color}15` }}>
+                    <div className="h-1.5 rounded-full overflow-hidden" style={{ background: `color-mix(in srgb, ${color} 8.24%, transparent)` }}>
                       <m.div className="h-full rounded-full" style={{ background: color }}
                         initial={{ width: 0 }} animate={{ width: `${pct}%` }}
                         transition={{ delay: 0.2 + i*0.06, duration: 0.55, ease: [0.16,1,0.3,1] }} />

@@ -73,7 +73,7 @@ export default function HomeHighlights() {
             }}>
             <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full"
               style={{ background: `radial-gradient(circle, ${rgba(palette.blue[400], 0.5)}, transparent 70%)` }} />
-            <span className="relative flex items-center justify-between gap-1.5 text-[10px] font-[780] uppercase tracking-[0.12em] opacity-80">
+            <span className="relative flex items-center justify-between gap-1.5 text-[12px] font-[780] uppercase tracking-[0.12em] opacity-80">
               <span className="flex items-center gap-1.5">
                 <CalendarRange size={12} aria-hidden /> {fresh ? 'Recap ready' : 'So far'}
               </span>
@@ -97,7 +97,7 @@ export default function HomeHighlights() {
           <Link href="/member/goals"
             className="flex h-full min-h-[118px] flex-col justify-between rounded-[18px] p-3.5 transition-transform active:scale-[0.98]"
             style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-            <span className="flex items-center justify-between gap-1 text-[10px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
+            <span className="flex items-center justify-between gap-1 text-[12px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
               <span className="flex items-center gap-1.5"><Target size={12} aria-hidden style={{ color: MC.primary }} /> {goal?.studio ? 'Studio goal' : 'Goal'}</span>
               <ChevronRight size={13} aria-hidden />
             </span>
@@ -109,7 +109,7 @@ export default function HomeHighlights() {
                     <m.span className="block h-full origin-left rounded-full" style={{ background: MC.primary }}
                       initial={{ scaleX: 0 }} animate={{ scaleX: (goal.goal.progress_pct ?? 0) / 100 }} transition={{ duration: 0.8, ease: EASE }} />
                   </span>
-                  <span className="text-[11px] font-[800] tabular-nums" style={{ color: MC.ink }}>
+                  <span className="text-[12px] font-[800] tabular-nums" style={{ color: MC.ink }}>
                     {goal.goal.progress_pct === null ? '—' : `${goal.goal.progress_pct}%`}
                   </span>
                 </span>

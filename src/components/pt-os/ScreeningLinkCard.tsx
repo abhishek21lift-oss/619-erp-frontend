@@ -64,7 +64,7 @@ export default function ScreeningLinkCard({ clientId, clientName, phone }: {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>Remote screening</p>
-          <p className="mt-0.5 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-0.5 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
             A one-time link to fill the PAR-Q and sign the informed consent from their own phone.
             Works without a login. It can be used once.
           </p>
@@ -104,7 +104,7 @@ export default function ScreeningLinkCard({ clientId, clientName, phone }: {
             </button>
           </div>
 
-          <p className="text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
             {result.emailed
               ? `Emailed to ${result.email}.`
               : result.email
@@ -140,7 +140,7 @@ export default function ScreeningLinkCard({ clientId, clientName, phone }: {
       )}
 
       {error && (
-        <p role="alert" className="mt-2.5 text-[11.5px] font-[600] leading-relaxed" style={{ color: stateTone.danger.fg }}>
+        <p role="alert" className="mt-2.5 text-[12px] font-[600] leading-relaxed" style={{ color: stateTone.danger.fg }}>
           {error}
         </p>
       )}

@@ -15,6 +15,7 @@ import { useToast } from '@/lib/toast';
 import PhotoCropModal from '@/components/pt-os/PhotoCropModal';
 import { activatable } from '@/lib/a11y';
 import { errorMessage } from '@/lib/forms/errors';
+import { useDialogA11y } from '@/hooks/useDialogA11y';
 
 interface ProgressPhoto {
   id: string; client_id: string; photo_url: string;
@@ -70,6 +71,7 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
   const [cropModalType, setCropModalType] = useState<'front' | 'side' | 'back' | null>(null);
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
+  const previewDialogRef = useDialogA11y({ open: preview !== null, onClose: () => setPreview(null) });
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -175,7 +177,7 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
             <div key={c.type} className="rounded-[20px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
               <div
                 className="relative flex items-center justify-center cursor-pointer"
-                style={{ aspectRatio: '3/4', background: photo ? '#0f172a' : 'var(--bg-subtle)' }}
+                style={{ aspectRatio: '3/4', background: photo ? 'var(--gray-900)' : 'var(--bg-subtle)' }}
                 {...activatable(
                   () => (photo ? setPreview(photo.photo_url) : setCropModalType(c.type)),
                   { label: photo ? `View ${c.label} photo` : `Add ${c.label} photo` },
@@ -184,7 +186,7 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
                 {photo ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo.photo_url} alt={c.label} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                    <img src={photo.photo_url} alt={c.label} width={300} height={400} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     <div className="absolute top-2 right-2 flex gap-1.5">
                       <button
                         type="button"
@@ -238,7 +240,7 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.photo_url} alt={p.photo_type} width={300} height={400} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-2">
-                  <span className="text-white text-[10px] font-semibold capitalize">{p.photo_type} · {p.taken_at}</span>
+                  <span className="text-white text-[12px] font-semibold capitalize">{p.photo_type} · {p.taken_at}</span>
                   <button onClick={(e) => { e.stopPropagation(); handleDelete(p.id); }} className="text-white/80 hover:text-red-400 mt-1 self-start">
                     <Trash2 size={12} />
                   </button>
@@ -258,17 +260,18 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
       />
 
       {preview && (
-        <div data-no-pull-refresh className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-6" onClick={() => setPreview(null)} onKeyDown={(e) => { if (e.key === 'Escape') setPreview(null); }} aria-hidden="true" tabIndex={-1}>
-          <button aria-label="Close photo preview" className="absolute top-5 right-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20" onClick={() => setPreview(null)}>
+        <div data-no-pull-refresh ref={previewDialogRef} role="dialog" aria-modal="true" aria-label="Photo preview" className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-6">
+          <div aria-hidden="true" className="absolute inset-0 cursor-zoom-out" onClick={() => setPreview(null)} />
+          <button type="button" aria-label="Close photo preview" className="absolute top-5 right-5 z-10 flex h-[44px] w-[44px] items-center justify-center rounded-full bg-white/10 hover:bg-white/20" onClick={() => setPreview(null)}>
             <X size={16} color="#fff" />
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={preview} alt="Full screen preview" className="max-h-full max-w-full object-contain rounded-[12px]" onClick={(e) => e.stopPropagation()} />
+          <img src={preview} alt="Full screen preview" decoding="async" className="relative z-10 max-h-full max-w-full object-contain rounded-[12px] pointer-events-none" />
         </div>
       )}
 
       {uploading && (
-        <div className="fixed above-bottom-nav right-6 z-50 flex items-center gap-2 rounded-[12px] px-4 py-3 shadow-lg" style={{ background: '#0f172a', color: '#fff' }}>
+        <div className="fixed above-bottom-nav right-6 z-50 flex items-center gap-2 rounded-[12px] px-4 py-3 shadow-lg" style={{ background: 'var(--gray-900)', color: '#fff' }}>
           <Loader2 size={14} className="animate-spin" /> Saving photo...
         </div>
       )}
@@ -306,16 +309,16 @@ function BeforeAfterCompare({ photos }: { photos: ProgressPhoto[] }) {
         </FormField>
       </div>
 
-      <div className="relative mx-auto overflow-hidden rounded-[16px] select-none" style={{ aspectRatio: '3/4', maxWidth: 360, background: '#0f172a' }}>
+      <div className="relative mx-auto overflow-hidden rounded-[16px] select-none" style={{ aspectRatio: '3/4', maxWidth: 360, background: 'var(--gray-900)' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={after.photo_url} alt="After" decoding="async" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <img src={after.photo_url} alt="After" width={300} height={400} decoding="async" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
         <div className="absolute inset-0 overflow-hidden" style={{ width: `${split}%` }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={before.photo_url} alt="Before" decoding="async" className="h-full object-cover" style={{ width: `${100 * (100 / split)}%`, maxWidth: 'none' }} draggable={false} />
+          <img src={before.photo_url} alt="Before" width={300} height={400} decoding="async" className="h-full object-cover" style={{ width: `${100 * (100 / split)}%`, maxWidth: 'none' }} draggable={false} />
         </div>
         <div className="absolute top-0 bottom-0" style={{ left: `${split}%`, width: 2, background: 'var(--warning)', transform: 'translateX(-1px)' }} />
-        <span className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-[700]" style={{ background: 'rgba(0,0,0,0.5)', color: '#fff' }}>Before</span>
-        <span className="absolute top-2 right-2 rounded-full px-2 py-0.5 text-[10px] font-[700]" style={{ background: 'rgba(0,0,0,0.5)', color: '#fff' }}>After</span>
+        <span className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[12px] font-[700]" style={{ background: 'rgb(var(--rgb-black) / 0.5)', color: '#fff' }}>Before</span>
+        <span className="absolute top-2 right-2 rounded-full px-2 py-0.5 text-[12px] font-[700]" style={{ background: 'rgb(var(--rgb-black) / 0.5)', color: '#fff' }}>After</span>
       </div>
 
       <div className="mt-4 flex items-center gap-3 max-w-[360px] mx-auto">

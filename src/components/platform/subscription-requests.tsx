@@ -191,7 +191,7 @@ function Tile({ label, value, tone, loading }: { label: string; value: string; t
   return (
     <div className={`rounded-xl p-3.5 ${loading ? 'animate-pulse' : ''}`}
       style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
-      <p className="text-[11px] font-[650] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{label}</p>
+      <p className="text-[12px] font-[650] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{label}</p>
       <p className="mt-1.5 text-[17px] font-[800] tabular-nums" style={{ color: tone }}>{value}</p>
     </div>
   );
@@ -216,7 +216,7 @@ function RequestCard({
             <h3 className="text-[15px] font-[740]" style={{ color: 'var(--text-primary)' }}>
               {row.organization_name}
             </h3>
-            <span className="rounded-full px-2 py-0.5 text-[11px] font-[700]"
+            <span className="rounded-full px-2 py-0.5 text-[12px] font-[700]"
               style={{ background: `color-mix(in srgb, ${meta.tone} 14%, transparent)`, color: meta.tone }}>
               {meta.label}
             </span>
@@ -243,13 +243,13 @@ function RequestCard({
             {inr(row.amount_inr)}
           </p>
           {row.discount_inr > 0 && (
-            <p className="text-[11.5px]" style={{ color: 'var(--success-text)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--success-text)' }}>
               {inr(row.list_price_inr)} − {inr(row.discount_inr)}
               {row.coupon_code ? ` (${row.coupon_code})` : ''}
             </p>
           )}
           {row.submitted_at && (
-            <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
               {new Date(row.submitted_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
             </p>
           )}
@@ -259,7 +259,7 @@ function RequestCard({
       {row.utr && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl px-3 py-2.5"
           style={{ background: 'var(--bg-subtle)' }}>
-          <span className="text-[11px] font-[700] uppercase tracking-[0.08em]"
+          <span className="text-[12px] font-[700] uppercase tracking-[0.08em]"
             style={{ color: 'var(--text-muted)' }}>UTR</span>
           {/* select-all: this gets pasted straight into a bank portal. */}
           <span className="select-all font-mono text-[15px] font-[650]"

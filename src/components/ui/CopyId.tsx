@@ -37,15 +37,15 @@ export function CopyId({ id, color = indigo[300], className = '' }: Props) {
         // 44px+ hit area without a 44px box pushing the hero row apart.
         className={`group relative inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 transition-colors after:absolute after:-inset-3.5 after:content-[''] ${className}`}
         style={{
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: 700,
           letterSpacing: '0.07em',
           textTransform: 'uppercase',
           // This sits on the always-dark hero, so the fill tone is the
           // readable one here rather than the light-surface text tone.
           color,
-          background: copied ? 'var(--success-soft)' : `${color}14`,
-          border: `1px solid ${copied ? 'var(--success-border)' : `${color}30`}`,
+          background: copied ? 'var(--success-soft)' : `color-mix(in srgb, ${color} 7.84%, transparent)`,
+          border: `1px solid ${copied ? 'var(--success-border)' : `color-mix(in srgb, ${color} 18.82%, transparent)`}`,
           cursor: 'pointer',
         }}
       >

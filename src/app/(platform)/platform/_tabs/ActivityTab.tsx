@@ -33,9 +33,9 @@ export function activityLabel(a: ActivityEntry): string {
 }
 
 export const ACTIVITY_TONE: Record<string, string> = {
-  user_impersonated: '#A33757', user_deactivated: '#ef4444', user_deleted: '#ef4444',
-  org_updated: '#f59e0b', org_created: '#10b981', user_created: '#10b981',
-  user_activated: '#10b981', user_password_reset: '#f59e0b', user_updated: '#f59e0b',
+  user_impersonated: 'var(--brand)', user_deactivated: 'var(--red-500)', user_deleted: 'var(--red-500)',
+  org_updated: 'var(--amber-500)', org_created: 'var(--emerald-500)', user_created: 'var(--emerald-500)',
+  user_activated: 'var(--emerald-500)', user_password_reset: 'var(--amber-500)', user_updated: 'var(--amber-500)',
 };
 
 export function ActivityTab() {
@@ -72,7 +72,7 @@ export function ActivityTab() {
           style={{ border: '1px solid var(--border)', color: 'var(--text-muted)' }} title="Refresh"><RefreshCw size={14} /></button>
       </div>
 
-      {loading && <Center><Loader2 size={26} className="animate-spin" style={{ color: '#A33757' }} /></Center>}
+      {loading && <Center><Loader2 size={26} className="animate-spin" style={{ color: 'var(--brand)' }} /></Center>}
       {error && !loading && <ErrorState error={error} onRetry={load} />}
       {!loading && !error && rows.length === 0 && (
         <EmptyState icon={<Activity size={20} />} title="No activity" description="Nothing has been logged for this filter yet." />
@@ -81,17 +81,17 @@ export function ActivityTab() {
         <div className="overflow-hidden rounded-[16px]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
           {rows.map((a, i) => (
             <div key={String(a.id)} className="flex items-center gap-3 px-4 py-2.5" style={i ? { borderTop: '1px solid var(--border)' } : undefined}>
-              <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: ACTIVITY_TONE[a.action] || '#94a3b8' }} />
+              <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: ACTIVITY_TONE[a.action] || 'var(--gray-400)' }} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[12.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>
                   <span className="font-[750]">{activityLabel(a)}</span>
                   {a.entity_type ? <span style={{ color: 'var(--text-muted)' }}> · {a.entity_type}</span> : null}
                 </p>
-                <p className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {a.user_name || 'system'}{a.organization_name ? ` · ${a.organization_name}` : ''}
                 </p>
               </div>
-              <span className="flex-shrink-0 text-[11px] tabular-nums" style={{ color: 'var(--text-disabled)' }}>{fmtWhen(a.created_at)}</span>
+              <span className="flex-shrink-0 text-[12px] tabular-nums" style={{ color: 'var(--text-disabled)' }}>{fmtWhen(a.created_at)}</span>
             </div>
           ))}
         </div>

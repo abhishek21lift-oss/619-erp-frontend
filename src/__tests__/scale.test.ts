@@ -7,21 +7,23 @@
 //
 // What was actually wrong is narrower. Three sub-pixel sizes were outliers by
 // any reading of the numbers — 15.5px used 4 times, 8.5px 8 times, 14.5px 20
-// times, against a clean gap up to 9.5px's 53. Those are gone. The remaining
-// half-steps (9.5 · 10.5 · 11.5 · 12.5 · 13.5, 1,218 uses between them) are a
-// deliberate half-step ladder, not rounding debris: at the 2x and 3x device
-// pixel ratios every phone running this app has, 12.5px is exactly 25 and 37
-// device pixels. Collapsing them would move type on essentially every screen.
+// times, against a clean gap up to 9.5px's 53. Those are gone. The UI audit
+// then set a 12px floor: every sub-12 size was raised to 12px, leaving the
+// two visible half-steps (12.5 · 13.5) as the deliberate ladder: at the 2x and
+// 3x device pixel ratios every phone running this app has, 12.5px is exactly
+// 25 and 37 device pixels. Collapsing them would move type on essentially
+// every screen.
 //
-// So this file does two things: it stops NEW sub-pixel values appearing
-// outside that ladder, and it keeps the distinct-value counts from growing.
+// So this file does three things: it enforces the 12px floor, stops NEW
+// sub-pixel values appearing outside that ladder, and keeps the
+// distinct-value counts from growing.
 
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 /** The half-step ladder that is deliberate and stays. Nothing may be added. */
-const LADDER = new Set([9.5, 10.5, 11.5, 12.5, 13.5]);
+const LADDER = new Set([12.5, 13.5]);
 
 interface Use { value: number; at: string }
 
@@ -92,9 +94,13 @@ describe('font sizes', () => {
     }
   });
 
+  it('holds the 12px floor', () => {
+    expect(sizes.filter((x) => x.value < 12).map((x) => `${x.value}px at ${x.at}`)).toEqual([]);
+  });
+
   it('kept the ladder itself, which was deliberately not collapsed', () => {
-    // Guards the other direction: someone "finishing the job" would take out
-    // 1,218 call sites and move type on every screen in the app.
+    // Guards the other direction: someone "finishing the job" would collapse
+    // the remaining visible half-steps and move type on every screen.
     for (const step of LADDER) {
       expect(sizes.filter((x) => x.value === step).length, `${step}px vanished`)
         .toBeGreaterThan(40);

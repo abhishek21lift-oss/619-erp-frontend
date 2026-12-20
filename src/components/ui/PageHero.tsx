@@ -135,7 +135,7 @@ export function PageHero({ title, subtitle, icon, children, className, compact, 
               // Two lines, then ellipsis: `truncate` cut a subtitle mid-word on
               // a phone, which hid the one sentence explaining the page.
               <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug"
-                style={{ color: surface || tint ? 'rgba(255,255,255,0.78)' : 'var(--text-muted)' }}>
+                style={{ color: surface || tint ? 'rgb(var(--rgb-white) / 0.78)' : 'var(--text-muted)' }}>
                 {subtitle}
               </p>
             )}
@@ -155,7 +155,7 @@ export function PageHero({ title, subtitle, icon, children, className, compact, 
       style={{
         background: surface ? surface.background : heroBackground(tint?.spot),
         boxShadow: surface
-          ? `0 26px 56px -24px ${surface.shadow}, inset 0 1px 0 rgba(255,255,255,0.14)`
+          ? `0 26px 56px -24px ${surface.shadow}, inset 0 1px 0 rgb(var(--rgb-white) / 0.14)`
           : heroShadow(tint?.glow),
       }}
     >
@@ -199,7 +199,7 @@ export function PageHero({ title, subtitle, icon, children, className, compact, 
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-1 text-[12.5px] leading-snug sm:text-[13.5px]" style={{ color: 'rgba(255,255,255,0.72)' }}>
+            <p className="mt-1 text-[12.5px] leading-snug sm:text-[13.5px]" style={{ color: 'rgb(var(--rgb-white) / 0.72)' }}>
               {subtitle}
             </p>
           )}
@@ -229,8 +229,8 @@ export function PageActions({ children, className }: { children: React.ReactNode
 export function HeroChip({ children, icon, className }: { children: React.ReactNode; icon?: React.ReactNode; className?: string }) {
   return (
     <span
-      className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-[650] text-white', className)}
-      style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.16)' }}
+      className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[650] text-white', className)}
+      style={{ background: 'rgb(var(--rgb-white) / 0.12)', border: '1px solid rgb(var(--rgb-white) / 0.16)' }}
     >
       {icon}
       {children}

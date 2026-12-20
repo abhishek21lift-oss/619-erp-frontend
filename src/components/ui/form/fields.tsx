@@ -193,7 +193,7 @@ export function TextField({
       labelAside={
         showCount && maxLength ? (
           <span
-            className="text-[10.5px] tabular-nums"
+            className="text-[12px] tabular-nums"
             style={{
               color:
                 value.length > maxLength ? 'var(--danger-text)' : 'var(--text-muted)',
@@ -268,7 +268,7 @@ export function TextAreaField({
       labelAside={
         showCount && maxLength ? (
           <span
-            className="text-[10.5px] tabular-nums"
+            className="text-[12px] tabular-nums"
             style={{
               color: value.length > maxLength ? 'var(--danger-text)' : 'var(--text-muted)',
             }}
@@ -560,7 +560,7 @@ export function CheckboxField({
       {description && (
         <p
           id={descriptionId}
-          className="ml-[26px] mt-1 text-[11.5px] leading-[1.35]"
+          className="ml-[26px] mt-1 text-[12px] leading-[1.35]"
           style={{ color: 'var(--text-muted)' }}
         >
           {description}
@@ -653,7 +653,7 @@ export function RadioField<T extends string = string>({
       disabled={disabled}
     >
       <legend
-        className="flex items-baseline gap-0.5 text-[11.5px] font-[650] leading-none p-0 mb-1.5"
+        className="flex items-baseline gap-0.5 text-[12px] font-[650] leading-none p-0 mb-1.5"
         style={{ color: disabled ? 'var(--text-disabled)' : 'var(--field-label)' }}
       >
         {legend}
@@ -716,7 +716,7 @@ export function RadioField<T extends string = string>({
                 </span>
                 {o.description && (
                   <span
-                    className="mt-0.5 block text-[11.5px] leading-[1.35]"
+                    className="mt-0.5 block text-[12px] leading-[1.35]"
                     style={{ color: 'var(--text-muted)' }}
                   >
                     {o.description}
@@ -729,7 +729,7 @@ export function RadioField<T extends string = string>({
       </div>
 
       {(error || description) && (
-        <div className="mt-1.5 text-[11.5px] leading-[1.35]">
+        <div className="mt-1.5 text-[12px] leading-[1.35]">
           {error ? (
             <p id={`${field.name}-error`} style={{ color: 'var(--danger-text)' }}>{error}</p>
           ) : (
@@ -913,8 +913,8 @@ export function ChoiceChips<T extends string = string>({
         className={cn(
           'flex items-baseline gap-0.5 p-0 leading-none',
           compact
-            ? 'mb-1 text-[10px] font-[700] uppercase tracking-wide'
-            : 'mb-1.5 text-[11.5px] font-[650]',
+            ? 'mb-1 text-[12px] font-[700] uppercase tracking-wide'
+            : 'mb-1.5 text-[12px] font-[650]',
         )}
         style={{
           color: disabled
@@ -970,7 +970,7 @@ export function ChoiceChips<T extends string = string>({
       </div>
 
       {(error || description) && (
-        <div className="mt-1.5 text-[11.5px] leading-[1.35]">
+        <div className="mt-1.5 text-[12px] leading-[1.35]">
           {error ? (
             <p id={`${field.name}-error`} style={{ color: 'var(--danger-text)' }}>{error}</p>
           ) : (

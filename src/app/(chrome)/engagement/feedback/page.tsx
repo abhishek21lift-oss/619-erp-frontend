@@ -26,11 +26,11 @@ interface FeedbackStats {
 const CATS = ['All', 'Trainer', 'Facility', 'Equipment', 'Overall', 'Timing', 'Billing', 'Other'];
 
 const KPIS = [
-  { label: 'Avg Rating', key: 'rating', color: '#d97706', bg: 'linear-gradient(135deg, rgba(245,158,11,0.1), rgba(217,119,6,0.05))' },
-  { label: 'Total', key: 'total', color: '#A33757', bg: 'linear-gradient(135deg, rgba(163,55,87,0.1), rgba(163,55,87,0.05))' },
-  { label: 'Positive', key: 'positive', color: '#10b981', bg: 'linear-gradient(135deg, rgba(16,185,129,0.1), rgba(16,185,129,0.05))' },
-  { label: 'Open', key: 'open', color: '#F59E0B', bg: 'linear-gradient(135deg, rgba(245,158,11,0.1), rgba(217,119,6,0.05))' },
-  { label: 'NPS Score', key: 'nps', color: '#A33757', bg: 'linear-gradient(135deg, rgba(163,55,87,0.1), rgba(133,46,78,0.05))' },
+  { label: 'Avg Rating', key: 'rating', color: 'var(--amber-600)', bg: 'linear-gradient(135deg, rgb(var(--rgb-amber-500) / 0.1), rgb(var(--rgb-amber-600) / 0.05))' },
+  { label: 'Total', key: 'total', color: 'var(--brand)', bg: 'linear-gradient(135deg, rgb(var(--rgb-brand) / 0.1), rgb(var(--rgb-brand) / 0.05))' },
+  { label: 'Positive', key: 'positive', color: 'var(--emerald-500)', bg: 'linear-gradient(135deg, rgb(var(--rgb-emerald-500) / 0.1), rgb(var(--rgb-emerald-500) / 0.05))' },
+  { label: 'Open', key: 'open', color: 'var(--amber-500)', bg: 'linear-gradient(135deg, rgb(var(--rgb-amber-500) / 0.1), rgb(var(--rgb-amber-600) / 0.05))' },
+  { label: 'NPS Score', key: 'nps', color: 'var(--brand)', bg: 'linear-gradient(135deg, rgb(var(--rgb-brand) / 0.1), rgb(var(--rgb-indigo-600) / 0.05))' },
 ];
 
 const containerVariants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.05 } } };
@@ -137,10 +137,10 @@ function FeedbackContent() {
     : [];
 
   function stars(n: number) { return Array.from({ length: 5 }, (_, i) => i < n ? '★' : '☆').join(''); }
-  function statusColor(s: string) { return s === 'resolved' ? '#10b981' : s === 'in_progress' ? '#d97706' : '#F59E0B'; }
-  function statusBg(s: string) { return s === 'resolved' ? 'rgba(16,185,129,0.1)' : s === 'in_progress' ? 'rgba(217,119,6,0.1)' : 'rgba(245,158,11,0.08)'; }
+  function statusColor(s: string) { return s === 'resolved' ? 'var(--emerald-500)' : s === 'in_progress' ? 'var(--amber-600)' : 'var(--amber-500)'; }
+  function statusBg(s: string) { return s === 'resolved' ? 'rgb(var(--rgb-emerald-500) / 0.1)' : s === 'in_progress' ? 'rgb(var(--rgb-amber-600) / 0.1)' : 'rgb(var(--rgb-amber-500) / 0.08)'; }
   function sentimentIcon(s: string) {
-    return s === 'positive' ? <ThumbsUp size={13} color="#10b981" /> : s === 'negative' ? <ThumbsDown size={13} color="#F59E0B" /> : <span style={{ fontSize: 14, lineHeight: 1 }}>😐</span>;
+    return s === 'positive' ? <ThumbsUp size={13} color="var(--emerald-500)" /> : s === 'negative' ? <ThumbsDown size={13} color="var(--amber-500)" /> : <span style={{ fontSize: 14, lineHeight: 1 }}>😐</span>;
   }
 
   return (
@@ -151,7 +151,7 @@ function FeedbackContent() {
 
       />
 
-      {error && <div style={{ borderRadius: 14, padding: '14px 20px', background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', fontWeight: 600, fontSize: 13 }}>{error}</div>}
+      {error && <div style={{ borderRadius: 14, padding: '14px 20px', background: 'var(--red-50)', border: '1px solid var(--red-200)', color: 'var(--red-600)', fontWeight: 600, fontSize: 13 }}>{error}</div>}
 
       {/* ── KPI CARDS ── */}
       <m.div variants={containerVariants} initial="hidden" animate="visible"
@@ -161,8 +161,8 @@ function FeedbackContent() {
           const suffixes = [' ⭐', '', '', '', '%'];
           return (
             <m.div key={k.label} variants={itemVariants}
-              style={{ position: 'relative', overflow: 'hidden', borderRadius: 20, padding: '22px 24px', background: k.bg, border: `1px solid ${k.color}22`, boxShadow: 'var(--shadow-xs)' }}>
-              <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', display: 'block', marginBottom: 8 }}>{k.label}</span>
+              style={{ position: 'relative', overflow: 'hidden', borderRadius: 20, padding: '22px 24px', background: k.bg, border: `1px solid color-mix(in srgb, ${k.color} 13.33%, transparent)`, boxShadow: 'var(--shadow-xs)' }}>
+              <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', display: 'block', marginBottom: 8 }}>{k.label}</span>
               <div style={{ fontSize: 30, fontWeight: 800, color: k.color, lineHeight: 1.2, letterSpacing: '-0.02em' }}>{loading ? '—' : vals[i]}{suffixes[i]}</div>
             </m.div>
           );
@@ -208,13 +208,13 @@ function FeedbackContent() {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {CATS.map(c => (
             <button key={c} onClick={() => setCat(c)}
-              style={{ padding: '7px 16px', borderRadius: 8, border: `1px solid ${cat === c ? '#A33757' : '#e2e8f0'}`, fontSize: 12, fontWeight: 600, cursor: 'pointer',
-                background: cat === c ? 'linear-gradient(135deg, #A33757, #852E4E)' : '#ffffff', color: cat === c ? '#fff' : '#334155' }}>{c}</button>
+              style={{ padding: '7px 16px', borderRadius: 8, border: `1px solid ${cat === c ? 'var(--brand)' : 'var(--gray-200)'}`, fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                background: cat === c ? 'linear-gradient(135deg, var(--brand), var(--brand-lo))' : 'var(--gray-0)', color: cat === c ? '#fff' : 'var(--gray-700)' }}>{c}</button>
           ))}
         </div>
         <FormField label="Filter by status" labelHidden className="w-full max-w-[160px]">
           <SelectInput value={statusF} onChange={e => setStatusF(e.target.value as any)}
-            style={{ border: '1px solid #cbd5e1', borderRadius: 10, padding: '7px 32px 7px 12px', fontSize: 12, fontWeight: 500, color: 'var(--text-primary)', background: '#ffffff', fontFamily: 'inherit' }}>
+            style={{ border: '1px solid var(--gray-300)', borderRadius: 10, padding: '7px 32px 7px 12px', fontSize: 12, fontWeight: 500, color: 'var(--text-primary)', background: 'var(--gray-0)', fontFamily: 'inherit' }}>
             <option value="all">All Status</option><option value="open">Open</option><option value="in_progress">In Progress</option><option value="resolved">Resolved</option>
           </SelectInput>
         </FormField>
@@ -222,36 +222,36 @@ function FeedbackContent() {
 
       {/* ── FEEDBACK LIST ── */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '60px 20px' }}><Loader2 size={32} color="#cbd5e1" style={{ animation: 'spin 1s linear infinite' }} /></div>
+        <div style={{ textAlign: 'center', padding: '60px 20px' }}><Loader2 size={32} color="var(--gray-300)" style={{ animation: 'spin 1s linear infinite' }} /></div>
       ) : (
         <m.div variants={containerVariants} initial="hidden" animate="visible" style={{ display: 'grid', gap: 12 }}>
           {filtered.map(f => (
             <m.div key={f.id} variants={itemVariants}
-              style={{ borderRadius: 20, background: '#ffffff', border: '1px solid var(--border)', boxShadow: 'var(--shadow-xs)', overflow: 'hidden' }}>
+              style={{ borderRadius: 20, background: 'var(--gray-0)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-xs)', overflow: 'hidden' }}>
               <div style={{ padding: '18px 22px' }}>
                 <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-                  <div style={{ width: 46, height: 46, borderRadius: '50%', background: 'linear-gradient(135deg, rgba(163,55,87,0.12), rgba(163,55,87,0.06))', color: '#A33757', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, border: '1px solid rgba(163,55,87,0.15)' }}>
+                  <div style={{ width: 46, height: 46, borderRadius: '50%', background: 'linear-gradient(135deg, rgb(var(--rgb-brand) / 0.12), rgb(var(--rgb-brand) / 0.06))', color: 'var(--brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, border: '1px solid rgb(var(--rgb-brand) / 0.15)' }}>
                     <User size={22} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5, flexWrap: 'wrap' }}>
                       <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)' }}>{f.member}</span>
                       {f.trainer && <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>→ {f.trainer}</span>}
-                      <span style={{ color: '#d97706', fontSize: 16, letterSpacing: '-1px' }}>{stars(f.rating)}</span>
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 10px', borderRadius: 20, background: statusBg(f.status), color: statusColor(f.status), textTransform: 'capitalize' }}>{f.status.replace('_', ' ')}</span>
+                      <span style={{ color: 'var(--amber-600)', fontSize: 16, letterSpacing: '-1px' }}>{stars(f.rating)}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 10px', borderRadius: 20, background: statusBg(f.status), color: statusColor(f.status), textTransform: 'capitalize' }}>{f.status.replace('_', ' ')}</span>
                       {sentimentIcon(f.sentiment)}
                     </div>
                     <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, fontStyle: 'italic' }}>"{f.message}"</p>
                     <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 11, color: 'var(--text-disabled)', display: 'flex', alignItems: 'center', gap: 3 }}><Clock size={11} />{f.date}</span>
+                      <span style={{ fontSize: 12, color: 'var(--text-disabled)', display: 'flex', alignItems: 'center', gap: 3 }}><Clock size={11} />{f.date}</span>
                       {f.status !== 'resolved' && (
                         <>
                           <button onClick={() => setShowReply(showReply === f.id ? null : f.id)}
-                            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, padding: '5px 14px', borderRadius: 8, border: '1px solid #cbd5e1', background: 'var(--bg-subtle)', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, padding: '5px 14px', borderRadius: 8, border: '1px solid var(--gray-300)', background: 'var(--bg-subtle)', color: 'var(--text-secondary)', cursor: 'pointer' }}>
                             <MessageSquare size={12} /> Reply
                           </button>
                           <button onClick={() => handleResolve(f.id)} disabled={resolving === f.id}
-                            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, padding: '5px 14px', borderRadius: 8, border: '1px solid rgba(16,185,129,0.25)', background: 'rgba(16,185,129,0.08)', color: '#10b981', cursor: 'pointer' }}>
+                            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, padding: '5px 14px', borderRadius: 8, border: '1px solid rgb(var(--rgb-emerald-500) / 0.25)', background: 'rgb(var(--rgb-emerald-500) / 0.08)', color: 'var(--emerald-500)', cursor: 'pointer' }}>
                             {resolving === f.id ? <Loader2 size={12} /> : <CheckCircle2 size={12} />} Mark Resolved
                           </button>
                         </>
@@ -261,10 +261,10 @@ function FeedbackContent() {
                       <div style={{ marginTop: 14, display: 'flex', gap: 8 }}>
                         <FormField label="Reply to the member" labelHidden className="flex-1">
                           <TextInput value={reply} onChange={e => setReply(e.target.value)}
-                            style={{ border: '1px solid #cbd5e1', borderRadius: 10, padding: '9px 14px', fontSize: 13, fontWeight: 500, color: 'var(--text-primary)', background: 'var(--bg-subtle)', fontFamily: 'inherit' }} />
+                            style={{ border: '1px solid var(--gray-300)', borderRadius: 10, padding: '9px 14px', fontSize: 13, fontWeight: 500, color: 'var(--text-primary)', background: 'var(--bg-subtle)', fontFamily: 'inherit' }} />
                         </FormField>
                         <button onClick={() => handleReply(f.id)}
-                          style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, padding: '8px 18px', borderRadius: 10, background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff', border: 'none', cursor: 'pointer', boxShadow: '0 4px 14px rgba(163,55,87,0.3)' }}>
+                          style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, padding: '8px 18px', borderRadius: 10, background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', color: '#fff', border: 'none', cursor: 'pointer', boxShadow: '0 4px 14px rgb(var(--rgb-brand) / 0.3)' }}>
                           Send &amp; Resolve
                         </button>
                       </div>
@@ -275,8 +275,8 @@ function FeedbackContent() {
             </m.div>
           ))}
           {filtered.length === 0 && (
-            <div style={{ padding: '64px 20px', textAlign: 'center', background: '#ffffff', borderRadius: 20, border: '1px solid var(--border)' }}>
-              <Star size={40} color="#cbd5e1" style={{ marginBottom: 14 }} />
+            <div style={{ padding: '64px 20px', textAlign: 'center', background: 'var(--gray-0)', borderRadius: 20, border: '1px solid var(--border)' }}>
+              <Star size={40} color="var(--gray-300)" style={{ marginBottom: 14 }} />
               <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-secondary)', margin: 0 }}>No feedback found</p>
               <p style={{ fontSize: 12, color: 'var(--text-disabled)', marginTop: 4 }}>Try adjusting your filters.</p>
             </div>

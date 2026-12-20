@@ -87,8 +87,8 @@ export function SearchableSelect({
   return (
     <div className="relative" ref={wrapRef}>
       {!hideLabel && (
-        <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-          {label} {required && <span style={{ color: '#852E4E' }}>*</span>}
+        <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+          {label} {required && <span style={{ color: 'var(--brand-lo)' }}>*</span>}
         </p>
       )}
       <button
@@ -110,15 +110,15 @@ export function SearchableSelect({
             ? 'var(--bg-card)'
             : surface === 'soft' ? 'var(--bg-subtle)' : 'var(--field-bg)',
           border: error
-            ? '1.5px solid rgba(239,68,68,0.5)'
+            ? '1.5px solid rgb(var(--rgb-red-500) / 0.5)'
             : open
-              ? `1.5px solid ${surface === 'soft' ? 'var(--brand)' : 'rgba(163,55,87,0.50)'}`
+              ? `1.5px solid ${surface === 'soft' ? 'var(--brand)' : 'rgb(var(--rgb-brand) / 0.50)'}`
               : surface === 'soft' ? '1px solid transparent' : '1.5px solid var(--border-input)',
           borderRadius: surface === 'soft' ? 14 : 13,
           minHeight: surface === 'soft' ? 48 : undefined,
           boxShadow: open
-            ? (surface === 'soft' ? '0 0 0 4px var(--brand-soft)' : '0 0 0 3px rgba(163,55,87,0.08)')
-            : surface === 'soft' ? 'none' : '0 1px 2px rgba(15,23,42,0.04)',
+            ? (surface === 'soft' ? '0 0 0 4px var(--brand-soft)' : '0 0 0 3px rgb(var(--rgb-brand) / 0.08)')
+            : surface === 'soft' ? 'none' : '0 1px 2px rgb(var(--rgb-gray-900) / 0.04)',
         }}
       >
         <span className={cn('flex-1 text-[13px] font-[500]', value ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]')}>
@@ -126,7 +126,7 @@ export function SearchableSelect({
         </span>
         <ChevronDown size={14} style={{ color: 'var(--text-muted)', transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 200ms', flexShrink: 0 }} />
       </button>
-      {error && <p className="mt-1.5 text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="mt-1.5 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
       <AnimatePresence>
         {open && (
           <m.div
@@ -139,9 +139,9 @@ export function SearchableSelect({
               'absolute left-0 right-0 z-[60] overflow-hidden rounded-[14px]',
               dropUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
             )}
-            style={{ background: 'var(--bg-elevated)', border: '1px solid rgba(15,23,42,0.09)', boxShadow: dropUp ? '0 -12px 32px rgba(15,23,42,0.12)' : '0 12px 32px rgba(15,23,42,0.12)' }}
+            style={{ background: 'var(--bg-elevated)', border: '1px solid rgb(var(--rgb-gray-900) / 0.09)', boxShadow: dropUp ? '0 -12px 32px rgb(var(--rgb-gray-900) / 0.12)' : '0 12px 32px rgb(var(--rgb-gray-900) / 0.12)' }}
           >
-            <div className="border-b p-2" style={{ borderColor: 'rgba(15,23,42,0.06)' }}>
+            <div className="border-b p-2" style={{ borderColor: 'rgb(var(--rgb-gray-900) / 0.06)' }}>
               {/* No `autoFocus`. toggleOpen focuses this ref inside the tap
                   that opened the panel, which is the only way WebKit will
                   raise the keyboard — see lib/search-field-focus.ts. */}
@@ -150,7 +150,7 @@ export function SearchableSelect({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className="w-full rounded-[10px] px-3 py-2 text-[12.5px] outline-none"
-                style={{ background: 'var(--bg-subtle)', color: 'rgb(15,23,42)' }}
+                style={{ background: 'var(--bg-subtle)', color: 'rgb(var(--rgb-gray-900))' }}
               />
             </div>
             {/* overscroll-contain stops scroll chaining: without it, the moment
@@ -168,7 +168,7 @@ export function SearchableSelect({
                   key={opt.value} type="button"
                   onClick={() => { onChange(opt.value); setOpen(false); setQuery(''); }}
                   className="flex w-full items-center justify-between rounded-[10px] px-3.5 py-2.5 text-[12.5px] font-[580] transition hover:bg-slate-50"
-                  style={{ color: 'rgb(15,23,42)' }}
+                  style={{ color: 'rgb(var(--rgb-gray-900))' }}
                 >
                   {/* The icon is decoration beside the label, not part of the
                       option's name. Without aria-hidden a screen reader reads
@@ -176,7 +176,7 @@ export function SearchableSelect({
                       varies by platform — so the same option is announced
                       differently on two devices. */}
                   <span>{opt.icon && <span className="mr-2" aria-hidden>{opt.icon}</span>}{opt.label}</span>
-                  {value === opt.value && <Check size={12} style={{ color: '#852E4E' }} />}
+                  {value === opt.value && <Check size={12} style={{ color: 'var(--brand-lo)' }} />}
                 </button>
               ))}
               {allowCustom && query.trim() && !exactMatch && (
@@ -184,7 +184,7 @@ export function SearchableSelect({
                   type="button"
                   onClick={() => { onChange(query.trim()); setOpen(false); setQuery(''); }}
                   className="flex w-full items-center gap-2 rounded-[10px] px-3.5 py-2.5 text-[12.5px] font-[580] transition hover:bg-slate-50"
-                  style={{ color: '#852E4E' }}
+                  style={{ color: 'var(--brand-lo)' }}
                 >
                   <Plus size={12} /> Use &quot;{query.trim()}&quot;
                 </button>

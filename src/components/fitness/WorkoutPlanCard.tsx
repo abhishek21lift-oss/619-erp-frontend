@@ -64,11 +64,11 @@ export interface WorkoutPlanCardProps {
   variants?: Variants
 }
 
-const ACCENT = '#A33757'
+const ACCENT = 'var(--brand)'
 // The bar's bright end. Decoration only — white text at 12.5px needs 4.5:1,
 // which this peach stop cannot carry, so buttons use the deeper stop below.
-const ACCENT_LIGHT = '#FB9590'
-const ACCENT_DEEP = '#852E4E'
+const ACCENT_LIGHT = 'var(--indigo-400)'
+const ACCENT_DEEP = 'var(--brand-lo)'
 
 export function WorkoutPlanCard({
   name, goal, prescription, exerciseCount, progress = 0,
@@ -92,7 +92,7 @@ export function WorkoutPlanCard({
       className={cn(
         'group relative flex flex-col overflow-hidden rounded-[16px]',
         'transition-[box-shadow,border-color] duration-200',
-        'hover:shadow-[0_14px_34px_-10px_rgba(15,23,42,0.20)] hover:border-[color:rgba(163,55,87,0.28)]',
+        'hover:shadow-[0_14px_34px_-10px_rgba(15,23,42,0.20)] hover:border-[color:rgb(var(--rgb-brand) / 0.28)]',
         className,
       )}
       style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
@@ -119,7 +119,7 @@ export function WorkoutPlanCard({
             </h3>
             {archived && (
               <span
-                className="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[11px] font-[700]"
+                className="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[12px] font-[700]"
                 style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
               >
                 <Archive size={11} aria-hidden /> Archived
@@ -132,8 +132,8 @@ export function WorkoutPlanCard({
               </p>
             )}
             {note && (
-              <p className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full px-2 py-[2px] text-[11px] font-[700]"
-                style={{ background: 'rgba(245,158,11,0.14)', color: '#B45309' }}>
+              <p className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full px-2 py-[2px] text-[12px] font-[700]"
+                style={{ background: 'rgb(var(--rgb-amber-500) / 0.14)', color: 'var(--amber-700)' }}>
                 <AlertTriangle size={11} className="shrink-0" />
                 <span className="truncate">{note}</span>
               </p>
@@ -142,7 +142,7 @@ export function WorkoutPlanCard({
                 fact, and the prescription is what a trainer scans for. */}
             {meta && (
               <p
-                className="mt-1 text-[11.5px] leading-relaxed"
+                className="mt-1 text-[12px] leading-relaxed"
                 style={{
                   color: 'var(--text-muted)',
                   display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
@@ -186,10 +186,10 @@ export function WorkoutPlanCard({
             <div className="mb-1.5 flex items-baseline justify-between gap-2">
               {/* The week counter only appears when a real assignment gave us
                   one. Without it the bar still means something on its own. */}
-              <span className="text-[11.5px] font-[650]" style={{ color: 'var(--text-secondary)' }}>
+              <span className="text-[12px] font-[650]" style={{ color: 'var(--text-secondary)' }}>
                 {currentWeek && durationWeeks ? `Week ${currentWeek} / ${durationWeeks}` : 'Progress'}
               </span>
-              <span className="text-[11.5px] font-[700] tabular-nums" style={{ color: 'var(--text-primary)' }}>
+              <span className="text-[12px] font-[700] tabular-nums" style={{ color: 'var(--text-primary)' }}>
                 {pct}%
               </span>
             </div>
@@ -198,7 +198,7 @@ export function WorkoutPlanCard({
                 because it is the one number a trainer is here to check. */}
             <div
               className="relative h-[5px] w-full overflow-hidden rounded-full"
-              style={{ background: 'var(--bg-subtle)', boxShadow: 'inset 0 1px 2px rgba(15,23,42,0.06)' }}
+              style={{ background: 'var(--bg-subtle)', boxShadow: 'inset 0 1px 2px rgb(var(--rgb-gray-900) / 0.06)' }}
             >
               <m.div
                 initial={{ width: 0 }}
@@ -236,7 +236,7 @@ export function WorkoutPlanCard({
                 // filled with the two stops white text can actually sit on.
                 background: `linear-gradient(135deg, ${ACCENT}, ${ACCENT_DEEP})`,
                 minHeight: 44,
-                boxShadow: '0 2px 10px -2px rgba(163,55,87,0.45)',
+                boxShadow: '0 2px 10px -2px rgb(var(--rgb-brand) / 0.45)',
               }}
             >
               Open Plan
@@ -336,7 +336,7 @@ function OverflowMenu({ onDuplicate, onDelete, onArchive, onRestore, planName }:
           style={{
             background: 'var(--bg-elevated, var(--bg-card))',
             border: '1px solid var(--border)',
-            boxShadow: '0 12px 32px rgba(15,23,42,0.16)',
+            boxShadow: '0 12px 32px rgb(var(--rgb-gray-900) / 0.16)',
           }}
         >
           {onDuplicate && (
@@ -378,7 +378,7 @@ function OverflowMenu({ onDuplicate, onDelete, onArchive, onRestore, planName }:
               role="menuitem"
               onClick={() => { setOpen(false); onDelete() }}
               className="flex w-full items-center gap-2 px-3 text-left text-[12.5px] font-[650] transition-colors hover:bg-black/[0.04]"
-              style={{ color: '#dc2626', minHeight: 44 }}
+              style={{ color: 'var(--red-600)', minHeight: 44 }}
             >
               <Trash2 size={13} /> Delete plan
             </button>

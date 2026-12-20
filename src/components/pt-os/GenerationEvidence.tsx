@@ -68,7 +68,7 @@ export default function GenerationEvidence({ result }: { result: GenerationEvide
     return grounding
       ? <div className="mt-2.5 border-t pt-2.5" style={{ borderColor: 'var(--border)' }}><GroundingLine grounding={grounding} /></div>
       : (
-        <p className="mt-2 text-[10.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-2 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           This generation came back without a screen or a rule check. Review it as unchecked.
         </p>
       );
@@ -96,7 +96,7 @@ export default function GenerationEvidence({ result }: { result: GenerationEvide
           them. The counts are the audit's own: `verified` is how many of the
           plan's exercises were matched to the library, and it is the number
           that predicts what will actually save. */}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] font-[700]">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-[700]">
         {quality && (
           <span className="tabular-nums" style={{ color: 'var(--text-secondary)' }}>
             Quality {quality.score}/{quality.max}
@@ -115,7 +115,7 @@ export default function GenerationEvidence({ result }: { result: GenerationEvide
         )}
       </div>
       {quality?.basis && (
-        <p className="mt-0.5 text-[10px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-0.5 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           {quality.basis}
         </p>
       )}
@@ -200,7 +200,7 @@ export default function GenerationEvidence({ result }: { result: GenerationEvide
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            className="mt-1.5 flex cursor-pointer items-center gap-1 text-[10.5px] font-[700]"
+            className="mt-1.5 flex cursor-pointer items-center gap-1 text-[12px] font-[700]"
             style={{ color: 'var(--text-muted)' }}
           >
             {open ? <ChevronDown size={11} aria-hidden /> : <ChevronRight size={11} aria-hidden />}
@@ -330,12 +330,12 @@ function Finding({
 
   return (
     <div className="mt-1.5">
-      <p className="flex items-start gap-1.5 text-[11px] font-[700] leading-relaxed" style={{ color }}>
+      <p className="flex items-start gap-1.5 text-[12px] font-[700] leading-relaxed" style={{ color }}>
         <Icon size={12} className="mt-[2px] shrink-0" aria-hidden />
         <span><span className="sr-only">{label}: </span>{title}</span>
       </p>
       {detail && (
-        <p className="pl-[17px] text-[10.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+        <p className="pl-[17px] text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           {detail}
         </p>
       )}
@@ -346,10 +346,10 @@ function Finding({
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[10px] font-[750] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>
+      <p className="text-[12px] font-[750] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>
         {title}
       </p>
-      <ul className="list-inside list-disc text-[10.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+      <ul className="list-inside list-disc text-[12px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
         {children}
       </ul>
     </div>

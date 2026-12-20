@@ -71,9 +71,9 @@ function Stat({ label, value, sub, tint }: {
       className="min-w-0 rounded-[18px] p-3"
       style={{ background: `linear-gradient(160deg, ${tint.wash}, transparent)`, border: `1px solid ${tint.wash}` }}
     >
-      <p className="text-[11.5px] font-[700] uppercase tracking-[0.06em]" style={{ color: 'var(--text-secondary)' }}>{label}</p>
+      <p className="text-[12px] font-[700] uppercase tracking-[0.06em]" style={{ color: 'var(--text-secondary)' }}>{label}</p>
       <p className="mt-1 break-words text-[20px] font-[800] leading-tight tracking-[-0.02em] tabular-nums" style={{ color: 'var(--text-primary)' }}>{value}</p>
-      {sub && <p className="mt-0.5 truncate text-[11.5px] font-[560]" style={{ color: 'var(--text-secondary)' }}>{sub}</p>}
+      {sub && <p className="mt-0.5 truncate text-[12px] font-[560]" style={{ color: 'var(--text-secondary)' }}>{sub}</p>}
     </div>
   );
 }
@@ -187,16 +187,16 @@ export default function Client360Dashboard({
                 <p className="text-[30px] font-[800] leading-none tracking-[-0.03em] tabular-nums" style={{ color: 'var(--text-primary)' }}>
                   {n(d.assessment.capacity.overall)}
                 </p>
-                <p className="mt-1 text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-1 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                   Fitness score{d.assessment.overall_max ? ` / ${d.assessment.overall_max}` : ''}
                 </p>
               </div>
-              <p className="text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>{fmtDateMedium(d.assessment.as_of)}</p>
+              <p className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>{fmtDateMedium(d.assessment.as_of)}</p>
             </div>
             <div className="mt-4 space-y-2.5">
               {scores.map(([label, score]) => (
                 <div key={label}>
-                  <div className="mb-1 flex items-center justify-between text-[11.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+                  <div className="mb-1 flex items-center justify-between text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
                     <span>{label}</span>
                     <span className="tabular-nums" style={{ color: 'var(--text-primary)' }}>
                       {score?.score === null || score?.score === undefined ? '—' : `${score.score}${score.max ? `/${score.max}` : ''}`}
@@ -218,12 +218,12 @@ export default function Client360Dashboard({
         {d.training.present ? (
           <>
             <p className="truncate text-[15px] font-[750]" style={{ color: 'var(--text-primary)' }}>{d.training.plan_name || 'Assigned programme'}</p>
-            <p className="mt-0.5 text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-0.5 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
               Started {fmtDateMedium(d.training.started_on)}
             </p>
             <div className="mt-3">
               <Bar value={d.training.progress_pct ?? 0} tint={tones.lime} label="Programme progress" />
-              <div className="mt-1 flex justify-between text-[11px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+              <div className="mt-1 flex justify-between text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                 <span>Programme</span><span className="tabular-nums">{pct(d.training.progress_pct)}</span>
               </div>
             </div>
@@ -234,15 +234,15 @@ export default function Client360Dashboard({
         <div className="mt-4 grid grid-cols-2 gap-2">
           <div>
             <p className="text-[18px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>{d.training.completed_28d}/{d.training.sessions_28d}</p>
-            <p className="text-[11.5px] font-[650] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Sessions · 28d</p>
+            <p className="text-[12px] font-[650] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Sessions · 28d</p>
           </div>
           <div>
             <p className="text-[18px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>{pct(d.training.adherence_pct)}</p>
-            <p className="text-[11.5px] font-[650] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Adherence</p>
+            <p className="text-[12px] font-[650] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Adherence</p>
           </div>
         </div>
         {d.training.last_session && (
-          <p className="mt-3 text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-3 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
             Last session {fmtDateMedium(d.training.last_session.date)}
           </p>
         )}
@@ -263,7 +263,7 @@ export default function Client360Dashboard({
               ].map(([label, value]) => (
                 <div key={label} className="rounded-[12px] px-2 py-1.5" style={{ background: 'var(--bg-subtle)' }}>
                   <p className="text-[13px] font-[750] tabular-nums" style={{ color: 'var(--text-primary)' }}>{n(value as number | null)}</p>
-                  <p className="text-[11px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{label}</p>
+                  <p className="text-[12px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{label}</p>
                 </div>
               ))}
             </div>
@@ -274,14 +274,14 @@ export default function Client360Dashboard({
         {d.nutrition.present && (
           <div className="mt-3">
             <Bar value={d.nutrition.adherence_pct ?? 0} tint={tones.mint} label="Nutrition logging adherence" />
-            <div className="mt-1 flex justify-between text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+            <div className="mt-1 flex justify-between text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
               <span>{d.nutrition.logged_days_7d}/7 days logged</span>
               <span className="tabular-nums">{pct(d.nutrition.adherence_pct)}</span>
             </div>
           </div>
         )}
         {d.nutrition.avg_calories_7d !== null && (
-          <p className="mt-2 text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-2 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
             {d.nutrition.avg_calories_7d} kcal average
           </p>
         )}
@@ -317,14 +317,14 @@ export default function Client360Dashboard({
               <>
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="text-[13px] font-[700]" style={{ color: 'var(--text-primary)' }}>{goalLabel(d.goals.primary.goal_type) || 'Goal'}</p>
-                  <p className="text-[11.5px] font-[600] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-[12px] font-[600] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                     {d.goals.primary.current_kg ?? '—'} → {d.goals.primary.target_kg ?? '—'} kg
                   </p>
                 </div>
                 <div className="mt-2">
                   <Bar value={d.goals.primary.pct ?? 0} tint={tones.sky} label="Goal progress" />
                 </div>
-                <p className="mt-1.5 text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-1.5 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                   {d.goals.primary.pct === null || d.goals.primary.pct === undefined
                     ? 'Not enough readings to measure progress.'
                     : `${d.goals.primary.pct}% of the way there${d.goals.primary.remaining_kg !== null && d.goals.primary.remaining_kg !== undefined ? ` · ${Math.abs(d.goals.primary.remaining_kg)} kg to go` : ''}`}
@@ -333,7 +333,7 @@ export default function Client360Dashboard({
             ) : (
               <Empty>No goal set.</Empty>
             )}
-            <div className="mt-3 grid grid-cols-2 gap-2 text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+            <div className="mt-3 grid grid-cols-2 gap-2 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
               <span>Body fat <b style={{ color: 'var(--text-primary)' }}>{pct(d.progress.measurements.body_fat_pct)}</b></span>
               <span>Waist <b style={{ color: 'var(--text-primary)' }}>{n(d.progress.measurements.waist_cm, ' cm')}</b></span>
             </div>
@@ -346,11 +346,11 @@ export default function Client360Dashboard({
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-[14px] p-2.5" style={{ background: 'var(--bg-subtle)' }}>
             <p className="text-[18px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>{d.attendance.last_30d}</p>
-            <p className="text-[11px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Visits · 30d</p>
+            <p className="text-[12px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Visits · 30d</p>
           </div>
           <div className="rounded-[14px] p-2.5" style={{ background: 'var(--bg-subtle)' }}>
             <p className="text-[18px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>{d.attendance.last_90d}</p>
-            <p className="text-[11px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Visits · 90d</p>
+            <p className="text-[12px] font-[700] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Visits · 90d</p>
           </div>
         </div>
         {d.attendance.packages.length ? (
@@ -376,11 +376,11 @@ export default function Client360Dashboard({
           style={{ color: d.finance.outstanding ? red[600] : 'var(--text-primary)' }}>
           {d.finance.outstanding === null ? '—' : fmtMoney(d.finance.outstanding)}
         </p>
-        <p className="mt-1 text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-1 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
           {d.finance.outstanding === null ? 'No term recorded' : d.finance.outstanding ? 'Outstanding this term' : 'Term cleared'}
         </p>
         {d.finance.recent_payments.slice(0, 2).map((p) => (
-          <div key={p.id} className="mt-2 flex items-center justify-between gap-2 text-[11.5px] font-[600]">
+          <div key={p.id} className="mt-2 flex items-center justify-between gap-2 text-[12px] font-[600]">
             <span className="truncate" style={{ color: 'var(--text-muted)' }}>{fmtDateMedium(p.date)} · {p.method || 'Payment'}</span>
             <span className="shrink-0 tabular-nums" style={{ color: 'var(--text-primary)' }}>{fmtMoney(p.amount)}</span>
           </div>
@@ -398,7 +398,7 @@ export default function Client360Dashboard({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[12.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>{e.title}</p>
-                  <p className="truncate text-[11px] font-[560]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="truncate text-[12px] font-[560]" style={{ color: 'var(--text-muted)' }}>
                     {[fmtDateMedium(e.at), e.detail].filter(Boolean).join(' · ')}
                   </p>
                 </div>
@@ -416,9 +416,9 @@ export default function Client360Dashboard({
         {d.alerts.length > 0 && (
           <div className="mb-3 flex flex-wrap gap-2">
             {d.alerts.slice(0, 4).map((a) => (
-              <span key={a.id} className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-[700]"
+              <span key={a.id} className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[700]"
                 style={{
-                  background: a.severity === 'critical' ? 'rgba(185,28,28,0.10)' : a.severity === 'warning' ? 'rgba(180,120,10,0.10)' : 'var(--bg-subtle)',
+                  background: a.severity === 'critical' ? 'rgb(var(--rgb-red-700) / 0.10)' : a.severity === 'warning' ? 'rgb(var(--rgb-amber-700) / 0.10)' : 'var(--bg-subtle)',
                   color: a.severity === 'critical' ? red[600] : a.severity === 'warning' ? amber[600] : 'var(--text-muted)',
                 }}>
                 <AlertTriangle size={11} aria-hidden />{a.label}
@@ -436,7 +436,7 @@ export default function Client360Dashboard({
                     : <AlertTriangle size={14} className="mt-0.5 shrink-0" style={{ color: amber[600] }} aria-hidden />}
                   {i.text}
                 </p>
-                <p className="mt-1 text-[11.5px] font-[560]" style={{ color: 'var(--text-muted)' }}>{i.because}</p>
+                <p className="mt-1 text-[12px] font-[560]" style={{ color: 'var(--text-muted)' }}>{i.because}</p>
               </li>
             ))}
           </ul>
@@ -444,7 +444,7 @@ export default function Client360Dashboard({
           <Empty>Nothing flagged.</Empty>
         ) : null}
         {d.completeness.missing.length > 0 && (
-          <p className="mt-3 text-[11px] font-[560]" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-3 text-[12px] font-[560]" style={{ color: 'var(--text-muted)' }}>
             Missing: {d.completeness.missing.join(', ')} · {d.completeness.pct}% complete
           </p>
         )}

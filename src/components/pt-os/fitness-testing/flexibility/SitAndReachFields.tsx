@@ -28,7 +28,7 @@ export function SitAndReachFields({ state: s, derived, patch }: Props) {
   return (
     <div className="space-y-4">
       <div className="rounded-[16px] p-4" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-        <p className="mb-3 text-[11px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+        <p className="mb-3 text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
           Attempts
         </p>
         <div className="space-y-3">

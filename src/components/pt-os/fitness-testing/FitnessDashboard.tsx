@@ -102,11 +102,11 @@ interface FitnessDashboardProps {
 function VitalTile({ label, value, category, pill }: { label: string; value: string; category: string | null; pill?: { bg: string; color: string } }) {
   return (
     <div className="rounded-[14px] px-4 py-3" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-      <p className="text-[10px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
+      <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
       <p className="mt-1 text-[15px] font-[760] tabular-nums" style={{ color: 'var(--text-primary)' }}>{value}</p>
       {category && (
         <p
-          className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-[700]"
+          className="mt-1.5 inline-block rounded-full px-2 py-0.5 text-[12px] font-[700]"
           style={pill ?? { color: 'var(--text-secondary)' }}
         >
           {category}
@@ -160,7 +160,7 @@ function ScoreRing({ score, size = 208 }: { score: number | null; size?: number 
         <span className="text-[46px] font-[850] leading-none tabular-nums tracking-[-0.04em]" style={{ color: 'var(--text-primary)' }}>
           {score ?? '—'}
         </span>
-        <span className="mt-2 text-[11px] font-[700] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Overall Fitness</span>
+        <span className="mt-2 text-[12px] font-[700] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Overall Fitness</span>
       </div>
     </div>
   );
@@ -198,7 +198,7 @@ export function FitnessDashboard({ scores, vitals, anthropometric, athlete = fal
     : null;
 
   return (
-    <div className="rounded-[24px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 18px 44px -18px rgba(15,23,42,0.30)' }}>
+    <div className="rounded-[24px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 18px 44px -18px rgb(var(--rgb-gray-900) / 0.30)' }}>
       <div className="p-7 sm:p-10">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
           <div className="flex flex-col items-center">
@@ -210,7 +210,7 @@ export function FitnessDashboard({ scores, vitals, anthropometric, athlete = fal
                 </p>
               )
             ) : (
-              <p className="mt-4 text-center text-[11px] font-[700] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-4 text-center text-[12px] font-[700] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
                 No overall tier
               </p>
             )}
@@ -258,11 +258,11 @@ export function FitnessDashboard({ scores, vitals, anthropometric, athlete = fal
                 <span className="flex h-9 w-9 items-center justify-center rounded-[11px] text-white" style={{ background: gradient(tone) }}>
                   <Icon size={16} />
                 </span>
-                <p className="mt-2.5 truncate text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>{label}</p>
+                <p className="mt-2.5 truncate text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>{label}</p>
                 <p className="mt-1.5 whitespace-nowrap text-[20px] font-[820] leading-none tabular-nums tracking-[-0.02em]" style={{ color: points == null ? 'var(--text-muted)' : 'var(--text-primary)' }}>
                   {points == null ? '—' : `${points} / ${max}`}
                 </p>
-                <p className="mt-1 text-[11px] font-[600] leading-tight" style={{ color: 'var(--text-secondary)' }}>
+                <p className="mt-1 text-[12px] font-[600] leading-tight" style={{ color: 'var(--text-secondary)' }}>
                   {tier ?? 'Not measured'}
                 </p>
                 <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full" aria-hidden="true" style={{ background: 'var(--border)' }}>
@@ -278,7 +278,7 @@ export function FitnessDashboard({ scores, vitals, anthropometric, athlete = fal
           })}
         </div>
 
-        <p className="mt-4 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+        <p className="mt-4 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
           Optimal 85+ · Fit 70–84 · Moderate 50–69 · Needs attention below 50.
         </p>
       </div>

@@ -115,11 +115,11 @@ function StudioTable({ rows, onChanged }: { rows: AiStudioUsage[]; onChanged: ()
     <Panel padded={false}>
       {/* Scrolls inside its own box rather than pushing the page sideways. */}
       <div className="overflow-x-auto p-3.5 sm:p-5">
-        <table className="w-full text-[11.5px]">
+        <table className="w-full text-[12px]">
           <thead>
             <tr style={{ color: 'var(--text-disabled)' }}>
               {['Studio', 'Requests', 'Tokens', 'Cost', 'This month vs allowance', ''].map((h, i) => (
-                <th key={h || i} className={`whitespace-nowrap pb-2 text-[10px] font-[750] uppercase tracking-wider ${i === 0 || i === 5 ? 'text-left' : 'text-right'}`}>
+                <th key={h || i} className={`whitespace-nowrap pb-2 text-[12px] font-[750] uppercase tracking-wider ${i === 0 || i === 5 ? 'text-left' : 'text-right'}`}>
                   {h}
                 </th>
               ))}
@@ -130,7 +130,7 @@ function StudioTable({ rows, onChanged }: { rows: AiStudioUsage[]; onChanged: ()
               <tr key={r.organization_id} style={{ borderTop: '1px solid var(--border)' }}>
                 <td className="py-2 pr-3">
                   <p className="truncate font-[650]" style={{ color: 'var(--text-primary)' }}>{r.organization_name}</p>
-                  <p className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                     {r.plan_code || '—'} · {fmtWhen(r.last_used_at)}
                   </p>
                 </td>
@@ -148,9 +148,9 @@ function StudioTable({ rows, onChanged }: { rows: AiStudioUsage[]; onChanged: ()
                     <>
                       <span className="tabular-nums" style={{ color: r.over ? 'var(--danger-text)' : 'var(--text-secondary)' }}>
                         {fmtTokens(r.tokens_this_month)} / {fmtTokens(r.limit)}
-                        {r.used_pct !== null && <span className="ml-1.5 text-[10.5px]">{r.used_pct}%</span>}
+                        {r.used_pct !== null && <span className="ml-1.5 text-[12px]">{r.used_pct}%</span>}
                       </span>
-                      <span className="ml-1.5 text-[10px]" style={{ color: 'var(--text-disabled)' }}>
+                      <span className="ml-1.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                         {r.limit_source === 'default' ? '(default)' : ''}
                       </span>
                     </>
@@ -161,11 +161,11 @@ function StudioTable({ rows, onChanged }: { rows: AiStudioUsage[]; onChanged: ()
                     <Loader2 size={13} className="inline animate-spin" style={{ color: 'var(--brand)' }} />
                   ) : (
                     <>
-                      <button onClick={() => setLimit(r)} className="text-[11px] font-[650]" style={{ color: 'var(--brand)' }}>
+                      <button onClick={() => setLimit(r)} className="text-[12px] font-[650]" style={{ color: 'var(--brand)' }}>
                         {r.limit_source === 'studio' ? 'Edit' : 'Set cap'}
                       </button>
                       {r.limit_source === 'studio' && (
-                        <button onClick={() => clearLimit(r)} className="ml-2 text-[11px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+                        <button onClick={() => clearLimit(r)} className="ml-2 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
                           Clear
                         </button>
                       )}
@@ -189,11 +189,11 @@ function ModelTable({ rows, onRate }: { rows: AiModelUsage[]; onRate: (m: AiMode
   return (
     <Panel padded={false}>
       <div className="overflow-x-auto p-3.5 sm:p-5">
-        <table className="w-full text-[11.5px]">
+        <table className="w-full text-[12px]">
           <thead>
             <tr style={{ color: 'var(--text-disabled)' }}>
               {['Model', 'Requests', 'Tokens', 'Cost', 'Latency', 'Fallbacks'].map((h, i) => (
-                <th key={h} className={`whitespace-nowrap pb-2 text-[10px] font-[750] uppercase tracking-wider ${i ? 'text-right' : 'text-left'}`}>{h}</th>
+                <th key={h} className={`whitespace-nowrap pb-2 text-[12px] font-[750] uppercase tracking-wider ${i ? 'text-right' : 'text-left'}`}>{h}</th>
               ))}
             </tr>
           </thead>
@@ -202,7 +202,7 @@ function ModelTable({ rows, onRate }: { rows: AiModelUsage[]; onRate: (m: AiMode
               <tr key={`${r.provider}:${r.model}`} style={{ borderTop: '1px solid var(--border)' }}>
                 <td className="py-2 pr-3">
                   <p className="truncate font-mono font-[650]" style={{ color: 'var(--text-primary)' }}>{r.model || '—'}</p>
-                  <p className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{r.provider || '—'}</p>
+                  <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{r.provider || '—'}</p>
                 </td>
                 <td className="py-2 text-right tabular-nums" style={{ color: 'var(--text-secondary)' }}>{nf(r.requests)}</td>
                 <td className="py-2 text-right tabular-nums" style={{ color: 'var(--text-secondary)' }}>{fmtTokens(r.tokens)}</td>
@@ -211,13 +211,13 @@ function ModelTable({ rows, onRate }: { rows: AiModelUsage[]; onRate: (m: AiMode
                     <span style={{ color: 'var(--text-secondary)' }}>{fmtINR(r.cost_inr)}</span>
                   ) : (
                     // Not "₹0" — that would read as free rather than unknown.
-                    <button onClick={() => onRate(r)} className="text-[11px] font-[650]" style={{ color: '#b45309' }}>
+                    <button onClick={() => onRate(r)} className="text-[12px] font-[650]" style={{ color: 'var(--amber-700)' }}>
                       no rate set
                     </button>
                   )}
                 </td>
                 <td className="py-2 text-right tabular-nums" style={{ color: 'var(--text-muted)' }}>{r.avg_latency_ms}ms</td>
-                <td className="py-2 text-right tabular-nums" style={{ color: r.fallbacks ? '#b45309' : 'var(--text-muted)' }}>
+                <td className="py-2 text-right tabular-nums" style={{ color: r.fallbacks ? 'var(--amber-700)' : 'var(--text-muted)' }}>
                   {r.fallbacks}
                 </td>
               </tr>
@@ -316,7 +316,7 @@ function SettingsPanel({ settings, onChanged }: { settings: AiSettings; onChange
           {saving ? <Loader2 size={12} className="animate-spin" /> : <Save size={12} />} Save
         </button>
       </div>
-      <p className="mt-2 flex items-start gap-1.5 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+      <p className="mt-2 flex items-start gap-1.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
         <Info size={11} className="mt-0.5 shrink-0" />
         Blank tokens means unlimited; a blank cost budget means spend is reported
         but never graded. A studio with its own token cap ignores the default.
@@ -382,7 +382,7 @@ function RoutingPanel({ routing, onChanged }: { routing: AiRouting; onChanged: (
       <div className="mb-3 flex items-start gap-2 rounded-[10px] p-2.5"
         style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
         <Info size={13} className="mt-[2px] shrink-0" style={{ color: 'var(--text-muted)' }} />
-        <p className="text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+        <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           Leave a tier blank to follow the deploy&rsquo;s environment variable. A model id is passed
           to the provider verbatim — one that does not exist there will fail every request on that
           tier until it is corrected, so change these one at a time and watch the fallback rate.
@@ -398,12 +398,12 @@ function RoutingPanel({ routing, onChanged }: { routing: AiRouting; onChanged: (
                 <span className="text-[12.5px] font-[750] capitalize" style={{ color: 'var(--text-primary)' }}>
                   {tier}
                 </span>
-                <span className="text-[10px] font-[700] uppercase"
+                <span className="text-[12px] font-[700] uppercase"
                   style={{ letterSpacing: '0.1em', color: overridden ? 'var(--brand)' : 'var(--text-disabled)' }}>
                   {overridden ? 'operator override' : routing.from_env[tier] ? 'from environment' : 'built-in default'}
                 </span>
               </div>
-              <p className="mb-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>{TIER_BLURB[tier]}</p>
+              <p className="mb-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>{TIER_BLURB[tier]}</p>
               <FormField label={`${tier} model`} labelHidden>
                 <TextInput
                   value={draft[tier]}
@@ -416,7 +416,7 @@ function RoutingPanel({ routing, onChanged }: { routing: AiRouting; onChanged: (
                   }}
                 />
               </FormField>
-              <p className="mt-1.5 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+              <p className="mt-1.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                 In force now: <span style={{ fontFamily: 'ui-monospace, monospace' }}>{routing.effective[tier]}</span>
               </p>
             </div>
@@ -442,7 +442,7 @@ function RoutingPanel({ routing, onChanged }: { routing: AiRouting; onChanged: (
             <RotateCcw size={13} /> Discard
           </button>
         )}
-        <span className="flex items-center gap-1 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+        <span className="flex items-center gap-1 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
           <Route size={11} />
           {/* updated_at alone is not a change: the settings row is created
               with a timestamp by its migration, so a platform nobody had
@@ -618,13 +618,13 @@ function EnginePanel({ engine, onChanged }: { engine: AiEngineSettings; onChange
           <p className="flex items-center gap-1.5 text-[12.5px] font-[760]" style={{ color: 'var(--text-primary)' }}>
             <Cpu size={13} style={{ color: 'var(--text-disabled)' }} /> Exclusive AI engine
           </p>
-          <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-1 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
             Exactly one engine serves every new AI request. Requests already running finish on the
             engine that started them, and there is no cross-engine fallback.
           </p>
         </div>
-        <span className="rounded-full px-2.5 py-1 text-[10px] font-[750] uppercase"
-          style={{ background: 'rgba(163,55,87,0.10)', color: 'var(--brand)', letterSpacing: '0.08em' }}>
+        <span className="rounded-full px-2.5 py-1 text-[12px] font-[750] uppercase"
+          style={{ background: 'rgb(var(--rgb-brand) / 0.10)', color: 'var(--brand)', letterSpacing: '0.08em' }}>
           Active: {ENGINE_LABEL[engine.active_engine]}
         </span>
       </div>
@@ -649,18 +649,18 @@ function EnginePanel({ engine, onChanged }: { engine: AiEngineSettings; onChange
               <span className="flex items-center justify-between gap-2">
                 <span className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{ENGINE_LABEL[name]}</span>
                 {name === engine.active_engine && (
-                  <span className="text-[10px] font-[700] uppercase" style={{ color: 'var(--brand)' }}>in use</span>
+                  <span className="text-[12px] font-[700] uppercase" style={{ color: 'var(--brand)' }}>in use</span>
                 )}
               </span>
-              <span className="mt-1 block text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <span className="mt-1 block text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 {name === 'openrouter'
                   ? 'Existing OpenAI-compatible gateway path (OpenRouter / FreeLLMAPI).'
                   : 'Official OpenCode SDK runtime with isolated workspace and safe tool allowlist.'}
               </span>
               {h && (
-                <span className="mt-1.5 flex items-center gap-1.5 text-[10.5px]"
-                  style={{ color: h.ok ? '#047857' : '#b45309' }}>
-                  <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: h.ok ? '#10b981' : '#f59e0b' }} />
+                <span className="mt-1.5 flex items-center gap-1.5 text-[12px]"
+                  style={{ color: h.ok ? 'var(--emerald-700)' : 'var(--amber-700)' }}>
+                  <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: h.ok ? 'var(--emerald-500)' : 'var(--amber-500)' }} />
                   {h.state}{h.mode ? ` · ${h.mode}` : ''}{h.version ? ` · v${h.version}` : ''}
                   {typeof h.latency_ms === 'number' ? ` · ${h.latency_ms}ms` : ''}
                 </span>
@@ -673,7 +673,7 @@ function EnginePanel({ engine, onChanged }: { engine: AiEngineSettings; onChange
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
           type="button" onClick={checkHealth} disabled={healthBusy}
-          className="flex min-h-[40px] items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-[650] disabled:opacity-50"
+          className="flex min-h-[40px] items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-[650] disabled:opacity-50"
           style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
         >
           {healthBusy ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
@@ -683,7 +683,7 @@ function EnginePanel({ engine, onChanged }: { engine: AiEngineSettings; onChange
           const h = health.engines[name];
           if (!h || h.ok) return null;
           return (
-            <span key={name} className="text-[11px]" style={{ color: '#b45309' }}>
+            <span key={name} className="text-[12px]" style={{ color: 'var(--amber-700)' }}>
               {ENGINE_LABEL[name]}: {h.problem || h.state}
             </span>
           );
@@ -711,7 +711,7 @@ function EnginePanel({ engine, onChanged }: { engine: AiEngineSettings; onChange
             </FormField>
             <button
               type="button" onClick={loadModels} disabled={modelsBusy}
-              className="flex min-h-[40px] items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-[650] disabled:opacity-50"
+              className="flex min-h-[40px] items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-[650] disabled:opacity-50"
               style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
             >
               {modelsBusy ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
@@ -719,10 +719,10 @@ function EnginePanel({ engine, onChanged }: { engine: AiEngineSettings; onChange
             </button>
           </div>
           {modelsNote && (
-            <p className="mt-1.5 text-[11px]" style={{ color: '#b45309' }}>{modelsNote}</p>
+            <p className="mt-1.5 text-[12px]" style={{ color: 'var(--amber-700)' }}>{modelsNote}</p>
           )}
           {models.length > 0 && (
-            <p className="mt-1.5 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+            <p className="mt-1.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
               {eligible.length} eligible of {models.length} discovered models.
             </p>
           )}
@@ -746,7 +746,7 @@ function EnginePanel({ engine, onChanged }: { engine: AiEngineSettings; onChange
           </div>
 
           <div className="mt-3">
-            <p className="mb-1.5 text-[11px] font-[650]" style={{ color: 'var(--text-secondary)' }}>Allowed tools</p>
+            <p className="mb-1.5 text-[12px] font-[650]" style={{ color: 'var(--text-secondary)' }}>Allowed tools</p>
             <div className="flex flex-col gap-1.5">
               {engine.allowed_tools.map((t) => (
                 <ToolToggle
@@ -757,7 +757,7 @@ function EnginePanel({ engine, onChanged }: { engine: AiEngineSettings; onChange
                 />
               ))}
             </div>
-            <p className="mt-1 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+            <p className="mt-1 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
               Shell, file edits, network access and subagents are permanently denied by the runtime.
             </p>
           </div>
@@ -782,7 +782,7 @@ function EnginePanel({ engine, onChanged }: { engine: AiEngineSettings; onChange
             <RotateCcw size={13} /> Discard
           </button>
         )}
-        <span className="text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+        <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
           {engine.updated_by_name
             ? `Last changed by ${engine.updated_by_name} ${fmtWhen(engine.updated_at)} · version ${engine.config_version}`
             : `Never changed · version ${engine.config_version}`}
@@ -791,10 +791,10 @@ function EnginePanel({ engine, onChanged }: { engine: AiEngineSettings; onChange
 
       {audit.length > 0 && (
         <div className="mt-4 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
-          <p className="mb-1.5 text-[11px] font-[650]" style={{ color: 'var(--text-secondary)' }}>Recent engine audit</p>
+          <p className="mb-1.5 text-[12px] font-[650]" style={{ color: 'var(--text-secondary)' }}>Recent engine audit</p>
           <ul className="space-y-1">
             {audit.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-3 text-[11px]"
+              <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-3 text-[12px]"
                 style={{ color: 'var(--text-muted)' }}>
                 <span>
                   <span className="font-[650]" style={{ color: 'var(--text-secondary)' }}>
@@ -897,9 +897,9 @@ export default function AiControlCentre() {
           {RANGES.map((d) => (
             <button
               key={d} onClick={() => setDays(d)}
-              className="min-h-[44px] rounded-[8px] px-2.5 text-[11px] font-[700] transition-colors"
+              className="min-h-[44px] rounded-[8px] px-2.5 text-[12px] font-[700] transition-colors"
               style={days === d
-                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgba(15,23,42,0.10)' }
+                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgb(var(--rgb-gray-900) / 0.10)' }
                 : { color: 'var(--text-muted)' }}
             >
               {d} days
@@ -910,8 +910,8 @@ export default function AiControlCentre() {
 
       {overCount > 0 && (
         <div className="rounded-[14px] p-3.5"
-          style={{ background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.28)' }}>
-          <p className="flex items-start gap-2 text-[12.5px] font-[700]" style={{ color: '#b45309' }}>
+          style={{ background: 'rgb(var(--rgb-amber-500) / 0.10)', border: '1px solid rgb(var(--rgb-amber-500) / 0.28)' }}>
+          <p className="flex items-start gap-2 text-[12.5px] font-[700]" style={{ color: 'var(--amber-700)' }}>
             <ShieldAlert size={15} className="mt-0.5 shrink-0" />
             <span>
               {overCount} studio{overCount === 1 ? ' is' : 's are'} over the monthly allowance
@@ -946,7 +946,7 @@ export default function AiControlCentre() {
             icon={<Timer size={15} />} />
         </div>
         {partialCost && (
-          <p className="mt-2 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+          <p className="mt-2 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
             No rate set for {overview.unpriced_models.join(', ')} — their tokens are counted, their cost is not.
             Set a rate from the Models table below.
           </p>
@@ -1000,7 +1000,7 @@ export default function AiControlCentre() {
         </div>
       )}
 
-      <p className="flex items-start gap-1.5 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+      <p className="flex items-start gap-1.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
         <Building2 size={11} className="mt-0.5 shrink-0" />
         Usage is attributed through the user account, so a trainer who moves studios takes
         their history with them — a sudden jump may be a transfer rather than a spike.

@@ -92,7 +92,7 @@ export default function EditProgrammeDialog({ plan, onClose, onSaved }: EditProg
         style={{
           background: 'var(--bg-elevated)',
           border: '1px solid var(--border)',
-          boxShadow: '0 24px 80px rgba(15,23,42,0.28)',
+          boxShadow: '0 24px 80px rgb(var(--rgb-gray-900) / 0.28)',
         }}
       >
         <div className="flex justify-center pt-3 sm:hidden" aria-hidden="true">
@@ -192,7 +192,7 @@ export default function EditProgrammeDialog({ plan, onClose, onSaved }: EditProg
                 />
               )}
             </form.Field>
-            <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
               Clients on this programme have their end date moved to match.
             </p>
           </div>
@@ -208,7 +208,7 @@ export default function EditProgrammeDialog({ plan, onClose, onSaved }: EditProg
               disabled={isSubmitting}
               aria-busy={isSubmitting}
               className="flex h-[48px] w-full items-center justify-center gap-2 rounded-[14px] text-[14px] font-[700] text-white transition-transform active:scale-[0.98] disabled:opacity-60"
-              style={{ background: 'var(--brand)', boxShadow: '0 8px 24px rgba(163,55,87,0.24)' }}
+              style={{ background: 'var(--brand)', boxShadow: '0 8px 24px rgb(var(--rgb-brand) / 0.24)' }}
             >
               {isSubmitting && <Loader2 size={16} className="animate-spin" />}
               {isSubmitting ? 'Saving…' : 'Save changes'}

@@ -61,13 +61,13 @@ describe('what it shows', () => {
 describe('colour that means something', () => {
   it('turns Balance red only when money is owed', () => {
     const { unmount } = render(<ClientKpiStrip summary={{ ...SUMMARY, balance: 2500 }} />);
-    expect(cell('balance').querySelector('p')!.style.color).toBe('rgb(220, 38, 38)');
+    expect(cell('balance').querySelector('p')!.style.color).toBe('var(--red-600)');
     unmount();
 
     render(<ClientKpiStrip summary={{ ...SUMMARY, balance: 0 }} />);
     // A balance of zero is the goal, not a warning. Red either way would make
     // the signal mean nothing.
-    expect(cell('balance').querySelector('p')!.style.color).not.toBe('rgb(220, 38, 38)');
+    expect(cell('balance').querySelector('p')!.style.color).not.toBe('var(--red-600)');
   });
 
   it('never colours the other three by value', () => {

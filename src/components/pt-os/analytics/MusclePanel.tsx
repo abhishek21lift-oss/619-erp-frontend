@@ -29,9 +29,9 @@ import type { MuscleWeek } from '@/lib/api';
 
 /** Status hues. Colour never carries the meaning alone — each has a word. */
 const STATUS: Record<string, { tone: string; label: string }> = {
-  below: { tone: '#d97706', label: 'below range' },
-  within: { tone: '#059669', label: 'in range' },
-  above: { tone: '#dc2626', label: 'above range' },
+  below: { tone: 'var(--amber-600)', label: 'below range' },
+  within: { tone: 'var(--emerald-600)', label: 'in range' },
+  above: { tone: 'var(--red-600)', label: 'above range' },
 };
 
 export interface MusclePanelProps {
@@ -50,7 +50,7 @@ export default function MusclePanel({ muscles, unattributedSets, weeks, onEditRa
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-[8px]"
-            style={{ background: 'rgba(163,55,87,0.14)', color: '#852E4E' }}>
+            style={{ background: 'rgb(var(--rgb-brand) / 0.14)', color: 'var(--brand-lo)' }}>
             <Activity size={14} />
           </div>
           <span className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
@@ -68,7 +68,7 @@ export default function MusclePanel({ muscles, unattributedSets, weeks, onEditRa
           </button>
         )}
       </div>
-      <p className="mb-3 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+      <p className="mb-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>
         Completed sets over the last {weeks} week{weeks === 1 ? '' : 's'}.
       </p>
 
@@ -86,7 +86,7 @@ export default function MusclePanel({ muscles, unattributedSets, weeks, onEditRa
                   <span className="truncate text-[12.5px] font-[700] capitalize" style={{ color: 'var(--text-primary)' }}>
                     {m.target_muscle}
                   </span>
-                  <span className="shrink-0 text-[11px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+                  <span className="shrink-0 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
                     {/* A fact, and named as one. Not "78% recovered". */}
                     {m.days_since == null ? '—'
                       : m.days_since === 0 ? 'trained today'
@@ -107,14 +107,14 @@ export default function MusclePanel({ muscles, unattributedSets, weeks, onEditRa
                         style={{ left: `${(m.mrv_sets / max) * 100}%`, background: 'var(--border)' }} />
                     )}
                     <div className="h-full rounded-[5px]"
-                      style={{ width: `${Math.max(3, (m.sets / max) * 100)}%`, background: s?.tone ?? '#64748b' }} />
+                      style={{ width: `${Math.max(3, (m.sets / max) * 100)}%`, background: s?.tone ?? 'var(--gray-500)' }} />
                   </div>
                   <span className="w-[34px] shrink-0 text-right text-[13px] font-[800]" style={{ color: 'var(--text-primary)' }}>
                     {m.sets}
                   </span>
                 </div>
 
-                <p className="mt-0.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {/* Null status means the studio set no range for this muscle.
                       Saying so is the honest answer; a verdict would not be. */}
                   {s == null
@@ -130,7 +130,7 @@ export default function MusclePanel({ muscles, unattributedSets, weeks, onEditRa
       {/* Sets the log could not attribute. Dropping them silently would
           understate every muscle above by an unknown amount. */}
       {unattributedSets > 0 && (
-        <p className="mt-3 flex items-start gap-1.5 border-t pt-3 text-[11px]"
+        <p className="mt-3 flex items-start gap-1.5 border-t pt-3 text-[12px]"
           style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
           <Info size={12} className="mt-0.5 shrink-0" />
           {unattributedSets} set{unattributedSets === 1 ? '' : 's'} not counted above — those exercises

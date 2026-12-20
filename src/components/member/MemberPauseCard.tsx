@@ -66,7 +66,7 @@ export default function MemberPauseCard({ requestedAt, onSent }: {
               <p className="mt-0.5 text-[12.5px] leading-relaxed" style={{ color: MC.muted }}>
                 Your trainer will confirm the dates. Nothing changes until they do.
               </p>
-              <p className="mt-1 text-[11.5px]" style={{ color: MC.muted }}>
+              <p className="mt-1 text-[12px]" style={{ color: MC.muted }}>
                 Requested on {longDate(requestedAt)}
               </p>
             </div>

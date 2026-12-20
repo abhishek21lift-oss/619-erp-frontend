@@ -9,6 +9,7 @@ import {
 import Guard from '@/components/Guard';
 import { Button, FormField, PageActions, PullToRefresh, PageContainer, PageHero, TextInput } from '@/components/ui';
 import { useAsync } from '@/lib/use-async';
+import { useDialogA11y } from '@/hooks/useDialogA11y';
 import { useToast } from '@/lib/toast';
 import { api, AiKnowledgeDocument } from '@/lib/api';
 import { errorMessage } from '@/lib/forms/errors';
@@ -21,9 +22,9 @@ const CATEGORIES: { value: AiKnowledgeDocument['category']; label: string }[] = 
 ];
 
 const STATUS_CFG: Record<AiKnowledgeDocument['status'], { label: string; bg: string; color: string; icon: typeof CheckCircle2 }> = {
-  ready: { label: 'Ready', bg: 'rgba(16,185,129,0.1)', color: '#059669', icon: CheckCircle2 },
-  processing: { label: 'Processing', bg: 'rgba(163,55,87,0.1)', color: '#A33757', icon: Loader2 },
-  failed: { label: 'Failed', bg: 'rgba(239,68,68,0.1)', color: '#dc2626', icon: AlertTriangle },
+  ready: { label: 'Ready', bg: 'rgb(var(--rgb-emerald-500) / 0.1)', color: 'var(--emerald-600)', icon: CheckCircle2 },
+  processing: { label: 'Processing', bg: 'rgb(var(--rgb-brand) / 0.1)', color: 'var(--brand)', icon: Loader2 },
+  failed: { label: 'Failed', bg: 'rgb(var(--rgb-red-500) / 0.1)', color: 'var(--red-600)', icon: AlertTriangle },
 };
 
 function fmtSize(bytes: number) {
@@ -84,6 +85,10 @@ export default function AiKnowledgeBasePage() {
     setFileError(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
   }, []);
+  const uploadDialogRef = useDialogA11y({
+    open: uploadOpen,
+    onClose: () => { setUploadOpen(false); resetForm(); },
+  });
 
   /**
    * Validate a picked knowledge document before it is held for upload.
@@ -190,26 +195,26 @@ export default function AiKnowledgeBasePage() {
                 return (
                   <m.div key={doc.id}
                     initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.3) }}
-                    style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 16, background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: 'rgba(163,55,87,0.1)', flexShrink: 0 }}>
-                      <FileText size={16} style={{ color: '#A33757' }} />
+                    style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 16, background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 4px rgb(var(--rgb-black) / 0.04)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 10, background: 'rgb(var(--rgb-brand) / 0.1)', flexShrink: 0 }}>
+                      <FileText size={16} style={{ color: 'var(--brand)' }} />
                     </div>
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 320 }}>{doc.title}</p>
-                        <span style={{ fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '2px 7px', borderRadius: 6, background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
+                        <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '2px 7px', borderRadius: 6, background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                           {doc.category}
                         </span>
                       </div>
-                      <p style={{ margin: '3px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
+                      <p style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
                         {fmtSize(doc.file_size_bytes)} · {doc.chunk_count} chunk{doc.chunk_count !== 1 ? 's' : ''} · {fmtDate(doc.created_at)}
                         {doc.uploaded_by_name ? ` · ${doc.uploaded_by_name}` : ''}
                       </p>
                       {doc.status === 'failed' && doc.error_message && (
-                        <p style={{ margin: '4px 0 0', fontSize: 11, color: '#dc2626' }}>{doc.error_message}</p>
+                        <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--red-600)' }}>{doc.error_message}</p>
                       )}
                     </div>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, fontSize: 10.5, fontWeight: 700, padding: '4px 9px', borderRadius: 20, background: st.bg, color: st.color }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, fontSize: 12, fontWeight: 700, padding: '4px 9px', borderRadius: 20, background: st.bg, color: st.color }}>
                       <StatusIcon size={11} className={doc.status === 'processing' ? 'animate-spin' : undefined} />
                       {st.label}
                     </span>
@@ -222,7 +227,7 @@ export default function AiKnowledgeBasePage() {
                       </button>
                     )}
                     <button onClick={() => handleDelete(doc.id, doc.title)} title="Delete"
-                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: 9, border: '1px solid rgba(239,68,68,0.2)', background: 'rgba(239,68,68,0.06)', color: '#ef4444', cursor: 'pointer', flexShrink: 0 }}>
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: 9, border: '1px solid rgb(var(--rgb-red-500) / 0.2)', background: 'rgb(var(--rgb-red-500) / 0.06)', color: 'var(--red-500)', cursor: 'pointer', flexShrink: 0 }}>
                       <Trash2 size={13} />
                     </button>
                   </m.div>
@@ -238,11 +243,11 @@ export default function AiKnowledgeBasePage() {
 
       {/* Upload modal */}
       {uploadOpen && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.45)', padding: 16 }}
-          onClick={() => { setUploadOpen(false); resetForm(); }}>
-          <m.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
-            onClick={(e) => e.stopPropagation()}
-            style={{ width: '100%', maxWidth: 440, borderRadius: 20, background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 24px 64px rgba(0,0,0,0.25)', padding: 22 }}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div aria-hidden="true" className="absolute inset-0" style={{ background: 'rgb(var(--rgb-black) / 0.45)' }}
+            onClick={() => { setUploadOpen(false); resetForm(); }} />
+          <m.div ref={uploadDialogRef} role="dialog" aria-modal="true" aria-label="Upload Document" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
+            style={{ position: 'relative', width: '100%', maxWidth: 440, borderRadius: 20, background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 24px 64px rgb(var(--rgb-black) / 0.25)', padding: 22 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
               <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--text-primary)' }}>Upload Document</h3>
               <button onClick={() => { setUploadOpen(false); resetForm(); }}
@@ -257,11 +262,11 @@ export default function AiKnowledgeBasePage() {
               </FormField>
 
               <div>
-                <span id="kb-category-label" style={{ display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 6 }}>Category</span>
+                <span id="kb-category-label" style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 6 }}>Category</span>
                 <div role="group" aria-labelledby="kb-category-label" style={{ display: 'flex', gap: 6 }}>
                   {CATEGORIES.map((c) => (
                     <button key={c.value} onClick={() => setCategory(c.value)}
-                      style={{ flex: 1, padding: '8px 0', borderRadius: 9, border: `1.5px solid ${category === c.value ? '#A33757' : 'var(--border)'}`, background: category === c.value ? 'rgba(163,55,87,0.1)' : 'transparent', color: category === c.value ? '#A33757' : 'var(--text-muted)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                      style={{ flex: 1, padding: '8px 0', borderRadius: 9, border: `1.5px solid ${category === c.value ? 'var(--brand)' : 'var(--border)'}`, background: category === c.value ? 'rgb(var(--rgb-brand) / 0.1)' : 'transparent', color: category === c.value ? 'var(--brand)' : 'var(--text-muted)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
                       {c.label}
                     </button>
                   ))}
@@ -269,7 +274,7 @@ export default function AiKnowledgeBasePage() {
               </div>
 
               <div>
-                <label htmlFor="kb-file" style={{ display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 6 }}>
+                <label htmlFor="kb-file" style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 6 }}>
                   File (PDF, .txt, .csv, .docx or .xlsx, up to {formatBytes(KNOWLEDGE_RULES.maxBytes)})
                 </label>
                 {/* `accept` is generated from the same rules the check uses, so
@@ -282,7 +287,7 @@ export default function AiKnowledgeBasePage() {
                   onChange={(e) => void pickFile(e.target.files?.[0] ?? null)}
                   style={{ width: '100%', fontSize: 12.5, color: 'var(--text-primary)' }} />
                 {fileError && (
-                  <p id="kb-file-error" role="alert" style={{ marginTop: 6, fontSize: 11.5, fontWeight: 600, color: 'var(--danger-text)' }}>
+                  <p id="kb-file-error" role="alert" style={{ marginTop: 6, fontSize: 12, fontWeight: 600, color: 'var(--danger-text)' }}>
                     {fileError}
                   </p>
                 )}

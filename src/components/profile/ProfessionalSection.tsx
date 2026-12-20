@@ -45,7 +45,7 @@ const MAX_RANGES_PER_DAY = PROFILE_MAX.hoursPerDay;
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <span className="mb-1.5 block text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+    <span className="mb-1.5 block text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
       {children}
     </span>
   );
@@ -73,7 +73,7 @@ function CoachingModes({ value, onChange }: { value: CoachingMode[]; onChange: (
           >
             <span
               aria-hidden
-              className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] text-[10px] font-[800] text-white"
+              className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] text-[12px] font-[800] text-white"
               style={{ background: on ? gradient(tones.mint) : 'transparent', border: on ? 'none' : '1.5px solid var(--border-3, var(--border))' }}
             >
               {on ? '✓' : ''}
@@ -82,7 +82,7 @@ function CoachingModes({ value, onChange }: { value: CoachingMode[]; onChange: (
               <span className="block text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
                 {MODE_LABELS[m].label}
               </span>
-              <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <span className="block text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 {MODE_LABELS[m].hint}
               </span>
             </span>
@@ -152,8 +152,8 @@ function GymRow({ gym, index, issues, onChange, onRemove }: {
           />
           {current && gym.name && (
             <span
-              className="mb-3 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-[750]"
-              style={{ background: 'rgba(16,185,129,0.12)', color: '#047857' }}
+              className="mb-3 shrink-0 rounded-full px-2 py-0.5 text-[12px] font-[750]"
+              style={{ background: 'rgb(var(--rgb-emerald-500) / 0.12)', color: 'var(--emerald-700)' }}
             >
               Current
             </span>
@@ -177,7 +177,7 @@ function GymRow({ gym, index, issues, onChange, onRemove }: {
               month. */}
           <MonthFieldControl field={from} label="From" density="compact" />
           <MonthFieldControl field={to} label="To" density="compact" />
-          <p className="self-end pb-2 text-[11px] sm:col-span-1" style={{ color: 'var(--text-disabled)' }}>
+          <p className="self-end pb-2 text-[12px] sm:col-span-1" style={{ color: 'var(--text-disabled)' }}>
             Leave “To” empty if you still coach here.
           </p>
         </div>
@@ -216,7 +216,7 @@ function DayRow({ day, label, ranges, issues, onChange }: {
           <button
             type="button"
             onClick={() => onChange([...ranges, { from: '', to: '' }])}
-            className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-[700] transition-colors hover:bg-[var(--bg-hover)]"
+            className="flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-[700] transition-colors hover:bg-[var(--bg-hover)]"
             style={{ color: 'var(--brand)' }}
           >
             <Plus size={11} /> {ranges.length ? 'Add split' : 'Add hours'}
@@ -224,7 +224,7 @@ function DayRow({ day, label, ranges, issues, onChange }: {
         )}
       </div>
       {ranges.length === 0 ? (
-        <p className="text-[11.5px]" style={{ color: 'var(--text-disabled)' }}>Not available</p>
+        <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>Not available</p>
       ) : (
         <div className="flex flex-col gap-2">
           {ranges.map((r, i) => (
@@ -318,7 +318,7 @@ export function WorkingHoursEditor({ value, onChange, weeklyMinutes, issues = {}
         </span>
         {/* The total comes from the server, so this screen and any other that
             shows it can never add up the same week differently. */}
-        <span className="tabular-nums text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+        <span className="tabular-nums text-[12px]" style={{ color: 'var(--text-muted)' }}>
           {weeklyMinutes > 0 ? `${hrs}h${mins ? ` ${mins}m` : ''} a week, as saved` : 'Nothing set yet'}
         </span>
       </div>
@@ -359,7 +359,7 @@ export function ProfessionalSection({
           density="compact"
           maxLength={PROFILE_LIMITS.designation}
         />
-        <p className="mt-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
           Shown to members as your title when set; otherwise your job title is used.
         </p>
       </div>

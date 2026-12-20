@@ -60,7 +60,7 @@ export default function JourneyNextButton({ clientId, current, className = '' }:
     return (
       <button type="button" onClick={() => router.push(`/pt-os/clients/${clientId}`)}
         className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[14px] px-5 text-[13.5px] font-[720] text-white ${className}`}
-        style={{ background: 'linear-gradient(135deg,#10B981,#047857)' }}>
+        style={{ background: 'linear-gradient(135deg,var(--emerald-500),var(--emerald-700))' }}>
         Journey complete — back to profile <ArrowRight size={15} />
       </button>
     );
@@ -68,7 +68,7 @@ export default function JourneyNextButton({ clientId, current, className = '' }:
   if (next.state === 'blocked') {
     return (
       <p role="status" className={`rounded-[14px] px-3 py-2.5 text-[12.5px] ${className}`}
-        style={{ background: 'rgba(255,69,58,0.10)', color: 'var(--text-primary)' }}>
+        style={{ background: 'rgb(var(--rgb-red-500) / 0.10)', color: 'var(--text-primary)' }}>
         Next is {STEP_LABEL[next.key]}: {next.detail || 'it is blocked.'}
       </p>
     );
@@ -76,7 +76,7 @@ export default function JourneyNextButton({ clientId, current, className = '' }:
   return (
     <button type="button" onClick={() => router.push(stepHref(next.key, clientId, next.state))}
       className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[14px] px-5 text-[13.5px] font-[720] text-white transition active:scale-[0.99] ${className}`}
-      style={{ background: 'linear-gradient(135deg,#A33757,#852E4E)' }}>
+      style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-lo))' }}>
       {next.state === 'renew' ? 'Renew PT' : `Continue to ${STEP_LABEL[next.key]}`} <ArrowRight size={15} />
     </button>
   );

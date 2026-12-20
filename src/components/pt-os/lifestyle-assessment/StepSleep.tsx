@@ -9,10 +9,10 @@ import type { LifestyleFormData } from './types';
 import { n, stepLabel } from './types';
 
 const CATEGORY_STYLE: Record<string, { bg: string; color: string }> = {
-  Excellent: { bg: 'rgba(16,185,129,0.12)', color: '#059669' },
-  Good: { bg: 'rgba(245,158,11,0.12)', color: '#d97706' },
-  Fair: { bg: 'rgba(245,158,11,0.14)', color: '#f59e0b' },
-  Poor: { bg: 'rgba(239,68,68,0.14)', color: '#dc2626' },
+  Excellent: { bg: 'rgb(var(--rgb-emerald-500) / 0.12)', color: 'var(--emerald-600)' },
+  Good: { bg: 'rgb(var(--rgb-amber-500) / 0.12)', color: 'var(--amber-600)' },
+  Fair: { bg: 'rgb(var(--rgb-amber-500) / 0.14)', color: 'var(--amber-500)' },
+  Poor: { bg: 'rgb(var(--rgb-red-500) / 0.14)', color: 'var(--red-600)' },
 };
 
 interface StepSleepProps {
@@ -50,8 +50,8 @@ export function StepSleep({ form, set, error }: StepSleepProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-4">
-        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-          <Moon size={20} color="#FFBB94" />
+        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+          <Moon size={20} color="var(--indigo-300)" />
         </div>
         <div>
           <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Sleep Assessment</h2>
@@ -77,7 +77,7 @@ export function StepSleep({ form, set, error }: StepSleepProps) {
         scaleLabels={['1 · Poor', '5 · Okay', '10 · Excellent']}
       />
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
 
       {category && badge && (
         <div className="flex items-center gap-3 rounded-[16px] p-4" style={{ background: 'var(--bg-subtle)' }}>

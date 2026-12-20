@@ -21,8 +21,8 @@ export function StepAgreements({ form, set, error, stepLabel }: StepAgreementsPr
   return (
     <div className="space-y-7">
       <div className="flex items-start gap-4">
-        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-          <ShieldCheck size={20} color="#FFBB94" />
+        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+          <ShieldCheck size={20} color="var(--indigo-300)" />
         </div>
         <div>
           <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Confidentiality, Participation & Declaration</h2>
@@ -37,21 +37,21 @@ export function StepAgreements({ form, set, error, stepLabel }: StepAgreementsPr
             <button
               key={f.key} type="button" onClick={() => toggle(f.key)}
               className="flex w-full items-start gap-3 rounded-[14px] px-4 py-3.5 text-left transition-all"
-              style={{ background: checked ? 'rgba(163,55,87,0.05)' : 'var(--bg-subtle)', border: checked ? '1.5px solid #A33757' : '1.5px solid var(--border)' }}
+              style={{ background: checked ? 'rgb(var(--rgb-brand) / 0.05)' : 'var(--bg-subtle)', border: checked ? '1.5px solid var(--brand)' : '1.5px solid var(--border)' }}
             >
-              <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[6px]" style={{ background: checked ? '#A33757' : 'var(--bg-card)', border: checked ? 'none' : '1.5px solid var(--border-2)' }}>
+              <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[6px]" style={{ background: checked ? 'var(--brand)' : 'var(--bg-card)', border: checked ? 'none' : '1.5px solid var(--border-2)' }}>
                 {checked && <Check size={13} color="#fff" strokeWidth={3} />}
               </span>
               <span className="text-[13px] font-[600] leading-snug" style={{ color: checked ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
                 {f.label}
-                <span className="ml-0.5 text-[var(--gold,#F59E0B)]" aria-hidden>*</span>
+                <span className="ml-0.5 text-[var(--gold)]" aria-hidden>*</span>
               </span>
             </button>
           );
         })}
       </div>
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </div>
   );
 }

@@ -58,11 +58,11 @@ function SectionTitle({ icon, children, hint }: { icon: React.ReactNode; childre
   return (
     <div className="mb-4 flex items-center gap-2">
       <span style={{ color: 'var(--text-disabled)' }}>{icon}</span>
-      <h2 className="text-[11px] font-[700] uppercase tracking-[0.09em]" style={{ color: 'var(--text-disabled)' }}>
+      <h2 className="text-[12px] font-[700] uppercase tracking-[0.09em]" style={{ color: 'var(--text-disabled)' }}>
         {children}
       </h2>
       {hint && (
-        <span className="ml-auto text-[11.5px] font-[600] tabular-nums" style={{ color: 'var(--text-disabled)' }}>
+        <span className="ml-auto text-[12px] font-[600] tabular-nums" style={{ color: 'var(--text-disabled)' }}>
           {hint}
         </span>
       )}
@@ -87,15 +87,15 @@ function Signatory({ role, name, signedAt, signature }: {
       <div
         className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full"
         style={{
-          background: signed ? 'rgba(16,185,129,0.14)' : 'rgba(148,163,184,0.16)',
-          color: signed ? '#059669' : 'var(--text-muted)',
+          background: signed ? 'rgb(var(--rgb-emerald-500) / 0.14)' : 'rgb(var(--rgb-gray-400) / 0.16)',
+          color: signed ? 'var(--emerald-600)' : 'var(--text-muted)',
         }}
       >
         {/* Icon as well as colour: status must not be carried by hue alone. */}
         {signed ? <Check size={16} strokeWidth={3} /> : <Clock size={15} />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-[700] uppercase tracking-[0.07em]" style={{ color: 'var(--text-disabled)' }}>
+        <p className="text-[12px] font-[700] uppercase tracking-[0.07em]" style={{ color: 'var(--text-disabled)' }}>
           {role}
         </p>
         {/* The trainer signature carries no name on the record, so a signed
@@ -208,7 +208,7 @@ export default function ConsentSummary({
             {/* Pure white, like everything else on the banner. See lib/brand:
                 no translucent white clears 4.5:1 at the gradient's bright end,
                 so hierarchy here is size and weight only. */}
-            <p className="text-[11px] font-[700] uppercase tracking-[0.09em]" style={{ color: ON_BRAND_TEXT }}>
+            <p className="text-[12px] font-[700] uppercase tracking-[0.09em]" style={{ color: ON_BRAND_TEXT }}>
               Informed Consent
             </p>
             <h1 className="mt-0.5 text-[24px] sm:text-[30px] font-[860] leading-[1.1] tracking-[-0.03em]" style={{ color: ON_BRAND_TEXT }}>
@@ -216,7 +216,7 @@ export default function ConsentSummary({
             </h1>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
               <span
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-[700]"
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[700]"
                 style={{ background: style.bg, color: style.color }}
               >
                 {isCompleted ? <ShieldCheck size={12} /> : isRevoked ? <AlertTriangle size={12} /> : <Clock size={12} />}
@@ -225,7 +225,7 @@ export default function ConsentSummary({
               {/* Version and signing date are one span, not two: as separate
                   flex children the separator wraps onto its own line on a
                   narrow phone and reads as a stray bullet. */}
-              <span className="text-[11.5px] font-[600] tabular-nums" style={{ color: ON_BRAND_TEXT }}>
+              <span className="text-[12px] font-[600] tabular-nums" style={{ color: ON_BRAND_TEXT }}>
                 Version {record.version}
                 {record.completed_at && ` · Signed ${fmtDate(record.completed_at)}`}
               </span>
@@ -271,9 +271,9 @@ export default function ConsentSummary({
         <m.div {...enter(2)}>
           <Card className="!border-red-200">
             <div className="flex items-start gap-3">
-              <AlertTriangle size={18} style={{ color: '#dc2626', flexShrink: 0, marginTop: 1 }} />
+              <AlertTriangle size={18} style={{ color: 'var(--red-600)', flexShrink: 0, marginTop: 1 }} />
               <div>
-                <p className="text-[13.5px] font-[700]" style={{ color: '#dc2626' }}>This consent was revoked</p>
+                <p className="text-[13.5px] font-[700]" style={{ color: 'var(--red-600)' }}>This consent was revoked</p>
                 <p className="mt-1 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
                   It is no longer valid for training. Start a new consent before the client&apos;s next session.
                 </p>
@@ -322,8 +322,8 @@ export default function ConsentSummary({
             <div
               className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full"
               style={{
-                background: allAgreed ? 'rgba(16,185,129,0.14)' : 'rgba(245,158,11,0.14)',
-                color: allAgreed ? '#059669' : '#d97706',
+                background: allAgreed ? 'rgb(var(--rgb-emerald-500) / 0.14)' : 'rgb(var(--rgb-amber-500) / 0.14)',
+                color: allAgreed ? 'var(--emerald-600)' : 'var(--amber-600)',
               }}
             >
               {allAgreed ? <Check size={15} strokeWidth={3} /> : <AlertTriangle size={14} />}
@@ -354,7 +354,7 @@ export default function ConsentSummary({
                 const ok = Boolean(record.acknowledgements?.[f.key]);
                 return (
                   <li key={f.key} className="flex gap-2.5">
-                    <span className="mt-0.5 flex-shrink-0" style={{ color: ok ? '#059669' : 'var(--text-muted)' }}>
+                    <span className="mt-0.5 flex-shrink-0" style={{ color: ok ? 'var(--emerald-600)' : 'var(--text-muted)' }}>
                       {ok ? <Check size={14} strokeWidth={3} /> : <Clock size={13} />}
                     </span>
                     <span className="text-[12.5px] leading-[1.55]" style={{ color: 'var(--text-muted)' }}>
@@ -377,10 +377,10 @@ export default function ConsentSummary({
             {record.physician_advised_against && (
               <div
                 className="mb-3 flex items-start gap-2.5 rounded-[12px] px-3 py-2.5"
-                style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.2)' }}
+                style={{ background: 'rgb(var(--rgb-red-600) / 0.08)', border: '1px solid rgb(var(--rgb-red-600) / 0.2)' }}
               >
-                <AlertTriangle size={15} style={{ color: '#dc2626', flexShrink: 0, marginTop: 1 }} />
-                <p className="text-[12.5px] font-[650]" style={{ color: '#dc2626' }}>
+                <AlertTriangle size={15} style={{ color: 'var(--red-600)', flexShrink: 0, marginTop: 1 }} />
+                <p className="text-[12.5px] font-[650]" style={{ color: 'var(--red-600)' }}>
                   A physician has advised against physical activity for this client.
                 </p>
               </div>
@@ -474,7 +474,7 @@ export default function ConsentSummary({
                       v{v.version}
                     </span>
                     <span
-                      className="rounded-full px-2 py-0.5 text-[10.5px] font-[700]"
+                      className="rounded-full px-2 py-0.5 text-[12px] font-[700]"
                       style={{ background: vs.bg, color: vs.color }}
                     >
                       {vs.label}

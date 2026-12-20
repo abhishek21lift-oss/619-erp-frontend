@@ -68,7 +68,7 @@ export default function LandingNav({
     >
       <div className={HEADER.container}>
         <nav aria-label="Main" className={HEADER.bar}>
-          <Link href="/" aria-label="MY PT STUDIO home" className={HEADER.chipClass}>
+          <Link href="/" aria-label="MY PT STUDIO home" className={`${HEADER.chipClass} inline-flex min-h-[44px] items-center`}>
             <Wordmark size={22} priority />
           </Link>
 
@@ -78,7 +78,7 @@ export default function LandingNav({
               <a
                 key={n.label}
                 href={n.href}
-                className="text-[12px] font-[400] transition-opacity hover:opacity-60"
+                className="relative text-[12px] font-[400] transition-opacity after:absolute after:-inset-x-2 after:-inset-y-[14px] after:content-[''] hover:opacity-60"
                 style={{ color: C.ink }}
               >
                 {n.label}
@@ -89,14 +89,14 @@ export default function LandingNav({
           <div className="hidden items-center gap-5 lg:flex">
             <Link
               href="/login"
-              className="text-[12px] font-[400] transition-opacity hover:opacity-60"
+              className="relative inline-flex min-h-[44px] items-center text-[12px] font-[400] transition-opacity hover:opacity-60"
               style={{ color: C.ink }}
             >
               Log in
             </Link>
             <Link
               href="/start-free"
-              className="rounded-full px-4 py-1.5 text-[12px] font-[500] text-white transition-colors hover:brightness-110"
+              className="inline-flex min-h-[44px] items-center rounded-full px-4 text-[12px] font-[500] text-white transition-colors hover:brightness-110"
               style={{ background: C.blue }}
             >
               Start free
@@ -111,7 +111,7 @@ export default function LandingNav({
             aria-expanded={open}
             aria-controls="landing-mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="rounded-lg p-1.5 transition-opacity hover:opacity-60 lg:hidden"
+            className="grid h-[44px] w-[44px] place-items-center rounded-lg transition-opacity hover:opacity-60 lg:hidden"
             style={{ color: C.ink }}
           >
             {open ? <X size={20} /> : <Menu size={20} />}
@@ -136,7 +136,7 @@ export default function LandingNav({
               <Link
                 href="/login"
                 onClick={() => setOpen(false)}
-                className="flex-1 rounded-full border py-2.5 text-center text-[14px] font-[500]"
+                className="flex min-h-[44px] flex-1 items-center justify-center rounded-full border px-4 text-center text-[14px] font-[500]"
                 style={{ color: C.ink, borderColor: C.line }}
               >
                 Log in
@@ -144,7 +144,7 @@ export default function LandingNav({
               <Link
                 href="/start-free"
                 onClick={() => setOpen(false)}
-                className="flex-1 rounded-full py-2.5 text-center text-[14px] font-[500] text-white"
+                className="flex min-h-[44px] flex-1 items-center justify-center rounded-full px-4 text-center text-[14px] font-[500] text-white"
                 style={{ background: C.blue }}
               >
                 Start free

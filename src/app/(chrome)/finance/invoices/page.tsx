@@ -806,7 +806,7 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
               color: 'var(--text-primary)',
             }}>{invoice.memberName}</p>
             <span style={{
-              fontSize: '11px',
+              fontSize: '12px',
               fontWeight: 600,
               padding: '2px 8px',
               borderRadius: '9999px',
@@ -833,7 +833,7 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
                 gap: '4px',
                 padding: '2px 8px',
                 borderRadius: '9999px',
-                fontSize: '10px',
+                fontSize: '12px',
                 fontWeight: 660,
                 background: 'var(--brand-soft)',
                 color: 'var(--text-brand)',
@@ -867,7 +867,7 @@ function InvoiceCard({ invoice, index, onView, onDownload, onMarkPaid }: {
             color: 'var(--text-primary)',
           }}>{fmtCurrency(invoice.amount)}</p>
           <p style={{
-            fontSize: '11px',
+            fontSize: '12px',
             color: 'var(--text-muted)',
           }}>{invoice.date}</p>
         </div>
@@ -1028,7 +1028,7 @@ function InvoiceDetail({ invoice, onDownload, onMarkPaid }: { invoice: Invoice; 
             border: '1px solid var(--border)',
           }}>
             <p style={{
-              fontSize: '11px',
+              fontSize: '12px',
               fontWeight: 700,
               textTransform: 'uppercase',
               letterSpacing: '0.05em',

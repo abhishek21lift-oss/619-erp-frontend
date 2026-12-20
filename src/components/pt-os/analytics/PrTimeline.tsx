@@ -16,7 +16,7 @@ import type { WorkoutPr } from '@/lib/api';
 
 /** Fixed per kind, so a kind keeps its colour down the list. */
 const KIND_TONE: Record<string, string> = {
-  weight: '#d97706', reps: '#A33757', volume: '#A33757',
+  weight: 'var(--amber-600)', reps: 'var(--brand)', volume: 'var(--brand)',
 };
 
 export default function PrTimeline({ prs, limit = 12 }: { prs: WorkoutPr[]; limit?: number }) {
@@ -24,7 +24,7 @@ export default function PrTimeline({ prs, limit = 12 }: { prs: WorkoutPr[]; limi
     <div className="rounded-[20px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
       <div className="mb-3 flex items-center gap-2">
         <div className="flex h-7 w-7 items-center justify-center rounded-[8px]"
-          style={{ background: 'rgba(217,119,6,0.14)', color: '#d97706' }}>
+          style={{ background: 'rgb(var(--rgb-amber-600) / 0.14)', color: 'var(--amber-600)' }}>
           <Trophy size={14} />
         </div>
         <span className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
@@ -52,8 +52,8 @@ export default function PrTimeline({ prs, limit = 12 }: { prs: WorkoutPr[]; limi
                   {/* The kind is a word, not just a hue — the colours here are
                       decoration, and the label is what carries the meaning. */}
                   {p.kinds.map((k) => (
-                    <span key={k} className="rounded-full px-1.5 py-0.5 text-[9.5px] font-[750] uppercase tracking-wide"
-                      style={{ background: `${KIND_TONE[k]}1F`, color: KIND_TONE[k] }}>
+                    <span key={k} className="rounded-full px-1.5 py-0.5 text-[12px] font-[750] uppercase tracking-wide"
+                      style={{ background: `color-mix(in srgb, ${KIND_TONE[k]} 12.16%, transparent)`, color: KIND_TONE[k] }}>
                       {k}
                     </span>
                   ))}
@@ -64,7 +64,7 @@ export default function PrTimeline({ prs, limit = 12 }: { prs: WorkoutPr[]; limi
                   {p.weight_kg != null ? `${p.weight_kg} kg` : '—'}
                   {p.reps != null ? <span className="font-[650]" style={{ color: 'var(--text-muted)' }}> × {p.reps}</span> : null}
                 </p>
-                <p className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{shortDate(p.session_date)}</p>
+                <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{shortDate(p.session_date)}</p>
               </div>
             </li>
           ))}

@@ -6,13 +6,13 @@ import type { InformedConsentStatus } from '@/lib/api';
 export interface StatusStyle { label: string; bg: string; color: string; }
 
 const STATUS_STYLE: Record<InformedConsentStatus, StatusStyle> = {
-  draft:                       { label: 'Draft',                bg: 'rgba(148,163,184,0.15)', color: '#64748b' },
-  pending_client_signature:    { label: 'Pending Client Sign',   bg: 'rgba(245,158,11,0.15)',  color: '#d97706' },
-  pending_trainer_signature:   { label: 'Pending Trainer Sign',  bg: 'rgba(245,158,11,0.15)',  color: '#d97706' },
-  completed:                   { label: 'Completed',             bg: 'rgba(16,185,129,0.15)',  color: '#059669' },
-  revoked:                     { label: 'Revoked',                bg: 'rgba(220,38,38,0.15)',   color: '#dc2626' },
-  expired:                     { label: 'Expired',                bg: 'rgba(220,38,38,0.15)',   color: '#dc2626' },
-  archived:                    { label: 'Archived',               bg: 'rgba(148,163,184,0.15)', color: '#94a3b8' },
+  draft:                       { label: 'Draft',                bg: 'rgb(var(--rgb-gray-400) / 0.15)', color: 'var(--gray-500)' },
+  pending_client_signature:    { label: 'Pending Client Sign',   bg: 'rgb(var(--rgb-amber-500) / 0.15)',  color: 'var(--amber-600)' },
+  pending_trainer_signature:   { label: 'Pending Trainer Sign',  bg: 'rgb(var(--rgb-amber-500) / 0.15)',  color: 'var(--amber-600)' },
+  completed:                   { label: 'Completed',             bg: 'rgb(var(--rgb-emerald-500) / 0.15)',  color: 'var(--emerald-600)' },
+  revoked:                     { label: 'Revoked',                bg: 'rgb(var(--rgb-red-600) / 0.15)',   color: 'var(--red-600)' },
+  expired:                     { label: 'Expired',                bg: 'rgb(var(--rgb-red-600) / 0.15)',   color: 'var(--red-600)' },
+  archived:                    { label: 'Archived',               bg: 'rgb(var(--rgb-gray-400) / 0.15)', color: 'var(--gray-400)' },
 };
 
 export function statusStyle(status: InformedConsentStatus): StatusStyle {

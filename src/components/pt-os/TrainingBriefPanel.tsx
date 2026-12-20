@@ -191,17 +191,17 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
     return (
       <div className="flex flex-col items-center gap-2.5 rounded-[18px] px-5 py-10 text-center"
         style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-        <TriangleAlert size={20} style={{ color: '#d97706' }} />
+        <TriangleAlert size={20} style={{ color: 'var(--amber-600)' }} />
         <p className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>
           Could not load this client&apos;s brief
         </p>
-        <p className="max-w-[38ch] text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="max-w-[38ch] text-[12px]" style={{ color: 'var(--text-muted)' }}>
           Their assessments are still on file — this page could not read them just now.
         </p>
         <button
           type="button"
           onClick={() => setAttempt((n) => n + 1)}
-          className="mt-1 flex h-[44px] items-center rounded-[12px] px-4 text-[11.5px] font-[720]"
+          className="mt-1 flex h-[44px] items-center rounded-[12px] px-4 text-[12px] font-[720]"
           style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--brand)' }}
         >
           Try again
@@ -236,7 +236,7 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
             <p className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>
               Training brief · {brief.completeness_pct}% complete
             </p>
-            <p className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
               {brief.missing.length === 0
                 ? 'Every assessment is on file.'
                 : `${brief.missing.length} assessment${brief.missing.length === 1 ? '' : 's'} not done yet.`}
@@ -246,7 +246,7 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
         <button
           type="button"
           onClick={copyBrief}
-          className="flex h-[44px] items-center gap-1.5 rounded-[12px] px-3 text-[11.5px] font-[720]"
+          className="flex h-[44px] items-center gap-1.5 rounded-[12px] px-3 text-[12px] font-[720]"
           style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--brand)' }}
         >
           {copied ? <Check size={13} /> : <Copy size={13} />}
@@ -259,11 +259,11 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
           says do not train this person, that outranks everything below it. */}
       {blocked && (
         <div className="flex items-start gap-2.5 rounded-[16px] px-4 py-3.5"
-          style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.28)' }}>
-          <ShieldAlert size={17} className="mt-0.5 shrink-0" style={{ color: '#dc2626' }} />
+          style={{ background: 'rgb(var(--rgb-red-600) / 0.08)', border: '1px solid rgb(var(--rgb-red-600) / 0.28)' }}>
+          <ShieldAlert size={17} className="mt-0.5 shrink-0" style={{ color: 'var(--red-600)' }} />
           <div>
-            <p className="text-[12.5px] font-[780]" style={{ color: '#b91c1c' }}>Not cleared to train</p>
-            <p className="mt-0.5 text-[11.5px]" style={{ color: '#b91c1c' }}>
+            <p className="text-[12.5px] font-[780]" style={{ color: 'var(--red-700)' }}>Not cleared to train</p>
+            <p className="mt-0.5 text-[12px]" style={{ color: 'var(--red-700)' }}>
               {s.readiness.risk_message || 'The PAR-Q review blocked training for this client.'}
             </p>
           </div>
@@ -273,7 +273,7 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
       {/* ── 1. Readiness ── */}
       <Card
         icon={<ShieldCheck size={14} />}
-        tone={s.readiness.risk_level === 'high' ? '#dc2626' : '#059669'}
+        tone={s.readiness.risk_level === 'high' ? 'var(--red-600)' : 'var(--emerald-600)'}
         title="Medical clearance"
         asOf={s.readiness.as_of}
         section="readiness"
@@ -282,8 +282,8 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
       >
         <Row label="Risk level" value={cap(s.readiness.risk_level)} />
         <Row label="Flagged answers" value={s.readiness.flagged_answers != null ? String(s.readiness.flagged_answers) : null} />
-        <Chips label="Current health" items={s.readiness.current_health ?? []} tone="#dc2626" emptyNote="Nothing flagged" />
-        <Chips label="History" items={s.readiness.past_history ?? []} tone="#d97706" emptyNote="Nothing flagged" />
+        <Chips label="Current health" items={s.readiness.current_health ?? []} tone="var(--red-600)" emptyNote="Nothing flagged" />
+        <Chips label="History" items={s.readiness.past_history ?? []} tone="var(--amber-600)" emptyNote="Nothing flagged" />
         <Note>{s.readiness.notes}</Note>
       </Card>
 
@@ -293,7 +293,7 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
           that is off the table. */}
       <Card
         icon={<TriangleAlert size={14} />}
-        tone="#d97706"
+        tone="var(--amber-600)"
         title="Movement limitations"
         asOf={s.limitations.posture?.as_of ?? s.limitations.mobility?.as_of ?? null}
         section="limitations"
@@ -301,8 +301,8 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
         present={s.limitations.present}
       >
         {text(s.limitations.injuries) && (
-          <div className="mb-2 rounded-[10px] px-3 py-2" style={{ background: 'rgba(217,119,6,0.09)' }}>
-            <p className="text-[10px] font-[750] uppercase tracking-wide" style={{ color: '#b45309' }}>Injuries on file</p>
+          <div className="mb-2 rounded-[10px] px-3 py-2" style={{ background: 'rgb(var(--rgb-amber-600) / 0.09)' }}>
+            <p className="text-[12px] font-[750] uppercase tracking-wide" style={{ color: 'var(--amber-700)' }}>Injuries on file</p>
             <p className="mt-0.5 whitespace-pre-line text-[12px]" style={{ color: 'var(--text-primary)' }}>{text(s.limitations.injuries)}</p>
           </div>
         )}
@@ -312,17 +312,17 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
             {/* Pain and restriction are shown apart because they call for
                 different changes: regress the movement, or remove it. */}
             {(s.limitations.mobility.findings ?? []).length === 0 ? (
-              <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 No painful or restricted regions found.
               </p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {(s.limitations.mobility.findings ?? []).map((f) => (
                   <span key={f.region}
-                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10.5px] font-[700]"
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-[700]"
                     style={{
-                      background: f.pain ? 'rgba(220,38,38,0.1)' : 'rgba(217,119,6,0.1)',
-                      color: f.pain ? '#b91c1c' : '#b45309',
+                      background: f.pain ? 'rgb(var(--rgb-red-600) / 0.1)' : 'rgb(var(--rgb-amber-600) / 0.1)',
+                      color: f.pain ? 'var(--red-700)' : 'var(--amber-700)',
                     }}>
                     {f.region}
                     <span className="font-[600] opacity-80">
@@ -335,7 +335,7 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
           </>
         )}
         {s.limitations.posture && (
-          <Chips label="Posture" items={s.limitations.posture.issues} tone="#852E4E" emptyNote="Nothing flagged" />
+          <Chips label="Posture" items={s.limitations.posture.issues} tone="var(--brand-lo)" emptyNote="Nothing flagged" />
         )}
         {s.limitations.has_asymmetry && <Row label="Asymmetry" value="Present — check left/right loading" />}
       </Card>
@@ -343,7 +343,7 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
       {/* ── 3. Capacity ── */}
       <Card
         icon={<Activity size={14} />}
-        tone="#852E4E"
+        tone="var(--brand-lo)"
         title="Fitness capacity"
         asOf={s.capacity.as_of}
         section="capacity"
@@ -361,7 +361,7 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
       {/* ── 4. Body ── */}
       <Card
         icon={<HeartPulse size={14} />}
-        tone="#dc2626"
+        tone="var(--red-600)"
         title="Body & vitals"
         asOf={s.body.as_of}
         section="body"
@@ -387,7 +387,7 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
       {/* ── 5. Lifestyle ── */}
       <Card
         icon={<Moon size={14} />}
-        tone="#852E4E"
+        tone="var(--brand-lo)"
         title="Recovery capacity"
         asOf={s.lifestyle.as_of}
         section="lifestyle"
@@ -413,7 +413,7 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
       {/* ── 6. Goal ── */}
       <Card
         icon={<Target size={14} />}
-        tone="#059669"
+        tone="var(--emerald-600)"
         title="Goal"
         asOf={s.goal.as_of}
         section="goal"
@@ -424,14 +424,14 @@ export default function TrainingBriefPanel({ clientId, onLoaded }: TrainingBrief
         <Row label="Target weight" value={s.goal.target_weight != null ? `${s.goal.target_weight} kg` : null} />
         <Row label="By" value={s.goal.target_date} />
         <Row label="Commitment" value={cap(s.goal.commitment_level)} />
-        <Chips label="Challenges" items={s.goal.challenges ?? []} tone="#64748b" emptyNote="None recorded" />
+        <Chips label="Challenges" items={s.goal.challenges ?? []} tone="var(--gray-500)" emptyNote="None recorded" />
         <Note>{s.goal.description}</Note>
       </Card>
 
       {/* ── 7. Current programme ── */}
       <Card
         icon={<History size={14} />}
-        tone="#852E4E"
+        tone="var(--brand-lo)"
         title="Current programme"
         asOf={null}
         section="history"
@@ -476,11 +476,11 @@ function Card({
       <div className="mb-2.5 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px]"
-            style={{ background: `${tone}18`, color: tone }}>{icon}</span>
+            style={{ background: `color-mix(in srgb, ${tone} 9.41%, transparent)`, color: tone }}>{icon}</span>
           <span className="truncate text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{title}</span>
         </div>
         {present && asOf && (
-          <span className="shrink-0 text-[10px] font-[650]" style={{ color: 'var(--text-muted)' }}>{asOf}</span>
+          <span className="shrink-0 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>{asOf}</span>
         )}
       </div>
 
@@ -488,12 +488,12 @@ function Card({
         <div className="space-y-1.5">{children}</div>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
             Not assessed — nothing is known here yet.
           </p>
           {fill && (
             <a href={fill.href(clientId)}
-              className="flex h-[44px] items-center gap-1 rounded-[10px] px-3 text-[11px] font-[720]"
+              className="flex h-[44px] items-center gap-1 rounded-[10px] px-3 text-[12px] font-[720]"
               style={{ color: tone }}>
               {fill.label} <ChevronRight size={12} />
             </a>
@@ -512,7 +512,7 @@ function Row({ label, value }: { label: string; value?: unknown }) {
   if (!shown) return null;
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <span className="shrink-0 text-[11px] font-[600]" style={{ color: 'var(--text-muted)' }}>{label}</span>
+      <span className="shrink-0 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>{label}</span>
       <span className="min-w-0 truncate text-right text-[12px] font-[700]" style={{ color: 'var(--text-primary)' }}>{shown}</span>
     </div>
   );
@@ -532,14 +532,14 @@ function Chips({ label, items, tone, emptyNote }: { label: string; items?: strin
   const list = (Array.isArray(items) ? items : []).filter((i) => typeof i === 'string');
   return (
     <div>
-      <p className="mb-1 text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{label}</p>
+      <p className="mb-1 text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{label}</p>
       {list.length === 0 ? (
-        <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{emptyNote}</p>
+        <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{emptyNote}</p>
       ) : (
         <div className="flex flex-wrap gap-1.5">
           {list.map((i) => (
-            <span key={i} className="rounded-full px-2 py-0.5 text-[10.5px] font-[700] capitalize"
-              style={{ background: `${tone}16`, color: tone }}>{i}</span>
+            <span key={i} className="rounded-full px-2 py-0.5 text-[12px] font-[700] capitalize"
+              style={{ background: `color-mix(in srgb, ${tone} 8.63%, transparent)`, color: tone }}>{i}</span>
           ))}
         </div>
       )}
@@ -551,11 +551,11 @@ function Chips({ label, items, tone, emptyNote }: { label: string; items?: strin
 function ScoreTile({ label, score, max, category }: { label: string; score?: number | null; max?: number | null; category?: string | null }) {
   return (
     <div className="rounded-[12px] px-3 py-2" style={{ background: 'var(--bg-subtle)' }}>
-      <p className="text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{label}</p>
+      <p className="text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{label}</p>
       <p className="mt-0.5 text-[15px] font-[820] tabular-nums" style={{ color: 'var(--text-primary)' }}>
         {score != null ? (max != null ? `${score} / ${max}` : score) : '—'}
       </p>
-      {category && <p className="text-[10px] font-[650] capitalize" style={{ color: 'var(--text-muted)' }}>{category}</p>}
+      {category && <p className="text-[12px] font-[650] capitalize" style={{ color: 'var(--text-muted)' }}>{category}</p>}
     </div>
   );
 }
@@ -575,7 +575,7 @@ function Note({ children }: { children?: unknown }) {
   const text = typeof children === 'string' ? children.trim() : '';
   if (!text) return null;
   return (
-    <p className="mt-1.5 whitespace-pre-line rounded-[10px] px-3 py-2 text-[11.5px] italic"
+    <p className="mt-1.5 whitespace-pre-line rounded-[10px] px-3 py-2 text-[12px] italic"
       style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>{text}</p>
   );
 }

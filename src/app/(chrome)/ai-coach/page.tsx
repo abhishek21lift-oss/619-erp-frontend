@@ -50,7 +50,7 @@ interface ChatMessage {
 const PROMPT_GROUPS: { label: string; accent: string; prompts: string[] }[] = [
   {
     label: 'Studio',
-    accent: '#A33757',
+    accent: 'var(--brand)',
     prompts: [
       'How many active clients do we have?',
       'What was our revenue this month?',
@@ -60,7 +60,7 @@ const PROMPT_GROUPS: { label: string; accent: string; prompts: string[] }[] = [
   },
   {
     label: 'Coaching',
-    accent: '#DC586D',
+    accent: 'var(--logo-blue-hi)',
     prompts: [
       'Design a 4-week fat-loss block for a beginner',
       'What exercises target back for a beginner?',
@@ -69,7 +69,7 @@ const PROMPT_GROUPS: { label: string; accent: string; prompts: string[] }[] = [
   },
   {
     label: 'Nutrition',
-    accent: '#34d399',
+    accent: 'var(--emerald-400)',
     prompts: [
       'Build a 2,000 kcal vegetarian day with 150g protein',
       'Explain protein timing around training',
@@ -78,14 +78,14 @@ const PROMPT_GROUPS: { label: string; accent: string; prompts: string[] }[] = [
 ];
 
 const GENERATORS = [
-  { href: '/ai/workout-generator', icon: Dumbbell,   label: 'Workout Plan', color: '#A33757' },
-  { href: '/ai/diet-generator',    icon: Apple,      label: 'Diet Plan',    color: '#34d399' },
-  { href: '/ai/progress-analysis', icon: TrendingUp, label: 'Progress',     color: '#fbbf24' },
-  { href: '/ai/business-insights', icon: BarChart3,  label: 'Business',     color: '#A33757' },
+  { href: '/ai/workout-generator', icon: Dumbbell,   label: 'Workout Plan', color: 'var(--brand)' },
+  { href: '/ai/diet-generator',    icon: Apple,      label: 'Diet Plan',    color: 'var(--emerald-400)' },
+  { href: '/ai/progress-analysis', icon: TrendingUp, label: 'Progress',     color: 'var(--amber-400)' },
+  { href: '/ai/business-insights', icon: BarChart3,  label: 'Business',     color: 'var(--brand)' },
 ];
 
-const ACCENT = 'linear-gradient(135deg, #A33757 0%, #852E4E 100%)';
-const VIOLET = '#A33757';
+const ACCENT = 'linear-gradient(135deg, var(--brand) 0%, var(--brand-lo) 100%)';
+const VIOLET = 'var(--brand)';
 
 function fmtRelative(iso: string) {
   const d = new Date(iso);
@@ -425,7 +425,7 @@ export default function AiCoachPage() {
 
             <div
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
-              style={{ background: ACCENT, boxShadow: '0 3px 14px rgba(163,55,87,0.35)' }}
+              style={{ background: ACCENT, boxShadow: '0 3px 14px rgb(var(--rgb-brand) / 0.35)' }}
             >
               <Sparkles size={16} color="#fff" />
             </div>
@@ -461,7 +461,7 @@ export default function AiCoachPage() {
             <button
               onClick={newChat}
               className="flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-[12px] font-[700]"
-              style={{ background: ACCENT, color: '#fff', boxShadow: '0 3px 14px rgba(163,55,87,0.3)' }}
+              style={{ background: ACCENT, color: '#fff', boxShadow: '0 3px 14px rgb(var(--rgb-brand) / 0.3)' }}
             >
               <Plus size={13} /> <span className="hidden sm:inline">New</span>
             </button>
@@ -477,10 +477,10 @@ export default function AiCoachPage() {
           {selectedClient && (
             <div
               className="flex shrink-0 items-center gap-2 px-3 py-1.5 sm:px-5"
-              style={{ background: 'rgba(163,55,87,0.10)', borderBottom: '1px solid rgba(163,55,87,0.22)' }}
+              style={{ background: 'rgb(var(--rgb-brand) / 0.10)', borderBottom: '1px solid rgb(var(--rgb-brand) / 0.22)' }}
             >
               <User size={13} style={{ color: VIOLET, flexShrink: 0 }} />
-              <p className="min-w-0 flex-1 truncate text-[11.5px] font-[600]" style={{ color: VIOLET }}>
+              <p className="min-w-0 flex-1 truncate text-[12px] font-[600]" style={{ color: VIOLET }}>
                 Answering about {selectedClient.name}
               </p>
               <button
@@ -568,7 +568,7 @@ export default function AiCoachPage() {
                   onClick={stop}
                   aria-label="Stop generating"
                   className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[13px]"
-                  style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', color: '#ef4444' }}
+                  style={{ background: 'rgb(var(--rgb-red-500) / 0.12)', border: '1px solid rgb(var(--rgb-red-500) / 0.3)', color: 'var(--red-500)' }}
                 >
                   <Square size={14} fill="currentColor" />
                 </button>
@@ -578,13 +578,13 @@ export default function AiCoachPage() {
                   disabled={!input.trim()}
                   aria-label="Send"
                   className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[13px] transition-opacity disabled:opacity-40"
-                  style={{ background: ACCENT, color: '#fff', boxShadow: '0 4px 16px rgba(163,55,87,0.32)' }}
+                  style={{ background: ACCENT, color: '#fff', boxShadow: '0 4px 16px rgb(var(--rgb-brand) / 0.32)' }}
                 >
                   <Send size={15} />
                 </button>
               )}
             </div>
-            <p className="mx-auto mt-1.5 max-w-3xl text-center text-[10px]" style={{ color: 'var(--text-disabled)' }}>
+            <p className="mx-auto mt-1.5 max-w-3xl text-center text-[12px]" style={{ color: 'var(--text-disabled)' }}>
               AI can make mistakes — apply your own judgement
               <span className="hidden sm:inline"> before acting on a recommendation</span>.
             </p>
@@ -723,7 +723,7 @@ function ConversationRail(props: RailProps) {
 
       <div className="mt-2 min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {conversations.length === 0 ? (
-          <p className="px-2 py-6 text-center text-[11.5px]" style={{ color: 'var(--text-disabled)' }}>
+          <p className="px-2 py-6 text-center text-[12px]" style={{ color: 'var(--text-disabled)' }}>
             {query ? 'No chats match that search.' : 'No conversations yet.'}
           </p>
         ) : (
@@ -754,7 +754,7 @@ function ConversationRail(props: RailProps) {
               onClick={onClose}
               aria-hidden
               className="ai-rail-band left-0 right-0 z-[60] lg:hidden"
-              style={{ background: 'rgba(0,0,0,0.45)' }}
+              style={{ background: 'rgb(var(--rgb-black) / 0.45)' }}
             />
             <m.aside
               initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }}
@@ -763,7 +763,7 @@ function ConversationRail(props: RailProps) {
               style={{
                 background: 'var(--bg-elevated)',
                 borderRight: '1px solid var(--border)',
-                boxShadow: '8px 0 32px rgba(0,0,0,0.25)',
+                boxShadow: '8px 0 32px rgb(var(--rgb-black) / 0.25)',
               }}
             >
               {body}
@@ -785,7 +785,6 @@ function RailRow({
     return (
       <div className="mb-1 rounded-[10px] p-1.5" style={{ background: 'var(--bg-subtle)' }}>
         <input aria-label="Conversation name"
-          autoFocus
           value={renameDraft}
           onChange={(e) => onRenameChange(e.target.value)}
           onBlur={() => onRenameCommit(conv.id)}
@@ -804,8 +803,8 @@ function RailRow({
     <div
       className="group mb-1 flex items-center gap-1 rounded-[10px] px-2 py-2"
       style={{
-        background: active ? 'rgba(163,55,87,0.12)' : 'transparent',
-        border: `1px solid ${active ? 'rgba(163,55,87,0.28)' : 'transparent'}`,
+        background: active ? 'rgb(var(--rgb-brand) / 0.12)' : 'transparent',
+        border: `1px solid ${active ? 'rgb(var(--rgb-brand) / 0.28)' : 'transparent'}`,
       }}
     >
       <button onClick={() => onOpen(conv.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
@@ -816,7 +815,7 @@ function RailRow({
           <span className="block truncate text-[12.5px] font-[620]" style={{ color: active ? VIOLET : 'var(--text-primary)' }}>
             {conv.title || 'Untitled chat'}
           </span>
-          <span className="block truncate text-[10px]" style={{ color: 'var(--text-disabled)' }}>
+          <span className="block truncate text-[12px]" style={{ color: 'var(--text-disabled)' }}>
             {fmtRelative(conv.updated_at)}
           </span>
         </span>
@@ -844,7 +843,7 @@ function IconBtn({ children, label, onClick, danger }: {
       title={label}
       aria-label={label}
       className="flex h-6 w-6 items-center justify-center rounded-[6px]"
-      style={{ color: danger ? '#ef4444' : 'var(--text-disabled)' }}
+      style={{ color: danger ? 'var(--red-500)' : 'var(--text-disabled)' }}
     >
       {children}
     </button>
@@ -862,10 +861,10 @@ function ClientAttach({ selected, open, query, options, onToggle, onQuery, onSel
       <button
         onClick={onToggle}
         title={selected ? `Coaching about ${selected.name}` : 'Attach a client for context'}
-        className="flex h-9 items-center gap-1.5 rounded-[10px] px-2.5 text-[11.5px] font-[650]"
+        className="flex h-9 items-center gap-1.5 rounded-[10px] px-2.5 text-[12px] font-[650]"
         style={{
-          background: selected ? 'rgba(163,55,87,0.12)' : 'var(--bg-subtle)',
-          border: `1px solid ${selected ? 'rgba(163,55,87,0.3)' : 'var(--border)'}`,
+          background: selected ? 'rgb(var(--rgb-brand) / 0.12)' : 'var(--bg-subtle)',
+          border: `1px solid ${selected ? 'rgb(var(--rgb-brand) / 0.3)' : 'var(--border)'}`,
           color: selected ? VIOLET : 'var(--text-muted)',
           maxWidth: 150,
         }}
@@ -890,10 +889,9 @@ function ClientAttach({ selected, open, query, options, onToggle, onQuery, onSel
             // --bg-elevated, not --bg-card: this floats over the chat, and
             // --bg-card is translucent glass. Matches the AppShell menus and
             // SearchableSelect, which both use elevated for popovers.
-            style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', boxShadow: '0 14px 36px rgba(0,0,0,0.2)' }}
+            style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', boxShadow: '0 14px 36px rgb(var(--rgb-black) / 0.2)' }}
           >
             <input aria-label="Search clients"
-              autoFocus
               value={query}
               onChange={(e) => onQuery(e.target.value)}
               className="mb-1 w-full rounded-[9px] px-2.5 py-2 text-[12px] outline-none"
@@ -902,15 +900,15 @@ function ClientAttach({ selected, open, query, options, onToggle, onQuery, onSel
             {selected && (
               <button
                 onClick={onClear}
-                className="mb-1 w-full rounded-[8px] px-2.5 py-1.5 text-left text-[11.5px] font-[650]"
-                style={{ color: '#ef4444' }}
+                className="mb-1 w-full rounded-[8px] px-2.5 py-1.5 text-left text-[12px] font-[650]"
+                style={{ color: 'var(--red-500)' }}
               >
                 Clear selection
               </button>
             )}
             <div className="max-h-[220px] overflow-y-auto overscroll-contain">
               {options.length === 0 ? (
-                <p className="px-2.5 py-3 text-center text-[11.5px]" style={{ color: 'var(--text-disabled)' }}>No clients found.</p>
+                <p className="px-2.5 py-3 text-center text-[12px]" style={{ color: 'var(--text-disabled)' }}>No clients found.</p>
               ) : options.map((c) => (
                 <button
                   key={c.id}
@@ -958,7 +956,7 @@ function EmptyState({ onPrompt, generators, onGenerator, onKnowledgeBase }: {
       <div className="mb-4 flex items-center gap-3">
         <div
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
-          style={{ background: ACCENT, boxShadow: '0 6px 22px rgba(163,55,87,0.35)' }}
+          style={{ background: ACCENT, boxShadow: '0 6px 22px rgb(var(--rgb-brand) / 0.35)' }}
         >
           <Sparkles size={18} color="#fff" />
         </div>
@@ -984,9 +982,9 @@ function EmptyState({ onPrompt, generators, onGenerator, onKnowledgeBase }: {
               role="tab"
               aria-selected={active}
               onClick={() => setGroupIdx(i)}
-              className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[9px] text-[11.5px] transition-colors"
+              className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[9px] text-[12px] transition-colors"
               style={active
-                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', fontWeight: 750, boxShadow: '0 1px 3px rgba(15,23,42,0.10)' }
+                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', fontWeight: 750, boxShadow: '0 1px 3px rgb(var(--rgb-gray-900) / 0.10)' }
                 : { color: 'var(--text-muted)', fontWeight: 600 }}
             >
               <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: g.accent }} />
@@ -1018,7 +1016,7 @@ function EmptyState({ onPrompt, generators, onGenerator, onKnowledgeBase }: {
 
       {/* Generators — kept above the fold now that the prompts are paged. */}
       <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
-        <p className="mb-2 text-[9.5px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
+        <p className="mb-2 text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
           Generate
         </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -1030,7 +1028,7 @@ function EmptyState({ onPrompt, generators, onGenerator, onKnowledgeBase }: {
               style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
             >
               <g.icon size={15} style={{ color: g.color, flexShrink: 0 }} />
-              <span className="truncate text-[11.5px] font-[650]" style={{ color: 'var(--text-secondary)' }}>{g.label}</span>
+              <span className="truncate text-[12px] font-[650]" style={{ color: 'var(--text-secondary)' }}>{g.label}</span>
             </button>
           ))}
         </div>
@@ -1041,7 +1039,7 @@ function EmptyState({ onPrompt, generators, onGenerator, onKnowledgeBase }: {
             style={{ background: 'var(--bg-card)', border: '1px dashed var(--border)' }}
           >
             <BookOpen size={15} style={{ color: VIOLET, flexShrink: 0 }} />
-            <span className="min-w-0 text-[11.5px] font-[650]" style={{ color: 'var(--text-secondary)' }}>
+            <span className="min-w-0 text-[12px] font-[650]" style={{ color: 'var(--text-secondary)' }}>
               Knowledge Base
               <span className="hidden sm:inline"> — upload SOPs the coach should answer from</span>
             </span>
@@ -1077,10 +1075,10 @@ function MessageBubble({ msg, copied, onCopy, canRegenerate, onRegenerate }: {
     <div className="group flex gap-2.5">
       <div
         className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px]"
-        style={{ background: msg.error ? 'rgba(239,68,68,0.12)' : 'rgba(163,55,87,0.14)' }}
+        style={{ background: msg.error ? 'rgb(var(--rgb-red-500) / 0.12)' : 'rgb(var(--rgb-brand) / 0.14)' }}
       >
         {msg.error
-          ? <AlertTriangle size={13} style={{ color: '#ef4444' }} />
+          ? <AlertTriangle size={13} style={{ color: 'var(--red-500)' }} />
           : <Sparkles size={13} style={{ color: VIOLET }} />}
       </div>
 
@@ -1088,8 +1086,8 @@ function MessageBubble({ msg, copied, onCopy, canRegenerate, onRegenerate }: {
         <div
           className="rounded-[16px] rounded-tl-[5px] px-3.5 py-2.5"
           style={{
-            background: msg.error ? 'rgba(239,68,68,0.06)' : 'var(--bg-card)',
-            border: `1px solid ${msg.error ? 'rgba(239,68,68,0.2)' : 'var(--border)'}`,
+            background: msg.error ? 'rgb(var(--rgb-red-500) / 0.06)' : 'var(--bg-card)',
+            border: `1px solid ${msg.error ? 'rgb(var(--rgb-red-500) / 0.2)' : 'var(--border)'}`,
           }}
         >
           <ChatMarkdown content={msg.content} tone="themed" size={13} />
@@ -1098,8 +1096,8 @@ function MessageBubble({ msg, copied, onCopy, canRegenerate, onRegenerate }: {
               the backend sent mid-stream — an outage answer renders like a
               grounded one otherwise. */}
           {msg.grounding === 'unavailable' && (
-            <p className="mt-2 flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[10.5px] font-[650] leading-relaxed"
-              style={{ background: 'rgba(245,158,11,0.08)', color: '#B45309', border: '1px solid rgba(245,158,11,0.25)' }}>
+            <p className="mt-2 flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[12px] font-[650] leading-relaxed"
+              style={{ background: 'rgb(var(--rgb-amber-500) / 0.08)', color: 'var(--amber-700)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)' }}>
               <TriangleAlert size={11} className="shrink-0" aria-hidden />
               Your studio&rsquo;s document store could not be searched — this answer was not grounded in your documents.
             </p>
@@ -1109,23 +1107,23 @@ function MessageBubble({ msg, copied, onCopy, canRegenerate, onRegenerate }: {
             <div className="mt-2 flex flex-wrap items-center gap-1.5 pt-2" style={{ borderTop: '1px solid var(--border)' }}>
               {msg.sources?.length ? (
                 <>
-                  <span className="flex items-center gap-1 text-[9px] font-[750] uppercase tracking-[0.05em]" style={{ color: 'var(--text-disabled)' }}>
+                  <span className="flex items-center gap-1 text-[12px] font-[750] uppercase tracking-[0.05em]" style={{ color: 'var(--text-disabled)' }}>
                     <BookOpen size={9} /> Sources
                   </span>
                   {msg.sources.map((s) => (
-                    <span key={s} className="rounded-full px-2 py-0.5 text-[10px] font-[620]"
-                      style={{ background: 'rgba(163,55,87,0.12)', color: VIOLET }}>{s}</span>
+                    <span key={s} className="rounded-full px-2 py-0.5 text-[12px] font-[620]"
+                      style={{ background: 'rgb(var(--rgb-brand) / 0.12)', color: VIOLET }}>{s}</span>
                   ))}
                 </>
               ) : null}
               {msg.tools?.length ? (
                 <>
-                  <span className="flex items-center gap-1 text-[9px] font-[750] uppercase tracking-[0.05em]" style={{ color: 'var(--text-disabled)' }}>
+                  <span className="flex items-center gap-1 text-[12px] font-[750] uppercase tracking-[0.05em]" style={{ color: 'var(--text-disabled)' }}>
                     <Database size={9} /> Checked
                   </span>
                   {msg.tools.map((t) => (
-                    <span key={t} className="rounded-full px-2 py-0.5 text-[10px] font-[620]"
-                      style={{ background: 'rgba(163,55,87,0.14)', color: '#852E4E' }}>{t}</span>
+                    <span key={t} className="rounded-full px-2 py-0.5 text-[12px] font-[620]"
+                      style={{ background: 'rgb(var(--rgb-brand) / 0.14)', color: 'var(--brand-lo)' }}>{t}</span>
                   ))}
                 </>
               ) : null}
@@ -1137,15 +1135,15 @@ function MessageBubble({ msg, copied, onCopy, canRegenerate, onRegenerate }: {
           <div className="mt-1 flex items-center gap-1 opacity-100 transition-opacity lg:opacity-0 lg:group-hover:opacity-100">
             <button
               onClick={onCopy}
-              className="flex items-center gap-1 rounded-[7px] px-1.5 py-1 text-[10px] font-[650]"
-              style={{ color: copied ? '#10b981' : 'var(--text-disabled)' }}
+              className="flex items-center gap-1 rounded-[7px] px-1.5 py-1 text-[12px] font-[650]"
+              style={{ color: copied ? 'var(--emerald-500)' : 'var(--text-disabled)' }}
             >
               {copied ? <Check size={10} /> : <Copy size={10} />} {copied ? 'Copied' : 'Copy'}
             </button>
             {canRegenerate && (
               <button
                 onClick={onRegenerate}
-                className="flex items-center gap-1 rounded-[7px] px-1.5 py-1 text-[10px] font-[650]"
+                className="flex items-center gap-1 rounded-[7px] px-1.5 py-1 text-[12px] font-[650]"
                 style={{ color: 'var(--text-disabled)' }}
               >
                 <RotateCcw size={10} /> Try again
@@ -1161,7 +1159,7 @@ function MessageBubble({ msg, copied, onCopy, canRegenerate, onRegenerate }: {
 function TypingDots() {
   return (
     <div className="flex gap-2.5">
-      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px]" style={{ background: 'rgba(163,55,87,0.14)' }}>
+      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px]" style={{ background: 'rgb(var(--rgb-brand) / 0.14)' }}>
         <Loader2 size={13} className="animate-spin" style={{ color: VIOLET }} />
       </div>
       <div

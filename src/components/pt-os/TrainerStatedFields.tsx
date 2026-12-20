@@ -125,7 +125,7 @@ export default function TrainerStatedFields({
     const recorded = !f.diet && f.key !== 'injuries'
       && context?.facts[f.key as AiClientFactField]?.origin === 'recorded';
     return (
-      <label key={f.key} className="flex items-center gap-2 text-[11.5px]">
+      <label key={f.key} className="flex items-center gap-2 text-[12px]">
         <span className="w-[104px] shrink-0 font-[650]" style={{ color: 'var(--text-secondary)' }}>
           {f.label}
         </span>
@@ -134,7 +134,7 @@ export default function TrainerStatedFields({
           inputMode={f.numeric ? 'numeric' : undefined}
           value={values[f.key] ?? ''}
           onChange={(e) => set(f.key, e.target.value)}
-          className="min-w-0 flex-1 rounded-[9px] px-2 py-1 text-[11.5px] outline-none"
+          className="min-w-0 flex-1 rounded-[9px] px-2 py-1 text-[12px] outline-none"
           style={{
             background: 'var(--bg-base)',
             border: '1px solid var(--border)',
@@ -152,14 +152,14 @@ export default function TrainerStatedFields({
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="flex w-full items-center gap-1.5 rounded-[10px] px-2 py-1.5 text-[11.5px] font-[700] transition-opacity hover:opacity-80"
+        className="flex w-full items-center gap-1.5 rounded-[10px] px-2 py-1.5 text-[12px] font-[700] transition-opacity hover:opacity-80"
         style={{ color: 'var(--text-secondary)' }}
       >
         <PencilLine size={12} />
         Add what you know for this generation
         {count > 0 && (
           <span
-            className="rounded-full px-1.5 py-px text-[10px] font-[750]"
+            className="rounded-full px-1.5 py-px text-[12px] font-[750]"
             style={{ background: rgba(palette.indigo[500], 0.12), color: palette.indigo[500] }}
           >
             {count}
@@ -177,18 +177,18 @@ export default function TrainerStatedFields({
           className="mt-1.5 rounded-[12px] px-3 py-2.5"
           style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
         >
-          <p className="mb-2 text-[10.5px] font-[750] uppercase tracking-[0.07em]" style={{ color: palette.indigo[500] }}>
+          <p className="mb-2 text-[12px] font-[750] uppercase tracking-[0.07em]" style={{ color: palette.indigo[500] }}>
             Trainer-stated for this generation
           </p>
           {/* Said on the screen, not only in the code. A trainer who thinks
               this updates the client will stop recording things properly. */}
-          <p className="mb-2 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          <p className="mb-2 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
             Used for this programme only and recorded as your statement. It is not saved to the
             client&rsquo;s record, and anything already on file is used instead &mdash; except
             equipment, where what you type here narrows the list.
           </p>
           {clientId && (
-            <p className="mb-2 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            <p className="mb-2 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
               To make these part of the client&rsquo;s record, set the goal in{' '}
               <Link
                 href={`/pt-os/goals?client_id=${encodeURIComponent(clientId)}`}
@@ -208,7 +208,7 @@ export default function TrainerStatedFields({
 
           <div className="space-y-1.5">
             {FIELDS.filter((f) => !f.diet).map(renderField)}
-            <p className="pt-1.5 text-[10.5px] font-[750] uppercase tracking-[0.07em]" style={{ color: palette.indigo[500] }}>
+            <p className="pt-1.5 text-[12px] font-[750] uppercase tracking-[0.07em]" style={{ color: palette.indigo[500] }}>
               Diet for this generation
             </p>
             {FIELDS.filter((f) => f.diet).map(renderField)}

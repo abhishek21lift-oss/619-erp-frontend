@@ -72,10 +72,10 @@ export default function AboutPage() {
         sub="MY PT STUDIO is a business management platform for personal trainers, PT-led gyms and small studios in India. Clients, programmes, nutrition, assessments, payments and follow-ups live in one workspace."
         actions={
           <>
-            <Link href="/pt-os" className={`${PRIMARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}>
+            <Link href="/pt-os" className={`${PRIMARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}>
               See how PT OS works
             </Link>
-            <Link href="/pricing" className={`${SECONDARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}>
+            <Link href="/pricing" className={`${SECONDARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}>
               See live pricing
             </Link>
           </>
@@ -138,7 +138,7 @@ export default function AboutPage() {
         <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
           <a
             href="mailto:support@myptstudio.com"
-            className={`${PRIMARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}
+            className={`${PRIMARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}
           >
             support@myptstudio.com
           </a>

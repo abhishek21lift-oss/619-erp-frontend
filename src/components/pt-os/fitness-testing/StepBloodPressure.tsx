@@ -76,11 +76,11 @@ export function StepBloodPressure({ form, set, error, athlete = false }: StepBlo
         <button
           type="button" role="switch" aria-checked={form.bpNotMeasured} onClick={() => set('bpNotMeasured', !form.bpNotMeasured)}
           className="flex w-full items-start gap-3 rounded-[14px] px-4 py-3 text-left"
-          style={{ background: form.bpNotMeasured ? 'rgba(217,119,6,0.08)' : 'var(--bg-subtle)', border: `1.5px solid ${form.bpNotMeasured ? '#d97706' : 'var(--border)'}` }}
+          style={{ background: form.bpNotMeasured ? 'rgb(var(--rgb-amber-600) / 0.08)' : 'var(--bg-subtle)', border: `1.5px solid ${form.bpNotMeasured ? 'var(--amber-600)' : 'var(--border)'}` }}
         >
           <span
             className="relative mt-0.5 h-5 w-9 flex-shrink-0 rounded-full transition-colors"
-            style={{ background: form.bpNotMeasured ? '#d97706' : 'var(--border-2)' }}
+            style={{ background: form.bpNotMeasured ? 'var(--amber-600)' : 'var(--border-2)' }}
           >
             <span
               className="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all"
@@ -93,10 +93,10 @@ export function StepBloodPressure({ form, set, error, athlete = false }: StepBlo
         </button>
       )}
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
 
       {safety.level === 'stop' && (
-        <div className="flex items-start gap-3 rounded-[16px] p-4" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)' }}>
+        <div className="flex items-start gap-3 rounded-[16px] p-4" style={{ background: 'rgb(var(--rgb-red-500) / 0.08)', border: '1px solid rgb(var(--rgb-red-500) / 0.25)' }}>
           <AlertTriangle size={18} style={{ color: 'var(--danger-text)', flexShrink: 0, marginTop: 1 }} />
           <div>
             <p className="text-[13px] font-[640]" style={{ color: 'var(--danger-text)' }}>
@@ -110,13 +110,13 @@ export function StepBloodPressure({ form, set, error, athlete = false }: StepBlo
       )}
 
       {safety.level === 'caution' && (
-        <div className="flex items-start gap-3 rounded-[16px] p-4" style={{ background: 'rgba(217,119,6,0.08)', border: '1px solid rgba(217,119,6,0.25)' }}>
-          <AlertTriangle size={18} style={{ color: '#b45309', flexShrink: 0, marginTop: 1 }} />
+        <div className="flex items-start gap-3 rounded-[16px] p-4" style={{ background: 'rgb(var(--rgb-amber-600) / 0.08)', border: '1px solid rgb(var(--rgb-amber-600) / 0.25)' }}>
+          <AlertTriangle size={18} style={{ color: 'var(--amber-700)', flexShrink: 0, marginTop: 1 }} />
           <div>
-            <p className="text-[13px] font-[640]" style={{ color: '#92400e' }}>
+            <p className="text-[13px] font-[640]" style={{ color: 'var(--amber-800)' }}>
               Exercise may proceed with caution — reassess before the exertion tests.
             </p>
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px]" style={{ color: '#92400e' }}>
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px]" style={{ color: 'var(--amber-800)' }}>
               {safety.reasons.map((r) => <li key={r}>{r}</li>)}
             </ul>
           </div>
@@ -136,7 +136,7 @@ export function StepBloodPressure({ form, set, error, athlete = false }: StepBlo
       )}
 
       {safety.reasons.length > 0 && (
-        <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
           These classifications describe a single resting reading. They are not a diagnosis; repeat abnormal readings and refer when indicated.
         </p>
       )}

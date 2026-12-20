@@ -10,7 +10,7 @@ import { useAsync } from '@/lib/use-async';
 import { CanonicalDateRange, isoDaysAgo, isoToday } from '@/lib/insights/date-range';
 import { fmtRate, renewalSplit, expiryBuckets, type RenewalMetric } from '@/lib/insights/metrics';
 
-const th = { padding: '12px 16px', textAlign: 'left' as const, fontWeight: 700, fontSize: 10, textTransform: 'uppercase' as const, letterSpacing: '0.08em' };
+const th = { padding: '12px 16px', textAlign: 'left' as const, fontWeight: 700, fontSize: 12, textTransform: 'uppercase' as const, letterSpacing: '0.08em' };
 const td = { padding: '12px 16px', fontSize: 12 };
 
 export default function RenewalAnalysisPage() {
@@ -64,13 +64,13 @@ function Inner() {
       </PageHero>
 
       {error && (
-        <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 12, padding: '10px 16px', fontSize: 13, color: '#ef4444' }}>
+        <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgb(var(--rgb-red-500) / 0.1)', border: '1px solid rgb(var(--rgb-red-500) / 0.2)', borderRadius: 12, padding: '10px 16px', fontSize: 13, color: 'var(--red-500)' }}>
           <span style={{ flex: 1 }}>{error}</span>
-          <button type="button" onClick={retryAll} style={{ fontWeight: 700, cursor: 'pointer', background: 'transparent', border: 'none', color: '#ef4444' }}>Retry</button>
+          <button type="button" onClick={retryAll} style={{ fontWeight: 700, cursor: 'pointer', background: 'transparent', border: 'none', color: 'var(--red-500)' }}>Retry</button>
         </div>
       )}
       {from > to && (
-        <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: 12, padding: '10px 16px', fontSize: 13, color: '#b45309' }}>
+        <div style={{ background: 'rgb(var(--rgb-amber-500) / 0.1)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)', borderRadius: 12, padding: '10px 16px', fontSize: 13, color: 'var(--amber-700)' }}>
           The start date is after the end date — the conversion reads empty until the range is valid.
         </div>
       )}
@@ -159,12 +159,12 @@ function Inner() {
           <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border)', background: 'var(--bg-subtle)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ width: 3, height: 16, borderRadius: 2, background: 'linear-gradient(180deg, #A33757, #852E4E)', display: 'inline-block' }} />
+                <div style={{ width: 3, height: 16, borderRadius: 2, background: 'linear-gradient(180deg, var(--brand), var(--brand-lo))', display: 'inline-block' }} />
                 <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>Members Up for Renewal — Next 30 Days</span>
               </div>
-              <span style={{ fontSize: 11, color: 'var(--text-disabled)' }} title={upcoming.length >= 100 ? 'Showing the 100 soonest expiries' : undefined}>{upcoming.length}{upcoming.length >= 100 ? '+' : ''} {upcoming.length === 1 ? 'member' : 'members'}</span>
+              <span style={{ fontSize: 12, color: 'var(--text-disabled)' }} title={upcoming.length >= 100 ? 'Showing the 100 soonest expiries' : undefined}>{upcoming.length}{upcoming.length >= 100 ? '+' : ''} {upcoming.length === 1 ? 'member' : 'members'}</span>
             </div>
-            <div style={{ paddingTop: 6, fontSize: 11, color: 'var(--text-disabled)' }}>
+            <div style={{ paddingTop: 6, fontSize: 12, color: 'var(--text-disabled)' }}>
               Pipeline only — always the next 30 days, independent of the conversion window above.
             </div>
           </div>
@@ -185,30 +185,30 @@ function Inner() {
                 ) : upcoming.length === 0 ? (
                   <tr><td colSpan={5} style={{ padding: 40, textAlign: 'center' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-                      <div style={{ width: 56, height: 56, borderRadius: 16, background: 'rgba(16,185,129,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(16,185,129,0.2)' }}>
-                        <UserCheck size={24} color="#34d399" />
+                      <div style={{ width: 56, height: 56, borderRadius: 16, background: 'rgb(var(--rgb-emerald-500) / 0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgb(var(--rgb-emerald-500) / 0.2)' }}>
+                        <UserCheck size={24} color="var(--emerald-400)" />
                       </div>
-                      <div style={{ fontWeight: 700, fontSize: 16, color: '#34d399' }}>No Renewals Due</div>
+                      <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--emerald-400)' }}>No Renewals Due</div>
                       <div style={{ fontSize: 13, color: 'var(--text-disabled)', maxWidth: 320 }}>No active memberships are expiring in the next 30 days. Enjoy the calm!</div>
                     </div>
                   </td></tr>
                 ) : (
                   upcoming.map((c, i) => {
                     const days = c.days_left;
-                    const daysColor = days <= 7 ? '#ef4444' : days <= 14 ? '#f59e0b' : '#10b981';
-                    const daysBg = days <= 7 ? 'rgba(239,68,68,0.08)' : days <= 14 ? 'rgba(245,158,11,0.08)' : 'rgba(16,185,129,0.08)';
+                    const daysColor = days <= 7 ? 'var(--red-500)' : days <= 14 ? 'var(--amber-500)' : 'var(--emerald-500)';
+                    const daysBg = days <= 7 ? 'rgb(var(--rgb-red-500) / 0.08)' : days <= 14 ? 'rgb(var(--rgb-amber-500) / 0.08)' : 'rgb(var(--rgb-emerald-500) / 0.08)';
                     return (
                       <tr key={c.id || i} style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.2s', background: i % 2 === 0 ? 'var(--bg-subtle)' : 'var(--bg-card)' }}
-                        onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(163,55,87,0.05)'; }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = 'rgb(var(--rgb-brand) / 0.05)'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.background = i % 2 === 0 ? 'var(--bg-subtle)' : 'var(--bg-card)'; }}>
                         <td style={{ ...td, fontWeight: 600, color: 'var(--text-primary)' }}>{c.name}</td>
                         <td style={{ ...td }}>
-                          <span style={{ padding: '3px 10px', borderRadius: 6, fontSize: 11, fontWeight: 600, background: 'rgba(163,55,87,0.08)', color: '#A33757', border: '1px solid rgba(163,55,87,0.12)' }}>{c.package_type || '—'}</span>
+                          <span style={{ padding: '3px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600, background: 'rgb(var(--rgb-brand) / 0.08)', color: 'var(--brand)', border: '1px solid rgb(var(--rgb-brand) / 0.12)' }}>{c.package_type || '—'}</span>
                         </td>
                         <td style={{ ...td, color: 'var(--text-muted)' }}>{c.trainer_name || '—'}</td>
                         <td style={{ ...td, color: 'var(--text-muted)' }}>{fmtDate(c.pt_end_date)}</td>
                         <td style={td}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, background: daysBg, color: daysColor, border: `1px solid ${daysColor}30` }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, background: daysBg, color: daysColor, border: `1px solid color-mix(in srgb, ${daysColor} 18.82%, transparent)` }}>
                             <Clock size={12} />
                             {days} {days === 1 ? 'day' : 'days'}
                           </span>

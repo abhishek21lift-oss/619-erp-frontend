@@ -154,7 +154,7 @@ export default function PtExtensionsPage() {
                       ? 'No PT periods overlap this closure'
                       : `${preview.clients.length} client${preview.clients.length === 1 ? '' : 's'} affected`}
                   </p>
-                  <span className="rounded-full px-2.5 py-1 text-[11px] font-[700]"
+                  <span className="rounded-full px-2.5 py-1 text-[12px] font-[700]"
                     style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                     {previewDays} closure day{previewDays === 1 ? '' : 's'}
                   </span>
@@ -168,12 +168,12 @@ export default function PtExtensionsPage() {
                         <div className="flex items-center justify-between gap-3">
                           <p className="min-w-0 truncate text-[13px] font-[700]"
                             style={{ color: 'var(--text-primary)' }}>{c.name}</p>
-                          <span className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-[750]"
-                            style={{ background: 'rgba(16,185,129,0.12)', color: '#059669' }}>
+                          <span className="shrink-0 rounded-full px-2 py-0.5 text-[12px] font-[750]"
+                            style={{ background: 'rgb(var(--rgb-emerald-500) / 0.12)', color: 'var(--emerald-600)' }}>
                             +{c.overlap_days} day{c.overlap_days === 1 ? '' : 's'}
                           </span>
                         </div>
-                        <p className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                        <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                           {fmtDate(c.pt_end_date)} → {fmtDate(c.new_end_date)}
                           {c.status === 'expired' ? ' · expired, will reactivate' : ''}
                         </p>
@@ -189,10 +189,10 @@ export default function PtExtensionsPage() {
 
                 {preview.clients.length > 0 && (
                   <div className="mt-4 rounded-[14px] p-3"
-                    style={{ background: 'rgba(163,55,87,0.06)', border: '1px solid rgba(163,55,87,0.18)' }}>
+                    style={{ background: 'rgb(var(--rgb-brand) / 0.06)', border: '1px solid rgb(var(--rgb-brand) / 0.18)' }}>
                     <p className="flex items-start gap-2 text-[12px] leading-snug"
                       style={{ color: 'var(--text-secondary)' }}>
-                      <AlertTriangle size={14} className="mt-0.5 shrink-0" style={{ color: '#A33757' }} aria-hidden />
+                      <AlertTriangle size={14} className="mt-0.5 shrink-0" style={{ color: 'var(--brand)' }} aria-hidden />
                       Each client gets the days of this closure that fall inside their term. Sessions are not added, and this cannot be applied twice for the same dates.
                     </p>
                     <Button
@@ -215,12 +215,12 @@ export default function PtExtensionsPage() {
             style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
             <div className="mb-4 flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-[11px]"
-                style={{ background: 'rgba(163,55,87,0.12)', border: '1px solid rgba(163,55,87,0.2)' }}>
-                <History size={15} style={{ color: '#852E4E' }} />
+                style={{ background: 'rgb(var(--rgb-brand) / 0.12)', border: '1px solid rgb(var(--rgb-brand) / 0.2)' }}>
+                <History size={15} style={{ color: 'var(--brand-lo)' }} />
               </div>
               <div>
                 <h2 className="text-[15px] font-[760]" style={{ color: 'var(--text-primary)' }}>Closure history</h2>
-                <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   Every closure recorded for this studio, newest first
                 </p>
               </div>
@@ -247,7 +247,7 @@ export default function PtExtensionsPage() {
                   <CalendarDays size={22} style={{ color: 'var(--text-disabled)' }} />
                 </div>
                 <p className="text-[13px] font-[560]" style={{ color: 'var(--text-muted)' }}>No closures recorded yet</p>
-                <p className="mt-1 text-[11.5px]" style={{ color: 'var(--text-disabled)' }}>
+                <p className="mt-1 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                   Preview a closure to see its effect on PT periods.
                 </p>
               </div>
@@ -268,12 +268,12 @@ export default function PtExtensionsPage() {
                           <p className="mt-1 text-[12px]" style={{ color: 'var(--text-secondary)' }}>{g.reason}</p>
                         )}
                       </div>
-                      <span className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-[750]"
-                        style={{ background: 'rgba(163,55,87,0.10)', color: '#852E4E' }}>
+                      <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-[750]"
+                        style={{ background: 'rgb(var(--rgb-brand) / 0.10)', color: 'var(--brand-lo)' }}>
                         {g.days} day{g.days === 1 ? '' : 's'} closed
                       </span>
                     </div>
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px]"
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]"
                       style={{ color: 'var(--text-muted)' }}>
                       <span className="inline-flex items-center gap-1.5">
                         <Users size={12} aria-hidden />

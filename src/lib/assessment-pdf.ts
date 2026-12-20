@@ -298,7 +298,7 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:#0f172a;ma
 h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#475569;margin:14px 0 6px}
 .top{display:flex;flex-wrap:wrap;gap:24px;margin-bottom:28px}
 .field{min-width:120px}
-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;font-weight:700}
+label{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;font-weight:700}
 p{font-size:14px;font-weight:600;margin:4px 0}
 .section{margin-bottom:24px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 24px}

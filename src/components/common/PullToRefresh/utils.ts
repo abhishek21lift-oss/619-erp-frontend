@@ -3,12 +3,12 @@
 
 /** MY PT STUDIO brand palette used by the indicator. */
 export const BRAND = {
-  maroon: '#852E4E',
-  maroonDeep: '#6B2440',
-  gold: '#FBBF24',
-  ink: '#0F172A',
-  mute: '#94a3b8',
-  success: '#10b981',
+  maroon: 'var(--brand-lo)',
+  maroonDeep: 'var(--indigo-700)',
+  gold: 'var(--amber-400)',
+  ink: 'var(--gray-900)',
+  mute: 'var(--gray-400)',
+  success: 'var(--emerald-500)',
 } as const;
 
 export const MAX_PULL_RATIO = 1.8;

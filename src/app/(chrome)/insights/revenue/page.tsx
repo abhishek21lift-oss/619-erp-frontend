@@ -15,9 +15,9 @@
  *
  * ── Colour ──────────────────────────────────────────────────────────────────
  * Series colours are not hand-picked: they were run through the dataviz
- * palette validator for BOTH themes (light surface #F8FAFC, dark #0F172A).
+ * palette validator for BOTH themes (light surface var(--gray-50), dark var(--gray-900)).
  *
- *   Bars  #A33757 / #D97706 — PASS on every check in light and dark.
+ *   Bars  var(--brand) / var(--amber-600) — PASS on every check in light and dark.
  *
  * (The per-trainer revenue donut and ranking went with the multi-coach model.)
  */
@@ -49,8 +49,8 @@ type DuesRow = { id: string; name: string; balance_amount: Numeric };
 type RangeTotals = { count: Numeric; total: Numeric; total_incentives: Numeric };
 
 // ─── Validated series colours (see file header) ───────────────────────────────
-const REVENUE_COLOR = '#A33757';
-const INCENTIVE_COLOR = '#D97706';
+const REVENUE_COLOR = 'var(--brand)';
+const INCENTIVE_COLOR = 'var(--amber-600)';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -99,7 +99,7 @@ function Panel({
           <div className="min-w-0">
             <h2 className="text-[13.5px] font-bold truncate" style={{ color: 'var(--text-primary)' }}>{title}</h2>
             {subtitle && (
-              <p className="text-[11px] mt-0.5 truncate" style={{ color: 'var(--text-muted)' }}>{subtitle}</p>
+              <p className="text-[12px] mt-0.5 truncate" style={{ color: 'var(--text-muted)' }}>{subtitle}</p>
             )}
           </div>
         </div>
@@ -118,7 +118,7 @@ function Legend({ items }: { items: { label: string; color: string }[] }) {
       {items.map((s) => (
         <li key={s.label} className="flex items-center gap-1.5">
           <span aria-hidden className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: s.color }} />
-          <span className="text-[11px] font-semibold" style={{ color: 'var(--text-secondary)' }}>{s.label}</span>
+          <span className="text-[12px] font-semibold" style={{ color: 'var(--text-secondary)' }}>{s.label}</span>
         </li>
       ))}
     </ul>
@@ -139,13 +139,13 @@ function ChartSkeleton({ height }: { height: number }) {
 function LoadError({ what, onRetry }: { what: string; onRetry: () => void }) {
   return (
     <div className="flex flex-col items-center gap-3 py-8 text-center">
-      <AlertCircle size={22} style={{ color: 'var(--danger, #ef4444)' }} />
+      <AlertCircle size={22} style={{ color: 'var(--danger, var(--red-500))' }} />
       <p className="text-[12.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
         Could not load {what}
       </p>
       <button
         onClick={onRetry}
-        className="inline-flex items-center gap-1.5 rounded-full px-3.5 h-8 text-[11.5px] font-semibold transition active:scale-95"
+        className="inline-flex items-center gap-1.5 rounded-full px-3.5 h-8 text-[12px] font-semibold transition active:scale-95"
         style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
       >
         <RefreshCw size={12} /> Retry
@@ -292,7 +292,7 @@ function RevenueAnalytics() {
           style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}
         >
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+            <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
               Year
             </span>
             <select
@@ -312,7 +312,7 @@ function RevenueAnalytics() {
           />
 
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+            <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
               Range from
             </span>
             <input
@@ -323,7 +323,7 @@ function RevenueAnalytics() {
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+            <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
               to
             </span>
             <input
@@ -333,7 +333,7 @@ function RevenueAnalytics() {
               style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)', borderColor: 'var(--border)' }}
             />
           </label>
-          <p className="text-[11px] basis-full sm:basis-auto sm:ml-auto sm:self-center"
+          <p className="text-[12px] basis-full sm:basis-auto sm:ml-auto sm:self-center"
             style={{ color: 'var(--text-disabled)' }}>
             Year drives the monthly chart · range drives the range KPI · dues are a live snapshot
           </p>
@@ -472,7 +472,7 @@ function RevenueAnalytics() {
                   {['Month', 'Payments', 'Revenue', 'Incentives', 'Net'].map((h, i) => (
                     <th
                       key={h} scope="col"
-                      className={`py-2 px-2 font-bold text-[10px] uppercase tracking-wider ${i === 0 ? 'text-left' : 'text-right'}`}
+                      className={`py-2 px-2 font-bold text-[12px] uppercase tracking-wider ${i === 0 ? 'text-left' : 'text-right'}`}
                       style={{ borderBottom: '1px solid var(--border)' }}
                     >
                       {h}

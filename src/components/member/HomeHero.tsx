@@ -88,13 +88,13 @@ export default function HomeHero({ name, photoUrl, studio, streak, trainedThisWe
         style={{ background: `radial-gradient(circle, ${rgba(heroMesh.glowB, 0.5)}, transparent 68%)` }}
         animate={{ x: [0, -16, 0], y: [0, -10, 0] }} transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }} />
       <span aria-hidden className="pointer-events-none absolute inset-0"
-        style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.08), transparent 40%)' }} />
+        style={{ background: 'linear-gradient(180deg, rgb(var(--rgb-white) / 0.08), transparent 40%)' }} />
 
       {/* Who — the studio rides on the greeting line so it costs no row of its own. */}
       <div className="relative flex items-center gap-3">
         <Link href="/member/more" aria-label="Your profile"
           className="shrink-0 rounded-full p-[2px] transition-transform active:scale-95"
-          style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.35))' }}>
+          style={{ background: 'linear-gradient(135deg, rgb(var(--rgb-white) / 0.9), rgb(var(--rgb-white) / 0.35))' }}>
           <ClientAvatar name={name} photoUrl={photoUrl}
             className="grid h-11 w-11 place-items-center rounded-full text-[15px] font-[820]"
             style={{ background: rgba(spectrum.indigo[700], 0.55), color: '#fff' }} />
@@ -107,7 +107,7 @@ export default function HomeHero({ name, photoUrl, studio, streak, trainedThisWe
         </div>
         <Link href="/member/card" aria-label="Membership card"
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95"
-          style={{ background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.25)' }}>
+          style={{ background: 'rgb(var(--rgb-white) / 0.16)', border: '1px solid rgb(var(--rgb-white) / 0.25)' }}>
           <IdCard size={18} aria-hidden />
         </Link>
       </div>
@@ -119,7 +119,7 @@ export default function HomeHero({ name, photoUrl, studio, streak, trainedThisWe
       {/* Where they stand — one dark strip, three cells. A white tint let the
           orange glow through and left the 11px labels at ~3:1. */}
       <dl className="relative mt-3 grid grid-cols-3 overflow-hidden rounded-[16px]"
-        style={{ background: 'rgba(15,23,42,0.22)', border: '1px solid rgba(255,255,255,0.18)', backdropFilter: 'blur(8px)' }}>
+        style={{ background: 'rgba(15,23,42,0.22)', border: '1px solid rgb(var(--rgb-white) / 0.18)', backdropFilter: 'blur(8px)' }}>
         <HeroStat icon={Flame} label="Week streak" value={streak} />
         <HeroStat icon={CalendarCheck} label="Visits this month" value={visitsThisMonth} divider />
         <HeroStat icon={Dumbbell} label="Total sessions" value={sessions} divider />
@@ -149,10 +149,10 @@ export function HomeActions() {
 function HeroStat({ icon: Icon, label, value, divider }: { icon: LucideIcon; label: string; value: number | null; divider?: boolean }) {
   return (
     <div className="flex flex-col-reverse items-center px-2 py-2.5 text-center"
-      style={divider ? { borderLeft: '1px solid rgba(255,255,255,0.18)' } : undefined}>
+      style={divider ? { borderLeft: '1px solid rgb(var(--rgb-white) / 0.18)' } : undefined}>
       {/* dt before dd in the markup, as the list requires; column-reverse puts
           the number on top for the eye. */}
-      <dt className="mt-0.5 text-[11px] font-[650] leading-tight">{label}</dt>
+      <dt className="mt-0.5 text-[12px] font-[650] leading-tight">{label}</dt>
       <dd className="flex items-center gap-1.5 text-[19px] font-[850] leading-none tabular-nums tracking-[-0.02em]">
         <Icon size={14} aria-hidden className="opacity-90" />
         {value == null ? '—' : value.toLocaleString('en-IN')}

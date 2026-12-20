@@ -59,7 +59,7 @@ export function FormSection({
             {title}
           </h2>
           {description && (
-            <p className="mt-0.5 text-[11.5px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-0.5 text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>
               {description}
             </p>
           )}

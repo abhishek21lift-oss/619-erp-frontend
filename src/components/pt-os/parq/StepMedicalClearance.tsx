@@ -14,9 +14,9 @@ import { checkFile, acceptAttribute, DOCUMENT_RULES } from '@/lib/forms/files';
 // saved and the client stays blocked until a clearance is approved, which
 // needs the doctor, the date and the certificate on file.
 const APPROVAL: { value: ClearanceApprovalStatus; label: string; hint: string; color: string }[] = [
-  { value: 'pending', label: 'Pending', hint: 'Training stays blocked until the clearance is approved.', color: '#d97706' },
-  { value: 'approved', label: 'Approved', hint: 'Unblocks training. Needs the doctor, the clearance date and the certificate.', color: '#059669' },
-  { value: 'rejected', label: 'Not cleared', hint: 'The doctor did not clear this client. Training stays blocked.', color: '#dc2626' },
+  { value: 'pending', label: 'Pending', hint: 'Training stays blocked until the clearance is approved.', color: 'var(--amber-600)' },
+  { value: 'approved', label: 'Approved', hint: 'Unblocks training. Needs the doctor, the clearance date and the certificate.', color: 'var(--emerald-600)' },
+  { value: 'rejected', label: 'Not cleared', hint: 'The doctor did not clear this client. Training stays blocked.', color: 'var(--red-600)' },
 ];
 
 const DOC_TYPES: { value: ParqDocumentType; label: string }[] = [
@@ -79,7 +79,7 @@ export function StepMedicalClearance({ form, set, error, formId, documents, onDo
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#991b1b' }}>
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--red-800)' }}>
             <Stethoscope size={20} color="#fff" />
           </div>
           <div>
@@ -89,7 +89,7 @@ export function StepMedicalClearance({ form, set, error, formId, documents, onDo
         </div>
 
         <div>
-          <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Clearance Status</p>
+          <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Clearance Status</p>
           <div role="radiogroup" aria-label="Clearance status" className="flex flex-wrap gap-2">
             {APPROVAL.map((a) => {
               const selected = mc.approval_status === a.value;
@@ -122,7 +122,7 @@ export function StepMedicalClearance({ form, set, error, formId, documents, onDo
         </div>
 
         <div>
-          <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Supporting Documents</p>
+          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Supporting Documents</p>
           <div className="flex flex-wrap items-center gap-2 mb-3">
             {DOC_TYPES.map((d) => {
               const selected = docType === d.value;
@@ -141,7 +141,7 @@ export function StepMedicalClearance({ form, set, error, formId, documents, onDo
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
               className="flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-[12px] font-[700] transition-all disabled:opacity-50"
-              style={{ background: 'rgba(245,158,11,0.1)', color: '#d97706', border: '1.5px solid rgba(245,158,11,0.35)' }}
+              style={{ background: 'rgb(var(--rgb-amber-500) / 0.1)', color: 'var(--amber-600)', border: '1.5px solid rgb(var(--rgb-amber-500) / 0.35)' }}
             >
               {uploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
               {uploading ? 'Uploading…' : 'Upload File'}
@@ -155,7 +155,7 @@ export function StepMedicalClearance({ form, set, error, formId, documents, onDo
                 <a
                   key={d.id} href={d.file_url} target="_blank" rel="noopener noreferrer"
                   className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-[12px] font-[600]"
-                  style={{ background: 'var(--bg-subtle)', color: '#334155' }}
+                  style={{ background: 'var(--bg-subtle)', color: 'var(--gray-700)' }}
                 >
                   <FileText size={13} style={{ color: 'var(--text-muted)' }} />
                   {d.file_name || d.doc_type}
@@ -165,7 +165,7 @@ export function StepMedicalClearance({ form, set, error, formId, documents, onDo
           )}
         </div>
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </div>
   );
 }

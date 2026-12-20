@@ -110,7 +110,7 @@ export default function InstallAppCard({
             <ol className="mt-3 space-y-1.5 text-[12.5px] font-[600]" style={{ color: 'var(--text-primary)' }}>
               {steps.map(([icon, text], i) => (
                 <li key={text} className="flex items-center gap-2">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-[800] text-white" style={{ background: ACCENT }}>{i + 1}</span>
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] font-[800] text-white" style={{ background: ACCENT }}>{i + 1}</span>
                   <span className="grid h-5 w-5 place-items-center" style={{ color: ACCENT }}>{icon}</span>
                   {text}
                 </li>

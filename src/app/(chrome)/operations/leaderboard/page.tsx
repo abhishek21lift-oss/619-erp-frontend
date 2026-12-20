@@ -197,7 +197,7 @@ function Inner() {
 
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             <label className="block">
-              <span className="mb-1 block text-[10.5px] font-[800] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+              <span className="mb-1 block text-[12px] font-[800] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                 From
               </span>
               <input
@@ -208,7 +208,7 @@ function Inner() {
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[10.5px] font-[800] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+              <span className="mb-1 block text-[12px] font-[800] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                 To
               </span>
               <input
@@ -293,7 +293,7 @@ function Inner() {
                 <BoardRow key={r.id} row={r} top={top} i={i} reduce={!!reduce} />
               ))}
             </ol>
-            <p className="mt-3 px-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-3 px-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
               Bars are relative to the leader&apos;s {top} check-in{top === 1 ? '' : 's'}.
             </p>
           </>
@@ -308,7 +308,7 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
       className="rounded-[16px] p-3"
       style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
     >
-      <span className="flex items-center gap-1.5 text-[10px] font-[800] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+      <span className="flex items-center gap-1.5 text-[12px] font-[800] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
         {icon}
         <span className="truncate">{label}</span>
       </span>
@@ -359,7 +359,7 @@ function BoardRow({ row, top, i, reduce }: { row: BoardRow; top: number; i: numb
         name={row.name}
         photoUrl={row.photo}
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] text-[12px] font-[800] text-white"
-        style={{ background: 'linear-gradient(135deg,#A33757,#852E4E)' }}
+        style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-lo))' }}
       >
         {initialsOf(row.name)}
       </ClientAvatar>
@@ -373,7 +373,7 @@ function BoardRow({ row, top, i, reduce }: { row: BoardRow; top: number; i: numb
           </p>
           <span className="shrink-0 text-[15px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>
             {row.checkins}
-            <span className="ml-1 text-[10.5px] font-[700]" style={{ color: 'var(--text-muted)' }}>
+            <span className="ml-1 text-[12px] font-[700]" style={{ color: 'var(--text-muted)' }}>
               {row.checkins === 1 ? 'visit' : 'visits'}
             </span>
           </span>

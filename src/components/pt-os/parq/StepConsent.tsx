@@ -31,8 +31,8 @@ export function StepConsent({ form, set, error, stepLabel, resignRequired, hideS
   return (
     <div className="space-y-7">
       <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-            <FileSignature size={20} color="#FFBB94" />
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+            <FileSignature size={20} color="var(--indigo-300)" />
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Digital Consent</h2>
@@ -48,8 +48,8 @@ export function StepConsent({ form, set, error, stepLabel, resignRequired, hideS
             agreed on the Informed Consent. They were asked here as well, so
             the client ticked and signed the same statements twice. */}
         {resignRequired && (
-          <div className="flex items-start gap-3 rounded-[14px] p-4" style={{ background: 'rgba(217,119,6,0.10)', border: '1px solid rgba(217,119,6,0.35)' }} role="status">
-            <AlertTriangle size={17} className="mt-0.5 flex-shrink-0" style={{ color: '#d97706' }} aria-hidden />
+          <div className="flex items-start gap-3 rounded-[14px] p-4" style={{ background: 'rgb(var(--rgb-amber-600) / 0.10)', border: '1px solid rgb(var(--rgb-amber-600) / 0.35)' }} role="status">
+            <AlertTriangle size={17} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--amber-600)' }} aria-hidden />
             <p className="text-[13px] font-[600] leading-snug" style={{ color: 'var(--text-primary)' }}>
               Answers changed since this screening was signed. The client must confirm and sign again — the new signature and PDF replace the old ones.
             </p>
@@ -63,9 +63,9 @@ export function StepConsent({ form, set, error, stepLabel, resignRequired, hideS
               <button
                 key={f.key} type="button" onClick={() => toggleCheckbox(f.key)}
                 className="flex w-full items-start gap-3 rounded-[14px] px-4 py-3.5 text-left transition-all"
-                style={{ background: checked ? 'rgba(163,55,87,0.05)' : 'var(--bg-subtle)', border: checked ? '1.5px solid #A33757' : '1.5px solid var(--border)' }}
+                style={{ background: checked ? 'rgb(var(--rgb-brand) / 0.05)' : 'var(--bg-subtle)', border: checked ? '1.5px solid var(--brand)' : '1.5px solid var(--border)' }}
               >
-                <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[6px]" style={{ background: checked ? '#A33757' : 'var(--bg-card)', border: checked ? 'none' : '1.5px solid var(--border-2)' }}>
+                <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[6px]" style={{ background: checked ? 'var(--brand)' : 'var(--bg-card)', border: checked ? 'none' : '1.5px solid var(--border-2)' }}>
                   {checked && <Check size={13} color="#fff" strokeWidth={3} />}
                 </span>
                 <span className="text-[13px] font-[600] leading-snug" style={{ color: checked ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{f.label}</span>
@@ -73,7 +73,7 @@ export function StepConsent({ form, set, error, stepLabel, resignRequired, hideS
             );
           })}
           {!allChecked && (
-            <p className="text-[11.5px] font-[600]" style={{ color: '#d97706' }}>The client must confirm their answers before signing.</p>
+            <p className="text-[12px] font-[600]" style={{ color: 'var(--amber-600)' }}>The client must confirm their answers before signing.</p>
           )}
         </div>
 
@@ -84,12 +84,12 @@ export function StepConsent({ form, set, error, stepLabel, resignRequired, hideS
         )}
 
         {userAgent && !hideSignature && (
-          <p className="text-[10.5px] font-[550]" style={{ color: 'var(--border-2)' }}>
+          <p className="text-[12px] font-[550]" style={{ color: 'var(--border-2)' }}>
             Device recorded for this consent: {userAgent}
           </p>
         )}
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </div>
   );
 }

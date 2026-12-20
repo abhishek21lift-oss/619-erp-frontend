@@ -144,7 +144,7 @@ export function GuardPending() {
 
         <div
           style={{
-            fontSize: 11,
+            fontSize: 12,
             color: 'var(--text-muted)',
             letterSpacing: '2px',
             textTransform: 'uppercase',

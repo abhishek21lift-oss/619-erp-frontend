@@ -19,10 +19,8 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Activity, ClipboardCheck, Dumbbell, HeartPulse, Move, Repeat, Ruler, Stethoscope,
 } from 'lucide-react';
-import {
-  CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
-} from 'recharts';
 import Guard from '@/components/Guard';
+import { PremiumLineChart } from '@/components/visualizations';
 import MemberShell from '@/components/member/MemberShell';
 import {
   Card, EmptyState, LoadError, MC, PageSkeleton, PageTitle, Section, longDate,
@@ -58,14 +56,14 @@ const TIER_STYLE: Record<FitnessTier, { background: string; color: string }> = {
 function TierPill({ tier, fallback }: { tier: FitnessTier | null; fallback?: string }) {
   if (!tier) {
     return (
-      <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-[740]"
+      <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-[740]"
         style={{ background: 'var(--bg-subtle)', color: MC.muted }}>
         {fallback ?? 'Not Assessed'}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-[740]" style={TIER_STYLE[tier]}>
+    <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-[740]" style={TIER_STYLE[tier]}>
       {tier}
     </span>
   );
@@ -82,26 +80,18 @@ function shortDate(value: string): string {
 function TrendChart({ points, unit }: { points: { date: string; label: string; value: number }[]; unit: string }) {
   const summary = points.map((p) => `${p.label}: ${p.value}${unit}`).join(', ');
   return (
-    <div className="h-[190px] w-full" role="img" aria-label={`Trend. ${summary}`}>
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={points} margin={{ top: 8, right: 12, bottom: 0, left: -14 }}>
-          <CartesianGrid vertical={false} stroke="var(--border)" />
-          <XAxis dataKey="label" tick={{ fontSize: 10, fill: MC.muted }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 10, fill: MC.muted }} axisLine={false} tickLine={false} width={38} />
-          <Tooltip
-            contentStyle={{
-              background: 'var(--bg-elevated)', border: '1px solid var(--border)',
-              borderRadius: 10, fontSize: 12, color: 'var(--text-primary)',
-            }}
-            formatter={(value) => [`${value}${unit}`, '']}
-          />
-          <Line
-            type="monotone" dataKey="value" stroke={MC.primary} strokeWidth={2}
-            dot={{ r: 3, fill: MC.primary }} isAnimationActive={false}
-          />
-        </LineChart>
-      </ResponsiveContainer>
-    </div>
+    <PremiumLineChart
+      data={points}
+      xKey="label"
+      lines={[{ key: 'value', label: unit, color: MC.primary }]}
+      height={190}
+      bordered={false}
+      showLegend={false}
+      minPoints={1}
+      formatValue={(v) => `${v}${unit}`}
+      ariaLabel={`Trend. ${summary}`}
+      className="w-full"
+    />
   );
 }
 
@@ -212,12 +202,12 @@ function DomainCard({ domain, lines, date }: { domain: DomainScore; lines: strin
       {lines.length > 0 && (
         <ul className="mt-3 space-y-0.5">
           {lines.map((line) => (
-            <li key={line} className="truncate text-[11px] leading-snug" style={{ color: MC.muted }}>{line}</li>
+            <li key={line} className="truncate text-[12px] leading-snug" style={{ color: MC.muted }}>{line}</li>
           ))}
         </ul>
       )}
 
-      <p className="mt-2.5 text-[10.5px] font-[650]" style={{ color: MC.muted }}>
+      <p className="mt-2.5 text-[12px] font-[650]" style={{ color: MC.muted }}>
         {date ? `Assessed ${date}` : 'Assessment date not recorded'}
       </p>
     </Card>
@@ -314,7 +304,7 @@ function FitnessBody() {
             <Card>
               <div className="grid gap-5 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
                 <div>
-                  <p className="text-[10px] font-[760] uppercase tracking-[0.09em]" style={{ color: MC.muted }}>
+                  <p className="text-[12px] font-[760] uppercase tracking-[0.09em]" style={{ color: MC.muted }}>
                     Overall fitness score
                   </p>
                   <div className="mt-1 flex items-baseline gap-1.5">
@@ -328,7 +318,7 @@ function FitnessBody() {
                     {selected.assessment_date ? ` · ${longDate(selected.assessment_date)}` : ''}
                     {overallMax != null && overallMax !== 100 ? ` · measured on ${overallMax}/100` : ''}
                   </p>
-                  <p className="mt-3 max-w-[300px] text-[11.5px] leading-relaxed" style={{ color: MC.muted }}>
+                  <p className="mt-3 max-w-[300px] text-[12px] leading-relaxed" style={{ color: MC.muted }}>
                     {selected.tier
                       ? 'Optimal 85+ · Fit 70–84 · Moderate 50–69 · Needs attention below 50.'
                       : 'This test was incomplete, so it has no overall category. The domains below show what was measured.'}
@@ -400,7 +390,7 @@ function FitnessBody() {
                   </FormField>
                 </div>
                 {!canCompare && (
-                  <p className="mt-2 text-[11.5px]" style={{ color: MC.muted }}>
+                  <p className="mt-2 text-[12px]" style={{ color: MC.muted }}>
                     Choose two different tests to compare them.
                   </p>
                 )}
@@ -434,7 +424,7 @@ function FitnessBody() {
                       <span className="block truncate text-[12.5px] font-[700]" style={{ color: MC.ink }}>
                         {longDate(a.assessment_date) ?? 'Date not recorded'}
                       </span>
-                      <span className="block truncate text-[11px]" style={{ color: MC.muted }}>
+                      <span className="block truncate text-[12px]" style={{ color: MC.muted }}>
                         {assessmentLabel(a.assessment_type)} · {a.tier ?? (score == null ? 'No score' : 'Partial test')}
                       </span>
                     </span>
@@ -447,7 +437,7 @@ function FitnessBody() {
             </Card>
           </Section>
 
-          <p className="mb-2 px-1 text-[11px] leading-relaxed" style={{ color: MC.muted }}>
+          <p className="mb-2 px-1 text-[12px] leading-relaxed" style={{ color: MC.muted }}>
             Your trainer records these tests at the studio. This page is a read-only view of what they measured.
           </p>
         </>

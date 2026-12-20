@@ -83,15 +83,15 @@ export function AiPosturalInsightsPanel({ clientId, form, onApprove, onUseRecomm
 
   return (
     <section className="overflow-hidden rounded-[18px]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-      <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg,#A33757,#852E4E,#0f172a)' }} />
+      <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg,var(--brand),var(--brand-lo),var(--gray-900))' }} />
       <div className="p-4">
         <div className="mb-3 flex items-start gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'linear-gradient(135deg,#A33757,#852E4E)', color: '#fff' }}>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-lo))', color: '#fff' }}>
             <Brain size={15} />
           </span>
           <div className="min-w-0 flex-1">
             <h3 className="text-[13px] font-[800]" style={{ color: 'var(--text-primary)' }}>AI Postural Insights</h3>
-            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
               Suggestions only. Each exercise is added to the plan only when you approve it.
             </p>
           </div>
@@ -105,17 +105,17 @@ export function AiPosturalInsightsPanel({ clientId, form, onApprove, onUseRecomm
 
         {loading && (
           <div className="flex items-center gap-2.5 py-3">
-            <Loader2 size={16} className="animate-spin" style={{ color: '#A33757' }} />
+            <Loader2 size={16} className="animate-spin" style={{ color: 'var(--brand)' }} />
             <span className="text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>Reviewing the recorded screen…</span>
           </div>
         )}
 
         {error && (
-          <div className="mt-2 flex items-start gap-2 rounded-[12px] p-3" style={{ background: 'rgba(220,38,38,0.07)', border: '1px solid rgba(220,38,38,0.22)' }}>
-            <AlertTriangle size={15} style={{ color: '#dc2626', flexShrink: 0, marginTop: 1 }} />
+          <div className="mt-2 flex items-start gap-2 rounded-[12px] p-3" style={{ background: 'rgb(var(--rgb-red-600) / 0.07)', border: '1px solid rgb(var(--rgb-red-600) / 0.22)' }}>
+            <AlertTriangle size={15} style={{ color: 'var(--red-600)', flexShrink: 0, marginTop: 1 }} />
             <div>
-              <p className="text-[11.5px] font-[650]" style={{ color: '#b91c1c' }}>{error}</p>
-              <button type="button" onClick={generate} className="mt-1 text-[11px] font-[750]" style={{ color: '#b91c1c' }}>Try again</button>
+              <p className="text-[12px] font-[650]" style={{ color: 'var(--red-700)' }}>{error}</p>
+              <button type="button" onClick={generate} className="mt-1 text-[12px] font-[750]" style={{ color: 'var(--red-700)' }}>Try again</button>
             </div>
           </div>
         )}
@@ -123,7 +123,7 @@ export function AiPosturalInsightsPanel({ clientId, form, onApprove, onUseRecomm
         {insights && (
           <div className="mt-3 space-y-3">
             {meta?.model && (
-              <p className="text-[10px] font-[650]" style={{ color: 'var(--text-disabled)' }}>
+              <p className="text-[12px] font-[650]" style={{ color: 'var(--text-disabled)' }}>
                 Suggested by {meta.model}{meta.used_fallback ? ' (fallback model)' : ''}
               </p>
             )}
@@ -131,29 +131,29 @@ export function AiPosturalInsightsPanel({ clientId, form, onApprove, onUseRecomm
             <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{insights.summary}</p>
 
             {insights.safety_note && (
-              <div className="rounded-[12px] p-3" style={{ background: 'rgba(245,158,11,0.07)', border: '1px solid rgba(245,158,11,0.24)' }}>
-                <p className="text-[11px] font-[650] leading-relaxed" style={{ color: '#92400e' }}>{insights.safety_note}</p>
+              <div className="rounded-[12px] p-3" style={{ background: 'rgb(var(--rgb-amber-500) / 0.07)', border: '1px solid rgb(var(--rgb-amber-500) / 0.24)' }}>
+                <p className="text-[12px] font-[650] leading-relaxed" style={{ color: 'var(--amber-800)' }}>{insights.safety_note}</p>
               </div>
             )}
 
             {insights.potential_patterns.length > 0 && (
               <div>
-                <p className="mb-1.5 text-[10px] font-[760] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>Possible patterns — confirm yourself</p>
+                <p className="mb-1.5 text-[12px] font-[760] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>Possible patterns — confirm yourself</p>
                 <div className="space-y-1.5">
                   {insights.potential_patterns.map((pattern, i) => (
                     <div key={i} className="rounded-[11px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[11.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{pattern.pattern}</p>
-                        <span className="rounded-full px-1.5 py-0.5 text-[9px] font-[800] uppercase" style={{
-                          background: pattern.confidence === 'high' ? 'rgba(220,38,38,0.10)' : pattern.confidence === 'medium' ? 'rgba(245,158,11,0.12)' : 'rgba(148,163,184,0.16)',
-                          color: pattern.confidence === 'high' ? '#b91c1c' : pattern.confidence === 'medium' ? '#92400e' : 'var(--text-muted)',
+                        <p className="text-[12px] font-[750]" style={{ color: 'var(--text-primary)' }}>{pattern.pattern}</p>
+                        <span className="rounded-full px-1.5 py-0.5 text-[12px] font-[800] uppercase" style={{
+                          background: pattern.confidence === 'high' ? 'rgb(var(--rgb-red-600) / 0.10)' : pattern.confidence === 'medium' ? 'rgb(var(--rgb-amber-500) / 0.12)' : 'rgb(var(--rgb-gray-400) / 0.16)',
+                          color: pattern.confidence === 'high' ? 'var(--red-700)' : pattern.confidence === 'medium' ? 'var(--amber-800)' : 'var(--text-muted)',
                         }}>
                           {pattern.confidence} confidence
                         </span>
                       </div>
-                      <p className="mt-1 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>{pattern.rationale}</p>
+                      <p className="mt-1 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>{pattern.rationale}</p>
                       {pattern.muscles_involved.length > 0 && (
-                        <p className="mt-1 text-[10.5px] font-[650]" style={{ color: 'var(--text-secondary)' }}>
+                        <p className="mt-1 text-[12px] font-[650]" style={{ color: 'var(--text-secondary)' }}>
                           Muscles to assess: {pattern.muscles_involved.join(', ')}
                         </p>
                       )}
@@ -170,12 +170,12 @@ export function AiPosturalInsightsPanel({ clientId, form, onApprove, onUseRecomm
               return (
                 <div key={key}>
                   <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <p className="text-[10px] font-[760] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>{label}</p>
+                    <p className="text-[12px] font-[760] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>{label}</p>
                     <button
                       type="button"
                       onClick={() => add(key, entries, key)}
-                      className="flex items-center gap-1 rounded-[8px] px-2 py-1 text-[10.5px] font-[750]"
-                      style={{ background: isAdded ? 'rgba(16,185,129,0.12)' : 'rgba(163,55,87,0.10)', color: isAdded ? '#047857' : '#A33757' }}
+                      className="flex items-center gap-1 rounded-[8px] px-2 py-1 text-[12px] font-[750]"
+                      style={{ background: isAdded ? 'rgb(var(--rgb-emerald-500) / 0.12)' : 'rgb(var(--rgb-brand) / 0.10)', color: isAdded ? 'var(--emerald-700)' : 'var(--brand)' }}
                     >
                       {isAdded ? <Check size={10} /> : null}
                       {isAdded ? 'Added' : 'Add all'}
@@ -185,18 +185,18 @@ export function AiPosturalInsightsPanel({ clientId, form, onApprove, onUseRecomm
                     {entries.map((entry, i) => (
                       <div key={`${key}-${i}`} className="flex items-start justify-between gap-2 rounded-[11px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
                         <div className="min-w-0">
-                          <p className="text-[11.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{entry.exercise}</p>
-                          <p className="mt-0.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                          <p className="text-[12px] font-[750]" style={{ color: 'var(--text-primary)' }}>{entry.exercise}</p>
+                          <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                             {[entry.target_muscle, entry.sets && `${entry.sets} sets`, entry.reps && `${entry.reps} reps`, entry.duration, entry.hold && `hold ${entry.hold}`, entry.frequency].filter(Boolean).join(' · ')}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => add(key, [entry], `${key}-${i}`)}
-                          className="shrink-0 rounded-[7px] px-2 py-1 text-[10px] font-[750]"
+                          className="shrink-0 rounded-[7px] px-2 py-1 text-[12px] font-[750]"
                           style={{
-                            background: added.has(`${key}-${i}`) ? 'rgba(16,185,129,0.12)' : 'var(--bg-card)',
-                            color: added.has(`${key}-${i}`) ? '#047857' : 'var(--text-secondary)',
+                            background: added.has(`${key}-${i}`) ? 'rgb(var(--rgb-emerald-500) / 0.12)' : 'var(--bg-card)',
+                            color: added.has(`${key}-${i}`) ? 'var(--emerald-700)' : 'var(--text-secondary)',
                             border: '1px solid var(--border)',
                           }}
                         >
@@ -212,11 +212,11 @@ export function AiPosturalInsightsPanel({ clientId, form, onApprove, onUseRecomm
             {insights.training_modifications.length > 0 && (
               <div className="rounded-[11px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] font-[760] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>Training modifications</p>
+                  <p className="text-[12px] font-[760] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>Training modifications</p>
                   <button
                     type="button"
                     onClick={() => onUseRecommendations('modifications', insights.training_modifications.join('\n'))}
-                    className="rounded-[7px] px-2 py-1 text-[10px] font-[750]"
+                    className="rounded-[7px] px-2 py-1 text-[12px] font-[750]"
                     style={{ background: 'var(--bg-card)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}
                   >
                     Use in plan
@@ -224,7 +224,7 @@ export function AiPosturalInsightsPanel({ clientId, form, onApprove, onUseRecomm
                 </div>
                 <ul className="mt-1 space-y-0.5">
                   {insights.training_modifications.map((line, i) => (
-                    <li key={i} className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>• {line}</li>
+                    <li key={i} className="text-[12px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>• {line}</li>
                   ))}
                 </ul>
               </div>
@@ -233,11 +233,11 @@ export function AiPosturalInsightsPanel({ clientId, form, onApprove, onUseRecomm
             {insights.follow_up.length > 0 && (
               <div className="rounded-[11px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] font-[760] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>Follow-up assessment</p>
+                  <p className="text-[12px] font-[760] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>Follow-up assessment</p>
                   <button
                     type="button"
                     onClick={() => onUseRecommendations('follow_up', insights.follow_up.join('\n'))}
-                    className="rounded-[7px] px-2 py-1 text-[10px] font-[750]"
+                    className="rounded-[7px] px-2 py-1 text-[12px] font-[750]"
                     style={{ background: 'var(--bg-card)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}
                   >
                     Use in plan
@@ -245,7 +245,7 @@ export function AiPosturalInsightsPanel({ clientId, form, onApprove, onUseRecomm
                 </div>
                 <ul className="mt-1 space-y-0.5">
                   {insights.follow_up.map((line, i) => (
-                    <li key={i} className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>• {line}</li>
+                    <li key={i} className="text-[12px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>• {line}</li>
                   ))}
                 </ul>
               </div>

@@ -231,7 +231,7 @@ export default function PTSessionsPage() {
 
                   {/* Status badge */}
                   <div
-                    className="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold"
+                    className="shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold"
                     style={{ background: cfg.bg, color: cfg.color }}
                   >
                     {cfg.label}

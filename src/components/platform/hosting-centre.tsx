@@ -138,10 +138,10 @@ function CredentialCard({ status, onChanged }: { status: HostingerStatus; onChan
   };
 
   const toneStyle = copy.tone === 'ok'
-    ? { bg: 'rgba(4,120,87,0.06)', border: 'rgba(4,120,87,0.28)', fg: '#047857', icon: <CheckCircle2 size={15} /> }
+    ? { bg: 'rgb(var(--rgb-emerald-700) / 0.06)', border: 'rgb(var(--rgb-emerald-700) / 0.28)', fg: 'var(--emerald-700)', icon: <CheckCircle2 size={15} /> }
     : copy.tone === 'danger'
-      ? { bg: 'rgba(185,28,28,0.06)', border: 'rgba(185,28,28,0.30)', fg: '#b91c1c', icon: <AlertTriangle size={15} /> }
-      : { bg: 'rgba(180,83,9,0.06)', border: 'rgba(180,83,9,0.28)', fg: '#b45309', icon: <KeyRound size={15} /> };
+      ? { bg: 'rgb(var(--rgb-red-700) / 0.06)', border: 'rgb(var(--rgb-red-700) / 0.30)', fg: 'var(--red-700)', icon: <AlertTriangle size={15} /> }
+      : { bg: 'rgb(var(--rgb-amber-700) / 0.06)', border: 'rgb(var(--rgb-amber-700) / 0.28)', fg: 'var(--amber-700)', icon: <KeyRound size={15} /> };
 
   return (
     <Panel>
@@ -173,7 +173,7 @@ function CredentialCard({ status, onChanged }: { status: HostingerStatus; onChan
       </div>
 
       {status.key_problem && (
-        <p className="mt-3 rounded-[10px] px-3 py-2 text-[11.5px]" style={{ background: 'rgba(180,83,9,0.08)', color: '#b45309' }}>
+        <p className="mt-3 rounded-[10px] px-3 py-2 text-[12px]" style={{ background: 'rgb(var(--rgb-amber-700) / 0.08)', color: 'var(--amber-700)' }}>
           {status.key_problem}
         </p>
       )}
@@ -191,7 +191,7 @@ function CredentialCard({ status, onChanged }: { status: HostingerStatus; onChan
       )}
 
       {str(credential?.last_error) && (
-        <p className="mt-2 text-[11.5px]" style={{ color: '#b45309' }}>Last error: {str(credential?.last_error)}</p>
+        <p className="mt-2 text-[12px]" style={{ color: 'var(--amber-700)' }}>Last error: {str(credential?.last_error)}</p>
       )}
 
       {form && (
@@ -215,7 +215,7 @@ function CredentialCard({ status, onChanged }: { status: HostingerStatus; onChan
               aria-label="Credential label"
             />
           </div>
-          <p className="mt-2 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+          <p className="mt-2 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
             The token is sent once, verified against the live API, and sealed server-side. It is never returned to this browser,
             never written to an audit row, and never put in front of the AI assistant.
           </p>
@@ -229,7 +229,7 @@ function CredentialCard({ status, onChanged }: { status: HostingerStatus; onChan
       )}
 
       {problem && (
-        <p className="mt-2 flex items-start gap-2 text-[12px]" style={{ color: '#b91c1c' }}>
+        <p className="mt-2 flex items-start gap-2 text-[12px]" style={{ color: 'var(--red-700)' }}>
           <AlertTriangle size={13} className="mt-0.5 shrink-0" />{problem}
         </p>
       )}
@@ -240,7 +240,7 @@ function CredentialCard({ status, onChanged }: { status: HostingerStatus; onChan
 function Fact({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="rounded-[10px] px-2.5 py-2" style={{ background: 'var(--bg-subtle)' }}>
-      <p className="text-[9px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.08em' }}>{label}</p>
+      <p className="text-[12px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.08em' }}>{label}</p>
       <p className="mt-0.5 truncate text-[12px] font-[650]" style={{ color: 'var(--text-primary)', fontFamily: mono ? 'ui-monospace, monospace' : undefined }}>{value}</p>
     </div>
   );
@@ -253,7 +253,7 @@ function SlotError({ slot, what }: { slot: HostingerSlot | null | undefined; wha
   if (!error) return null;
   return (
     <p className="py-4 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-      <AlertTriangle size={13} className="mr-1.5 inline" style={{ color: '#b45309' }} />
+      <AlertTriangle size={13} className="mr-1.5 inline" style={{ color: 'var(--amber-700)' }} />
       {what} could not be read: {error.message}
     </p>
   );
@@ -287,22 +287,22 @@ function WebsitesCard({ dashboard }: { dashboard: HostingerDashboard }) {
                 style={{ background: 'var(--bg-subtle)' }}>
                 <div className="min-w-0">
                   <p className="truncate text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{domain}</p>
-                  <p className="truncate text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+                  <p className="truncate text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                     {[str(site.website_type), str(site.vhost_type), prop(site, 'is_enabled') === false ? 'disabled' : null]
                       .filter(Boolean).join(' · ') || 'type not reported'}
                   </p>
                 </div>
                 <div className="text-right">
                   {!checked ? (
-                    <span className="text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>SSL not sampled</span>
+                    <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>SSL not sampled</span>
                   ) : sslError ? (
-                    <span className="text-[10.5px]" style={{ color: '#b45309' }}>SSL: {sslError.message}</span>
+                    <span className="text-[12px]" style={{ color: 'var(--amber-700)' }}>SSL: {sslError.message}</span>
                   ) : (
                     <>
-                      <p className="text-[11.5px] font-[650]" style={{ color: status && /active/i.test(status) ? '#047857' : 'var(--text-secondary)' }}>
+                      <p className="text-[12px] font-[650]" style={{ color: status && /active/i.test(status) ? 'var(--emerald-700)' : 'var(--text-secondary)' }}>
                         {status ?? 'status not reported'}
                       </p>
-                      <p className="text-[10px]" style={{ color: 'var(--text-disabled)' }}>
+                      <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                         {redirect === true ? 'HTTPS redirect on' : redirect === false ? 'HTTPS redirect off' : 'redirect not reported'}
                         {str(prop(ssl, 'expires_at')) ? ` · expires ${fmtDate(prop(ssl, 'expires_at'))}` : ''}
                       </p>
@@ -356,7 +356,7 @@ function DomainsCard({ dashboard }: { dashboard: HostingerDashboard }) {
             return (
               <div key={`${domain}-${expires ?? ''}-${i}`} className="flex items-center justify-between gap-2 rounded-[11px] px-3 py-2" style={{ background: 'var(--bg-subtle)' }}>
                 <p className="min-w-0 truncate text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{domain}</p>
-                <p className="shrink-0 text-[10.5px]" style={{ color: urgent ? '#b45309' : 'var(--text-disabled)' }}>
+                <p className="shrink-0 text-[12px]" style={{ color: urgent ? 'var(--amber-700)' : 'var(--text-disabled)' }}>
                   {str(d.status) ?? 'status not reported'}{expires ? ` · expires ${fmtDate(expires)}` : ''}
                 </p>
               </div>
@@ -406,15 +406,15 @@ function VpsCard({ dashboard, onOpenMachine }: { dashboard: HostingerDashboard; 
                   <p className="truncate text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
                     {str(vm.hostname) ?? `machine ${id ?? '?'}`}
                   </p>
-                  <p className="truncate text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+                  <p className="truncate text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                     #{id ?? '?'} · {str(vm.plan) ?? 'plan not reported'} · {num(vm.cpus) ?? '?'} vCPU / {num(vm.memory) ?? '?'} MB
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[11.5px] font-[650]" style={{ color: state && /running/i.test(state) ? '#047857' : 'var(--text-secondary)' }}>
+                  <p className="text-[12px] font-[650]" style={{ color: state && /running/i.test(state) ? 'var(--emerald-700)' : 'var(--text-secondary)' }}>
                     {state ?? 'state not reported'}
                   </p>
-                  <p className="text-[10px]" style={{ color: 'var(--text-disabled)' }}>
+                  <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                     {resource === undefined ? 'metrics not sampled' : `CPU ${fmtMetric(cpu)} · RAM ${fmtMetric(ram)}`}
                   </p>
                 </div>
@@ -468,16 +468,16 @@ function BillingCard({ dashboard }: { dashboard: HostingerDashboard }) {
       )}
       {soonRenewal.length > 0 && (
         <div className="mt-2">
-          <p className="text-[10px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>Renewing within 30 days</p>
+          <p className="text-[12px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>Renewing within 30 days</p>
           {soonRenewal.slice(0, 5).map((r) => (
-            <p key={r.name} className="mt-1 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+            <p key={r.name} className="mt-1 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
               {r.name} — {fmtDate(r.at)}
             </p>
           ))}
         </div>
       )}
       {expired.length > 0 && (
-        <p className="mt-2 text-[11.5px]" style={{ color: '#b45309' }}>
+        <p className="mt-2 text-[12px]" style={{ color: 'var(--amber-700)' }}>
           {expired.length} payment method{expired.length === 1 ? '' : 's'} expired or suspended — a renewal can fail silently.
         </p>
       )}
@@ -500,7 +500,7 @@ function FirewallCard({ dashboard }: { dashboard: HostingerDashboard }) {
           {firewalls.slice(0, 8).map((f, i) => (
             <div key={num(f.id) ?? i} className="flex items-center justify-between gap-2 rounded-[11px] px-3 py-2" style={{ background: 'var(--bg-subtle)' }}>
               <p className="min-w-0 truncate text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{str(f.name) ?? `firewall ${i + 1}`}</p>
-              <p className="shrink-0 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+              <p className="shrink-0 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                 {num(prop(f, 'rules_count')) !== null ? `${nf(num(prop(f, 'rules_count')) as number)} rules` : 'rules not reported'}
               </p>
             </div>
@@ -547,7 +547,7 @@ function PendingApprovals({ approvals, onChanged }: { approvals: HostingerPendin
               <p className="flex items-center gap-2 truncate text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
                 <SafetyBadge safety={a.safety} />{approvalLine(a.summary, a.operation)}
               </p>
-              <p className="truncate text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+              <p className="truncate text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                 {a.operation} · prepared {fmtWhen(a.created_at)} · expires {fmtWhen(a.expires_at)}
               </p>
             </div>
@@ -557,7 +557,7 @@ function PendingApprovals({ approvals, onChanged }: { approvals: HostingerPendin
           </div>
         ))}
       </div>
-      {error && <p className="mt-2 text-[12px]" style={{ color: '#b91c1c' }}>{error}</p>}
+      {error && <p className="mt-2 text-[12px]" style={{ color: 'var(--red-700)' }}>{error}</p>}
     </Panel>
   );
 }
@@ -595,13 +595,13 @@ function HistoryCard({ rows: history, total, onReload }: { rows: HostingerHistor
               <div className="min-w-0">
                 <p className="truncate text-[12px] font-[650]" style={{ color: 'var(--text-primary)' }}>
                   {HISTORY_LABEL[row.action] ?? row.action}
-                  {str(row.entity_id) ? <span className="font-mono text-[10.5px]" style={{ color: 'var(--text-disabled)' }}> · {str(row.entity_id)?.slice(0, 8)}</span> : null}
+                  {str(row.entity_id) ? <span className="font-mono text-[12px]" style={{ color: 'var(--text-disabled)' }}> · {str(row.entity_id)?.slice(0, 8)}</span> : null}
                 </p>
-                <p className="truncate text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+                <p className="truncate text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                   {str(row.user_name) ?? 'unknown operator'}{str(row.ip_address) ? ` · ${row.ip_address}` : ''}
                 </p>
               </div>
-              <p className="shrink-0 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{fmtWhen(row.created_at)}</p>
+              <p className="shrink-0 text-[12px]" style={{ color: 'var(--text-muted)' }}>{fmtWhen(row.created_at)}</p>
             </div>
           ))}
         </div>
@@ -629,7 +629,7 @@ function CatalogueCard({ catalogue }: { catalogue: HostingerCatalogue }) {
         </SectionLabel>
         <Button variant="outline" size="sm" onClick={() => setOpen((v) => !v)}>{open ? 'Hide' : 'Browse'}</Button>
       </div>
-      <p className="text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+      <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
         This console can call exactly these operations — an allow-list checked against the official document, not a proxy.
         Reads run directly; the other two classes go through an approval you read first.
       </p>
@@ -637,13 +637,13 @@ function CatalogueCard({ catalogue }: { catalogue: HostingerCatalogue }) {
         <>
           <div className="mt-3 flex flex-wrap gap-1.5">
             <button type="button" onClick={() => setGroup(null)}
-              className="min-h-[32px] rounded-full px-2.5 text-[11px] font-[700]"
+              className="min-h-[32px] rounded-full px-2.5 text-[12px] font-[700]"
               style={{ background: group === null ? 'var(--brand)' : 'var(--bg-subtle)', color: group === null ? '#fff' : 'var(--text-secondary)', border: '1px solid var(--border)' }}>
               All
             </button>
             {catalogue.groups.map((g) => (
               <button key={g} type="button" onClick={() => setGroup(g)}
-                className="min-h-[32px] rounded-full px-2.5 text-[11px] font-[700]"
+                className="min-h-[32px] rounded-full px-2.5 text-[12px] font-[700]"
                 style={{ background: group === g ? 'var(--brand)' : 'var(--bg-subtle)', color: group === g ? '#fff' : 'var(--text-secondary)', border: '1px solid var(--border)' }}>
                 {g}
               </button>
@@ -659,11 +659,11 @@ function CatalogueCard({ catalogue }: { catalogue: HostingerCatalogue }) {
             {operations.map((op) => (
               <div key={op.id} className="rounded-[10px] px-2.5 py-2" style={{ background: 'var(--bg-subtle)' }}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[10.5px] font-[700]" style={{ color: 'var(--text-muted)' }}>{op.method}</span>
-                  <span className="font-mono text-[11.5px]" style={{ color: 'var(--text-primary)' }}>{op.id}</span>
+                  <span className="font-mono text-[12px] font-[700]" style={{ color: 'var(--text-muted)' }}>{op.method}</span>
+                  <span className="font-mono text-[12px]" style={{ color: 'var(--text-primary)' }}>{op.id}</span>
                   <SafetyBadge safety={op.safety} labels={catalogue.safetyLabels} />
                 </div>
-                <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>{op.summary} — <span className="font-mono">{op.path}</span></p>
+                <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>{op.summary} — <span className="font-mono">{op.path}</span></p>
               </div>
             ))}
             {!operations.length && <p className="py-4 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>No operation matches.</p>}
@@ -739,7 +739,7 @@ export function HostingCentre({ onOpenMachine }: { onOpenMachine: (virtualMachin
     <div className="flex flex-col gap-4">
       <Reveal>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
             {dashboard?.generated_at
               ? `Read ${fmtWhen(dashboard.generated_at)}${dashboard.cached ? ' (from the 15-second cache)' : ''} · upstream budget is 90 requests a minute, shared by every user of this token`
               : 'Reading the estate'}
@@ -757,7 +757,7 @@ export function HostingCentre({ onOpenMachine }: { onOpenMachine: (virtualMachin
       )}
 
       {error && (
-        <p className="text-[12px]" style={{ color: '#b91c1c' }}>
+        <p className="text-[12px]" style={{ color: 'var(--red-700)' }}>
           <AlertTriangle size={13} className="mr-1.5 inline" />{error}
         </p>
       )}

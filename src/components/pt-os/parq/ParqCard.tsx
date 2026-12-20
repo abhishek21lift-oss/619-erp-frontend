@@ -5,9 +5,9 @@ import type { ParqForm } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 
 const RISK_STYLE: Record<string, { bg: string; color: string; icon: typeof ShieldCheck }> = {
-  low: { bg: 'rgba(16,185,129,0.15)', color: '#059669', icon: ShieldCheck },
-  medium: { bg: 'rgba(245,158,11,0.15)', color: '#d97706', icon: ShieldQuestion },
-  high: { bg: 'rgba(220,38,38,0.15)', color: '#dc2626', icon: ShieldAlert },
+  low: { bg: 'rgb(var(--rgb-emerald-500) / 0.15)', color: 'var(--emerald-600)', icon: ShieldCheck },
+  medium: { bg: 'rgb(var(--rgb-amber-500) / 0.15)', color: 'var(--amber-600)', icon: ShieldQuestion },
+  high: { bg: 'rgb(var(--rgb-red-600) / 0.15)', color: 'var(--red-600)', icon: ShieldAlert },
 };
 
 interface ParqCardProps {
@@ -25,7 +25,7 @@ export function ParqCard({ form, onClick }: ParqCardProps) {
     <button
       type="button" onClick={onClick}
       className="flex w-full items-center gap-4 rounded-[20px] p-5 text-left transition-all hover:scale-[1.01]"
-      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 4px 16px rgba(15,23,42,0.06)' }}
+      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 4px 16px rgb(var(--rgb-gray-900) / 0.06)' }}
     >
       <div
         className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[14px]"
@@ -38,15 +38,15 @@ export function ParqCard({ form, onClick }: ParqCardProps) {
         <p className="text-[14px] font-[760] text-[color:var(--text-primary)]">{date}</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           {form.risk_level && (
-            <span className="rounded-full px-2.5 py-0.5 text-[11px] font-[700] capitalize" style={{ background: risk?.bg, color: risk?.color }}>
+            <span className="rounded-full px-2.5 py-0.5 text-[12px] font-[700] capitalize" style={{ background: risk?.bg, color: risk?.color }}>
               {form.risk_level} risk
             </span>
           )}
-          <span className="rounded-full px-2.5 py-0.5 text-[11px] font-[700] capitalize" style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
+          <span className="rounded-full px-2.5 py-0.5 text-[12px] font-[700] capitalize" style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
             {form.status}
           </span>
           {gated && (
-            <span className="text-[11px] font-[700]" style={{ color: '#dc2626' }}>Workout Blocked</span>
+            <span className="text-[12px] font-[700]" style={{ color: 'var(--red-600)' }}>Workout Blocked</span>
           )}
         </div>
       </div>

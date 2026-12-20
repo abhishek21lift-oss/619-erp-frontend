@@ -214,7 +214,7 @@ export default function AddExercisesScreen({
             style={{
               background: 'var(--bg-elevated)',
               border: '1px solid var(--border)',
-              boxShadow: '0 4px 24px rgba(15,23,42,0.06)',
+              boxShadow: '0 4px 24px rgb(var(--rgb-gray-900) / 0.06)',
             }}
           >
             <ExercisePickerPanel

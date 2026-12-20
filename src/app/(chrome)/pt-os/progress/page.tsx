@@ -59,18 +59,18 @@ const SECTIONS: { key: SectionKey; label: string; icon: LucideIcon }[] = [
  * "this is a tab" — a status stays a status in the panels below.
  */
 const SECTION_TONE: Record<SectionKey, { from: string; to: string; ink: string }> = {
-  overview: { from: '#A33757', to: '#852E4E', ink: '#A33757' },
-  history: { from: '#B45309', to: '#92400E', ink: '#B45309' },
-  comparison: { from: '#047857', to: '#065F46', ink: '#047857' },
-  calendar: { from: '#117A6A', to: '#0D5C50', ink: '#117A6A' },
-  journal: { from: '#B8521A', to: '#8C3E14', ink: '#B8521A' },
-  analytics: { from: '#852E4E', to: '#6B2440', ink: '#A33757' },
-  insights: { from: '#475569', to: '#334155', ink: '#475569' },
+  overview: { from: 'var(--brand)', to: 'var(--brand-lo)', ink: 'var(--brand)' },
+  history: { from: 'var(--amber-700)', to: 'var(--amber-800)', ink: 'var(--amber-700)' },
+  comparison: { from: 'var(--emerald-700)', to: 'var(--emerald-800)', ink: 'var(--emerald-700)' },
+  calendar: { from: 'var(--mint-700)', to: 'var(--mint-800)', ink: 'var(--mint-700)' },
+  journal: { from: 'var(--orange-700)', to: 'var(--orange-800)', ink: 'var(--orange-700)' },
+  analytics: { from: 'var(--brand-lo)', to: 'var(--indigo-700)', ink: 'var(--brand)' },
+  insights: { from: 'var(--gray-600)', to: 'var(--gray-700)', ink: 'var(--gray-600)' },
 };
 
 function SectionLabel({ children, icon }: { children: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <p className="mb-2 flex items-center gap-1.5 px-1 text-[10px] font-[750] uppercase tracking-[0.14em]"
+    <p className="mb-2 flex items-center gap-1.5 px-1 text-[12px] font-[750] uppercase tracking-[0.14em]"
       style={{ color: 'var(--text-muted)' }}>
       {icon && (
         <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px]"
@@ -207,9 +207,9 @@ function ProgressRoster() {
                 return (
                   <button key={f.key} type="button" aria-pressed={active}
                     onClick={() => { setStatus(f.key); setPage(1); }}
-                    className="min-h-10 rounded-[10px] px-3 py-1.5 text-[11px] font-[750] transition-all"
+                    className="min-h-10 rounded-[10px] px-3 py-1.5 text-[12px] font-[750] transition-all"
                     style={active
-                      ? { background: 'linear-gradient(135deg,#A33757,#852E4E)', color: '#fff', boxShadow: '0 4px 12px -4px rgba(163,55,87,0.6)' }
+                      ? { background: 'linear-gradient(135deg,var(--brand),var(--brand-lo))', color: '#fff', boxShadow: '0 4px 12px -4px rgb(var(--rgb-brand) / 0.6)' }
                       : { color: 'var(--text-muted)' }}>
                     {f.label}{count != null && <span className="ml-1 tabular-nums">{count}</span>}
                   </button>
@@ -220,7 +220,7 @@ function ProgressRoster() {
 
           {failed && data && (
             <p className="rounded-[12px] px-4 py-2.5 text-[12px]"
-              style={{ background: 'rgba(239,68,68,0.08)', color: 'var(--danger-text)' }}>
+              style={{ background: 'rgb(var(--rgb-red-500) / 0.08)', color: 'var(--danger-text)' }}>
               {failed} — showing the last loaded roster.
             </p>
           )}
@@ -260,18 +260,18 @@ function ProgressRoster() {
                           <span className="truncate text-[13.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{c.name}</span>
                           <StatePill state={c.state.state} />
                         </div>
-                        <p className="mt-1 truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                        <p className="mt-1 truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                           {c.assessment_count === 0
                             ? 'No assessment on file'
                             : `${c.assessment_count} assessment${c.assessment_count === 1 ? '' : 's'} · latest ${date(c.latest_date)}${c.latest_score == null ? '' : ` · ${Math.round(c.latest_score)}/100`}`}
                         </p>
                         {c.scheduled_date && (
-                          <p className="mt-0.5 truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                          <p className="mt-0.5 truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                             Next re-test <span className="font-[750]" style={{ color: 'var(--text-primary)' }}>{date(c.scheduled_date)}</span> · {timing(c)}
                           </p>
                         )}
                       </div>
-                      <span className="hidden shrink-0 text-right text-[11px] font-[680] sm:block"
+                      <span className="hidden shrink-0 text-right text-[12px] font-[680] sm:block"
                         style={{ color: c.state.state === 'overdue' || c.state.state === 'due' ? 'var(--warning-text)' : 'var(--text-muted)' }}>
                         {c.trainer_name || 'Unassigned'}
                       </span>
@@ -284,7 +284,7 @@ function ProgressRoster() {
 
               {data.pages > 1 && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-[11.5px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                  <span className="text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                     Page {data.page} of {data.pages} · {data.total} client{data.total === 1 ? '' : 's'}
                   </span>
                   <div className="flex gap-1.5">
@@ -484,7 +484,7 @@ function ProgressHub({ clientId }: { clientId: string }) {
                   className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-[11px] px-3 py-2 text-[12px] font-[750] transition-all"
                   style={active ? {
                     background: `linear-gradient(135deg,${tone.from},${tone.to})`, color: '#fff',
-                    boxShadow: `0 6px 16px -8px ${tone.to}, inset 0 1px 0 rgba(255,255,255,0.22)`,
+                    boxShadow: `0 6px 16px -8px ${tone.to}, inset 0 1px 0 rgb(var(--rgb-white) / 0.22)`,
                   } : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                   <Icon size={14} style={{ color: active ? '#fff' : tone.ink }} /> {s.label}
                 </button>
@@ -604,7 +604,7 @@ const STATE_EDGE: Record<string, string> = {
 function StatePill({ state }: { state: string }) {
   const s = STATE_STYLE[state] || STATE_STYLE.not_scheduled;
   return (
-    <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[10.5px] font-[780]"
+    <span className="inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-[780]"
       style={{ background: s.bg, color: s.color }}>{s.label}</span>
   );
 }
@@ -624,12 +624,12 @@ function OverviewSection({ data, days, setDays }: {
     <div className="space-y-3.5">
       <div className="grid gap-3 lg:grid-cols-[1.35fr_1fr]">
         <div className="relative overflow-hidden rounded-[22px] p-5 text-white"
-          style={{ background: 'linear-gradient(135deg,#6B2440 0%,#A33757 55%,#852E4E 100%)', boxShadow: '0 18px 44px -22px rgba(107,36,64,0.85), inset 0 1px 0 rgba(255,255,255,0.14)' }}>
+          style={{ background: 'linear-gradient(135deg,var(--indigo-700) 0%,var(--brand) 55%,var(--brand-lo) 100%)', boxShadow: '0 18px 44px -22px rgb(var(--rgb-indigo-700) / 0.85), inset 0 1px 0 rgb(var(--rgb-white) / 0.14)' }}>
           <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full"
-            style={{ background: 'radial-gradient(circle,rgba(255,187,148,0.42),transparent 70%)', filter: 'blur(26px)' }} />
+            style={{ background: 'radial-gradient(circle,rgb(var(--rgb-indigo-300) / 0.42),transparent 70%)', filter: 'blur(26px)' }} />
           <div className="relative flex items-start justify-between gap-3">
             <div>
-              <p className="text-[10.5px] font-[760] uppercase tracking-[0.12em] text-white/80">Next fitness re-test</p>
+              <p className="text-[12px] font-[760] uppercase tracking-[0.12em] text-white/80">Next fitness re-test</p>
               <p className="mt-1.5 text-[27px] font-[870] tracking-[-0.035em]">
                 {schedule ? date(schedule.scheduled_date) : overview.state.label}
               </p>
@@ -644,12 +644,12 @@ function OverviewSection({ data, days, setDays }: {
             </span>
           </div>
           {schedule?.next_reminder && (
-            <p className="relative mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-[650] text-white/85">
+            <p className="relative mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-[650] text-white/85">
               <CalendarClock size={12} /> Next reminder {date(schedule.next_reminder.on_date)} ({schedule.next_reminder.stage_days} days before)
             </p>
           )}
           {!schedule && overview.assessment_count === 0 && (
-            <p className="relative mt-4 text-[11.5px] text-amber-200/80">No assessment on file. Start with Fitness Testing.</p>
+            <p className="relative mt-4 text-[12px] text-amber-200/80">No assessment on file. Start with Fitness Testing.</p>
           )}
         </div>
 
@@ -665,11 +665,11 @@ function OverviewSection({ data, days, setDays }: {
       </div>
 
       <Panel title="Today's checklist" subtitle={`${date(dashboard.today)} · ${Math.round(dashboard.habits.today.completion * 100)}% complete`}
-        action={dashboard.habits.today.log ? <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Journal entry recorded</span> : undefined}>
+        action={dashboard.habits.today.log ? <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Journal entry recorded</span> : undefined}>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           {dashboard.habits.today.checklist.map((item) => (
             <div key={item.key} className="rounded-[11px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
-              <p className="flex items-center gap-1.5 text-[11.5px] font-[740]" style={{ color: item.done ? 'var(--success-text)' : 'var(--text-muted)' }}>
+              <p className="flex items-center gap-1.5 text-[12px] font-[740]" style={{ color: item.done ? 'var(--success-text)' : 'var(--text-muted)' }}>
                 {item.done
                   ? <CheckCircle2 size={13} aria-hidden />
                   // A read-only list: an empty circle read as a checkbox the
@@ -677,8 +677,8 @@ function OverviewSection({ data, days, setDays }: {
                   : <span aria-hidden className="inline-block h-[5px] w-[5px] shrink-0 rounded-full" style={{ background: 'currentColor', opacity: 0.55 }} />}
                 <span className="sr-only">{item.done ? 'Done:' : 'Not done:'}</span> {item.label}
               </p>
-              <p className="mt-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{item.detail || 'Not recorded'}</p>
-              {item.target && <p className="mt-0.5 text-[10px]" style={{ color: 'var(--text-muted)' }}>{item.target}</p>}
+              <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>{item.detail || 'Not recorded'}</p>
+              {item.target && <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>{item.target}</p>}
             </div>
           ))}
         </div>
@@ -721,7 +721,7 @@ function OverviewSection({ data, days, setDays }: {
                 <p className="text-[21px] font-[850] tabular-nums" style={{ color: 'var(--text-primary)' }}>
                   {dashboard.goal.progress_percent == null ? '—' : `${dashboard.goal.progress_percent}%`}
                 </p>
-                <p className="text-right text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-right text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {dashboard.goal.current ? `${fmt(dashboard.goal.current.value, 1)} ${dashboard.goal.current.unit}` : 'No measurement'} →{' '}
                   {dashboard.goal.target ? `${fmt(dashboard.goal.target.value, 1)} ${dashboard.goal.target.unit}` : '—'}
                 </p>
@@ -729,7 +729,7 @@ function OverviewSection({ data, days, setDays }: {
               <div className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: 'var(--bg-subtle)' }}>
                 <div className="h-full rounded-full" style={{ width: `${dashboard.goal.progress_percent ?? 0}%`, background: `linear-gradient(90deg,${indigo[500]},${emerald[500]})` }} />
               </div>
-              <p className="mt-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{dashboard.goal.summary}</p>
+              <p className="mt-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>{dashboard.goal.summary}</p>
             </>
           )}
         </Panel>
@@ -737,7 +737,7 @@ function OverviewSection({ data, days, setDays }: {
 
       <Panel title="Data quality"
         action={<div className="flex gap-1">{[7, 30].map((d) => (
-          <button key={d} onClick={() => setDays(d)} className="rounded-full px-2.5 py-1 text-[10.5px] font-[750]"
+          <button key={d} onClick={() => setDays(d)} className="rounded-full px-2.5 py-1 text-[12px] font-[750]"
             style={days === d ? { background: 'var(--brand)', color: '#fff' } : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
             {d}d
           </button>
@@ -748,11 +748,11 @@ function OverviewSection({ data, days, setDays }: {
           )}
           {dashboard.habits.data_quality.warnings.map((w) => (
             <p key={w.code} className="flex items-start gap-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-              <AlertTriangle size={13} className="mt-0.5 shrink-0" style={{ color: '#d97706' }} /> {w.message}
+              <AlertTriangle size={13} className="mt-0.5 shrink-0" style={{ color: 'var(--amber-600)' }} /> {w.message}
             </p>
           ))}
           {dashboard.habits.data_quality.sources.imported || dashboard.habits.data_quality.sources.wearable || dashboard.habits.data_quality.sources.mixed ? (
-            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
               Imported/wearable entries are labelled in the journal; they are not presented as self-reported.
             </p>
           ) : null}
@@ -821,17 +821,17 @@ function ComparisonSection({ comparison }: { comparison: ProgressComparison | nu
     <div className="space-y-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-1">
-          <button onClick={() => setMode('baseline')} className="rounded-full px-3 py-1.5 text-[11px] font-[750]"
+          <button onClick={() => setMode('baseline')} className="rounded-full px-3 py-1.5 text-[12px] font-[750]"
             style={mode === 'baseline' ? { background: 'var(--brand)', color: '#fff' } : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
             Since baseline
           </button>
           <button onClick={() => setMode('previous')} disabled={!comparison.previous_comparison}
-            className="rounded-full px-3 py-1.5 text-[11px] font-[750] disabled:opacity-40"
+            className="rounded-full px-3 py-1.5 text-[12px] font-[750] disabled:opacity-40"
             style={mode === 'previous' ? { background: 'var(--brand)', color: '#fff' } : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
             Since last test
           </button>
         </div>
-        <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
           {date(view.baseline?.assessment_date)} → {date(view.latest?.assessment_date)}
           {comparison.previous_comparison == null && ' · no third test yet'}
         </p>
@@ -850,7 +850,7 @@ function ComparisonSection({ comparison }: { comparison: ProgressComparison | nu
 
       {view.conditions && (view.conditions.baseline || view.conditions.latest) && (
         <div className="rounded-[14px] px-4 py-3 text-[12px]"
-          style={{ background: view.conditions.changed ? 'rgba(245,158,11,0.08)' : 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
+          style={{ background: view.conditions.changed ? 'rgb(var(--rgb-amber-500) / 0.08)' : 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
           <span className="font-[750]" style={{ color: 'var(--text-primary)' }}>Testing conditions: </span>
           baseline: {text(view.conditions.baseline)} · latest: {text(view.conditions.latest)}
           {view.conditions.changed && ' — conditions changed, so read small differences with that in mind.'}
@@ -887,7 +887,7 @@ function DomainCard({ domain }: { domain: ProgressComparisonDomain }) {
 function metricTone(outcome: string) {
   if (outcome === 'improved') return 'var(--success)';
   if (outcome === 'declined') return 'var(--danger)';
-  if (outcome === 'incomparable' || outcome === 'not_remeasured') return '#b45309';
+  if (outcome === 'incomparable' || outcome === 'not_remeasured') return 'var(--amber-700)';
   return 'var(--text-muted)';
 }
 
@@ -899,16 +899,16 @@ function MetricRow({ metric }: { metric: ProgressComparisonMetric }) {
   return (
     <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-[9px] px-1.5 py-1.5"
       title={metric.incomparable_reason || undefined}
-      style={{ background: metric.outcome === 'improved' ? 'rgba(16,185,129,0.04)' : metric.outcome === 'declined' ? 'rgba(239,68,68,0.04)' : undefined }}>
+      style={{ background: metric.outcome === 'improved' ? 'rgb(var(--rgb-emerald-500) / 0.04)' : metric.outcome === 'declined' ? 'rgb(var(--rgb-red-500) / 0.04)' : undefined }}>
       <span className="min-w-0 truncate text-[12px]" style={{ color: 'var(--text-secondary)' }}>{metric.label}</span>
-      <span className="text-right text-[11.5px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+      <span className="text-right text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
         {fmt(metric.baseline_value, metric.decimals ?? 1)} → <b style={{ color: 'var(--text-primary)' }}>{fmt(metric.latest_value, metric.decimals ?? 1)}</b>
       </span>
-      <span className="min-w-[84px] text-right text-[11px] font-[760] tabular-nums" style={{ color: metricTone(metric.outcome) }}>
+      <span className="min-w-[84px] text-right text-[12px] font-[760] tabular-nums" style={{ color: metricTone(metric.outcome) }}>
         {metric.comparable ? (
           <>
             <span className="block">{change}</span>
-            {percent && <span className="block text-[9.5px] font-[650] opacity-80">{percent}</span>}
+            {percent && <span className="block text-[12px] font-[650] opacity-80">{percent}</span>}
           </>
         ) : 'not comparable'}
       </span>
@@ -951,7 +951,7 @@ function CalendarSection({ clientId, data, reload }: { clientId: string; data: H
 
   return (
     <div className="space-y-3.5">
-      {error && <p className="rounded-[12px] px-4 py-2.5 text-[12px]" style={{ background: 'rgba(239,68,68,0.08)', color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="rounded-[12px] px-4 py-2.5 text-[12px]" style={{ background: 'rgb(var(--rgb-red-500) / 0.08)', color: 'var(--danger-text)' }}>{error}</p>}
 
       <Panel title="Current cycle" subtitle="One open re-test per client; completed cycles stay in history">
         {!schedule ? (
@@ -978,7 +978,7 @@ function CalendarSection({ clientId, data, reload }: { clientId: string; data: H
             <div className="flex flex-wrap items-center gap-2">
               <StatePill state={data.overview.state.state} />
               <span className="text-[17px] font-[830] tabular-nums" style={{ color: 'var(--text-primary)' }}>{date(schedule.scheduled_date)}</span>
-              <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{schedule.cadence_months}-month cadence · {humanise(schedule.source)}</span>
+              <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{schedule.cadence_months}-month cadence · {humanise(schedule.source)}</span>
             </div>
             <div className="grid gap-2 sm:grid-cols-[1fr_1.3fr]">
               <div>
@@ -1012,12 +1012,12 @@ function CalendarSection({ clientId, data, reload }: { clientId: string; data: H
               </Button>
             </div>
             {schedule.rescheduled_from && (
-              <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 Originally {date(schedule.rescheduled_from)}{schedule.reschedule_reason ? ` — ${schedule.reschedule_reason}` : ''}
               </p>
             )}
             {data.overview.state.state === 'overdue' && (
-              <p className="rounded-[10px] px-3 py-2 text-[11.5px]" style={{ background: 'rgba(239,68,68,0.07)', color: '#b91c1c' }}>
+              <p className="rounded-[10px] px-3 py-2 text-[12px]" style={{ background: 'rgb(var(--rgb-red-500) / 0.07)', color: 'var(--red-700)' }}>
                 This test is overdue. Reminders are scheduled at {data.settings.reminder_days.join('/')} days before and on the due date; delivery depends on the client having a reachable channel.
               </p>
             )}
@@ -1034,7 +1034,7 @@ function CalendarSection({ clientId, data, reload }: { clientId: string; data: H
               <div key={h.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] px-3 py-2"
                 style={{ background: 'var(--bg-subtle)' }}>
                 <span className="text-[12px] font-[720] tabular-nums" style={{ color: 'var(--text-primary)' }}>{date(h.scheduled_date)}</span>
-                <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{humanise(h.status)} · {h.cadence_months} months{h.rescheduled_from ? ` · moved from ${date(h.rescheduled_from)}` : ''}</span>
+                <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{humanise(h.status)} · {h.cadence_months} months{h.rescheduled_from ? ` · moved from ${date(h.rescheduled_from)}` : ''}</span>
               </div>
             ))}
           </div>
@@ -1050,20 +1050,20 @@ function CalendarSection({ clientId, data, reload }: { clientId: string; data: H
             />
           </div>
           <div>
-            <p className="mb-1.5 text-[11px] font-[650]" style={{ color: 'var(--text-muted)' }}>Reminder days before the test</p>
+            <p className="mb-1.5 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>Reminder days before the test</p>
             <div className="flex gap-1.5">
               {[30, 14, 7].map((d) => {
                 const on = reminders.includes(d);
                 return (
                   <button key={d} onClick={() => setReminders(on ? reminders.filter((x) => x !== d) : [...reminders, d].sort((a, b) => b - a))}
-                    className="rounded-full px-3 py-1.5 text-[11px] font-[750]"
+                    className="rounded-full px-3 py-1.5 text-[12px] font-[750]"
                     style={on ? { background: 'var(--brand)', color: '#fff' } : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                     {d} days
                   </button>
                 );
               })}
             </div>
-            {reminders.length === 0 && <p className="mt-1 text-[10.5px]" style={{ color: 'var(--danger-text)' }}>Keep at least one reminder stage.</p>}
+            {reminders.length === 0 && <p className="mt-1 text-[12px]" style={{ color: 'var(--danger-text)' }}>Keep at least one reminder stage.</p>}
           </div>
           <Button variant="secondary" onClick={saveSettings} loading={busy === 'settings'}
             disabled={!!busy || reminders.length === 0}>Save policy</Button>
@@ -1098,7 +1098,7 @@ function JournalSection({ data }: { data: HubData }) {
           <p className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>No journal entries in this period.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-[11.5px]">
+            <table className="w-full min-w-[720px] text-[12px]">
               <caption className="sr-only">Daily habit journal entries</caption>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
@@ -1150,7 +1150,7 @@ function AnalyticsSection({ data, days, setDays }: { data: HubData; days: number
     <div className="space-y-3.5">
       <div className="flex justify-end gap-1">
         {[7, 30].map((d) => (
-          <button key={d} onClick={() => setDays(d)} className="rounded-full px-3 py-1.5 text-[11px] font-[750]"
+          <button key={d} onClick={() => setDays(d)} className="rounded-full px-3 py-1.5 text-[12px] font-[750]"
             style={days === d ? { background: 'var(--brand)', color: '#fff' } : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
             Last {d} days
           </button>
@@ -1175,10 +1175,10 @@ function AnalyticsSection({ data, days, setDays }: { data: HubData; days: number
         <Panel title="Sleep duration" subtitle={`${days}-day window · 7–9 h is a general adult reference, not a prescription`}>
           {sleepPoints.length < 2 ? <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>At least two sleep entries draw the trend.</p> : (
             <PremiumAreaChart data={sleepPoints} xKey="date"
-              areas={[{ key: 'sleep', label: 'Sleep (h)', color: '#852E4E' }]} height={190}
+              areas={[{ key: 'sleep', label: 'Sleep (h)', color: 'var(--brand-lo)' }]} height={190}
               formatValue={(v) => `${v}h`} bordered={false} />
           )}
-          <div className="mt-2 flex flex-wrap gap-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          <div className="mt-2 flex flex-wrap gap-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
             <span>
               {h.last_7_days.sleep_samples > 0
                 ? `Inside 7–9 h: ${h.last_7_days.sleep_target_days} of ${h.last_7_days.sleep_samples} logged days`
@@ -1191,10 +1191,10 @@ function AnalyticsSection({ data, days, setDays }: { data: HubData; days: number
         <Panel title="Daily steps / NEAT" subtitle="Recorded only — wearable and manual entries are labelled">
           {stepPoints.length < 2 ? <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>At least two step entries draw the trend.</p> : (
             <PremiumAreaChart data={stepPoints} xKey="date"
-              areas={[{ key: 'steps', label: 'Steps', color: '#10b981' }]} height={190}
+              areas={[{ key: 'steps', label: 'Steps', color: 'var(--emerald-500)' }]} height={190}
               formatValue={(v) => v.toLocaleString()} bordered={false} />
           )}
-          <p className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
             Step target: {data.preferences.step_target == null ? 'not set' : data.preferences.step_target.toLocaleString()}.
           </p>
         </Panel>
@@ -1210,7 +1210,7 @@ function AnalyticsSection({ data, days, setDays }: { data: HubData; days: number
           return (
             <div key={key} className="flex items-center justify-between gap-3 border-b py-2 last:border-0" style={{ borderColor: 'var(--border)' }}>
               <span className="text-[12px] font-[650]" style={{ color: 'var(--text-primary)' }}>{key.replace(/_/g, ' ')}</span>
-              <span className="text-[11.5px] tabular-nums" style={{ color: tone }}>
+              <span className="text-[12px] tabular-nums" style={{ color: tone }}>
                 {t?.percent_change == null ? '—' : `${t.percent_change > 0 ? '+' : ''}${t.percent_change}%`}
                 <span className="ml-2" style={{ color: 'var(--text-muted)' }}>
                   {t?.current_average == null ? '—' : fmt(t.current_average)} vs {t?.previous_average == null ? '—' : fmt(t.previous_average)}
@@ -1249,14 +1249,14 @@ function InsightsSection({ clientId, data, reload }: { clientId: string; data: H
 
   return (
     <div className="space-y-3.5">
-      {error && <p className="rounded-[12px] px-4 py-2.5 text-[12px]" style={{ background: 'rgba(239,68,68,0.08)', color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="rounded-[12px] px-4 py-2.5 text-[12px]" style={{ background: 'rgb(var(--rgb-red-500) / 0.08)', color: 'var(--danger-text)' }}>{error}</p>}
 
       <div className="rounded-[18px] px-4 py-3.5"
-        style={{ background: 'linear-gradient(135deg, rgba(163,55,87,0.08), rgba(16,185,129,0.06))', border: '1px solid var(--border)' }}>
+        style={{ background: 'linear-gradient(135deg, rgb(var(--rgb-brand) / 0.08), rgb(var(--rgb-emerald-500) / 0.06))', border: '1px solid var(--border)' }}>
         <p className="flex items-center gap-2 text-[12.5px] font-[760]" style={{ color: 'var(--text-primary)' }}>
           <Sparkles size={15} style={{ color: 'var(--brand)' }} /> Observations first, suggestions second
         </p>
-        <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-1 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           These are generated from the recorded period only and are not a diagnosis. A recommendation never changes a program by itself:
           review it, then edit the plan in the normal workflow.
         </p>
@@ -1273,7 +1273,7 @@ function InsightsSection({ clientId, data, reload }: { clientId: string; data: H
               <Card key={insight.insight_key} className="p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-[10px] font-[780] uppercase tracking-[0.1em]" style={{ color: insight.type === 'recommendation' ? 'var(--brand)' : 'var(--text-muted)' }}>
+                    <span className="text-[12px] font-[780] uppercase tracking-[0.1em]" style={{ color: insight.type === 'recommendation' ? 'var(--brand)' : 'var(--text-muted)' }}>
                       {insight.type}
                     </span>
                     <h3 className="mt-1 text-[13.5px] font-[790]" style={{ color: 'var(--text-primary)' }}>{insight.title}</h3>
@@ -1282,7 +1282,7 @@ function InsightsSection({ clientId, data, reload }: { clientId: string; data: H
                 </div>
                 <p className="mt-2 text-[12.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>{insight.detail}</p>
                 {insight.recommendation && (
-                  <p className="mt-2 rounded-[10px] px-3 py-2 text-[11.5px] leading-relaxed"
+                  <p className="mt-2 rounded-[10px] px-3 py-2 text-[12px] leading-relaxed"
                     style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
                     <b style={{ color: 'var(--text-primary)' }}>Suggestion for review: </b>{insight.recommendation}
                   </p>
@@ -1290,7 +1290,7 @@ function InsightsSection({ clientId, data, reload }: { clientId: string; data: H
                 {Object.keys(insight.evidence).length > 0 && (
                   <ul className="mt-2 space-y-0.5">
                     {Object.entries(insight.evidence).map(([k, v]) => (
-                      <li key={k} className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <li key={k} className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                         · {k.replace(/_/g, ' ')}: {typeof v === 'object' ? JSON.stringify(v) : String(v)}
                       </li>
                     ))}
@@ -1324,11 +1324,11 @@ function InsightsSection({ clientId, data, reload }: { clientId: string; data: H
               <div key={r.id} className="rounded-[10px] px-3 py-2" style={{ background: 'var(--bg-subtle)' }}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[12px] font-[720]" style={{ color: 'var(--text-primary)' }}>{r.title}</span>
-                  <span className="text-[10.5px] font-[750]" style={{ color: r.decision === 'dismissed' ? 'var(--text-muted)' : 'var(--success-text)' }}>
+                  <span className="text-[12px] font-[750]" style={{ color: r.decision === 'dismissed' ? 'var(--text-muted)' : 'var(--success-text)' }}>
                     {r.decision} · {date(r.created_at)}
                   </span>
                 </div>
-                {r.notes && <p className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{r.notes}</p>}
+                {r.notes && <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>{r.notes}</p>}
               </div>
             ))}
           </div>

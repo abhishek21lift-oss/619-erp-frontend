@@ -64,7 +64,7 @@ export function StepMeasureTarget({
     >
       <div className="space-y-6">
         <div>
-          <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>What is measured?</p>
+          <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>What is measured?</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             {METRICS.map((m) => {
               const selected = metric === m.value;
@@ -81,7 +81,7 @@ export function StepMeasureTarget({
                 >
                   <Icon size={17} style={{ color: selected ? indigo[700] : gray[500] }} />
                   <span className="text-[12px] font-[760]" style={{ color: selected ? indigo[700] : gray[700] }}>{m.label}</span>
-                  <span className="text-[10.5px] leading-tight" style={{ color: gray[500] }}>{m.hint}</span>
+                  <span className="text-[12px] leading-tight" style={{ color: gray[500] }}>{m.hint}</span>
                 </button>
               );
             })}
@@ -151,7 +151,7 @@ export function StepMeasureTarget({
             maxLength={200}
             value={form.successMetric} onChange={(v) => set('successMetric', v)}
           />
-          <p className="mt-1.5 text-[11.5px]" style={{ color: gray[500] }}>
+          <p className="mt-1.5 text-[12px]" style={{ color: gray[500] }}>
             {metric
               ? 'Optional plain-language check the client will judge success by.'
               : 'Required when no measure is chosen above.'}
@@ -166,19 +166,19 @@ export function StepMeasureTarget({
         )}
 
         {gap != null && metric && (
-          <div className="rounded-[16px] p-5" style={{ background: 'linear-gradient(135deg,#0f172a 0%,#1e293b 100%)' }}>
+          <div className="rounded-[16px] p-5" style={{ background: 'linear-gradient(135deg,var(--gray-900) 0%,var(--gray-800) 100%)' }}>
             <div className="flex flex-wrap items-center justify-center gap-4 text-center">
               <div>
-                <p className="text-[10px] font-[600] uppercase tracking-wider text-white/40">Current</p>
+                <p className="text-[12px] font-[600] uppercase tracking-wider text-white/40">Current</p>
                 <p className="text-[20px] font-[800] text-white">{current} {unit}</p>
               </div>
-              {gap < 0 ? <ArrowDown size={18} color="#852E4E" /> : gap > 0 ? <ArrowUp size={18} color="#852E4E" /> : null}
+              {gap < 0 ? <ArrowDown size={18} color="var(--brand-lo)" /> : gap > 0 ? <ArrowUp size={18} color="var(--brand-lo)" /> : null}
               <div>
-                <p className="text-[10px] font-[600] uppercase tracking-wider text-white/40">Target</p>
+                <p className="text-[12px] font-[600] uppercase tracking-wider text-white/40">Target</p>
                 <p className="text-[20px] font-[800] text-white">{target} {unit}</p>
               </div>
-              <div className="rounded-full px-3 py-1.5" style={{ background: 'rgba(163,55,87,0.15)' }}>
-                <p className="text-[13px] font-[800]" style={{ color: '#852E4E' }}>
+              <div className="rounded-full px-3 py-1.5" style={{ background: 'rgb(var(--rgb-brand) / 0.15)' }}>
+                <p className="text-[13px] font-[800]" style={{ color: 'var(--brand-lo)' }}>
                   {gap === 0 ? 'Maintain' : `Need to change by ${Math.abs(gap)} ${unit}`}
                 </p>
               </div>
@@ -186,7 +186,7 @@ export function StepMeasureTarget({
           </div>
         )}
 
-        {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+        {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
       </div>
     </GoalStepCard>
   );

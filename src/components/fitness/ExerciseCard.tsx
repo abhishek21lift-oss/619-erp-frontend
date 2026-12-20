@@ -3,6 +3,7 @@
 import { m } from 'framer-motion'
 import { Heart, Plus, Dumbbell } from 'lucide-react'
 import { cn } from '@/components/ui/cn'
+import { palette, rgba } from '@/lib/palette'
 
 interface ExerciseCardProps {
   id: string
@@ -23,27 +24,19 @@ interface ExerciseCardProps {
 }
 
 const MUSCLE_GROUP_COLORS: Record<string, string> = {
-  Chest: '#ef4444',
-  Back: '#A33757',
-  Legs: '#f59e0b',
-  Shoulders: '#A33757',
-  Arms: '#A33757',
-  Core: '#10b981',
-  Cardio: '#f59e0b',
-  'Full Body': '#A33757',
+  Chest: palette.red[500],
+  Back: palette.blue[500],
+  Legs: palette.amber[500],
+  Shoulders: palette.blue[500],
+  Arms: palette.blue[500],
+  Core: palette.emerald[500],
+  Cardio: palette.amber[500],
+  'Full Body': palette.blue[500],
 }
 
 function getMuscleColor(muscleGroup?: string): string {
-  if (!muscleGroup) return '#A33757'
-  return MUSCLE_GROUP_COLORS[muscleGroup] ?? '#A33757'
-}
-
-function hexToRgba(hex: string, alpha: number): string {
-  const cleaned = hex.replace('#', '')
-  const r = parseInt(cleaned.substring(0, 2), 16)
-  const g = parseInt(cleaned.substring(2, 4), 16)
-  const b = parseInt(cleaned.substring(4, 6), 16)
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+  if (!muscleGroup) return palette.blue[500]
+  return MUSCLE_GROUP_COLORS[muscleGroup] ?? palette.blue[500]
 }
 
 function formatRest(restSeconds?: number): string | null {
@@ -99,13 +92,16 @@ export function ExerciseCard({
           style={{
             width: 44,
             height: 44,
-            background: hexToRgba(accentColor, 0.10),
+            background: rgba(accentColor, 0.10),
           }}
         >
           {gifUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- external exercise GIF host is not in next/image allowlist
             <img
               src={gifUrl}
               alt={name}
+              width={44}
+              height={44}
               loading="lazy"
               decoding="async"
               className="w-full h-full object-cover"
@@ -124,13 +120,13 @@ export function ExerciseCard({
             {muscleGroup && (
               <span
                 className="rounded-full px-1.5 py-0.5 font-medium"
-                style={{ fontSize: 10, background: hexToRgba(accentColor, 0.12), color: accentColor }}
+                style={{ fontSize: 12, background: rgba(accentColor, 0.12), color: accentColor }}
               >
                 {muscleGroup}
               </span>
             )}
             {setsReps && (
-              <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                 {setsReps}
               </span>
             )}
@@ -161,8 +157,8 @@ export function ExerciseCard({
     <m.div
       whileHover={{
         scale: 1.01,
-        borderColor: hexToRgba(accentColor, 0.6),
-        boxShadow: `0 8px 32px ${hexToRgba(accentColor, 0.12)}`,
+        borderColor: rgba(accentColor, 0.6),
+        boxShadow: `0 8px 32px ${rgba(accentColor, 0.12)}`,
       }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
       className={cn('rounded-[18px] overflow-hidden flex flex-col', className)}
@@ -176,15 +172,18 @@ export function ExerciseCard({
         className="relative w-full flex items-center justify-center"
         style={{
           height: 150,
-          background: hexToRgba(accentColor, 0.08),
+          background: rgba(accentColor, 0.08),
           borderRadius: '18px 18px 0 0',
           overflow: 'hidden',
         }}
       >
         {gifUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- external exercise GIF host is not in next/image allowlist
           <img
             src={gifUrl}
             alt={name}
+            width={320}
+            height={150}
             loading="lazy"
             decoding="async"
             className="w-full h-full"
@@ -197,13 +196,13 @@ export function ExerciseCard({
               style={{
                 width: 52,
                 height: 52,
-                background: hexToRgba(accentColor, 0.18),
+                background: rgba(accentColor, 0.18),
               }}
             >
               <Dumbbell size={26} style={{ color: accentColor }} />
             </div>
             {muscleGroup && (
-              <span style={{ fontSize: 11, color: accentColor, fontWeight: 600 }}>
+              <span style={{ fontSize: 12, color: accentColor, fontWeight: 600 }}>
                 {muscleGroup}
               </span>
             )}
@@ -215,8 +214,8 @@ export function ExerciseCard({
           <span
             className="absolute top-2 right-2 rounded-full px-2 py-0.5 font-semibold"
             style={{
-              fontSize: 10,
-              background: 'rgba(0,0,0,0.45)',
+              fontSize: 12,
+              background: 'rgb(var(--rgb-black) / 0.45)',
               color: '#fff',
               backdropFilter: 'blur(4px)',
             }}
@@ -237,7 +236,7 @@ export function ExerciseCard({
         {muscleGroup && (
           <span
             className="self-start rounded-full px-2 py-0.5 font-semibold mb-2"
-            style={{ fontSize: 10, background: hexToRgba(accentColor, 0.12), color: accentColor }}
+            style={{ fontSize: 12, background: rgba(accentColor, 0.12), color: accentColor }}
           >
             {muscleGroup}
           </span>
@@ -248,8 +247,8 @@ export function ExerciseCard({
           <span
             className="self-start rounded-md px-2 py-0.5 mb-3"
             style={{
-              fontSize: 11,
-              background: 'var(--bg-subtle, rgba(0,0,0,0.05))',
+              fontSize: 12,
+              background: 'var(--bg-subtle, rgb(var(--rgb-black) / 0.05))',
               color: 'var(--text-secondary)',
             }}
           >
@@ -272,8 +271,8 @@ export function ExerciseCard({
           <span
             className="self-start rounded-full px-2.5 py-1 font-medium mb-2"
             style={{
-              fontSize: 11,
-              background: hexToRgba(accentColor, 0.10),
+              fontSize: 12,
+              background: rgba(accentColor, 0.10),
               color: accentColor,
             }}
           >
@@ -308,15 +307,15 @@ export function ExerciseCard({
               onClick={onFavorite}
               className="flex items-center justify-center rounded-full p-1.5 transition-colors"
               style={{
-                color: isFavorited ? '#ef4444' : 'var(--text-muted)',
-                background: isFavorited ? 'rgba(239,68,68,0.10)' : 'transparent',
+                color: isFavorited ? palette.red[500] : 'var(--text-muted)',
+                background: isFavorited ? 'rgb(var(--rgb-red-500) / 0.10)' : 'transparent',
               }}
               aria-label={isFavorited ? 'Unfavorite' : 'Favorite'}
             >
               <Heart
                 size={16}
-                fill={isFavorited ? '#ef4444' : 'none'}
-                stroke={isFavorited ? '#ef4444' : 'currentColor'}
+                fill={isFavorited ? palette.red[500] : 'none'}
+                stroke={isFavorited ? palette.red[500] : 'currentColor'}
               />
             </button>
           )}

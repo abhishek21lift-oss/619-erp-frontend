@@ -38,7 +38,9 @@
  * that breathes, and a gentle scale pulse on the crown. All three are pure CSS
  * on `transform`, `opacity` and `background-position` — compositor properties,
  * so they never trigger layout or paint, and a page carrying twenty of these
- * costs the same as a page carrying one.
+ * costs the same as a page carrying one. Each runs three cycles and then rests
+ * at its resting frame: a badge sitting in the sidebar all session should not
+ * keep the compositor busy for hours.
  *
  * Deliberately NOT framer-motion, which every other animated thing here uses.
  * This badge renders in the sidebar on every screen, and a JS animation loop
@@ -169,9 +171,9 @@ export default function FounderBadge({
               // Near-black plate. The gold reads as metal against black in a
               // way it never does against white — and it keeps the badge
               // legible on both themes without a second set of values.
-              background: 'linear-gradient(145deg,#1E293B 0%,#0F172A 100%)',
-              border: `1px solid ${founderGold[600]}66`,
-              boxShadow: `0 1px 2px rgba(15,23,42,0.30), inset 0 1px 0 ${founderGold[300]}22`,
+              background: 'linear-gradient(145deg,var(--gray-800) 0%,var(--gray-900) 100%)',
+              border: `1px solid color-mix(in srgb, ${founderGold[600]} 40%, transparent)`,
+              boxShadow: `0 1px 2px rgb(var(--rgb-gray-900) / 0.30), inset 0 1px 0 color-mix(in srgb, ${founderGold[300]} 13.33%, transparent)`,
             }),
       }}
     >
@@ -209,19 +211,19 @@ export default function FounderBadge({
           border-radius: inherit;
           background: radial-gradient(
             60% 60% at 50% 50%,
-            ${founderGold[400]}55 0%,
+            color-mix(in srgb, ${founderGold[400]} 33.33%, transparent) 0%,
             transparent 70%
           );
           opacity: 0.5;
           z-index: -1;
-          animation: founder-glow 3.6s ease-in-out infinite;
+          animation: founder-glow 3.6s ease-in-out 3 both;
           pointer-events: none;
         }
         .founder-text {
-          animation: founder-shimmer 4.5s linear infinite;
+          animation: founder-shimmer 4.5s linear 3 both;
         }
         :global(.founder-crown) {
-          animation: founder-pulse 3.6s ease-in-out infinite;
+          animation: founder-pulse 3.6s ease-in-out 3 both;
           transform-origin: center;
         }
 

@@ -14,7 +14,7 @@ export function ScreeningWarningsNotice({ warnings, clientId }: { warnings: stri
     <div
       role="status"
       className="rounded-[20px] p-5"
-      style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)' }}
+      style={{ background: 'rgb(var(--rgb-amber-500) / 0.08)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)' }}
     >
       <p className="text-[14px] font-[760]" style={{ color: 'var(--text-primary)' }}>Screening notes</p>
       <ul className="mt-2 space-y-1.5">
@@ -26,14 +26,14 @@ export function ScreeningWarningsNotice({ warnings, clientId }: { warnings: stri
         <a
           href={`/pt-os/parq?client_id=${encodeURIComponent(clientId)}`}
           className="text-[13px] font-[700]"
-          style={{ color: 'var(--action-text, #852E4E)' }}
+          style={{ color: 'var(--action-text, var(--brand-lo))' }}
         >
           Review PAR-Q
         </a>
         <a
           href={`/pt-os/informed-consent?client_id=${encodeURIComponent(clientId)}`}
           className="text-[13px] font-[700]"
-          style={{ color: 'var(--action-text, #852E4E)' }}
+          style={{ color: 'var(--action-text, var(--brand-lo))' }}
         >
           Open consent
         </a>

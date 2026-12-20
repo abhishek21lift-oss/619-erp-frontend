@@ -77,13 +77,13 @@ export default function PtOsSection() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/pt-os"
-                  className={`${PRIMARY_BUTTON} h-11 px-5 text-[14px]`}
+                  className={`${PRIMARY_BUTTON} h-[44px] px-5 text-[14px]`}
                 >
                   Explore PT OS
                 </Link>
                 <Link
                   href="/#ai"
-                  className={`${SECONDARY_BUTTON} h-11 px-5 text-[14px]`}
+                  className={`${SECONDARY_BUTTON} h-[44px] px-5 text-[14px]`}
                 >
                   How the AI Coach works
                 </Link>

@@ -195,13 +195,13 @@ export function StudiosTab() {
           </FormField>
         </div>
         <Button iconLeft={<Plus size={14} />} onClick={() => setCreateOpen(true)}
-          style={{ background: 'linear-gradient(135deg,#0f172a,#334155)', color: '#fff' }}>New Studio</Button>
+          style={{ background: 'linear-gradient(135deg,var(--gray-900),var(--gray-700))', color: '#fff' }}>New Studio</Button>
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-1.5">
         {FILTERS.map((f) => (
           <button key={f.id} onClick={() => setFilter(f.id)}
-            className="min-h-[44px] rounded-full px-3 text-[11.5px] font-[650] transition-colors"
+            className="min-h-[44px] rounded-full px-3 text-[12px] font-[650] transition-colors"
             style={filter === f.id
               ? { background: 'var(--brand)', color: '#fff' }
               : { background: 'var(--bg-subtle)', color: 'var(--text-muted)', border: '1px solid var(--border)' }}>
@@ -216,26 +216,26 @@ export function StudiosTab() {
           style={{ background: 'var(--brand-soft)', border: '1px solid var(--brand)' }}>
           <span className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{selected.size} selected</span>
           <button onClick={() => bulkSetStatus('active')} disabled={bulkBusy}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-[11.5px] font-[700] transition hover:opacity-80 disabled:opacity-50"
-            style={{ background: 'rgba(16,185,129,0.12)', color: '#059669' }}>
+            className="flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-[700] transition hover:opacity-80 disabled:opacity-50"
+            style={{ background: 'rgb(var(--rgb-emerald-500) / 0.12)', color: 'var(--emerald-600)' }}>
             <Power size={12} /> Activate
           </button>
           <button onClick={() => bulkSetStatus('suspended')} disabled={bulkBusy}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-[11.5px] font-[700] transition hover:opacity-80 disabled:opacity-50"
-            style={{ background: 'rgba(239,68,68,0.10)', color: '#dc2626' }}>
+            className="flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-[700] transition hover:opacity-80 disabled:opacity-50"
+            style={{ background: 'rgb(var(--rgb-red-500) / 0.10)', color: 'var(--red-600)' }}>
             <Power size={12} /> Suspend
           </button>
           <button onClick={bulkExport} disabled={bulkBusy}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-[11.5px] font-[700] transition hover:opacity-80 disabled:opacity-50"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-[700] transition hover:opacity-80 disabled:opacity-50"
             style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}>
             <Download size={12} /> Export
           </button>
           {bulkBusy && <Loader2 size={13} className="animate-spin" style={{ color: 'var(--text-muted)' }} />}
-          <button onClick={clearSelection} className="ml-auto text-[11.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>Clear</button>
+          <button onClick={clearSelection} className="ml-auto text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>Clear</button>
         </div>
       )}
 
-      {loading && <Center><Loader2 size={26} className="animate-spin" style={{ color: '#A33757' }} /></Center>}
+      {loading && <Center><Loader2 size={26} className="animate-spin" style={{ color: 'var(--brand)' }} /></Center>}
       {error && !loading && <ErrorState error={error} onRetry={load} />}
       {!loading && !error && filtered.length === 0 && (
         <EmptyState icon={<Building2 size={20} />}
@@ -245,7 +245,7 @@ export function StudiosTab() {
       {!loading && !error && filtered.length > 0 && (
         <>
           <button onClick={() => (selected.size === filtered.length ? clearSelection() : selectAllFiltered())}
-            className="mb-2.5 flex items-center gap-1.5 text-[11.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+            className="mb-2.5 flex items-center gap-1.5 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
             {selected.size === filtered.length ? <CheckSquare size={13} /> : <Square size={13} />}
             Select all {filtered.length}
           </button>
@@ -299,7 +299,7 @@ export function MoreMenu({ suspended, onToggleStatus, onSupportAccess, supportBu
       </button>
       {open && (
         <div data-no-pull-refresh className="absolute right-0 top-full z-20 mt-1.5 w-52 overflow-hidden rounded-[12px] py-1.5"
-          style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', boxShadow: '0 12px 32px rgba(15,23,42,0.18)' }}>
+          style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', boxShadow: '0 12px 32px rgb(var(--rgb-gray-900) / 0.18)' }}>
           <button onClick={() => { setOpen(false); onSupportAccess(); }} disabled={supportBusy}
             className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[12.5px] font-[600] transition hover:bg-black/5 disabled:opacity-50"
             style={{ color: 'var(--text-secondary)' }}>
@@ -307,7 +307,7 @@ export function MoreMenu({ suspended, onToggleStatus, onSupportAccess, supportBu
           </button>
           <button onClick={() => { setOpen(false); onToggleStatus(); }}
             className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[12.5px] font-[600] transition hover:bg-black/5"
-            style={{ color: suspended ? '#059669' : '#dc2626' }}>
+            style={{ color: suspended ? 'var(--emerald-600)' : 'var(--red-600)' }}>
             <Power size={13} /> {suspended ? 'Activate' : 'Suspend'}
           </button>
         </div>
@@ -319,10 +319,10 @@ export function MoreMenu({ suspended, onToggleStatus, onSupportAccess, supportBu
 // Plan-tier accent — gives each card a colored identity strip at a glance,
 // keyed by plan_code (stable) rather than plan_name (a display string).
 export const PLAN_ACCENT: Record<string, string> = {
-  starter: 'linear-gradient(90deg,#64748b,#475569)',
-  growth: 'linear-gradient(90deg,#A33757,#852E4E)',
-  professional: 'linear-gradient(90deg,#A33757,#852E4E)',
-  elite: 'linear-gradient(90deg,#f59e0b,#d97706)',
+  starter: 'linear-gradient(90deg,var(--gray-500),var(--gray-600))',
+  growth: 'linear-gradient(90deg,var(--brand),var(--brand-lo))',
+  professional: 'linear-gradient(90deg,var(--brand),var(--brand-lo))',
+  elite: 'linear-gradient(90deg,var(--amber-500),var(--amber-600))',
 };
 export const NO_PLAN_ACCENT = 'linear-gradient(90deg,var(--border),var(--border))';
 
@@ -511,7 +511,7 @@ export function OrgCard({ row, selected, onToggleSelect, onToggleStatus, onReset
             <p className="truncate text-[15px] font-[800] tracking-[-0.01em]" style={{ color: 'var(--text-primary)' }}>{org.name}</p>
             {/* Wraps: as a single truncated line, "active …" was cut off on
                 every phone. */}
-            <p className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>
               /{org.slug} · created {fmtDate(org.created_at)} · active {fmtWhen(row.lastLogin)}
             </p>
           </div>
@@ -529,10 +529,10 @@ export function OrgCard({ row, selected, onToggleSelect, onToggleStatus, onReset
         {/* Stats — a real 2x2 grid on a phone (4-across from sm), each a
             colored icon chip rather than plain muted text. */}
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <MiniStat icon={<IndianRupee size={14} />} value={fmtINR(row.revenue)} label="Revenue" color="#10b981" />
-          <MiniStat icon={<Users size={14} />} value={`${row.activeClients}/${row.totalClients}`} label="Clients" color="#A33757" />
-          <MiniStat icon={<Dumbbell size={14} />} value={org.trainer_count ?? 0} label="Coaches" color="#A33757" />
-          <MiniStat icon={<UserCircle size={14} />} value={org.user_count ?? 0} label="Accounts" color="#f59e0b" />
+          <MiniStat icon={<IndianRupee size={14} />} value={fmtINR(row.revenue)} label="Revenue" color="var(--emerald-500)" />
+          <MiniStat icon={<Users size={14} />} value={`${row.activeClients}/${row.totalClients}`} label="Clients" color="var(--brand)" />
+          <MiniStat icon={<Dumbbell size={14} />} value={org.trainer_count ?? 0} label="Coaches" color="var(--brand)" />
+          <MiniStat icon={<UserCircle size={14} />} value={org.user_count ?? 0} label="Accounts" color="var(--amber-500)" />
         </div>
 
         {/* Actions — dedicated row, never shares space with the name again. */}
@@ -544,7 +544,7 @@ export function OrgCard({ row, selected, onToggleSelect, onToggleStatus, onReset
           </button>
           <button onClick={() => setImpPrompt({ mode: 'read_only' })} disabled={suspended || impLoading === 'read_only:primary'} title="View this studio as its admin (read-only)"
             className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-[10px] px-3 text-[12px] font-[700] transition hover:opacity-80 disabled:opacity-40"
-            style={{ background: 'rgba(163,55,87,0.10)', color: '#A33757', border: '1px solid rgba(163,55,87,0.25)' }}>
+            style={{ background: 'rgb(var(--rgb-brand) / 0.10)', color: 'var(--brand)', border: '1px solid rgb(var(--rgb-brand) / 0.25)' }}>
             {impLoading === 'read_only:primary' ? <Loader2 size={13} className="animate-spin" /> : <Eye size={13} />} View as
           </button>
           <MoreMenu
@@ -558,7 +558,7 @@ export function OrgCard({ row, selected, onToggleSelect, onToggleStatus, onReset
 
       {expanded && (
         <div className="border-t rounded-b-[17px] px-4 py-3" style={{ borderColor: 'var(--border)', background: 'var(--bg-subtle)' }}>
-          {loadingDetail && <div className="flex justify-center py-4"><Loader2 size={18} className="animate-spin" style={{ color: '#A33757' }} /></div>}
+          {loadingDetail && <div className="flex justify-center py-4"><Loader2 size={18} className="animate-spin" style={{ color: 'var(--brand)' }} /></div>}
           {detail && detail.users.length === 0 && <p className="py-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>No login accounts.</p>}
           {detail && detail.users.map((u) => (
             <div key={u.id} className="flex flex-wrap items-center gap-2 py-2">
@@ -566,7 +566,7 @@ export function OrgCard({ row, selected, onToggleSelect, onToggleStatus, onReset
                 <p className="truncate text-[13px] font-[650]" style={{ color: 'var(--text-primary)' }}>
                   {u.name} <span className="font-[500]" style={{ color: 'var(--text-muted)' }}>· {roleLabel(u.role)}</span>
                 </p>
-                <p className="truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{u.email} · last login {fmtWhen(u.last_login)}</p>
+                <p className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>{u.email} · last login {fmtWhen(u.last_login)}</p>
               </div>
               {!u.is_active && <Badge tone="danger">disabled</Badge>}
               {u.is_active && (
@@ -667,7 +667,7 @@ export function StudioOperatorPanel({ org, onChanged }: { org: Organization; onC
     <div className="mt-3 grid grid-cols-1 gap-3 border-t pt-3 lg:grid-cols-2" style={{ borderColor: 'var(--border)' }}>
       {/* Bonus days */}
       <div>
-        <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
+        <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
           <CalendarPlus size={11} /> Bonus days
         </p>
         <div className="flex flex-wrap items-end gap-2">
@@ -684,20 +684,20 @@ export function StudioOperatorPanel({ org, onChanged }: { org: Organization; onC
           </FormField>
           <button
             onClick={grant} disabled={granting}
-            className="flex h-11 items-center gap-1.5 rounded-[9px] px-3 text-[11.5px] font-[700] text-white disabled:opacity-50"
-            style={{ background: '#A33757' }}
+            className="flex h-11 items-center gap-1.5 rounded-[9px] px-3 text-[12px] font-[700] text-white disabled:opacity-50"
+            style={{ background: 'var(--brand)' }}
           >
             {granting ? <Loader2 size={12} className="animate-spin" /> : <Gift size={12} />} Grant
           </button>
         </div>
-        <p className="mt-1.5 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+        <p className="mt-1.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
           Extends the trial while trialling, otherwise the paid period. Negative values shorten it.
         </p>
       </div>
 
       {/* Internal notes */}
       <div>
-        <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
+        <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
           <StickyNote size={11} /> Internal notes
         </p>
         <FormField label="Internal notes" labelHidden>
@@ -710,13 +710,13 @@ export function StudioOperatorPanel({ org, onChanged }: { org: Organization; onC
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <button
             onClick={saveNotes} disabled={savingNotes || !dirty}
-            className="flex h-11 items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-[700] disabled:opacity-40"
+            className="flex h-11 items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-[700] disabled:opacity-40"
             style={{ border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
           >
             {savingNotes ? <Loader2 size={11} className="animate-spin" /> : <Save size={11} />} Save
           </button>
           {notesMeta.at && (
-            <span className="text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+            <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
               {notesMeta.by ? `${notesMeta.by} · ` : ''}{fmtWhen(notesMeta.at)}
             </span>
           )}
@@ -796,7 +796,7 @@ export function StudioFeatureEditor({ orgId, orgName }: { orgId: string; orgName
     <div>
       <button
         onClick={() => setOpen((v) => !v)} aria-expanded={open}
-        className="mb-1.5 flex items-center gap-1.5 text-[10px] font-[750] uppercase tracking-[0.08em]"
+        className="mb-1.5 flex items-center gap-1.5 text-[12px] font-[750] uppercase tracking-[0.08em]"
         style={{ color: 'var(--text-disabled)' }}
       >
         <ToggleRight size={11} /> Features
@@ -814,7 +814,7 @@ export function StudioFeatureEditor({ orgId, orgName }: { orgId: string; orgName
             <div key={f.key} className="flex items-center gap-2.5 px-2.5 py-2" style={{ borderTop: '1px solid var(--border)' }}>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[12px] font-[650]" style={{ color: 'var(--text-primary)' }}>{f.name}</p>
-                <p className="truncate text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {FEATURE_SOURCE_LABEL[f.source]}
                   {f.override?.reason ? ` · ${f.override.reason}` : ''}
                 </p>
@@ -822,7 +822,7 @@ export function StudioFeatureEditor({ orgId, orgName }: { orgId: string; orgName
               {f.source === 'override' && (
                 <button
                   onClick={() => clearOverride(f)} disabled={busyKey === f.key}
-                  className="shrink-0 text-[10.5px] font-[650] disabled:opacity-40"
+                  className="shrink-0 text-[12px] font-[650] disabled:opacity-40"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   Clear
@@ -847,7 +847,7 @@ export function StudioFeatureEditor({ orgId, orgName }: { orgId: string; orgName
           {rows && (
             // A studio-level switch cannot beat the platform kill switch, so
             // saying nothing here would look like a broken toggle.
-            <p className="px-2.5 py-2 text-[10.5px]" style={{ color: 'var(--text-disabled)', borderTop: '1px solid var(--border)' }}>
+            <p className="px-2.5 py-2 text-[12px]" style={{ color: 'var(--text-disabled)', borderTop: '1px solid var(--border)' }}>
               Features off platform-wide cannot be granted to one studio.
             </p>
           )}
@@ -913,7 +913,7 @@ export function BillingProfileEditor({ orgId }: { orgId: string }) {
     <div>
       <button
         onClick={() => setOpen((v) => !v)} aria-expanded={open}
-        className="mb-1.5 flex items-center gap-1.5 text-[10px] font-[750] uppercase tracking-[0.08em]"
+        className="mb-1.5 flex items-center gap-1.5 text-[12px] font-[750] uppercase tracking-[0.08em]"
         style={{ color: 'var(--text-disabled)' }}
       >
         <Receipt size={11} /> Billing profile
@@ -937,12 +937,12 @@ export function BillingProfileEditor({ orgId }: { orgId: string }) {
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <button
               onClick={save} disabled={saving || !dirty}
-              className="flex h-11 items-center gap-1.5 rounded-[9px] px-2.5 text-[11.5px] font-[700] disabled:opacity-40"
+              className="flex h-11 items-center gap-1.5 rounded-[9px] px-2.5 text-[12px] font-[700] disabled:opacity-40"
               style={{ border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
             >
               {saving ? <Loader2 size={11} className="animate-spin" /> : <Save size={11} />} Save
             </button>
-            <span className="text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+            <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
               Invoices already issued keep the details recorded on them.
             </span>
           </div>

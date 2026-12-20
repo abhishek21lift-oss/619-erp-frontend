@@ -590,7 +590,7 @@ export default function SignInScreen({
                 <div className="mt-5 text-center">
                   <Link
                     href={copy.otherHref}
-                    className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-[500] transition-colors hover:bg-black/5"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-[500] transition-colors hover:bg-black/5"
                     style={{ color: C.body }}
                   >
                     {copy.otherLabel}
@@ -600,7 +600,7 @@ export default function SignInScreen({
               )}
               <p className="mt-3 text-center text-[12px]" style={{ color: C.muted }}>
                 © {new Date().getFullYear()} MY PT STUDIO · Need help?{' '}
-                <a href={`mailto:${SUPPORT_EMAIL}`} className="font-[650] hover:underline" style={{ color: C.blueHi }}>Contact support</a>
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="relative font-[650] after:absolute after:-inset-x-2 after:-inset-y-[14px] hover:underline" style={{ color: C.blueHi }}>Contact support</a>
               </p>
             </>
           }
@@ -612,7 +612,7 @@ export default function SignInScreen({
             <button
               type="button"
               onClick={() => router.push(postSignInPath(user.role))}
-              className="mt-6 flex w-full items-center gap-3 rounded-[14px] px-3.5 py-3 text-left transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[rgba(0,113,227,0.2)]"
+              className="mt-6 flex w-full items-center gap-3 rounded-[14px] px-3.5 py-3 text-left transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[rgb(var(--rgb-brand)_/_0.2)]"
               style={{ background: C.canvasAlt }}
             >
               <span
@@ -631,7 +631,7 @@ export default function SignInScreen({
             <button
               type="button"
               onClick={() => { setEmail(rememberedEmail); pwRef.current?.focus(); }}
-              className="mt-6 flex w-full items-center gap-3 rounded-[14px] px-3.5 py-3 text-left transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[rgba(0,113,227,0.2)]"
+              className="mt-6 flex w-full items-center gap-3 rounded-[14px] px-3.5 py-3 text-left transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[rgb(var(--rgb-brand)_/_0.2)]"
               style={{ background: C.canvasAlt }}
             >
               <span
@@ -666,7 +666,7 @@ export default function SignInScreen({
                   {wrongPortal && (
                     <>
                       {' '}
-                      <Link href={unified ? '/platform-login' : copy.otherHref} className="font-[500] underline underline-offset-2">
+                      <Link href={unified ? '/platform-login' : copy.otherHref} className="relative font-[500] underline underline-offset-2 after:absolute after:-inset-x-2 after:-inset-y-[14px]">
                         Go to {unified ? 'Command Center' : copy.otherCta}
                       </Link>
                     </>
@@ -708,7 +708,7 @@ export default function SignInScreen({
               labelAside={
                 // The reset flow existed on the backend but had no way in from
                 // the UI, so a locked-out user had to ask an admin.
-                <Link href="/forgot-password" className="text-[13px] font-[650] hover:underline" style={{ color: C.blueHi }}>
+                <Link href="/forgot-password" className="relative text-[13px] font-[650] after:absolute after:-inset-x-2 after:-inset-y-[14px] hover:underline" style={{ color: C.blueHi }}>
                   Forgot password?
                 </Link>
               }
@@ -751,7 +751,7 @@ export default function SignInScreen({
                 <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="peer sr-only" />
                 <span
                   aria-hidden
-                  className="grid h-[18px] w-[18px] place-items-center rounded-[5px] border transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-[rgba(163,55,87,0.22)]"
+                  className="grid h-[18px] w-[18px] place-items-center rounded-[5px] border transition-colors peer-focus-visible:ring-4 peer-focus-visible:ring-[rgb(var(--rgb-brand) / 0.22)]"
                   style={{
                     borderColor: remember ? C.blue : C.line,
                     background: remember ? C.blue : C.canvas,
@@ -767,7 +767,7 @@ export default function SignInScreen({
             <button
               type="submit"
               disabled={busy || ok}
-              className={`${PRIMARY_BUTTON} h-12 w-full text-[15px]`}
+              className={`${PRIMARY_BUTTON} h-[44px] w-full text-[15px]`}
               style={ok ? { background: C.emerald } : undefined}
             >
               <AnimatePresence mode="wait" initial={false}>
@@ -793,7 +793,7 @@ export default function SignInScreen({
             <>
               <div className="mt-6 flex items-center gap-3" aria-hidden>
                 <span className="h-px flex-1" style={{ background: C.lineSoft }} />
-                <span className="text-[11px] font-[600] uppercase tracking-[0.14em]" style={{ color: C.muted }}>
+                <span className="text-[12px] font-[600] uppercase tracking-[0.14em]" style={{ color: C.muted }}>
                   or continue with
                 </span>
                 <span className="h-px flex-1" style={{ background: C.lineSoft }} />
@@ -824,7 +824,7 @@ export default function SignInScreen({
                 onChange={(e) => setGoogleLinkPassword(e.target.value)}
                 trailing={<RevealButton shown={showPw} onToggle={() => setShowPw((s) => !s)} />}
               />
-              <button type="submit" disabled={googleBusy || ok} className={`${PRIMARY_BUTTON} h-11 w-full text-[14px]`}>
+              <button type="submit" disabled={googleBusy || ok} className={`${PRIMARY_BUTTON} h-[44px] w-full text-[14px]`}>
                 {googleBusy
                   ? <><Loader2 size={16} className="animate-spin" /> Linking…</>
                   : 'Link Google and sign in'}
@@ -832,7 +832,7 @@ export default function SignInScreen({
               <button
                 type="button"
                 onClick={cancelGoogleLink}
-                className="w-full text-center text-[13px] font-[600] underline underline-offset-2"
+                className="inline-flex min-h-[44px] w-full items-center justify-center text-center text-[13px] font-[600] underline underline-offset-2"
                 style={{ color: C.blueHi }}
               >
                 Use password instead

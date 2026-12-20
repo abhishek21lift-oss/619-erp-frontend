@@ -113,8 +113,8 @@ export default function Studio360Page() {
                 aria-current={on ? 'page' : undefined}
                 className="rounded-full px-3.5 py-2 text-[12px] font-[750] transition-colors"
                 style={on
-                  ? { background: '#FFFFFF', color: '#0F172A' }
-                  : { background: 'rgba(255,255,255,0.14)', color: 'rgba(255,255,255,0.92)', border: '1px solid rgba(255,255,255,0.22)' }}
+                  ? { background: 'var(--gray-0)', color: 'var(--gray-900)' }
+                  : { background: 'rgb(var(--rgb-white) / 0.14)', color: 'rgb(var(--rgb-white) / 0.92)', border: '1px solid rgb(var(--rgb-white) / 0.22)' }}
               >
                 {SECTION_LABEL[s]}
               </button>
@@ -160,7 +160,7 @@ function HealthSection({ id }: { id: string }) {
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[15px] font-[800]" style={{ color: 'var(--text-primary)' }}>{org.name}</p>
-              <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{org.id}</p>
+              <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{org.id}</p>
             </div>
             <Badge tone={org.status === 'suspended' ? 'danger' : org.status === 'trial' ? 'info' : 'success'}>{org.status}</Badge>
           </div>
@@ -188,7 +188,7 @@ function HealthSection({ id }: { id: string }) {
         <Panel padded={false} className="overflow-hidden">
           <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-2">
             <p className="text-[13px] font-[720]" style={{ color: 'var(--text-primary)' }}>Honest state</p>
-            <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
               Per-studio view, derived from existing data. The platform-level Tenancy Health card is the source of truth for the platform.
             </span>
           </div>
@@ -212,11 +212,11 @@ function HealthStat({ label, value, sub, status, icon }: { label: string; value:
   return (
     <div className="rounded-[14px] p-3.5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10.5px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</span>
+        <span className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</span>
         <Badge tone={STATUS_TONE[status]} dot>{status}</Badge>
       </div>
       <p className="mt-2 flex items-center gap-1.5 text-[15px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>{icon}{value}</p>
-      <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{sub}</p>
+      <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{sub}</p>
     </div>
   );
 }
@@ -267,7 +267,7 @@ function MembershipsSection({ id }: { id: string }) {
       <Panel padded={false} className="overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-2">
           <p className="text-[13px] font-[720]" style={{ color: 'var(--text-primary)' }}>{total} membership{total === 1 ? '' : 's'}</p>
-          <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>Client name, plan, dates. No phone, no email — those are the tenant admin's view.</span>
+          <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Client name, plan, dates. No phone, no email — those are the tenant admin's view.</span>
         </div>
         {data.data.length === 0 ? (
           <p className="px-4 pb-4 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>No memberships yet.</p>
@@ -277,7 +277,7 @@ function MembershipsSection({ id }: { id: string }) {
               <li key={m.id} className="flex items-center gap-3 px-4 py-2.5 text-[12.5px]" style={{ borderTop: i ? '1px solid var(--border)' : 'none' }}>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-[680]" style={{ color: 'var(--text-primary)' }}>{m.name}</p>
-                  <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{m.plan_name ?? 'No plan'} · {m.start_date ? fmtDate(m.start_date) : '—'} → {m.end_date ? fmtDate(m.end_date) : '—'}</p>
+                  <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{m.plan_name ?? 'No plan'} · {m.start_date ? fmtDate(m.start_date) : '—'} → {m.end_date ? fmtDate(m.end_date) : '—'}</p>
                 </div>
                 <Badge tone={m.status === 'active' ? 'success' : m.status === 'expired' ? 'danger' : 'warning'}>{m.status}</Badge>
                 <span className="w-[88px] text-right tabular-nums" style={{ color: 'var(--text-secondary)' }}>{fmtINR(m.paid_amount)}</span>
@@ -334,7 +334,7 @@ function RevenueSection({ id }: { id: string }) {
         <Panel padded={false} className="overflow-hidden">
           <div className="px-4 pt-3.5 pb-2">
             <p className="text-[13px] font-[720]" style={{ color: 'var(--text-primary)' }}>Collected by window</p>
-            <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>Sum of <code>paid_amount</code> on this studio's clients, filtered by <code>created_at</code>. Distinct from the subscription MRR — this is the PT business only.</p>
+            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Sum of <code>paid_amount</code> on this studio's clients, filtered by <code>created_at</code>. Distinct from the subscription MRR — this is the PT business only.</p>
           </div>
           <ul className="space-y-1.5 px-4 pb-4 text-[13px]">
             {[

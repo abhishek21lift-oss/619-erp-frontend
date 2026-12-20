@@ -126,7 +126,7 @@ function OffersContent() {
               style={{ position:'relative', overflow:'hidden', borderRadius:20, padding:'22px 24px', background:k.bg, border:'1px solid var(--border)', boxShadow:'var(--shadow-card)' }}>
               <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:12 }}>
                 <div style={{ width:36, height:36, borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', background:'var(--bg-card)' }}>{k.icon}</div>
-                <span style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.06em', color:'var(--text-muted)' }}>{k.label}</span>
+                <span style={{ fontSize:12, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.06em', color:'var(--text-muted)' }}>{k.label}</span>
               </div>
               <div style={{ fontSize:30, fontWeight:800, color:k.color, lineHeight:1.2, letterSpacing:'-0.02em' }}>{loading ? '—' : vals[i]}</div>
             </m.div>
@@ -220,7 +220,7 @@ function OffersContent() {
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:10 }}>
                     <div style={{ flex:1, minWidth:0 }}>
                       <div style={{ fontWeight:700, fontSize:15, color:'var(--text-primary)', marginBottom:4 }}>{o.name}</div>
-                      <span style={{ fontSize:11, fontWeight:700, padding:'2px 10px', borderRadius:20, background:sb, color:sc, textTransform:'capitalize' }}>{o.status}</span>
+                      <span style={{ fontSize:12, fontWeight:700, padding:'2px 10px', borderRadius:20, background:sb, color:sc, textTransform:'capitalize' }}>{o.status}</span>
                     </div>
                     <div style={{ fontSize:24, fontWeight:900, color:'var(--brand)', marginLeft:12, whiteSpace:'nowrap' }}>
                       {o.type==='percent'?<>{o.value}%</>:o.type==='flat'?<>₹{o.value}</>:<Gift size={18} color="var(--brand)"/>}
@@ -236,14 +236,14 @@ function OffersContent() {
                     </button>
                   </div>
                   <div style={{ marginBottom:12 }}>
-                    <div style={{ display:'flex', justifyContent:'space-between', fontSize:11, color:'var(--text-muted)', marginBottom:5 }}>
+                    <div style={{ display:'flex', justifyContent:'space-between', fontSize:12, color:'var(--text-muted)', marginBottom:5 }}>
                       <span>Used: {o.used}/{o.usageLimit}</span><span>{Math.round(pct)}%</span>
                     </div>
                     <div style={{ height:6, background:'var(--bg-subtle)', borderRadius:999, overflow:'hidden', border:'1px solid var(--border)' }}>
                       <div style={{ height:'100%', background:'var(--gradient-brand)', borderRadius:999, width:`${Math.min(100,pct)}%`, transition:'width 0.3s' }}/>
                     </div>
                   </div>
-                  <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', fontSize:11, color:'var(--text-muted)' }}>
+                  <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', fontSize:12, color:'var(--text-muted)' }}>
                     <span style={{ display:'flex', alignItems:'center', gap:3 }}><Clock size={11}/>{o.validFrom||'—'} → {o.validUntil||'—'}</span>
                     <div style={{ display:'flex', gap:4 }}>
                       <button onClick={()=>openEditOfferForm(o)} aria-label={`Edit ${o.name}`} style={{ display:'flex', alignItems:'center', justifyContent:'center', width:44, height:44, borderRadius:8, border:'1px solid var(--border)', background:'transparent', color:'var(--text-muted)', cursor:'pointer' }}><Edit2 size={12}/></button>

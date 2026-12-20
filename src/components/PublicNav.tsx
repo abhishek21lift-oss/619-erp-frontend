@@ -35,13 +35,13 @@ export default function PublicNav({ action }: { action: 'sign-in' | 'start-free'
     >
       <div className={HEADER.container}>
         <nav className={HEADER.bar}>
-          <Link href="/" aria-label="MY PT STUDIO home" className={HEADER.chipClass}>
+          <Link href="/" aria-label="MY PT STUDIO home" className={`${HEADER.chipClass} inline-flex min-h-[44px] items-center`}>
             <Wordmark size={22} priority />
           </Link>
 
           <Link
             href={href}
-            className="rounded-full px-4 py-1.5 text-[12px] font-[500] text-white transition-colors hover:brightness-110"
+            className="inline-flex min-h-[44px] items-center rounded-full px-4 text-[12px] font-[500] text-white transition-colors hover:brightness-110"
             style={{ background: C.blue }}
           >
             {label}

@@ -140,7 +140,7 @@ function Squircle({ tint, size = 30, children }: { tint: Tone; size?: number; ch
       style={{
         width: size, height: size, borderRadius: Math.round(size * 0.3),
         background: gradient(tint),
-        boxShadow: `0 4px 12px -4px ${tint.from}99, inset 0 1px 0 rgba(255,255,255,0.28)`,
+        boxShadow: `0 4px 12px -4px color-mix(in srgb, ${tint.from} 60%, transparent), inset 0 1px 0 rgb(var(--rgb-white) / 0.28)`,
       }}
     >
       {children}
@@ -166,7 +166,7 @@ function MemberGoalRow({ goal: g }: { goal: MeGoal }) {
     <div className="rounded-[14px] px-3.5 py-3" style={{ background: 'var(--bg-subtle)' }}>
       <div className="flex items-center justify-between gap-2">
         <p className="min-w-0 truncate text-[13.5px] font-[680]" style={{ color: 'var(--text-primary)' }}>{label}</p>
-        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-[700] ${inkClass}`} style={{ background: tint.wash, ...inkVars(tint) }}>
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-[700] ${inkClass}`} style={{ background: tint.wash, ...inkVars(tint) }}>
           {g.reached ? 'Reached' : g.status === 'behind' ? 'Behind' : g.status === 'on_track' ? 'On track' : pct != null ? `${pct}%` : 'Started'}
         </span>
       </div>
@@ -259,11 +259,11 @@ function DocumentRow({ icon, tint, label, status, detail, href }: {
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         {detail && (
-          <span className={`rounded-full px-2.5 py-1 text-[11px] font-[700] ${inkClass}`} style={{ background: detail.tone.wash, ...inkVars(detail.tone) }}>
+          <span className={`rounded-full px-2.5 py-1 text-[12px] font-[700] ${inkClass}`} style={{ background: detail.tone.wash, ...inkVars(detail.tone) }}>
             {detail.text}
           </span>
         )}
-        <span className={`rounded-full px-2.5 py-1 text-[11px] font-[700] ${inkClass}`} style={{ background: style.tone.wash, ...inkVars(style.tone) }}>
+        <span className={`rounded-full px-2.5 py-1 text-[12px] font-[700] ${inkClass}`} style={{ background: style.tone.wash, ...inkVars(style.tone) }}>
           {style.label}
         </span>
         <ChevronRight size={15} style={{ color: 'var(--text-muted)' }} />
@@ -421,7 +421,7 @@ function QrCheckinCard({ clientId, clientName }: { clientId: string; clientName:
           {dataUrl && !loading && (
             <div className="flex flex-col items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={dataUrl} alt="Check-in QR code" className="h-40 w-40 rounded-[16px] bg-white p-2" />
+              <img src={dataUrl} alt="Check-in QR code" width={160} height={160} decoding="async" className="h-40 w-40 rounded-[16px] bg-white p-2" />
               <button onClick={handlePrint}
                 className="flex h-[44px] items-center gap-1.5 rounded-[12px] px-4 text-[13px] font-[650] text-white"
                 style={{ background: gradient(tones.indigo) }}>
@@ -468,7 +468,7 @@ function NotesCard({ notes, onSave }: { notes?: string; onSave: (next: string) =
       {editing ? (
         <div className="space-y-3">
           <FormField label="Coach notes" labelHidden>
-            <TextArea value={draft} onChange={(e) => setDraft(e.target.value)} rows={5} autoFocus
+            <TextArea value={draft} onChange={(e) => setDraft(e.target.value)} rows={5}
               className="resize-none text-[14px] leading-relaxed" />
           </FormField>
           <div className="flex gap-2">
@@ -506,10 +506,10 @@ function ActionButton({ label, ariaLabel, icon, tint, onClick, href, external }:
   const inner = (
     <>
       <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full text-white transition-transform group-active:scale-95"
-        style={{ background: gradient(tint), boxShadow: `0 8px 20px -8px ${tint.from}, inset 0 1px 0 rgba(255,255,255,0.3)` }}>
+        style={{ background: gradient(tint), boxShadow: `0 8px 20px -8px ${tint.from}, inset 0 1px 0 rgb(var(--rgb-white) / 0.3)` }}>
         {icon}
       </span>
-      <span className="w-full truncate text-center text-[11.5px] font-[620]" style={{ color: 'var(--text-secondary)' }}>{label}</span>
+      <span className="w-full truncate text-center text-[12px] font-[620]" style={{ color: 'var(--text-secondary)' }}>{label}</span>
     </>
   );
   const cls = 'group flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-[16px] py-1 outline-none focus-visible:ring-2';
@@ -844,9 +844,9 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
                     alt=""
                     className="relative flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-full text-[28px] font-[800] sm:h-[112px] sm:w-[112px] sm:text-[36px]"
                     style={{
-                      background: 'linear-gradient(145deg, rgba(255,255,255,0.35), rgba(255,255,255,0.08))',
-                      border: '3px solid rgba(255,255,255,0.55)',
-                      boxShadow: '0 12px 28px -10px rgba(0,0,0,0.45)',
+                      background: 'linear-gradient(145deg, rgb(var(--rgb-white) / 0.35), rgb(var(--rgb-white) / 0.08))',
+                      border: '3px solid rgb(var(--rgb-white) / 0.55)',
+                      boxShadow: '0 12px 28px -10px rgb(var(--rgb-black) / 0.45)',
                     }}
                   />
 
@@ -856,9 +856,9 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
                     </h1>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       {statusCfg && (
-                        <span className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-[700]"
-                          style={{ background: 'rgba(255,255,255,0.20)', border: '1px solid rgba(255,255,255,0.28)' }}>
-                          <span className="h-2 w-2 rounded-full" style={{ background: statusCfg.dot, boxShadow: `0 0 0 2px rgba(255,255,255,0.6)` }} />
+                        <span className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[700]"
+                          style={{ background: 'rgb(var(--rgb-white) / 0.20)', border: '1px solid rgb(var(--rgb-white) / 0.28)' }}>
+                          <span className="h-2 w-2 rounded-full" style={{ background: statusCfg.dot, boxShadow: `0 0 0 2px rgb(var(--rgb-white) / 0.6)` }} />
                           {statusCfg.label}
                         </span>
                       )}
@@ -922,7 +922,7 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
                         className="h-full rounded-full"
                         style={{ background: `linear-gradient(90deg, ${tones.sky.from}, ${tones.indigo.to} 55%, ${tones.berry.from})` }} />
                     </div>
-                    <div className="mt-2 flex justify-between text-[11.5px] font-[560]" style={{ color: 'var(--text-muted)' }}>
+                    <div className="mt-2 flex justify-between text-[12px] font-[560]" style={{ color: 'var(--text-muted)' }}>
                       <span>{fmtDateMedium(client.pt_start_date)}</span>
                       <span>{fmtDateMedium(client.pt_end_date)}</span>
                     </div>
@@ -948,7 +948,7 @@ function ClientProfileInner({ params }: { params: Promise<{ id: string }> }) {
                   ].map((k) => (
                     <div key={k.label} className={`min-w-0 rounded-[18px] p-3 ${k.wide ? 'col-span-2 sm:col-span-1' : ''}`}
                       style={{ background: `linear-gradient(160deg, ${k.tint.wash}, transparent)`, border: `1px solid ${k.tint.wash}` }}>
-                      <p className={`flex items-center gap-1 text-[11px] font-[700] uppercase tracking-[0.06em] ${inkClass}`} style={inkVars(k.tint)}>
+                      <p className={`flex items-center gap-1 text-[12px] font-[700] uppercase tracking-[0.06em] ${inkClass}`} style={inkVars(k.tint)}>
                         {k.icon}{k.label}
                         {k.state && <span className="sr-only"> — {k.state}</span>}
                       </p>

@@ -287,7 +287,7 @@ function PayeePanel({
     <Panel className={className}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11.5px] font-[700] uppercase tracking-[0.12em]"
+          <p className="text-[12px] font-[700] uppercase tracking-[0.12em]"
             style={{ color: 'var(--text-muted)' }}>Paying to</p>
           <p className="mt-1 truncate text-[15px] font-[720]" style={{ color: 'var(--text-primary)' }}>
             {merchantName}
@@ -302,7 +302,7 @@ function PayeePanel({
             {copied ? <Check size={13} /> : <Copy size={13} />}
           </button>
         </div>
-        <span className="shrink-0 rounded-full px-2 py-1 text-[11.5px] font-[650]"
+        <span className="shrink-0 rounded-full px-2 py-1 text-[12px] font-[650]"
           style={{
             background: countdown.expired ? 'var(--danger-soft)' : 'var(--bg-subtle)',
             color: countdown.expired ? 'var(--danger-text)' : 'var(--text-muted)',
@@ -338,7 +338,7 @@ function PayPanel({
           be paying from a second phone. */}
       <div className="mt-4 flex flex-col items-center">
         <div className="rounded-2xl bg-white p-3"
-          style={{ boxShadow: '0 8px 28px -12px rgba(15,23,42,0.28)' }}>
+          style={{ boxShadow: '0 8px 28px -12px rgb(var(--rgb-gray-900) / 0.28)' }}>
           {/* Data URI produced server-side from the stored VPA and amount, so
               what the camera reads cannot have been altered in the browser. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -347,6 +347,7 @@ function PayPanel({
             alt="UPI payment QR code"
             width={216}
             height={216}
+            decoding="async"
             className="block h-[216px] w-[216px]"
           />
         </div>
@@ -386,7 +387,7 @@ function PayPanel({
               <Smartphone size={15} /> Other UPI apps
             </a>
           </div>
-          <p className="mt-3 text-center text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-3 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
             If an app does not open, use &ldquo;Other UPI apps&rdquo; or scan the QR.
           </p>
         </>
@@ -405,7 +406,7 @@ function Divider({ label }: { label: string }) {
   return (
     <div className="my-4 flex items-center gap-3">
       <span className="h-px flex-1" style={{ background: 'var(--border)' }} />
-      <span className="text-[11px] font-[650] uppercase tracking-[0.1em]"
+      <span className="text-[12px] font-[650] uppercase tracking-[0.1em]"
         style={{ color: 'var(--text-muted)' }}>{label}</span>
       <span className="h-px flex-1" style={{ background: 'var(--border)' }} />
     </div>
@@ -523,7 +524,7 @@ export function UtrForm({
                 error={error}
                 className="mt-4"
                 labelAside={
-                  <span className="text-[11.5px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                  <span className="text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                     {value.length}/16
                   </span>
                 }
@@ -614,7 +615,7 @@ export function UtrForm({
                 error={error}
                 className="mt-4"
                 labelAside={
-                  <span className="text-[10.5px] tabular-nums"
+                  <span className="text-[12px] tabular-nums"
                     style={{ color: value.length > 500 ? 'var(--danger-text)' : 'var(--text-muted)' }}>
                     {value.length}/500
                   </span>
@@ -650,7 +651,7 @@ export function UtrForm({
         </button>
       </form>
 
-      <p className="mt-3 flex items-start gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+      <p className="mt-3 flex items-start gap-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
         <ShieldCheck size={13} className="mt-px shrink-0" />
         {isBalance
           ? 'Your balance is updated as soon as the studio confirms the payment in its bank account.'
@@ -768,7 +769,7 @@ function SubmissionHistory({
               }} />
             <div className="min-w-0 flex-1">
               <p className="font-mono text-[13px]" style={{ color: 'var(--text-primary)' }}>{s.utr}</p>
-              <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 {new Date(s.submitted_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
               </p>
               {s.status === 'REJECTED' && s.rejected_reason && (

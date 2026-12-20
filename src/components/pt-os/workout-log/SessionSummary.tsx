@@ -80,7 +80,7 @@ export default function SessionSummary({ session, open, onCancel, onFinish }: Se
   return (
     <div
       data-no-pull-refresh className="fixed inset-0 z-[120] flex items-end justify-center sm:items-center"
-      style={{ background: 'rgba(15,23,42,0.45)' }}
+      style={{ background: 'rgb(var(--rgb-gray-900) / 0.45)' }}
       onClick={onCancel}
       role="presentation"
     >
@@ -120,10 +120,10 @@ export default function SessionSummary({ session, open, onCancel, onFinish }: Se
         {s.prs > 0 && (
           <div
             className="mb-3 flex items-center gap-2.5 rounded-[14px] px-3.5 py-3"
-            style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.28)' }}
+            style={{ background: 'rgb(var(--rgb-amber-500) / 0.12)', border: '1px solid rgb(var(--rgb-amber-500) / 0.28)' }}
           >
-            <Trophy size={17} style={{ color: '#d97706' }} />
-            <p className="text-[13px] font-[750]" style={{ color: '#b45309' }}>
+            <Trophy size={17} style={{ color: 'var(--amber-600)' }} />
+            <p className="text-[13px] font-[750]" style={{ color: 'var(--amber-700)' }}>
               {s.prs} personal best{s.prs === 1 ? '' : 's'} today
             </p>
           </div>
@@ -176,7 +176,7 @@ export default function SessionSummary({ session, open, onCancel, onFinish }: Se
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-[14px] px-3.5 py-3" style={{ background: 'var(--bg-subtle)' }}>
-      <p className="text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{label}</p>
+      <p className="text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{label}</p>
       <p className="mt-0.5 text-[17px] font-[820] tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>{value}</p>
     </div>
   );

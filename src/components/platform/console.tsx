@@ -49,7 +49,7 @@ export function AmbientField() {
         style={{
           background:
             'linear-gradient(180deg, color-mix(in srgb, var(--brand) 7%, transparent) 0%, transparent 38%),'
-            + 'radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, #A33757 9%, transparent) 0%, transparent 55%)',
+            + 'radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--brand) 9%, transparent) 0%, transparent 55%)',
         }}
       />
       <div
@@ -62,7 +62,7 @@ export function AmbientField() {
       <div
         className="absolute bottom-[-12%] right-[-6%] h-[38vh] w-[38vh] rounded-full"
         style={{
-          background: 'radial-gradient(circle, #A33757 0%, transparent 68%)',
+          background: 'radial-gradient(circle, var(--brand) 0%, transparent 68%)',
           opacity: 0.14, filter: 'blur(90px)',
         }}
       />
@@ -98,7 +98,7 @@ export function Panel({
         // reading as a distinct object, which is what flattened the first pass.
         background: 'var(--bg-elevated)',
         border: '1px solid var(--border)',
-        boxShadow: 'var(--shadow-card), inset 0 1px 0 rgba(255,255,255,0.06)',
+        boxShadow: 'var(--shadow-card), inset 0 1px 0 rgb(var(--rgb-white) / 0.06)',
         ...style,
       }}
     >
@@ -112,12 +112,12 @@ export function SectionLabel({ children, hint }: { children: React.ReactNode; hi
   return (
     <div className="mb-2.5 flex items-baseline justify-between gap-3">
       <h2
-        className="text-[10.5px] font-[750] uppercase"
+        className="text-[12px] font-[750] uppercase"
         style={{ color: 'var(--text-muted)', letterSpacing: '0.14em' }}
       >
         {children}
       </h2>
-      {hint && <span className="text-[11px]" style={{ color: 'var(--text-disabled)' }}>{hint}</span>}
+      {hint && <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>{hint}</span>}
     </div>
   );
 }
@@ -223,7 +223,7 @@ export function SegmentedTabs<T extends string>({
         style={{
           background: 'var(--bg-subtle)',
           border: '1px solid var(--border)',
-          boxShadow: 'inset 0 1px 2px rgba(15,23,42,0.05)',
+          boxShadow: 'inset 0 1px 2px rgb(var(--rgb-gray-900) / 0.05)',
         }}
       >
         {/* Sliding selection. aria-hidden: it is decoration, the buttons carry state. */}
@@ -237,7 +237,7 @@ export function SegmentedTabs<T extends string>({
               transform: `translateX(${box.left}px)`,
               transition: reduce ? 'none' : `transform 420ms cubic-bezier(${EASE_EXPO.join(',')}), width 420ms cubic-bezier(${EASE_EXPO.join(',')})`,
               background: 'var(--bg-elevated)',
-              boxShadow: 'var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,0.10)',
+              boxShadow: 'var(--shadow-sm), inset 0 1px 0 rgb(var(--rgb-white) / 0.10)',
               border: '1px solid var(--border)',
             }}
           />
@@ -263,14 +263,14 @@ export function SegmentedTabs<T extends string>({
               style={{ color: active ? 'var(--text-primary)' : 'var(--text-muted)', minHeight: 44 }}
             >
               {t.icon}
-              <span className="whitespace-nowrap text-[9.5px] font-[700] leading-tight sm:text-[12.5px] sm:font-[680]">
+              <span className="whitespace-nowrap text-[12px] font-[700] leading-tight sm:text-[12.5px] sm:font-[680]">
                 {t.label}
               </span>
               {t.badge ? (
                 <>
                   <span aria-hidden
-                    className="rounded-full px-1.5 text-[10px] font-[800] tabular-nums text-white"
-                    style={{ background: '#B45309' }}>
+                    className="rounded-full px-1.5 text-[12px] font-[800] tabular-nums text-white"
+                    style={{ background: 'var(--amber-700)' }}>
                     {t.badge > 99 ? '99+' : t.badge}
                   </span>
                   <span className="sr-only">{t.badge} waiting</span>
@@ -302,9 +302,9 @@ export type StatTone = 'brand' | 'positive' | 'caution' | 'critical' | 'neutral'
 
 const TONE: Record<StatTone, string> = {
   brand: 'var(--brand)',
-  positive: '#10B981',
-  caution: '#F59E0B',
-  critical: '#EF4444',
+  positive: 'var(--emerald-500)',
+  caution: 'var(--amber-500)',
+  critical: 'var(--red-500)',
   neutral: 'var(--text-secondary)',
 };
 
@@ -348,7 +348,7 @@ export function StatTile({
         <div className="relative">
           <div className="mb-2.5 flex items-center justify-between gap-2">
             <span
-              className="text-[10px] font-[750] uppercase"
+              className="text-[12px] font-[750] uppercase"
               style={{ color: 'var(--text-muted)', letterSpacing: '0.13em' }}
             >
               {label}
@@ -358,7 +358,7 @@ export function StatTile({
                 className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[10px]"
                 style={{
                   background: `linear-gradient(145deg, ${colour} 0%, color-mix(in srgb, ${colour} 65%, #000) 100%)`,
-                  boxShadow: `0 4px 12px color-mix(in srgb, ${colour} 45%, transparent), inset 0 1px 0 rgba(255,255,255,0.28)`,
+                  boxShadow: `0 4px 12px color-mix(in srgb, ${colour} 45%, transparent), inset 0 1px 0 rgb(var(--rgb-white) / 0.28)`,
                   color: '#fff',
                 }}
               >
@@ -376,7 +376,7 @@ export function StatTile({
             {value}
           </p>
           {sub && (
-            <p className="mt-1 text-[10.5px] leading-snug sm:text-[11px]" style={{ color: 'var(--text-muted)' }}>{sub}</p>
+            <p className="mt-1 text-[12px] leading-snug sm:text-[12px]" style={{ color: 'var(--text-muted)' }}>{sub}</p>
           )}
         </div>
       </Panel>
@@ -405,9 +405,9 @@ export function ConsoleHeader({
         style={{
           background:
             'linear-gradient(135deg, color-mix(in srgb, var(--brand) 16%, var(--bg-elevated)) 0%, '
-            + 'color-mix(in srgb, #A33757 12%, var(--bg-elevated)) 55%, var(--bg-elevated) 100%)',
+            + 'color-mix(in srgb, var(--brand) 12%, var(--bg-elevated)) 55%, var(--bg-elevated) 100%)',
           border: '1px solid var(--border)',
-          boxShadow: 'var(--shadow-card), inset 0 1px 0 rgba(255,255,255,0.08)',
+          boxShadow: 'var(--shadow-card), inset 0 1px 0 rgb(var(--rgb-white) / 0.08)',
         }}
       >
         {/* Ambient colour blobs — decoration only, clipped by the card's own
@@ -415,7 +415,7 @@ export function ConsoleHeader({
         <div
           aria-hidden
           className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full sm:h-44 sm:w-44"
-          style={{ background: 'radial-gradient(circle, #A33757 0%, transparent 70%)', opacity: 0.28, filter: 'blur(34px)' }}
+          style={{ background: 'radial-gradient(circle, var(--brand) 0%, transparent 70%)', opacity: 0.28, filter: 'blur(34px)' }}
         />
         <div
           aria-hidden
@@ -432,8 +432,8 @@ export function ConsoleHeader({
               <div
                 className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[13px] sm:h-[52px] sm:w-[52px] sm:rounded-[16px]"
                 style={{
-                  background: 'linear-gradient(145deg, #DC586D 0%, var(--brand) 45%, #A33757 100%)',
-                  boxShadow: '0 8px 22px color-mix(in srgb, var(--brand) 45%, transparent), inset 0 1px 0 rgba(255,255,255,0.32)',
+                  background: 'linear-gradient(145deg, var(--logo-blue-hi) 0%, var(--brand) 45%, var(--brand) 100%)',
+                  boxShadow: '0 8px 22px color-mix(in srgb, var(--brand) 45%, transparent), inset 0 1px 0 rgb(var(--rgb-white) / 0.32)',
                   color: '#fff',
                 }}
               >
@@ -442,7 +442,7 @@ export function ConsoleHeader({
                 <span
                   aria-hidden
                   className="pointer-events-none absolute inset-0"
-                  style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.28) 0%, transparent 55%)' }}
+                  style={{ background: 'linear-gradient(180deg, rgb(var(--rgb-white) / 0.28) 0%, transparent 55%)' }}
                 />
                 <span className="relative">{icon}</span>
               </div>
@@ -467,7 +467,7 @@ export function ConsoleHeader({
                   and already knows. It stays from sm up, where it costs
                   nothing. */}
               {subtitle && (
-                <p className="mt-0.5 hidden text-[11.5px] leading-snug sm:block sm:text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-0.5 hidden text-[12px] leading-snug sm:block sm:text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
                   {subtitle}
                 </p>
               )}

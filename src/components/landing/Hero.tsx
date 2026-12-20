@@ -58,12 +58,12 @@ export default function Hero({ trialDays }: { trialDays: number | null }) {
           </m.p>
 
           <m.div {...rise(0.22)} className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-            <Link href="/start-free" className={`${PRIMARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}>
+            <Link href="/start-free" className={`${PRIMARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}>
               Start free
             </Link>
             <a
               href="#product"
-              className="group inline-flex items-center gap-0.5 text-[17px] font-[500] transition-opacity hover:opacity-70"
+              className="group inline-flex min-h-[44px] items-center gap-0.5 text-[17px] font-[500] transition-opacity hover:opacity-70"
               style={{ color: C.blueHi }}
             >
               See what’s inside

@@ -149,7 +149,7 @@ function DayRow({
             </p>
             {meta && (
               <span
-                className="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-[750] uppercase tracking-wide"
+                className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-[750] uppercase tracking-wide"
                 style={{ background: meta.bg, color: meta.color }}
               >
                 {meta.label}
@@ -166,7 +166,7 @@ function DayRow({
                 column of times stays aligned down the list. */}
             {time && (
               <span
-                className="inline-flex items-center gap-1 rounded-[7px] px-1.5 py-0.5 text-[11px] font-[800] tabular-nums"
+                className="inline-flex items-center gap-1 rounded-[7px] px-1.5 py-0.5 text-[12px] font-[800] tabular-nums"
                 style={{
                   background: meta ? meta.bg : 'var(--brand-soft)',
                   color: meta ? meta.color : 'var(--action-text)',
@@ -177,7 +177,7 @@ function DayRow({
                 {booking?.duration_minutes ? ` · ${booking.duration_minutes}m` : ''}
               </span>
             )}
-            <span className="flex min-w-0 items-center gap-1 text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+            <span className="flex min-w-0 items-center gap-1 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
               <Dumbbell size={11} className="shrink-0" />
               <span className="truncate">{detail}</span>
             </span>
@@ -470,7 +470,7 @@ export default function MySchedulePage() {
                     <div className="flex items-center gap-2.5">
                       <span className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{monthLabel}</span>
                       <button type="button" onClick={jumpToToday}
-                        className="rounded-full px-2.5 py-1 text-[10.5px] font-[750] uppercase tracking-wide transition-opacity hover:opacity-80"
+                        className="rounded-full px-2.5 py-1 text-[12px] font-[750] uppercase tracking-wide transition-opacity hover:opacity-80"
                         style={{ background: 'var(--brand-soft)', color: 'var(--text-brand)' }}>
                         Today
                       </button>
@@ -496,7 +496,7 @@ export default function MySchedulePage() {
                           style={isSelected
                             ? { background: 'var(--gradient-brand)', color: '#fff' }
                             : { background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
-                          <span className="text-[9.5px] font-[700] uppercase" style={{ opacity: isSelected ? 0.85 : 0.6 }}>
+                          <span className="text-[12px] font-[700] uppercase" style={{ opacity: isSelected ? 0.85 : 0.6 }}>
                             {WEEKDAY_INITIALS[i]}
                           </span>
                           <span className="text-[14px] font-[800] leading-none">{d.getDate()}</span>
@@ -507,7 +507,7 @@ export default function MySchedulePage() {
                             )}
                           </span>
                           {isToday && !isSelected && (
-                            <span className="text-[9px] font-[800] uppercase tracking-wide" style={{ color: 'var(--text-brand)' }}>now</span>
+                            <span className="text-[12px] font-[800] uppercase tracking-wide" style={{ color: 'var(--text-brand)' }}>now</span>
                           )}
                         </button>
                       );
@@ -528,7 +528,7 @@ export default function MySchedulePage() {
                       <p className="text-[20px] font-[820] tracking-[-0.02em]" style={{ color: s.color }}>
                         {roster.data || schedule.data ? s.value : '—'}
                       </p>
-                      <p className="mt-0.5 text-[10.5px] font-[650] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+                      <p className="mt-0.5 text-[12px] font-[650] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
                         {s.label}
                       </p>
                     </div>
@@ -541,7 +541,7 @@ export default function MySchedulePage() {
                   <h2 className="text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>
                     {fmtDayLabel(selectedDay)}
                   </h2>
-                  <span className="text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+                  <span className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                     {dayRows.length} client{dayRows.length === 1 ? '' : 's'}
                   </span>
                 </div>

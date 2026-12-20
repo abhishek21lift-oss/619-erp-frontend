@@ -27,15 +27,15 @@ const CATEGORIES: { value: PlatformKnowledgeDocument['category']; label: string 
 ];
 
 const INGESTION: Record<PlatformKnowledgeDocument['status'], { label: string; fg: string; bg: string; icon: typeof CheckCircle2 }> = {
-  ready: { label: 'Ready', fg: '#059669', bg: 'rgba(16,185,129,0.12)', icon: CheckCircle2 },
-  processing: { label: 'Processing', fg: '#A33757', bg: 'rgba(163,55,87,0.10)', icon: Loader2 },
-  failed: { label: 'Failed', fg: '#DC2626', bg: 'rgba(220,38,38,0.10)', icon: AlertTriangle },
+  ready: { label: 'Ready', fg: 'var(--emerald-600)', bg: 'rgb(var(--rgb-emerald-500) / 0.12)', icon: CheckCircle2 },
+  processing: { label: 'Processing', fg: 'var(--brand)', bg: 'rgb(var(--rgb-brand) / 0.10)', icon: Loader2 },
+  failed: { label: 'Failed', fg: 'var(--red-600)', bg: 'rgb(var(--rgb-red-600) / 0.10)', icon: AlertTriangle },
 };
 
 const APPROVAL: Record<PlatformKnowledgeDocument['approval_status'], { label: string; fg: string; bg: string }> = {
-  approved: { label: 'Approved', fg: '#059669', bg: 'rgba(16,185,129,0.12)' },
-  pending: { label: 'Pending review', fg: '#D97706', bg: 'rgba(245,158,11,0.14)' },
-  revoked: { label: 'Revoked', fg: '#64748B', bg: 'rgba(100,116,139,0.12)' },
+  approved: { label: 'Approved', fg: 'var(--emerald-600)', bg: 'rgb(var(--rgb-emerald-500) / 0.12)' },
+  pending: { label: 'Pending review', fg: 'var(--amber-600)', bg: 'rgb(var(--rgb-amber-500) / 0.14)' },
+  revoked: { label: 'Revoked', fg: 'var(--gray-500)', bg: 'rgb(var(--rgb-gray-500) / 0.12)' },
 };
 
 function fmtDate(iso: string): string {
@@ -167,18 +167,18 @@ export default function KnowledgeTab() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="flex h-11 items-center rounded-full px-3.5 text-[11px] font-[750] tabular-nums"
-          style={{ background: 'var(--bg-subtle)', color: '#64748B' }}>
+        <span className="flex h-11 items-center rounded-full px-3.5 text-[12px] font-[750] tabular-nums"
+          style={{ background: 'var(--bg-subtle)', color: 'var(--gray-500)' }}>
           Corpus {corpusVersion ?? '—'}
         </span>
         <button type="button" onClick={() => setUploadOpen((open) => !open)}
           className="flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-[750] text-white transition active:scale-[0.98]"
-          style={{ background: '#0F172A' }}>
+          style={{ background: 'var(--gray-900)' }}>
           <Upload size={14} /> Upload document
         </button>
         <button type="button" onClick={() => void load()} aria-label="Refresh corpus"
           className="ml-auto flex h-11 w-11 items-center justify-center rounded-full"
-          style={{ background: 'var(--bg-subtle)', color: '#64748B' }}>
+          style={{ background: 'var(--bg-subtle)', color: 'var(--gray-500)' }}>
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
@@ -210,7 +210,7 @@ export default function KnowledgeTab() {
           </div>
 
           <div className="mt-3">
-            <span id="mpts-category-label" className="mb-1.5 block text-[11px] font-[700]"
+            <span id="mpts-category-label" className="mb-1.5 block text-[12px] font-[700]"
               style={{ color: 'var(--text-muted)' }}>Category</span>
             <div role="group" aria-labelledby="mpts-category-label" className="flex gap-1.5">
               {CATEGORIES.map((c) => (
@@ -218,7 +218,7 @@ export default function KnowledgeTab() {
                   aria-pressed={category === c.value}
                   className="rounded-[9px] px-3 py-2 text-[12px] font-[750] transition"
                   style={category === c.value
-                    ? { border: '1.5px solid #A33757', background: 'rgba(163,55,87,0.10)', color: '#A33757' }
+                    ? { border: '1.5px solid var(--brand)', background: 'rgb(var(--rgb-brand) / 0.10)', color: 'var(--brand)' }
                     : { border: '1.5px solid var(--border)', background: 'transparent', color: 'var(--text-muted)' }}>
                   {c.label}
                 </button>
@@ -227,7 +227,7 @@ export default function KnowledgeTab() {
           </div>
 
           <div className="mt-3">
-            <label htmlFor="mpts-file" className="mb-1.5 block text-[11px] font-[700]"
+            <label htmlFor="mpts-file" className="mb-1.5 block text-[12px] font-[700]"
               style={{ color: 'var(--text-muted)' }}>
               File (PDF, .txt, .csv, .docx or .xlsx, up to {formatBytes(KNOWLEDGE_RULES.maxBytes)})
             </label>
@@ -236,9 +236,9 @@ export default function KnowledgeTab() {
               aria-invalid={fileError ? true : undefined}
               onChange={(e) => void pickFile(e.target.files?.[0] ?? null)}
               className="w-full text-[12.5px]" style={{ color: 'var(--text-primary)' }} />
-            {file && <p className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{file.name}</p>}
+            {file && <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>{file.name}</p>}
             {fileError && (
-              <p id="mpts-file-error" role="alert" className="mt-1.5 text-[11.5px] font-[600]"
+              <p id="mpts-file-error" role="alert" className="mt-1.5 text-[12px] font-[600]"
                 style={{ color: 'var(--danger-text)' }}>{fileError}</p>
             )}
           </div>
@@ -246,12 +246,12 @@ export default function KnowledgeTab() {
           <div className="mt-4 flex gap-2">
             <button type="button" onClick={() => { setUploadOpen(false); resetForm(); }}
               className="flex h-10 items-center rounded-[10px] px-3.5 text-[12.5px] font-[750]"
-              style={{ background: 'var(--bg-subtle)', color: '#64748B' }}>
+              style={{ background: 'var(--bg-subtle)', color: 'var(--gray-500)' }}>
               Cancel
             </button>
             <button type="button" onClick={() => void handleUpload()} disabled={!file || uploading}
               className="flex h-10 items-center gap-1.5 rounded-[10px] px-3.5 text-[12.5px] font-[750] text-white disabled:opacity-50"
-              style={{ background: 'linear-gradient(135deg,#A33757,#852E4E)' }}>
+              style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-lo))' }}>
               {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} Upload
             </button>
           </div>
@@ -265,7 +265,7 @@ export default function KnowledgeTab() {
       {!loading && docs.length === 0 && (
         <div className="rounded-[18px] p-10 text-center"
           style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-          <BookOpen size={22} className="mx-auto" style={{ color: '#94A3B8' }} />
+          <BookOpen size={22} className="mx-auto" style={{ color: 'var(--gray-400)' }} />
           <p className="mt-2 text-[13.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>No corpus documents yet</p>
           <p className="mx-auto mt-0.5 max-w-md text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
             Upload the methodology documents every studio&apos;s AI should be grounded in. A document is used
@@ -286,26 +286,26 @@ export default function KnowledgeTab() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 text-[14px] font-[780]" style={{ color: 'var(--text-primary)' }}>
-                    <FileText size={14} style={{ color: '#94A3B8' }} /> {doc.title}
+                    <FileText size={14} style={{ color: 'var(--gray-400)' }} /> {doc.title}
                   </p>
                   <p className="mt-0.5 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
                     {doc.category.toUpperCase()}
                     {doc.source_version ? ` · v${doc.source_version}` : ''}
                     {' · '}{doc.filename}
                   </p>
-                  <p className="mt-0.5 text-[11.5px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                  <p className="mt-0.5 text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                     {formatBytes(doc.file_size_bytes)} · {doc.chunk_count} chunk{doc.chunk_count === 1 ? '' : 's'} · {fmtDate(doc.created_at)}
                   </p>
                   {doc.status === 'failed' && doc.error_message && (
-                    <p className="mt-1 text-[11.5px]" style={{ color: '#DC2626' }}>{doc.error_message}</p>
+                    <p className="mt-1 text-[12px]" style={{ color: 'var(--red-600)' }}>{doc.error_message}</p>
                   )}
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                  <span className="rounded-full px-2.5 py-1 text-[10.5px] font-[800] uppercase tracking-wide"
+                  <span className="rounded-full px-2.5 py-1 text-[12px] font-[800] uppercase tracking-wide"
                     style={{ background: approval.bg, color: approval.fg }}>
                     {approval.label}
                   </span>
-                  <span className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-[800] uppercase tracking-wide"
+                  <span className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-[800] uppercase tracking-wide"
                     style={{ background: ingestion.bg, color: ingestion.fg }}>
                     <IngestionIcon size={11} className={doc.status === 'processing' ? 'animate-spin' : undefined} />
                     {ingestion.label}
@@ -319,7 +319,7 @@ export default function KnowledgeTab() {
                     disabled={doc.status !== 'ready' || busy}
                     title={doc.status !== 'ready' ? 'Wait for ingestion to finish before approving.' : undefined}
                     className="flex h-10 items-center gap-1.5 rounded-[10px] px-3.5 text-[12.5px] font-[750] text-white transition active:scale-[0.98] disabled:opacity-40"
-                    style={{ background: 'linear-gradient(135deg,#10B981,#059669)' }}>
+                    style={{ background: 'linear-gradient(135deg,var(--emerald-500),var(--emerald-600))' }}>
                     {busy ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
                     {doc.approval_status === 'revoked' ? 'Re-approve' : 'Approve'}
                   </button>
@@ -327,20 +327,20 @@ export default function KnowledgeTab() {
                 {doc.approval_status === 'approved' && (
                   <button type="button" onClick={() => revokeDoc(doc)} disabled={busy}
                     className="flex h-10 items-center gap-1.5 rounded-[10px] px-3.5 text-[12.5px] font-[750] transition active:scale-[0.98] disabled:opacity-50"
-                    style={{ background: 'rgba(245,158,11,0.10)', color: '#B45309' }}>
+                    style={{ background: 'rgb(var(--rgb-amber-500) / 0.10)', color: 'var(--amber-700)' }}>
                     {busy ? <Loader2 size={14} className="animate-spin" /> : <AlertTriangle size={14} />} Revoke
                   </button>
                 )}
                 {doc.status !== 'ready' && (
                   <button type="button" onClick={() => reindexDoc(doc)} disabled={busy}
                     className="flex h-10 items-center gap-1.5 rounded-[10px] px-3.5 text-[12.5px] font-[750] transition active:scale-[0.98] disabled:opacity-50"
-                    style={{ background: 'var(--bg-subtle)', color: '#64748B' }}>
+                    style={{ background: 'var(--bg-subtle)', color: 'var(--gray-500)' }}>
                     <RefreshCw size={14} /> Reindex
                   </button>
                 )}
                 <button type="button" onClick={() => deleteDoc(doc)} disabled={busy}
                   className="flex h-10 items-center gap-1.5 rounded-[10px] px-3.5 text-[12.5px] font-[750] transition active:scale-[0.98] disabled:opacity-50"
-                  style={{ background: 'rgba(220,38,38,0.08)', color: '#DC2626' }}>
+                  style={{ background: 'rgb(var(--rgb-red-600) / 0.08)', color: 'var(--red-600)' }}>
                   <Trash2 size={14} /> Delete
                 </button>
               </div>
