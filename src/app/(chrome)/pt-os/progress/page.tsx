@@ -186,7 +186,7 @@ function ProgressRoster() {
                   type="search"
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                  className="w-full rounded-[12px] py-2.5 pl-9 pr-3 text-[13px] outline-none transition-colors focus:border-[#A33757]"
+                  className="w-full rounded-[12px] py-2.5 pl-9 pr-3 text-[13px] outline-none transition-colors focus:border-[var(--brand)]"
                   style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
                 />
               </div>
@@ -248,11 +248,11 @@ function ProgressRoster() {
                 <div className={loading ? 'space-y-2.5 opacity-60 transition-opacity' : 'space-y-2.5 transition-opacity'}>
                   {data.clients.map((c) => (
                     <button key={c.client_id} type="button" onClick={() => open(c.client_id)}
-                      className="group flex w-full items-center gap-3 rounded-[18px] p-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-[#A33757] hover:shadow-[0_10px_24px_-14px_rgba(15,23,42,0.28)]"
+                      className="group flex w-full items-center gap-3 rounded-[18px] p-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-[var(--brand)] hover:shadow-[var(--shadow-card)]"
                       style={{
                         background: 'var(--bg-card)',
                         border: '1px solid var(--border)',
-                        boxShadow: `var(--shadow-card), inset 3px 0 0 ${STATE_EDGE[c.state.state] ?? '#64748B'}`,
+                        boxShadow: `var(--shadow-card), inset 3px 0 0 ${STATE_EDGE[c.state.state] ?? 'var(--text-muted)'}`,
                       }}>
                       <ClientAvatar name={c.name} />
                       <div className="min-w-0 flex-1">
@@ -581,24 +581,24 @@ const signed = (v: number | null, suffix = '') => {
 };
 
 const STATE_STYLE: Record<string, { bg: string; color: string; label: string }> = {
-  missing_baseline: { bg: 'rgba(239,68,68,0.10)', color: '#b91c1c', label: 'No baseline' },
-  not_scheduled: { bg: 'rgba(245,158,11,0.12)', color: '#b45309', label: 'Not scheduled' },
-  upcoming: { bg: 'rgba(163,55,87,0.10)', color: indigo[700], label: 'Upcoming' },
-  due: { bg: 'rgba(245,158,11,0.14)', color: '#b45309', label: 'Due' },
-  overdue: { bg: 'rgba(239,68,68,0.12)', color: '#b91c1c', label: 'Overdue' },
-  rescheduled: { bg: 'rgba(163,55,87,0.10)', color: indigo[700], label: 'Rescheduled' },
-  completed: { bg: 'rgba(16,185,129,0.12)', color: '#047857', label: 'Completed' },
+  missing_baseline: { bg: 'var(--danger-bg)', color: 'var(--danger-text)', label: 'No baseline' },
+  not_scheduled: { bg: 'var(--warning-bg)', color: 'var(--warning-text)', label: 'Not scheduled' },
+  upcoming: { bg: 'var(--brand-soft)', color: 'var(--text-brand)', label: 'Upcoming' },
+  due: { bg: 'var(--warning-bg)', color: 'var(--warning-text)', label: 'Due' },
+  overdue: { bg: 'var(--danger-bg)', color: 'var(--danger-text)', label: 'Overdue' },
+  rescheduled: { bg: 'var(--brand-soft)', color: 'var(--text-brand)', label: 'Rescheduled' },
+  completed: { bg: 'var(--success-bg)', color: 'var(--success-text)', label: 'Completed' },
 };
 
 /** The left edge of a roster row names the state before any text is read. */
 const STATE_EDGE: Record<string, string> = {
-  missing_baseline: '#EF4444',
-  overdue: '#EF4444',
-  due: '#F59E0B',
-  not_scheduled: '#64748B',
-  upcoming: '#A33757',
-  rescheduled: '#A33757',
-  completed: '#10B981',
+  missing_baseline: 'var(--danger)',
+  overdue: 'var(--danger)',
+  due: 'var(--warning)',
+  not_scheduled: 'var(--text-muted)',
+  upcoming: 'var(--brand)',
+  rescheduled: 'var(--brand)',
+  completed: 'var(--success)',
 };
 
 function StatePill({ state }: { state: string }) {

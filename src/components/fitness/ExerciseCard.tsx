@@ -106,6 +106,8 @@ export function ExerciseCard({
             <img
               src={gifUrl}
               alt={name}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
             />
           ) : (
@@ -183,6 +185,8 @@ export function ExerciseCard({
           <img
             src={gifUrl}
             alt={name}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full"
             style={{ objectFit: 'cover' }}
           />

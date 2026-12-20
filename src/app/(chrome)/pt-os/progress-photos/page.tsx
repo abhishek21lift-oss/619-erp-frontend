@@ -41,7 +41,7 @@ const GUIDELINES = [
 export default function ProgressPhotosPage() {
   return (
     <Guard>
-      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#F59E0B' }} /></div>}>
+      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: 'var(--warning-text)' }} /></div>}>
         <ProgressPhotosContent />
       </Suspense>
     </Guard>
@@ -128,13 +128,13 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
   };
 
   if (loading) {
-    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#F59E0B' }} /></div>;
+    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: 'var(--warning-text)' }} /></div>;
   }
   if (loadError) {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
-        <AlertCircle size={32} style={{ color: '#ef4444', margin: '0 auto 12px' }} />
-        <p className="text-[14px] font-[600] text-slate-600">{loadError}</p>
+        <AlertCircle size={32} style={{ color: 'var(--danger-text)', margin: '0 auto 12px' }} />
+        <p className="text-[14px] font-[600] text-[var(--text-muted)]">{loadError}</p>
         <Button variant="outline" className="mt-4" onClick={loadData}>Retry</Button>
       </div>
     );
@@ -152,14 +152,14 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
       {/* Photo Guidelines */}
       <div className="rounded-[20px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
         <button type="button" onClick={() => setGuidelinesOpen((v) => !v)} className="flex w-full items-center justify-between px-6 py-4">
-          <span className="text-[13.5px] font-[700] text-slate-700">Photo Guidelines</span>
-          <ChevronDown size={16} style={{ color: '#94a3b8', transform: guidelinesOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+          <span className="text-[13.5px] font-[700] text-[var(--text-secondary)]">Photo Guidelines</span>
+          <ChevronDown size={16} style={{ color: 'var(--text-muted)', transform: guidelinesOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
         </button>
         {guidelinesOpen && (
           <div className="px-6 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-2">
             {GUIDELINES.map((g) => (
-              <div key={g} className="flex items-start gap-2 text-[12.5px] text-slate-500">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ background: '#F59E0B' }} />
+              <div key={g} className="flex items-start gap-2 text-[12.5px] text-[var(--text-muted)]">
+                <span className="mt-1.5 h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ background: 'var(--warning)' }} />
                 {g}
               </div>
             ))}
@@ -172,7 +172,7 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
         {CARD_TYPES.map((c) => {
           const photo = latestByType[c.type];
           return (
-            <div key={c.type} className="rounded-[20px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 4px 16px rgba(15,23,42,0.06)' }}>
+            <div key={c.type} className="rounded-[20px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
               <div
                 className="relative flex items-center justify-center cursor-pointer"
                 style={{ aspectRatio: '3/4', background: photo ? '#0f172a' : 'var(--bg-subtle)' }}
@@ -184,12 +184,12 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
                 {photo ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo.photo_url} alt={c.label} className="h-full w-full object-cover" />
+                    <img src={photo.photo_url} alt={c.label} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     <div className="absolute top-2 right-2 flex gap-1.5">
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setPreview(photo.photo_url); }}
-                        className="flex h-7 w-7 items-center justify-center rounded-full bg-black/50 hover:bg-black/70"
+                        className="flex h-11 w-11 items-center justify-center rounded-full bg-black/50 hover:bg-black/70"
                       >
                         <Maximize2 size={12} color="#fff" />
                       </button>
@@ -202,18 +202,18 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
                 )}
               </div>
               <div className="p-3.5">
-                <p className="text-[13px] font-[760] text-slate-900 mb-2">{c.label}</p>
+                <p className="text-[13px] font-[760] text-[var(--text-primary)] mb-2">{c.label}</p>
                 {photo ? (
                   <div className="flex items-center gap-3">
-                    <button type="button" onClick={() => setCropModalType(c.type)} className="text-[12px] font-[640]" style={{ color: '#F59E0B' }}>
+                    <button type="button" onClick={() => setCropModalType(c.type)} className="text-[12px] font-[640]" style={{ color: 'var(--warning-text)' }}>
                       Replace
                     </button>
-                    <button type="button" onClick={() => handleDelete(photo.id)} className="text-[12px] font-[640] text-slate-400 flex items-center gap-1">
+                    <button type="button" onClick={() => handleDelete(photo.id)} className="text-[12px] font-[640] text-[var(--text-muted)] flex items-center gap-1">
                       <Trash2 size={11} /> Delete
                     </button>
                   </div>
                 ) : (
-                  <Button className="!w-full !py-2 !text-[12px]" iconLeft={<Camera size={12} />} onClick={() => setCropModalType(c.type)} style={{ background: '#0f172a', color: '#fff' }}>
+                  <Button className="!w-full !py-2 !text-[12px]" iconLeft={<Camera size={12} />} onClick={() => setCropModalType(c.type)} style={{ background: 'var(--brand)', color: '#fff' }}>
                     Capture
                   </Button>
                 )}
@@ -236,7 +236,7 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
               <div key={p.id} className="relative rounded-[12px] overflow-hidden group cursor-pointer" style={{ aspectRatio: '3/4' }}
                 {...activatable(() => setPreview(p.photo_url), { label: `View ${p.photo_type} photo from ${p.taken_at}` })}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.photo_url} alt={p.photo_type} className="h-full w-full object-cover" />
+                <img src={p.photo_url} alt={p.photo_type} width={300} height={400} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-2">
                   <span className="text-white text-[10px] font-semibold capitalize">{p.photo_type} · {p.taken_at}</span>
                   <button onClick={(e) => { e.stopPropagation(); handleDelete(p.id); }} className="text-white/80 hover:text-red-400 mt-1 self-start">
@@ -259,7 +259,7 @@ function PhotoStudio({ clientId }: PhotoStudioProps) {
 
       {preview && (
         <div data-no-pull-refresh className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-6" onClick={() => setPreview(null)} onKeyDown={(e) => { if (e.key === 'Escape') setPreview(null); }} aria-hidden="true" tabIndex={-1}>
-          <button className="absolute top-5 right-5 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20" onClick={() => setPreview(null)}>
+          <button aria-label="Close photo preview" className="absolute top-5 right-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20" onClick={() => setPreview(null)}>
             <X size={16} color="#fff" />
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -289,7 +289,7 @@ function BeforeAfterCompare({ photos }: { photos: ProgressPhoto[] }) {
   return (
     <div className="rounded-[20px] p-6" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
       <div className="flex items-center gap-2.5 mb-4">
-        <GitCompare size={16} style={{ color: '#94a3b8' }} />
+        <GitCompare size={16} style={{ color: 'var(--text-muted)' }} />
         <h2 className="text-[16px] font-[760]" style={{ color: 'var(--text-primary)' }}>Before / After Comparison</h2>
       </div>
 
@@ -308,22 +308,22 @@ function BeforeAfterCompare({ photos }: { photos: ProgressPhoto[] }) {
 
       <div className="relative mx-auto overflow-hidden rounded-[16px] select-none" style={{ aspectRatio: '3/4', maxWidth: 360, background: '#0f172a' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={after.photo_url} alt="After" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <img src={after.photo_url} alt="After" decoding="async" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
         <div className="absolute inset-0 overflow-hidden" style={{ width: `${split}%` }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={before.photo_url} alt="Before" className="h-full object-cover" style={{ width: `${100 * (100 / split)}%`, maxWidth: 'none' }} draggable={false} />
+          <img src={before.photo_url} alt="Before" decoding="async" className="h-full object-cover" style={{ width: `${100 * (100 / split)}%`, maxWidth: 'none' }} draggable={false} />
         </div>
-        <div className="absolute top-0 bottom-0" style={{ left: `${split}%`, width: 2, background: '#F59E0B', transform: 'translateX(-1px)' }} />
+        <div className="absolute top-0 bottom-0" style={{ left: `${split}%`, width: 2, background: 'var(--warning)', transform: 'translateX(-1px)' }} />
         <span className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-[700]" style={{ background: 'rgba(0,0,0,0.5)', color: '#fff' }}>Before</span>
         <span className="absolute top-2 right-2 rounded-full px-2 py-0.5 text-[10px] font-[700]" style={{ background: 'rgba(0,0,0,0.5)', color: '#fff' }}>After</span>
       </div>
 
       <div className="mt-4 flex items-center gap-3 max-w-[360px] mx-auto">
-        <RefreshCw size={13} style={{ color: '#94a3b8' }} />
+        <RefreshCw size={13} style={{ color: 'var(--text-muted)' }} />
         <input aria-label="Before and after comparison position"
           type="range" min={1} max={99} value={split}
           onChange={(e) => setSplit(Number(e.target.value))}
-          className="flex-1 accent-[#F59E0B]"
+          className="flex-1 accent-[var(--warning)]"
         />
       </div>
     </div>

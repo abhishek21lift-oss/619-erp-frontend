@@ -82,10 +82,10 @@ function pwStrength(pw: string): { score: number; label: string; color: string }
   if (/[A-Z]/.test(pw)) s++;
   if (/[0-9]/.test(pw)) s++;
   if (/[^A-Za-z0-9]/.test(pw)) s++;
-  if (s <= 1) return { score: s, label: 'Weak', color: '#ef4444' };
-  if (s <= 2) return { score: s, label: 'Fair', color: '#f59e0b' };
-  if (s <= 3) return { score: s, label: 'Good', color: '#A33757' };
-  return { score: s, label: 'Strong', color: '#10b981' };
+  if (s <= 1) return { score: s, label: 'Weak', color: 'var(--danger-text)' };
+  if (s <= 2) return { score: s, label: 'Fair', color: 'var(--warning-text)' };
+  if (s <= 3) return { score: s, label: 'Good', color: 'var(--brand)' };
+  return { score: s, label: 'Strong', color: 'var(--success-text)' };
 }
 
 function timeAgo(iso?: string | null): string {
@@ -134,7 +134,7 @@ function activityIcon(category: string): { icon: React.ReactNode; tone: ToneName
   return map[category] ?? { icon: <Activity size={11} />, tone: 'sky' };
 }
 
-function deviceIcon(type: string, size = 16, color = '#A33757') {
+function deviceIcon(type: string, size = 16, color = 'var(--brand)') {
   if (type === 'mobile') return <Smartphone size={size} style={{ color }} />;
   if (type === 'tablet') return <Tablet size={size} style={{ color }} />;
   return <Monitor size={size} style={{ color }} />;
@@ -215,10 +215,10 @@ type Snapshot = {
  * carries the meaning alone.
  */
 const CERT_STATUS: Record<Certification['status'], { label: string; color: string; bg: string; icon: React.ReactNode }> = {
-  expired:  { label: 'Expired',  color: '#dc2626', bg: 'rgba(220,38,38,0.10)',  icon: <XCircle size={11} /> },
-  expiring: { label: 'Renew soon', color: '#b45309', bg: 'rgba(245,158,11,0.12)', icon: <AlertTriangle size={11} /> },
-  valid:    { label: 'Valid',    color: '#047857', bg: 'rgba(16,185,129,0.10)', icon: <CheckCircle2 size={11} /> },
-  unknown:  { label: 'No expiry set', color: '#64748b', bg: 'rgba(100,116,139,0.10)', icon: <AlertTriangle size={11} /> },
+  expired:  { label: 'Expired',  color: 'var(--danger-text)', bg: 'var(--danger-bg)',  icon: <XCircle size={11} /> },
+  expiring: { label: 'Renew soon', color: 'var(--warning-text)', bg: 'var(--warning-bg)', icon: <AlertTriangle size={11} /> },
+  valid:    { label: 'Valid',    color: 'var(--success-text)', bg: 'var(--success-bg)', icon: <CheckCircle2 size={11} /> },
+  unknown:  { label: 'No expiry set', color: 'var(--text-muted)', bg: 'var(--bg-subtle)', icon: <AlertTriangle size={11} /> },
 };
 
 function certExpiryLine(status: Certification['status'], daysLeft: number | null, expiresOn: string | null) {
@@ -677,13 +677,13 @@ function StickySaveBar({ open, dirty, saving, onSave, onDiscard, msg }: {
             role={msg?.type === 'error' ? 'alert' : 'status'}
             aria-live={msg?.type === 'error' ? 'assertive' : 'polite'}
           >
-            {msg?.type === 'success' && <CheckCircle2 size={14} className="shrink-0" style={{ color: '#10b981' }} />}
-            {msg?.type === 'error' && <XCircle size={14} className="shrink-0" style={{ color: '#ef4444' }} />}
+            {msg?.type === 'success' && <CheckCircle2 size={14} className="shrink-0" style={{ color: 'var(--success-text)' }} />}
+            {msg?.type === 'error' && <XCircle size={14} className="shrink-0" style={{ color: 'var(--danger-text)' }} />}
             <span
               className="text-[12.5px] font-[600]"
               style={{
-                color: msg?.type === 'success' ? '#10b981'
-                  : msg?.type === 'error' ? '#ef4444'
+                color: msg?.type === 'success' ? 'var(--success-text)'
+                  : msg?.type === 'error' ? 'var(--danger-text)'
                   : 'var(--text-secondary)',
                 fontWeight: msg ? 600 : 500,
               }}
@@ -708,9 +708,9 @@ function StickySaveBar({ open, dirty, saving, onSave, onDiscard, msg }: {
             className="flex items-center gap-2 rounded-xl px-4 py-1.5 text-[12px] font-[700] transition-all"
             style={{
               minHeight: 44,
-              background: 'linear-gradient(135deg,#A33757,#852E4E)',
+              background: 'var(--gradient-brand)',
               color: 'white',
-              boxShadow: '0 2px 12px rgba(163,55,87,0.40)',
+              boxShadow: 'var(--shadow-brand)',
               opacity: saving || !dirty ? 0.7 : 1,
             }}
           >
@@ -1409,15 +1409,15 @@ function ProfilePageInner() {
       <Guard>
         <div className="flex min-h-[60vh] items-center justify-center">
           <GlassCard className="p-10 text-center max-w-sm mx-4">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: 'rgba(239,68,68,0.08)' }}>
-              <AlertTriangle size={24} style={{ color: '#ef4444' }} />
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: 'var(--danger-bg)' }}>
+              <AlertTriangle size={24} style={{ color: 'var(--danger-text)' }} />
             </div>
             <p className="text-[16px] font-[760]" style={{ color: 'var(--text-primary)' }}>Failed to load profile</p>
             <p className="mt-1 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>{pageError}</p>
             <button
               onClick={loadProfile}
               className="mt-6 flex items-center gap-2 rounded-xl px-5 py-2.5 text-[13px] font-[700] text-white mx-auto"
-              style={{ background: 'linear-gradient(135deg,#A33757,#852E4E)', boxShadow: '0 4px 14px rgba(163,55,87,0.35)' }}
+              style={{ background: 'var(--gradient-brand)', boxShadow: 'var(--shadow-brand)' }}
             >
               <RefreshCw size={13} /> Retry
             </button>
@@ -1704,7 +1704,7 @@ function ProfilePageInner() {
                             <div className="flex flex-wrap items-center gap-2">
                               <p className="text-[13px] font-[660]" style={{ color: 'var(--text-primary)' }}>{device.name}</p>
                               <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-[760] uppercase"
-                                style={{ background: 'rgba(16,185,129,0.10)', color: '#059669' }}>
+                                style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>
                                 <Wifi size={7} /> This device
                               </span>
                             </div>
@@ -1742,11 +1742,11 @@ function ProfilePageInner() {
                 {me && (me.credentialSummary.expired > 0 || me.credentialSummary.expiring > 0) && (
                   <div className="rounded-2xl p-4"
                     style={{
-                      background: me.credentialSummary.expired > 0 ? 'rgba(220,38,38,0.08)' : 'rgba(245,158,11,0.09)',
-                      border: `1px solid ${me.credentialSummary.expired > 0 ? 'rgba(220,38,38,0.22)' : 'rgba(245,158,11,0.24)'}`,
+                      background: me.credentialSummary.expired > 0 ? 'var(--danger-bg)' : 'var(--warning-bg)',
+                      border: `1px solid ${me.credentialSummary.expired > 0 ? 'var(--danger-border)' : 'var(--warning-border)'}`,
                     }}>
                     <p className="flex items-start gap-2.5 text-[12.5px] font-[620] leading-relaxed"
-                      style={{ color: me.credentialSummary.expired > 0 ? '#b91c1c' : '#b45309' }}>
+                      style={{ color: me.credentialSummary.expired > 0 ? 'var(--danger-text)' : 'var(--warning-text)' }}>
                       <AlertTriangle size={15} className="mt-0.5 shrink-0" />
                       <span>
                         {me.credentialSummary.expired > 0 && (
@@ -1951,13 +1951,13 @@ function ProfilePageInner() {
                     {me?.mfaEnabled ? (
                       <div className="flex flex-col gap-4">
                         <div className="flex items-center gap-2.5 rounded-xl px-4 py-3"
-                          style={{ background: 'rgba(16,185,129,0.07)', border: '1px solid rgba(16,185,129,0.18)' }}>
-                          <ShieldCheck size={14} style={{ color: '#059669' }} />
-                          <span className="text-[12px] font-[640]" style={{ color: '#059669' }}>Active</span>
+                          style={{ background: 'var(--success-bg)', border: '1px solid var(--success-border)' }}>
+                          <ShieldCheck size={14} style={{ color: 'var(--success-text)' }} />
+                          <span className="text-[12px] font-[640]" style={{ color: 'var(--success-text)' }}>Active</span>
                         </div>
                         <button onClick={() => setDisableMfaOpen(true)}
                           className="self-start rounded-xl px-4 py-2 text-[12px] font-[700] transition-all"
-                          style={{ background: 'rgba(239,68,68,0.08)', color: '#dc2626', border: '1px solid rgba(239,68,68,0.18)' }}>
+                          style={{ background: 'var(--danger-bg)', color: 'var(--danger-text)', border: '1px solid var(--danger-border)' }}>
                           Disable 2FA
                         </button>
                       </div>
@@ -1985,7 +1985,7 @@ function ProfilePageInner() {
                           </div>
                           <button onClick={verifyMfa} disabled={mfaCode.length !== 6 || mfaBusy}
                             className="flex items-center gap-2 rounded-xl px-4 py-3 text-[12.5px] font-[720] text-white transition-all"
-                            style={{ background: 'linear-gradient(135deg,#A33757,#852E4E)', opacity: (mfaCode.length !== 6 || mfaBusy) ? 0.55 : 1 }}>
+                            style={{ background: 'var(--gradient-brand)', opacity: (mfaCode.length !== 6 || mfaBusy) ? 0.55 : 1 }}>
                             {mfaBusy ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />}
                             Verify
                           </button>
@@ -1997,13 +1997,13 @@ function ProfilePageInner() {
                     ) : (
                       <div className="flex flex-col gap-4">
                         <div className="flex items-center gap-2.5 rounded-xl px-4 py-3"
-                          style={{ background: 'rgba(245,158,11,0.07)', border: '1px solid rgba(245,158,11,0.18)' }}>
-                          <AlertTriangle size={14} style={{ color: '#d97706' }} />
-                          <span className="text-[12px] font-[640]" style={{ color: '#d97706' }}>Not enabled</span>
+                          style={{ background: 'var(--warning-bg)', border: '1px solid var(--warning-border)' }}>
+                          <AlertTriangle size={14} style={{ color: 'var(--warning-text)' }} />
+                          <span className="text-[12px] font-[640]" style={{ color: 'var(--warning-text)' }}>Not enabled</span>
                         </div>
                         <button onClick={startMfaSetup} disabled={mfaBusy}
                           className="flex items-center justify-center gap-2 self-start rounded-xl px-4 py-2.5 text-[12.5px] font-[720] text-white transition-all"
-                          style={{ background: 'linear-gradient(135deg,#A33757,#852E4E)', boxShadow: '0 4px 14px rgba(163,55,87,0.30)' }}>
+                          style={{ background: 'var(--gradient-brand)', boxShadow: 'var(--shadow-brand)' }}>
                           {mfaBusy ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
                           Set Up Two-Factor Authentication
                         </button>
@@ -2027,14 +2027,14 @@ function ProfilePageInner() {
                         />
                       </SettingRow>
                       <div className="flex items-center justify-between gap-4 rounded-2xl p-4"
-                        style={{ background: 'rgba(239,68,68,0.04)', border: '1px solid rgba(239,68,68,0.10)' }}>
+                        style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)' }}>
                         <div>
                           <p className="text-[13px] font-[660]" style={{ color: 'var(--text-primary)' }}>Sign out everywhere</p>
                           <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Invalidates every active login, including this one</p>
                         </div>
                         <button onClick={() => setSignOutAllOpen(true)}
                           className="shrink-0 rounded-xl px-3 py-1.5 text-[11.5px] font-[700] transition-all"
-                          style={{ background: 'rgba(239,68,68,0.08)', color: '#dc2626', border: '1px solid rgba(239,68,68,0.18)' }}>
+                          style={{ background: 'var(--danger-bg)', color: 'var(--danger-text)', border: '1px solid var(--danger-border)' }}>
                           Sign out all
                         </button>
                       </div>
@@ -2076,12 +2076,12 @@ function ProfilePageInner() {
                         <FloatInput tone="brand" upperLifted label="Confirm New Password" type={showConf ? 'text' : 'password'} value={confirmPw} onChange={setConfirmPw}
                           suffix={
                             <div className="flex items-center gap-1.5">
-                              {pwMatch && <CheckCircle2 size={13} style={{ color: '#10b981' }} />}
-                              {pwMismatch && <XCircle size={13} style={{ color: '#ef4444' }} />}
+                              {pwMatch && <CheckCircle2 size={13} style={{ color: 'var(--success-text)' }} />}
+                              {pwMismatch && <XCircle size={13} style={{ color: 'var(--danger-text)' }} />}
                               {eyeBtn(showConf, () => setShowConf(v => !v), showConf ? 'Hide confirm password' : 'Show confirm password')}
                             </div>
                           } />
-                        {pwMismatch && <p className="pl-1 text-[11px]" style={{ color: '#ef4444' }}>Passwords do not match</p>}
+                        {pwMismatch && <p className="pl-1 text-[11px]" style={{ color: 'var(--danger-text)' }}>Passwords do not match</p>}
                       </div>
 
                       <div className="flex flex-col justify-between gap-4">
@@ -2097,7 +2097,7 @@ function ProfilePageInner() {
                               <div key={r.label} className="flex items-center gap-2.5">
                                 <m.div animate={{ scale: r.ok ? 1.1 : 1 }} transition={{ type: 'spring', stiffness: 500 }}>
                                   {r.ok
-                                    ? <CheckCircle2 size={13} style={{ color: '#10b981', flexShrink: 0 }} />
+                                    ? <CheckCircle2 size={13} style={{ color: 'var(--success-text)', flexShrink: 0 }} />
                                     : <AlertTriangle size={13} style={{ color: 'var(--text-disabled)', flexShrink: 0 }} />}
                                 </m.div>
                                 <span className="text-[12px]" style={{ color: r.ok ? 'var(--text-primary)' : 'var(--text-muted)' }}>{r.label}</span>
@@ -2109,9 +2109,9 @@ function ProfilePageInner() {
                         {pwMsg && (
                           <div className="flex items-center gap-2 rounded-xl px-4 py-3 text-[12px] font-[620]"
                             style={{
-                              background: pwMsg.type === 'success' ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)',
-                              border: pwMsg.type === 'success' ? '1px solid rgba(16,185,129,0.20)' : '1px solid rgba(239,68,68,0.20)',
-                              color: pwMsg.type === 'success' ? '#059669' : '#dc2626',
+                              background: pwMsg.type === 'success' ? 'var(--success-bg)' : 'var(--danger-bg)',
+                              border: pwMsg.type === 'success' ? '1px solid var(--success-border)' : '1px solid var(--danger-border)',
+                              color: pwMsg.type === 'success' ? 'var(--success-text)' : 'var(--danger-text)',
                             }}>
                             {pwMsg.type === 'success' ? <CheckCircle2 size={13} /> : <XCircle size={13} />}
                             {pwMsg.text}
@@ -2121,8 +2121,8 @@ function ProfilePageInner() {
                         <button onClick={handleChangePw} disabled={!currentPw || !newPw || !pwMatch || changingPw}
                           className="flex items-center justify-center gap-2 rounded-xl py-3 text-[13px] font-[720] text-white transition-all"
                           style={{
-                            background: 'linear-gradient(135deg,#A33757,#852E4E)',
-                            boxShadow: '0 4px 14px rgba(163,55,87,0.30)',
+                            background: 'var(--gradient-brand)',
+                            boxShadow: 'var(--shadow-brand)',
                             opacity: (!currentPw || !newPw || !pwMatch || changingPw) ? 0.55 : 1,
                           }}>
                           {changingPw ? <Loader2 size={14} className="animate-spin" /> : <Key size={14} />}
@@ -2279,7 +2279,7 @@ function ProfilePageInner() {
               </button>
               <button onClick={() => { handleDiscard(); setDiscardOpen(false); }}
                 className="min-h-[44px] rounded-[10px] px-4 text-[12.5px] font-[700] text-white"
-                style={{ background: 'linear-gradient(135deg,#ef4444,#dc2626)' }}>
+                style={{ background: 'var(--danger)' }}>
                 Discard changes
               </button>
             </DialogFooter>
@@ -2378,7 +2378,7 @@ function ProfilePageInner() {
               </button>
               <button onClick={() => setRecoveryCodes(null)}
                 className="rounded-[10px] px-4 py-2 text-[12.5px] font-[700] text-white"
-                style={{ background: 'linear-gradient(135deg,#A33757,#852E4E)' }}>
+                style={{ background: 'var(--gradient-brand)' }}>
                 Done
               </button>
             </DialogFooter>
@@ -2412,7 +2412,7 @@ function ProfilePageInner() {
                 </button>
                 <button type="submit" disabled={saving || !reauthPw}
                   className="flex items-center gap-2 rounded-[10px] px-4 py-2 text-[12.5px] font-[700] text-white"
-                  style={{ background: 'linear-gradient(135deg,#A33757,#852E4E)', opacity: saving || !reauthPw ? 0.6 : 1 }}>
+                  style={{ background: 'var(--gradient-brand)', opacity: saving || !reauthPw ? 0.6 : 1 }}>
                   {saving ? <Loader2 size={13} className="animate-spin" /> : <Lock size={13} />}
                   Confirm &amp; save
                 </button>
@@ -2447,7 +2447,7 @@ function ProfilePageInner() {
                 </button>
                 <button type="submit" disabled={mfaBusy || !disableMfaPw}
                   className="flex items-center gap-2 rounded-[10px] px-4 py-2 text-[12.5px] font-[700] text-white"
-                  style={{ background: 'linear-gradient(135deg,#ef4444,#dc2626)', opacity: (mfaBusy || !disableMfaPw) ? 0.6 : 1 }}>
+                  style={{ background: 'var(--danger)', opacity: (mfaBusy || !disableMfaPw) ? 0.6 : 1 }}>
                   {mfaBusy ? <Loader2 size={13} className="animate-spin" /> : null}
                   Disable 2FA
                 </button>
@@ -2473,7 +2473,7 @@ function ProfilePageInner() {
               </button>
               <button onClick={handleSignOutAll} disabled={signingOutAll}
                 className="flex items-center gap-2 rounded-[10px] px-4 py-2 text-[12.5px] font-[700] text-white"
-                style={{ background: 'linear-gradient(135deg,#ef4444,#dc2626)', opacity: signingOutAll ? 0.6 : 1 }}>
+                style={{ background: 'var(--danger)', opacity: signingOutAll ? 0.6 : 1 }}>
                 {signingOutAll ? <Loader2 size={13} className="animate-spin" /> : <LogOut size={13} />}
                 Sign out everywhere
               </button>
