@@ -2116,6 +2116,92 @@ a[href="/pt-os"], button[data-href="/pt-os"] { font-weight:900; letter-spacing:.
 /* ── Command Center chart motion ─────────────────────────────────────────
    Bars rise from their baseline and rings draw on once, on mount. Transform
    and stroke only, so nothing reflows; off entirely under reduced motion. */
+/* ── Public surface motion ────────────────────────────────────────────────
+   CSS-only so the marketing and signed-out pages render and animate without
+   JavaScript, and ship no animation runtime. Content starts visible; where
+   scroll-driven animations are supported, reveals and the workflow spine
+   progress with the viewport. Transforms/opacity only, off under reduced
+   motion. */
+@keyframes landing-reveal-in {
+  from { opacity: 0; transform: translateY(var(--reveal-y, 24px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes landing-rise {
+  from { transform: translateY(18px); }
+  to { transform: none; }
+}
+@keyframes landing-mark-in {
+  from { transform: translateY(14px) scale(0.97); }
+  to { transform: none; }
+}
+@keyframes landing-spine {
+  from { transform: scaleY(0); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@keyframes pull-pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes surface-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes surface-pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(20px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes login-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes login-shake {
+  0% { transform: none; }
+  20% { transform: translateX(-9px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(4px); }
+  100% { transform: none; }
+}
+@keyframes login-fade {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.pull-pop { animation: pull-pop 0.18s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.surface-rise { animation: surface-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.surface-pop { animation: surface-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.toast-in { animation: toast-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.login-pulse { animation: login-pulse 1.8s ease-in-out infinite; }
+.login-shake { animation: login-shake 0.42s ease-out both; }
+.login-fade { animation: login-fade 0.25s ease-out both; }
+.pagehero-rise { animation: surface-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.step-pop { animation: surface-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; display: inline-flex; }
+.landing-rise { animation: landing-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.landing-mark-in { animation: landing-mark-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .landing-reveal {
+      animation: landing-reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .landing-spine {
+      transform-origin: top;
+      animation: landing-spine linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 55%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-reveal, .landing-rise, .landing-mark-in, .landing-spine,
+  .pull-pop, .surface-rise, .surface-pop, .toast-in,
+  .login-pulse, .login-shake, .login-fade, .pagehero-rise, .step-pop { animation: none; }
+}
+
 @keyframes cc-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes cc-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes cc-draw { from { stroke-dasharray: 0 999; } }

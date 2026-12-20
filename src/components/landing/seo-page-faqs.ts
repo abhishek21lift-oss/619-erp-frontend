@@ -14,7 +14,7 @@ export const PRICING_FAQ: FaqItem[] = [
   },
   {
     q: 'Do I need a card to start the free trial?',
-    a: 'No card is required to create your studio account or start the trial. Our team reviews every new studio, and your 7-day trial starts on the day it is approved — not when you submit the form.',
+    a: 'No card is required to create your studio account or start the trial. Our team reviews every new studio, and your 7-day trial starts on the day it is approved, not when you submit the form.',
   },
   {
     q: 'How does GST work?',
@@ -45,7 +45,7 @@ export const GYM_SOFTWARE_INDIA_FAQ: FaqItem[] = [
   },
   {
     q: 'Is MY PT STUDIO a full gym management system?',
-    a: 'It is built for personal-training-led gyms, boutique PT studios and independent trainers. It covers client records, PAR-Q and assessments, programmes, nutrition, attendance and QR check-in, UPI and cash payment tracking, invoices, dues, WhatsApp reminders and renewals. It is not a retail POS or supplement inventory system — keep retail billing separate.',
+    a: 'It is built for personal-training-led gyms, boutique PT studios and independent trainers. It covers client records, PAR-Q and assessments, programmes, nutrition, attendance and QR check-in, UPI and cash payment tracking, invoices, dues, WhatsApp reminders and renewals. It is not a retail POS or supplement inventory system; keep retail billing separate.',
   },
   {
     q: 'Does it support UPI and cash payments?',
@@ -61,7 +61,7 @@ export const GYM_SOFTWARE_INDIA_FAQ: FaqItem[] = [
   },
   {
     q: 'How do WhatsApp reminders and check-ins work?',
-    a: 'Renewal nudges, birthday wishes and check-in reminders can be sent from the client’s profile on WhatsApp, where Indian clients actually reply. QR check-in runs on a phone at the studio door — no desktop terminal is required.',
+    a: 'Renewal nudges, birthday wishes and check-in reminders can be sent from the client’s profile on WhatsApp, where Indian clients actually reply. QR check-in runs on a phone at the studio door, with no desktop terminal required.',
   },
   {
     q: 'What does it cost to start?',
@@ -129,14 +129,14 @@ export const TRAINERIZE_FAQ: FaqItem[] = [
   },
   {
     q: 'How is MY PT STUDIO different from Trainerize?',
-    a: 'Both platforms cover client tracking and programme delivery, and Trainerize publishes a global coaching feature set with mobile apps and add-ons. MY PT STUDIO brings the operations an Indian PT studio uses daily — assessments and PAR-Q, attendance and QR check-in, UPI and cash verification, dues and invoices, WhatsApp reminders and a client Member Login — into one INR-priced workspace. Compare the features you actually need.',
+    a: 'Both platforms cover client tracking and programme delivery, and Trainerize publishes a global coaching feature set with mobile apps and add-ons. MY PT STUDIO brings the operations an Indian PT studio uses daily: assessments and PAR-Q, attendance and QR check-in, UPI and cash verification, dues and invoices, WhatsApp reminders and a client Member Login, all in one INR-priced workspace. Compare the features you actually need.',
   },
 ];
 
 export const TRIAL_FAQ: FaqItem[] = [
   {
     q: 'When does the free trial start?',
-    a: 'Your trial starts the day our team approves your studio — not when you submit this form, so you do not lose days waiting for review.',
+    a: 'Your trial starts the day our team approves your studio, not when you submit this form, so you do not lose days waiting for review.',
   },
   {
     q: 'Do I need a card to apply?',

@@ -125,14 +125,14 @@ describe('a visitor who asks for less motion gets it', () => {
     // neither, animating by writing inline styles from its own rAF loop. So
     // the reset covers the CSS keyframes and nothing else, and ~190 translate
     // mount animations played in full for someone who had asked them not to.
-    const layout = stripComments(read('app', 'layout.tsx'));
-    expect(layout).toMatch(/<MotionConfig reducedMotion="user">/);
+    // AppShell owns the studio app's provider (mounted per route tree, not in
+    // the root layout, so public pages ship no framer-motion).
+    const shell = stripComments(read('components', 'AppShell.tsx'));
+    expect(shell).toMatch(/<MotionConfig reducedMotion="user">/);
 
-    // Below NavScrollProvider and above LazyMotion, so it covers every motion
-    // component in the app rather than a subtree of it.
-    const config = layout.indexOf('<MotionConfig');
-    const lazy = layout.indexOf('<LazyMotion');
-    const children = layout.indexOf('{children}');
+    const config = shell.indexOf('<MotionConfig');
+    const lazy = shell.indexOf('<LazyMotion');
+    const children = shell.indexOf('{children}');
     expect(config).toBeGreaterThan(-1);
     expect(config).toBeLessThan(lazy);
     expect(lazy).toBeLessThan(children);

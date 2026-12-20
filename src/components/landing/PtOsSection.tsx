@@ -1,5 +1,3 @@
-'use client';
-
 import { Link2, Users, Dumbbell, ChefHat, ClipboardList, TrendingUp, BadgeCheck, CalendarClock } from 'lucide-react';
 import Link from 'next/link';
 import { Container, Reveal, Section, SectionHeader } from './primitives';
@@ -15,12 +13,12 @@ const CARDS = [
   {
     icon: <ClipboardList size={17} />,
     title: 'Client assessments',
-    body: 'Capture PAR-Q, goals, measurements and history at onboarding — the foundation every AI output is built on.',
+    body: 'Capture PAR-Q, goals, measurements and history at onboarding: the foundation every AI output is built on.',
   },
   {
     icon: <Users size={17} />,
     title: 'Client management',
-    body: 'Full profiles with attendance, payments, progress photos, notes and history — searchable in seconds.',
+    body: 'Full profiles with attendance, payments, progress photos, notes and history, searchable in seconds.',
   },
   {
     icon: <ChefHat size={17} />,
@@ -30,7 +28,7 @@ const CARDS = [
   {
     icon: <TrendingUp size={17} />,
     title: 'Progress tracking',
-    body: 'Measurements, strength and adherence over time — clear trends you can show a client at review time.',
+    body: 'Measurements, strength and adherence over time: clear trends you can show a client at review time.',
   },
   {
     icon: <BadgeCheck size={17} />,
@@ -40,12 +38,12 @@ const CARDS = [
   {
     icon: <CalendarClock size={17} />,
     title: 'Schedule & attendance',
-    body: 'Session scheduling with check-in status — know exactly who trained, who skipped and who is due to train.',
+    body: 'Session scheduling with check-in status: know exactly who trained, who skipped and who is due to train.',
   },
   {
     icon: <Link2 size={17} />,
     title: 'Client engagement',
-    body: 'Birthday wishes, progress nudges and renewal reminders — sent from the same profile you manage daily.',
+    body: 'Birthday wishes, progress nudges and renewal reminders, sent from the same profile you manage daily.',
   },
 ];
 
@@ -66,7 +64,7 @@ export default function PtOsSection() {
               title="Run your coaching business like a professional operation"
               sub={
                 <>
-                  If you train clients independently — online or in a gym — your entire business is
+                  If you train clients independently, online or in a gym, your entire business is
                   currently a diary, a WhatsApp chat and an Excel sheet. PT OS turns those three
                   scraps into one professional workspace: your clients, your programmes, your
                   billing, in your name.

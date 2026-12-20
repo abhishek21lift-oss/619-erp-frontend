@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { m, AnimatePresence } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { gray, semantic } from '@/lib/palette';
 
@@ -158,17 +157,15 @@ export function StepperTimeline<Id extends number>({
                     transform: active ? 'scale(1.08)' : 'scale(1)',
                   }}
                 >
-                  <AnimatePresence mode="wait">
-                    {done ? (
-                      <m.span key="ck" initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0 }} transition={{ duration: 0.2 }}>
-                        <Check size={15} strokeWidth={3} />
-                      </m.span>
-                    ) : (
-                      <m.span key="nm" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.15 }}>
-                        {i + 1}
-                      </m.span>
-                    )}
-                  </AnimatePresence>
+                  {done ? (
+                    <span key="ck" className="step-pop">
+                      <Check size={15} strokeWidth={3} />
+                    </span>
+                  ) : (
+                    <span key="nm" className="step-pop">
+                      {i + 1}
+                    </span>
+                  )}
                 </div>
                 {/* Wraps rather than nowrap: long names ("Cardiorespiratory
                     Endurance") overflowed a 90px column into the next label.
@@ -192,11 +189,13 @@ export function StepperTimeline<Id extends number>({
                   className={`relative h-[2px] rounded-full overflow-hidden ${light ? 'w-3 sm:w-12 mx-1 sm:mx-1.5 mb-0 sm:mb-5' : 'w-8 sm:w-12 mx-1.5 mb-5'}`}
                   style={{ background: light ? 'rgb(var(--rgb-black) / 0.08)' : 'rgb(var(--rgb-white) / 0.18)' }}
                 >
-                  <m.div
+                  <div
                     className="absolute inset-y-0 left-0 rounded-full"
-                    style={{ background: 'linear-gradient(90deg, var(--brand), var(--brand-lo))' }}
-                    animate={{ width: done ? '100%' : '0%' }}
-                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                    style={{
+                      background: 'linear-gradient(90deg, var(--brand), var(--brand-lo))',
+                      width: done ? '100%' : '0%',
+                      transition: 'width 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                    }}
                   />
                 </div>
               )}

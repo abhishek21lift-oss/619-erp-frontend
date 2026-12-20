@@ -96,19 +96,19 @@ describe('every other route still gates exactly as before', () => {
 });
 
 describe('a signed-in user', () => {
-  it('gets the dashboard inside the shell at the same URL', () => {
+  it('gets the dashboard inside the shell at the same URL', async () => {
     session = { user: TRAINER, loading: false };
     render(<ChromeGate>{PAGE}</ChromeGate>);
-    expect(screen.getByTestId('app-shell')).toBeTruthy();
+    expect(await screen.findByTestId('app-shell')).toBeTruthy();
     expect(screen.getByTestId('page')).toBeTruthy();
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it('gets the shell on every other route too', () => {
+  it('gets the shell on every other route too', async () => {
     session = { user: TRAINER, loading: false };
     pathname = '/pt-os/clients';
     render(<ChromeGate>{PAGE}</ChromeGate>);
-    expect(screen.getByTestId('app-shell')).toBeTruthy();
+    expect(await screen.findByTestId('app-shell')).toBeTruthy();
   });
 });
 
@@ -134,13 +134,13 @@ describe('while the session is still being resolved', () => {
     await waitFor(() => expect(replace).not.toHaveBeenCalled());
   });
 
-  it('resolves to the shell once the session comes back with a user', () => {
+  it('resolves to the shell once the session comes back with a user', async () => {
     session = { user: null, loading: true };
     const { rerender } = render(<ChromeGate>{PAGE}</ChromeGate>);
 
     session = { user: TRAINER, loading: false };
     rerender(<ChromeGate>{PAGE}</ChromeGate>);
-    expect(screen.getByTestId('app-shell')).toBeTruthy();
+    expect(await screen.findByTestId('app-shell')).toBeTruthy();
   });
 });
 
@@ -173,10 +173,10 @@ describe('the server-rendered landing page (anonymousHint)', () => {
     expect(screen.queryByText('Loading')).toBeNull();
   });
 
-  it('gives a signed-in user the shell, whatever the hint said', () => {
+  it('gives a signed-in user the shell, whatever the hint said', async () => {
     session = { user: TRAINER, loading: false };
     render(<ChromeGate anonymousHint>{PAGE}</ChromeGate>);
-    expect(screen.getByTestId('app-shell')).toBeTruthy();
+    expect(await screen.findByTestId('app-shell')).toBeTruthy();
   });
 
   it('is only ever about `/`: other routes still gate while loading', () => {

@@ -1,5 +1,3 @@
-'use client';
-
 import { Building2, IndianRupee, Radar } from 'lucide-react';
 import { Container, Reveal, Section, SectionHeader } from './primitives';
 import { C, SHADOW } from './tokens';
@@ -28,7 +26,7 @@ export default function TrustBar({ stats }: { stats: PublicStats | null }) {
           id="built-for-title"
           eyebrow="Built for gyms, fitness studios and personal trainers"
           title="Gym and personal trainer software built for how studios actually run"
-          sub="MY PT STUDIO was built around the way independent trainers and PT-led gyms work in India — not adapted from a generic CRM."
+          sub="MY PT STUDIO was built around the way independent trainers and PT-led gyms work in India, not adapted from a generic CRM."
         />
 
         <div className="mt-12 grid gap-4 md:grid-cols-3">
@@ -49,7 +47,7 @@ export default function TrustBar({ stats }: { stats: PublicStats | null }) {
               </h3>
               <p className="mt-2 text-[13px] leading-[1.55]" style={{ color: C.muted }}>
                 Independent personal trainers, boutique PT studios, strength
-                coaches and online coaches — built around the trainer who
+                coaches and online coaches, built around the trainer who
                 also runs the business.
               </p>
             </div>

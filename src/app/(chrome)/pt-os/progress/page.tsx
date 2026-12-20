@@ -776,7 +776,7 @@ function HistorySection({ data }: { data: HubData }) {
 
   return (
     <Panel title="Assessment history" subtitle={`${rows.length} recorded test${rows.length === 1 ? '' : 's'}, newest first`}>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" role="region" aria-label="Assessment history" tabIndex={0}>
         <table className="w-full min-w-[640px] text-[12px]">
           <caption className="sr-only">Fitness assessments by date</caption>
           <thead>
@@ -1097,7 +1097,7 @@ function JournalSection({ data }: { data: HubData }) {
         {logs.length === 0 ? (
           <p className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>No journal entries in this period.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" role="region" aria-label="Journal history" tabIndex={0}>
             <table className="w-full min-w-[720px] text-[12px]">
               <caption className="sr-only">Daily habit journal entries</caption>
               <thead>

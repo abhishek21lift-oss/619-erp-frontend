@@ -18,7 +18,6 @@
 
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { m } from 'framer-motion';
 import Link from 'next/link';
 import {
   Loader2, Eye, EyeOff, Check, X, ShieldCheck, AlertTriangle, ArrowRight, Dumbbell,
@@ -32,8 +31,6 @@ import { Wordmark } from '@/components/landing/Wordmark';
 import { SoftField, SoftInput } from '@/components/landing/SoftField';
 import { C, CARD, PRIMARY_BUTTON } from '@/components/landing/tokens';
 
-const EASE = [0.16, 1, 0.3, 1] as const;
-
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div
@@ -44,15 +41,12 @@ function Shell({ children }: { children: React.ReactNode }) {
         <div className="mb-6 flex justify-center">
           <Wordmark size={26} priority />
         </div>
-        <m.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: EASE }}
-          className="rounded-[20px] p-6 sm:p-7"
+        <div
+          className="surface-rise rounded-[20px] p-6 sm:p-7"
           style={{ background: CARD.background, border: CARD.border, boxShadow: CARD.boxShadow }}
         >
           {children}
-        </m.div>
+        </div>
         <p className="mt-5 text-center text-[12px]" style={{ color: C.muted }}>
           Need help? <a href="mailto:support@myptstudio.com" style={{ color: C.blueHi }}>support@myptstudio.com</a>
         </p>
@@ -117,15 +111,12 @@ function Activated({ email }: { email: string }) {
   return (
     <Shell>
       <div className="text-center">
-        <m.div
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.5, ease: EASE }}
-          className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full"
+        <div
+          className="surface-pop mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full"
           style={{ background: C.emeraldSoft, color: C.emerald }}
         >
           <ShieldCheck size={26} />
-        </m.div>
+        </div>
         <h1 className="mb-2 text-[22px] font-[600] tracking-[-0.02em]" style={{ color: C.ink }}>
           You&rsquo;re all set
         </h1>

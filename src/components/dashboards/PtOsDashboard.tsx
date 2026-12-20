@@ -24,14 +24,14 @@ import ClientAvatar from '@/components/pt-os/ClientAvatar';
 import { PullToRefresh } from '@/components/ui';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { cn } from '@/components/ui/cn';
-import { palette, identity, rgba } from '@/lib/palette';
+import { palette, rgba } from '@/lib/palette';
 import {
   buildCoachInsights, reachable, whatsappLink, telLink,
   type CoachBirthday, type CoachReview, type Urgency,
 } from '@/lib/coach-insights';
 import {
   Users, Wallet,
-  ChevronRight, Sparkles, ArrowUpRight, ArrowDownRight, Activity,
+  ChevronRight, Sparkles,
   UserPlus, CalendarPlus,
   ShieldCheck, Target, Gauge, Crown,
   CalendarClock, CheckCircle2,
@@ -47,6 +47,9 @@ import { DashboardError } from '@/components/dashboards/primitives';
 import NextBestActionCard from '@/components/dashboards/cockpit/NextBestActionCard';
 import RosterSignalsCard from '@/components/pt-os/RosterSignalsCard';
 import ProgressRadarCard from '@/components/dashboards/cockpit/ProgressRadarCard';
+import RenewalsDueCard from '@/components/dashboards/cockpit/RenewalsDueCard';
+import SessionActivityCard from '@/components/dashboards/cockpit/SessionActivityCard';
+import { Glass, Skel, TrendBadge } from '@/components/dashboards/cockpit/dashboardShared';
 import { useAuth } from '@/lib/auth-context';
 import FounderBadge from '@/components/FounderBadge';
 import { useFounder } from '@/lib/use-founder';
@@ -62,7 +65,7 @@ import {
   obsidianSurface, iridescentBorder, obsidianInk, obsidianTones, obsidianPanel, aiAction,
   chipSurface, wellSurface, targetRingStops, roseAction, greenAction,
   hairline, hairlineWarm, ringTrackSoft, softIcon, skeletonFill,
-  trendUp, trendDown, glassVars, moneyBarSurface, type EnamelTone,
+  glassVars, moneyBarSurface, type EnamelTone,
 } from '@/components/dashboards/pastelTheme';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -187,10 +190,6 @@ const C = {
   muted:      vivid.muted,
 };
 
-// Trainers are told apart, not judged — so this walks the non-semantic ramp
-// rather than handing someone the "overdue" red.
-const TRAINER_COLORS = identity;
-
 /**
  * The KPI sparkline, loaded on demand.
  *
@@ -216,12 +215,6 @@ function fmtCompact(n: number | string | null | undefined) {
   if (v >= 1e3) return '₹' + (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
   return fmtINR(v);
 }
-/** Minutes since midnight, for comparing a slot against the clock. */
-function minutesOf(t: string | null): number | null {
-  if (!t) return null;
-  const [h, m] = t.split(':').map(Number);
-  return Number.isNaN(h) || Number.isNaN(m) ? null : h * 60 + m;
-}
 function momPct(trend: DashData['revenueTrend'] | undefined, key: 'revenue' | 'incentives'): number | null {
   if (!trend || trend.length < 2) return null;
   const prev = Number(trend[trend.length - 2]?.[key] ?? 0);
@@ -246,53 +239,6 @@ function greeting() {
  * tokens, so the pill reads on the card surface in either theme; the arrow
  * carries the direction as a shape as well as a colour.
  */
-function TrendBadge({ pct }: { pct: number | null }) {
-  if (pct === null) return null;
-  const up = pct >= 0;
-  return (
-    <span className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[12px] font-[750] tabular-nums"
-      style={up ? trendUp : trendDown}>
-      {up ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}{Math.abs(pct).toFixed(0)}%
-    </span>
-  );
-}
-
-function Glass({ children, className = '', style, onClick, wash }: {
-  children: React.ReactNode; className?: string; style?: React.CSSProperties;
-  /** The card's family colour, as a soft wash. Colour here is temperature,
-   *  not emphasis: the tint stays light enough for the fixed dark ink. */
-  wash?: string;
-  /** Makes the whole surface a pointer target. Deliberately NOT given a
-   *  button role: these cards contain their own buttons, and a button
-   *  inside a button is invalid and unreachable by keyboard. Anything
-   *  offered this way is also reachable from a real control inside the
-   *  card — see TodayRevenue, where the card and its Collected half go to
-   *  the same place.
-   *
-   *  `data-a11y-exempt` is the per-element form of the marker
-   *  keyboard-access.test.ts reads. It is on this element, not the file, so
-   *  a new click-only surface elsewhere still fails the scan. */
-  onClick?: () => void;
-}) {
-  return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- inner control is the keyboard path
-    <div className={`rounded-[20px] sm:rounded-[24px] ${className}`}
-      onClick={onClick}
-      data-a11y-exempt="function is reachable from an inner control"
-      style={{
-        // shortcut: the dashboard body stays a light glass island in dark
-        // mode. Descendants must use the fixed C.ink/C.muted values, not theme
-        // text tokens (cream on white is invisible). Convert to --bg-card
-        // with a full theme-aware pass before giving this screen a dark glass
-        // treatment.
-        ...tileSurface(wash),
-        ...style,
-      }}>
-      {children}
-    </div>
-  );
-}
-
 function SectionLabel({ children, icon, tone = C.primary }: {
   children: React.ReactNode; icon?: React.ReactNode;
   /** The section's family colour, 600+ so the 12px glyph clears AA on white. */
@@ -314,10 +260,6 @@ function SectionLabel({ children, icon, tone = C.primary }: {
       {children}
     </h2>
   );
-}
-
-function Skel({ w = 'w-full', h = 'h-4', r = 'rounded-xl' }: { w?: string; h?: string; r?: string }) {
-  return <div className={`${w} ${h} ${r} animate-pulse`} style={{ background: skeletonFill }} />;
 }
 
 /**
@@ -1836,12 +1778,6 @@ export function buildTodayQueue(roster: TodayClient[]): TodayRow[] {
     }));
 }
 
-/** The one row the hero dock offers next, with the verb the day has earned. */
-export function heroNext(clients: TodayClient[]): { row: TodayRow; cta: 'Resume' | 'Start session' } | null {
-  const row = buildTodayQueue(clients)[0];
-  return row ? { row, cta: row.live ? 'Resume' : 'Start session' } : null;
-}
-
 // programmeNote lives in lib/today-notes so /pt-os/today can use it without
 // importing the dashboard; re-exported here for callers that already do.
 export { programmeNote } from '@/lib/today-notes';
@@ -2203,271 +2139,6 @@ function DayRing({ done, total, reduce }: { done: number; total: number; reduce:
   );
 }
 
-// ─── Section 8 — Renewals Due ──────────────────────────────────────────────────
-function RenewalsDue({ ops, loading, failed, onRetry }: {
-  ops: OpsData | null | undefined; loading: boolean;
-  /** The ops read itself failed and there is no earlier answer to show. */
-  failed?: boolean; onRetry?: () => void;
-}) {
-  const renewals = ops?.renewals_due ?? [];
-  if (failed) {
-    return (
-      <Glass className="flex items-center gap-3 px-4 py-3.5" wash={vivid.orange}>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
-          style={enamelFill('amber')}>
-          <AlertTriangle size={16} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-[14px] font-[820] tracking-[-0.015em]" style={{ color: C.ink }}>Renewals Due</h3>
-          <p className="mt-0.5 text-[12px] font-[600]" style={{ color: C.ink }}>
-            Renewals didn&apos;t load — don&apos;t assume none are due.
-          </p>
-        </div>
-        {onRetry && (
-          <button type="button" onClick={onRetry}
-            className="inline-flex h-9 shrink-0 items-center rounded-full px-3 text-[12px] font-[750] transition active:scale-[0.98]"
-            style={{ ...chipSurface, color: vivid.amberInk }}>
-            Try again
-          </button>
-        )}
-      </Glass>
-    );
-  }
-  // Same rule as the AI Coach row: an empty list is one line, not a panel.
-  if (!loading && renewals.length === 0) {
-    return (
-      <Glass className="flex items-center gap-3 px-4 py-3.5" wash={vivid.greenDeep}>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
-          style={enamelFill('green')}>
-          <CheckCircle2 size={16} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-[14px] font-[820] tracking-[-0.015em]" style={{ color: C.ink }}>Renewals Due</h3>
-          <p className="mt-0.5 text-[12px] font-[600]" style={{ color: C.muted }}>None in the next 7 days.</p>
-        </div>
-      </Glass>
-    );
-  }
-  return (
-    <Glass className="p-4 sm:p-5 flex flex-col" wash={vivid.orange}>
-      <div className="flex items-center justify-between mb-3.5">
-        <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-[15px] shrink-0"
-            style={enamelFill('amber')}>
-            <CalendarClock size={19} />
-          </span>
-          <div>
-            <h3 className="text-[17px] sm:text-[18px] font-[840] tracking-[-0.025em]" style={{ color: C.ink }}>Renewals Due</h3>
-            <p className="text-[12px] font-[500]" style={{ color: C.muted }}>Next 7 days</p>
-          </div>
-        </div>
-        {renewals.length > 0 && (
-          <span className="rounded-full px-2.5 py-1 text-[12px] font-[800]"
-            style={softIcon(vivid.orange, vivid.amberInk)}>{renewals.length}</span>
-        )}
-      </div>
-
-      {loading && !ops && <div className="space-y-2">{[1,2,3].map(i=><div key={i} className="rounded-[14px] p-2.5" style={wellSurface}><Skel h="h-3" w="w-28" /></div>)}</div>}
-
-      {renewals.length > 0 && (
-        <div className="space-y-2" style={{ maxHeight: 280, overflowY: 'auto' }}>
-          {renewals.map((r, i) => {
-            const urgent = r.days_left <= 2;
-            const color = urgent ? C.danger : r.days_left <= 5 ? C.warningText : C.primary;
-            // One tap to the client, one to the conversation. A renewal list
-            // that only opens a profile makes the trainer take three taps for
-            // the thing the list is for.
-            const contact = { id: r.id, name: r.name, mobile: r.mobile };
-            const tel = telLink(contact);
-            const wa = whatsappLink(contact,
-              `Hi ${r.name.split(' ')[0]} — your PT package is due for renewal ${
-                r.days_left === 0 ? 'today' : `in ${r.days_left} day${r.days_left === 1 ? '' : 's'}`
-              }. Shall we plan the next block?`);
-            const tone: EnamelTone = urgent ? 'rose' : r.days_left <= 5 ? 'amber' : 'blue';
-            return (
-              <m.div key={r.id}
-                initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.05 }}
-                className="flex items-center gap-1.5 rounded-[16px] p-2.5"
-                style={{ ...wellSurface, border: `1px solid color-mix(in srgb, ${color} 12.16%, transparent)` }}>
-                <Link href={`/pt-os/clients/${r.id}`}
-                  className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[12px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                  style={{ outlineColor: color }}>
-                  <ClientAvatar
-                    name={r.name}
-                    photoUrl={r.photo_url}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] text-[12px] font-[820] text-white"
-                    style={enamelFill(tone)} />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-[720] truncate" style={{ color: C.ink }}>{r.name}</p>
-                    <p className="text-[12px] font-[500] truncate" style={{ color: C.muted }}>
-                      {r.trainer_name ?? '—'} · {r.package_type ?? 'PT'}
-                    </p>
-                  </div>
-                </Link>
-                <div className="flex flex-col items-end shrink-0">
-                  <span className="text-[12px] font-[800] tabular-nums" style={{ color }}>
-                    {r.days_left === 0 ? 'Today!' : `${r.days_left}d`}
-                  </span>
-                  {r.balance_amount > 0 && (
-                    <span className="text-[12px] font-[640]" style={{ color: C.danger }}>{fmtCompact(r.balance_amount)} due</span>
-                  )}
-                </div>
-                {wa && (
-                  <a href={wa} target="_blank" rel="noopener noreferrer"
-                    aria-label={`WhatsApp ${r.name} about renewal`}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-[0.96]"
-                    style={{ background: rgba(palette.emerald[500], 0.12), color: 'var(--success-text)' }}>
-                    <MessageCircle size={16} aria-hidden />
-                  </a>
-                )}
-                {tel && (
-                  <a href={tel}
-                    aria-label={`Call ${r.name} about renewal`}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-[0.96]"
-                    style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}>
-                    <Phone size={15} aria-hidden />
-                  </a>
-                )}
-              </m.div>
-            );
-          })}
-        </div>
-      )}
-    </Glass>
-  );
-}
-
-// ─── Section 10 — Session Activity ─────────────────────────────────────────────
-function SessionActivity({ ops, loading }: { ops: OpsData | null | undefined; loading: boolean }) {
-  const stats = ops?.session_stats;
-  const trainerSessions = ops?.trainer_sessions ?? [];
-  const completionRate = stats && stats.this_month_total > 0
-    ? (stats.this_month_completed / stats.this_month_total) * 100 : null;
-  const momDelta = stats && stats.last_month_completed_to_date > 0
-    ? ((stats.this_month_completed - stats.last_month_completed_to_date)
-      / stats.last_month_completed_to_date) * 100
-    : null;
-  const maxCompleted = Math.max(...trainerSessions.map(t => t.completed), 1);
-  // A solo studio has nobody to compare against, and "Unassigned" is not a
-  // person — it is the SQL label for a session whose client had no trainer on
-  // record. Rendering that as "Unassigned 11 done · Abhishek 0 done" blames
-  // the trainer for work they did. Show the breakdown only when there are two
-  // named trainers, or when the one named trainer and the unassigned bucket
-  // both hold completed work.
-  const namedTrainers = trainerSessions.filter((t) => t.trainer_name !== 'Unassigned');
-  const showTrainerBreakdown = namedTrainers.length > 1
-    || (namedTrainers.length === 1
-      && namedTrainers[0].completed > 0
-      && trainerSessions.length > 1);
-
-  return (
-    <Glass className="p-4 sm:p-5" wash={vivid.greenDeep}>
-      <div className="flex items-center justify-between mb-3.5">
-        <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-[15px] shrink-0"
-            style={enamelFill('green')}>
-            <Activity size={19} />
-          </span>
-          <div>
-            <h3 className="text-[17px] sm:text-[18px] font-[840] tracking-[-0.025em]" style={{ color: C.ink }}>Session Activity</h3>
-            <p className="text-[12px] font-[500]" style={{ color: C.muted }}>Workouts logged this month</p>
-          </div>
-        </div>
-        {momDelta !== null && (
-          <div className="flex shrink-0 flex-col items-end gap-0.5">
-            <TrendBadge pct={momDelta} />
-            {/* The comparison is equal-period: this month so far against last
-                month up to the same day. Unlabelled, the same percentage read
-                as a full-month comparison and distorted a normal month. */}
-            <span className="text-[12px] font-[600]" style={{ color: C.muted }}>
-              vs same point last mo.
-            </span>
-          </div>
-        )}
-      </div>
-
-      {loading && !ops && <div className="space-y-2">{[1,2,3].map(i=><Skel key={i} h="h-10" r="rounded-[12px]" />)}</div>}
-
-      {stats && (
-        <>
-          {/* Three counts off the workout log — sessions STARTED this month,
-              the subset FINISHED, and last month's finished total up to the
-              same day, so the tile and the badge share one basis.
-
-              They used to come off pt_sessions, the booking diary, where
-              nothing ever moves a row past 'scheduled': Done and Last month
-              were counting a status no code path writes, so both read 0 next
-              to a real Total however many workouts the studio ran. Finishing a
-              workout sets workout_sessions.status, which is where these count
-              from now.
-
-              Number in ink, label muted, hue only on the marker beside it —
-              a 20px figure set in a tint of its own colour was the least
-              readable text on the card. */}
-          <div className="grid grid-cols-3 gap-2 mb-3.5">
-            {[
-              { label: 'Total',    value: stats.this_month_total,     color: C.primary },
-              { label: 'Done',     value: stats.this_month_completed, color: C.success },
-              { label: 'Last mo. to date', value: stats.last_month_completed_to_date, color: palette.indigo[700] },
-            ].map(t => (
-              <div key={t.label} className="rounded-[16px] p-2.5" style={wellSurface}>
-                <p className="mb-0.5 flex items-center gap-1 text-[12px] font-[700] uppercase tracking-[0.06em]" style={{ color: C.muted }}>
-                  <span className="h-[6px] w-[6px] shrink-0 rounded-full" style={{ background: t.color }} aria-hidden />
-                  {t.label}
-                </p>
-                <p className="text-[20px] font-[860] tracking-[-0.02em] tabular-nums" style={{ color: C.ink }}>{t.value}</p>
-              </div>
-            ))}
-          </div>
-
-          {completionRate !== null && (
-            <div className="mb-4">
-              <div className="flex justify-between mb-1.5">
-                <span className="text-[12px] font-[650]" style={{ color: C.muted }}>Completion rate</span>
-                <span className="text-[12px] font-[750]" style={{ color: C.successText }}>{completionRate.toFixed(0)}%</span>
-              </div>
-              <div className="h-2 rounded-full overflow-hidden" style={{ background: `color-mix(in srgb, ${vivid.greenDeep} 14.9%, transparent)` }}>
-                <m.div className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${vivid.greenDeep}, ${vivid.green})` }}
-                  initial={{ width: 0 }} animate={{ width: `${completionRate}%` }}
-                  transition={{ duration: 0.8, ease: [0.16,1,0.3,1] }} />
-              </div>
-            </div>
-          )}
-
-          {showTrainerBreakdown && (
-            <div className="space-y-2.5">
-              <p className="text-[12px] font-[700] uppercase tracking-[0.08em]" style={{ color: C.muted }}>By Trainer</p>
-              {trainerSessions.map((t, i) => {
-                const color = TRAINER_COLORS[i % TRAINER_COLORS.length];
-                const pct = (t.completed / maxCompleted) * 100;
-                return (
-                  <m.div key={t.trainer_name}
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.06 }}>
-                    <div className="mb-1 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                      <span className="min-w-0 flex-1 truncate text-[12px] font-[640]" style={{ color: C.ink }}>{t.trainer_name}</span>
-                      <div className="ml-auto flex items-center gap-x-1.5 text-[12px] font-[650]">
-                        <span style={{ color: C.successText }}>{t.completed} done</span>
-                        {t.scheduled > 0 && <span style={{ color: C.primary }}>{t.scheduled} booked</span>}
-                        {t.missed > 0 && <span style={{ color: C.warningText }}>{t.missed} missed</span>}
-                      </div>
-                    </div>
-                    <div className="h-1.5 rounded-full overflow-hidden" style={{ background: `color-mix(in srgb, ${color} 8.24%, transparent)` }}>
-                      <m.div className="h-full rounded-full" style={{ background: color }}
-                        initial={{ width: 0 }} animate={{ width: `${pct}%` }}
-                        transition={{ delay: 0.2 + i*0.06, duration: 0.55, ease: [0.16,1,0.3,1] }} />
-                    </div>
-                  </m.div>
-                );
-              })}
-            </div>
-          )}
-        </>
-      )}
-    </Glass>
-  );
-}
-
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 function SkeletonDash() {
   return (
@@ -2782,7 +2453,7 @@ export default function PtOsDashboard() {
 
                     {/* Renewals due. Full width of the month column: a name,
                         a term and a phone number need the room. */}
-                    <RenewalsDue ops={o} loading={ops.loading}
+                    <RenewalsDueCard ops={o} loading={ops.loading}
                       failed={!!ops.error && !ops.data}
                       onRetry={() => refetchQuietly(ops)} />
 
@@ -2834,7 +2505,7 @@ export default function PtOsDashboard() {
                 {!noClientsYet && (
                   <div>
                     <SectionLabel icon={<Dumbbell size={10} />} tone={palette.emerald[700]}>Sessions</SectionLabel>
-                    <SessionActivity ops={o} loading={ops.loading} />
+                    <SessionActivityCard ops={o} loading={ops.loading} />
                   </div>
                 )}
               </div>

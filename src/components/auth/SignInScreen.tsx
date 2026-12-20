@@ -31,7 +31,6 @@ import AuthShell, { AuthCard, StageBackdrop, type AuthAside } from '@/components
 import AuthInput, { RevealButton } from '@/components/landing/AuthField';
 import GoogleSignInButton, { googleSignInConfigured } from '@/components/auth/GoogleSignInButton';
 import { C, PRIMARY_BUTTON, SECONDARY_BUTTON } from '@/components/landing/tokens';
-import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Mail, ArrowRight, Fingerprint, Loader2, Lock, Check, AlertTriangle } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { rememberKeys, safeReturnTo, postSignInPath, unifiedRedirectTarget, type PagePortal, type Portal } from '@/lib/portals';
@@ -154,7 +153,6 @@ export default function SignInScreen({
   const [wrongPortal, setWrongPortal] = useState(false);
   const { user, login, loginWithGoogle, linkGoogle, loginWithPasskey, loginWithDevice, loading } = useAuth();
   const router = useRouter();
-  const reduce = useReducedMotion();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -552,9 +550,9 @@ export default function SignInScreen({
       <div className="relative flex min-h-[100dvh] items-center justify-center" style={{ background: C.canvasAlt }}>
         <StageBackdrop />
         <div className="relative flex flex-col items-center gap-5">
-          <m.div animate={reduce ? undefined : { scale: [1, 1.06, 1] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}>
+          <div className="login-pulse">
             <Wordmark size={44} />
-          </m.div>
+          </div>
           <Loader2 className="animate-spin" size={20} style={{ color: C.blueHi }} />
           <span className="sr-only">Checking your session…</span>
         </div>
@@ -568,11 +566,7 @@ export default function SignInScreen({
       mainStyle={{ paddingTop: PUBLIC_NAV_CLEARANCE, ...MAIN_PADDING }}
       aside={copy.aside}
     >
-      <m.div
-        key={shakeKey}
-        animate={shakeKey > 0 && !reduce ? { x: [0, -9, 8, -6, 4, 0] } : undefined}
-        transition={{ duration: 0.42 }}
-      >
+      <div key={shakeKey} className={shakeKey > 0 ? 'login-shake' : undefined}>
         <AuthCard
           title={copy.title}
           subtitle={
@@ -649,15 +643,10 @@ export default function SignInScreen({
           )}
 
           {/* error banner */}
-          <AnimatePresence>
-            {error && (
-              <m.div
+          {error && (
+              <div
                 role="alert"
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, height: 0, marginTop: 0 }}
-                animate={{ opacity: 1, y: 0, height: 'auto', marginTop: 20 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, height: 0, marginTop: 0 }}
-                transition={{ duration: 0.25 }}
-                className="flex items-start gap-2.5 overflow-hidden rounded-[14px] px-3.5 py-3"
+                className="login-fade mt-5 flex items-start gap-2.5 overflow-hidden rounded-[14px] px-3.5 py-3"
                 style={{ background: C.redSoft, border: `1px solid ${C.red}` }}
               >
                 <AlertTriangle size={16} className="mt-px shrink-0" style={{ color: C.red }} />
@@ -672,9 +661,8 @@ export default function SignInScreen({
                     </>
                   )}
                 </span>
-              </m.div>
-            )}
-          </AnimatePresence>
+              </div>
+          )}
 
           <form data-no-pull-refresh onSubmit={submit} noValidate className="mt-6 space-y-5">
             <AuthInput
@@ -708,7 +696,7 @@ export default function SignInScreen({
               labelAside={
                 // The reset flow existed on the backend but had no way in from
                 // the UI, so a locked-out user had to ask an admin.
-                <Link href="/forgot-password" className="relative text-[13px] font-[650] after:absolute after:-inset-x-2 after:-inset-y-[14px] hover:underline" style={{ color: C.blueHi }}>
+                <Link href="/forgot-password" className="relative inline-flex min-h-[44px] items-center text-[13px] font-[650] hover:underline" style={{ color: C.blueHi }}>
                   Forgot password?
                 </Link>
               }
@@ -716,13 +704,8 @@ export default function SignInScreen({
             />
 
             {/* Two-factor code — appears when the server challenges a 2FA account */}
-            <AnimatePresence>
-              {mfaRequired && (
-                <m.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                >
+            {mfaRequired && (
+                <div className="login-fade">
                   {/*
                     Accepts a 6-digit TOTP OR a recovery code: letters, spaces
                     and the hyphen pass through, and the server normalises case
@@ -741,9 +724,8 @@ export default function SignInScreen({
                     inputRef={mfaRef}
                     hint="Enter the 6-digit code from your authenticator app, or one of your recovery codes."
                   />
-                </m.div>
-              )}
-            </AnimatePresence>
+                </div>
+            )}
 
             {/* remember my email — the session cookie is unaffected */}
             <label className="flex cursor-pointer select-none items-center gap-2.5">
@@ -770,21 +752,19 @@ export default function SignInScreen({
               className={`${PRIMARY_BUTTON} h-[44px] w-full text-[15px]`}
               style={ok ? { background: C.emerald } : undefined}
             >
-              <AnimatePresence mode="wait" initial={false}>
-                {ok ? (
-                  <m.span key="ok" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex items-center gap-2">
+              {ok ? (
+                  <span key="ok" className="login-fade flex items-center gap-2">
                     <Check size={18} strokeWidth={3} /> Signed in
-                  </m.span>
+                  </span>
                 ) : busy ? (
-                  <m.span key="busy" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2.5">
+                  <span key="busy" className="login-fade flex items-center gap-2.5">
                     <Loader2 size={17} className="animate-spin" /> Signing in…
-                  </m.span>
+                  </span>
                 ) : (
-                  <m.span key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2">
+                  <span key="idle" className="login-fade flex items-center gap-2">
                     Log In <ArrowRight size={17} strokeWidth={2.5} />
-                  </m.span>
+                  </span>
                 )}
-              </AnimatePresence>
             </button>
 
           </form>
@@ -877,7 +857,7 @@ export default function SignInScreen({
             </button>
           )}
         </AuthCard>
-      </m.div>
+      </div>
     </AuthShell>
   );
 }

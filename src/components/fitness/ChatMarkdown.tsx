@@ -103,7 +103,7 @@ export function ChatMarkdown({ content, tone = 'dark', size = 13 }: ChatMarkdown
       </pre>
     ),
     table: ({ children }) => (
-      <div style={{ overflowX: 'auto', margin: '0 0 8px' }}>
+      <div style={{ overflowX: 'auto', margin: '0 0 8px' }} role="region" aria-label="Table" tabIndex={0}>
         <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: size - 1 }}>{children}</table>
       </div>
     ),

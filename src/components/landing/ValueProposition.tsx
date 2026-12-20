@@ -1,5 +1,3 @@
-'use client';
-
 import { ArrowRight, ArrowDown } from 'lucide-react';
 import { Container, Reveal, Section, SectionHeader } from './primitives';
 import { C, SHADOW } from './tokens';
@@ -18,7 +16,7 @@ export default function ValueProposition() {
     'Every question answered with "let me check my notes"',
   ];
   const after = [
-    'AI drafts client programmes in seconds — trainers keep final say',
+    'AI drafts client programmes in seconds; trainers keep final say',
     'Packages, dues and collections tracked automatically',
     'Renewals flagged early, with a WhatsApp nudge ready to send',
     'One dashboard: revenue, sessions, insights, together',
@@ -31,7 +29,7 @@ export default function ValueProposition() {
         <SectionHeader
           id="the-gap-title"
           eyebrow="The problem"
-          title="Personal training businesses run on scraps — and it costs them"
+          title="Personal training businesses run on scraps, and it costs them"
           sub="We rebuilt the operations a training business runs on every day. The gap between how PT businesses run today and what MY PT STUDIO makes possible is visible within a single month."
         />
 

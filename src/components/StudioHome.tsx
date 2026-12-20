@@ -16,7 +16,6 @@ import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { useAuth } from '@/lib/auth-context';
 import Guard from '@/components/Guard';
-import InstallAppCard from '@/components/member/InstallAppCard';
 import LandingPage from '@/components/LandingPage';
 import BrandLogo from '@/components/BrandLogo';
 import type { PublicLandingData } from '@/lib/public-landing';
@@ -27,6 +26,9 @@ import type { PublicLandingData } from '@/lib/public-landing';
 // never reach it. Server rendering is left on — the dashboard is a client
 // component behind Guard either way, and its first paint should not change.
 const PtOsDashboard = dynamic(() => import('@/components/dashboards/PtOsDashboard'));
+// Same rule for the install offer: it is only rendered under the signed-in
+// dashboard and pulls framer-motion, which the public landing does not need.
+const InstallAppCard = dynamic(() => import('@/components/member/InstallAppCard'));
 
 // Must stay comfortably ABOVE the auth bootstrap's own abort timeout
 // (auth-context.tsx aborts /api/auth/me at 10s). Both used to be 10s, so they

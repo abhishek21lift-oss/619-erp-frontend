@@ -38,7 +38,6 @@
  */
 
 import * as React from 'react';
-import { m, useReducedMotion } from 'framer-motion';
 import { cn } from './cn';
 import { PAGE_ACCENTS, type PageAccent } from './pageAccents';
 import { heroBackground, heroCompactBackground, heroCompactShadow, heroShadow } from './heroTheme';
@@ -82,17 +81,14 @@ export interface PageHeroProps {
 }
 
 export function PageHero({ title, subtitle, icon, children, className, compact, surface, accent }: PageHeroProps) {
-  const reduce = useReducedMotion();
   // `surface` outranks `accent`: Attendance paints its own mesh through it.
   const tint = !surface && accent ? PAGE_ACCENTS[accent] : null;
 
   if (compact) {
     return (
-      <m.div
-        initial={reduce ? false : { opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduce ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }}
+      <div
         className={cn(
+          'pagehero-rise',
           surface || tint
             ? 'relative isolate overflow-hidden rounded-[20px] px-4 py-3.5 text-white'
             : 'pt-1',
@@ -142,16 +138,13 @@ export function PageHero({ title, subtitle, icon, children, className, compact, 
           </div>
         </div>
         {children && <div className="relative mt-3">{children}</div>}
-      </m.div>
+      </div>
     );
   }
 
   return (
-    <m.div
-      initial={reduce ? false : { opacity: 0, y: -12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduce ? 0 : 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className={cn('relative isolate overflow-hidden rounded-[24px] p-5 sm:rounded-[30px] sm:p-7', className)}
+    <div
+      className={cn('pagehero-rise relative isolate overflow-hidden rounded-[24px] p-5 sm:rounded-[30px] sm:p-7', className)}
       style={{
         background: surface ? surface.background : heroBackground(tint?.spot),
         boxShadow: surface
@@ -206,7 +199,7 @@ export function PageHero({ title, subtitle, icon, children, className, compact, 
         </div>
         {children && <div className="w-full">{children}</div>}
       </div>
-    </m.div>
+    </div>
   );
 }
 

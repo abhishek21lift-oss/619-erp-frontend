@@ -351,7 +351,7 @@ export default function BalanceSheetPage() {
         <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
           className="hidden overflow-hidden sm:block"
           style={{ borderRadius: 20, border: '1px solid var(--border)', boxShadow: '0 2px 20px rgb(var(--rgb-black) / 0.05)', background: 'var(--bg-card)' }}>
-          <div style={{ overflowX: 'auto' }}>
+          <div style={{ overflowX: 'auto' }} role="region" aria-label="Balance sheet" tabIndex={0}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-elevated)' }}>

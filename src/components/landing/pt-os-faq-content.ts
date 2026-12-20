@@ -8,7 +8,7 @@ import type { FaqItem } from './faq-content';
 export const PT_OS_FAQ: FaqItem[] = [
   {
     q: 'Who is PT OS for?',
-    a: 'Independent personal trainers, boutique PT studios, strength coaches and online coaches in India — anyone who trains clients and also runs the business.',
+    a: 'Independent personal trainers, boutique PT studios, strength coaches and online coaches in India, anyone who trains clients and also runs the business.',
   },
   {
     q: 'How is this different from a diary or Excel sheet?',
@@ -32,11 +32,11 @@ export const PT_OS_FAQ: FaqItem[] = [
   },
   {
     q: 'Can a small PT studio or PT-led gym run on PT OS?',
-    a: 'Yes. PT OS is built for independent trainers, boutique PT studios and PT-led gyms whose business is personal training and small-group coaching. Plans differ by billing period and active-client limit. It is not a retail POS or supplement inventory system — keep retail billing separate.',
+    a: 'Yes. PT OS is built for independent trainers, boutique PT studios and PT-led gyms whose business is personal training and small-group coaching. Plans differ by billing period and active-client limit. It is not a retail POS or supplement inventory system; keep retail billing separate.',
   },
   {
     q: 'Do clients get their own login?',
-    a: 'Yes. Every client gets a separate Member Login where they see only their own membership, payments, attendance and progress — never another client’s data. The workspace stays web-based, so clients do not need to install an app.',
+    a: 'Yes. Every client gets a separate Member Login where they see only their own membership, payments, attendance and progress, never another client’s data. The workspace stays web-based, so clients do not need to install an app.',
   },
   {
     q: 'How does AI help a trainer inside PT OS?',
@@ -44,6 +44,6 @@ export const PT_OS_FAQ: FaqItem[] = [
   },
   {
     q: 'How do WhatsApp reminders and QR check-in work?',
-    a: 'Renewal nudges, birthday wishes and check-in reminders can be sent from the client’s record on WhatsApp. QR check-in runs on a phone at the studio door and records attendance against the same client — no desktop terminal is needed.',
+    a: 'Renewal nudges, birthday wishes and check-in reminders can be sent from the client’s record on WhatsApp. QR check-in runs on a phone at the studio door and records attendance against the same client, with no desktop terminal needed.',
   },
 ];

@@ -1,5 +1,3 @@
-'use client';
-
 /**
  * The studio mark, standing on the page.
  *
@@ -16,8 +14,7 @@
  */
 
 import Image from 'next/image';
-import { m } from 'framer-motion';
-import { EASE, MARK } from './tokens';
+import { MARK } from './tokens';
 
 export default function StudioMark({
   size,
@@ -39,23 +36,19 @@ export default function StudioMark({
         <div className="absolute left-[12%] right-[12%] top-[73%] h-[10%]" style={{ background: MARK.contactWide, filter: 'blur(4px)' }} />
         <div className="absolute left-[24%] right-[24%] top-[74.5%] h-[6%]" style={{ background: MARK.contact, filter: 'blur(3px)' }} />
 
-        <m.div
-          className="absolute inset-x-[16.67%] top-[8%]"
-          initial={{ opacity: 0, y: 14, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.9, ease: EASE }}
-        >
+        <div className="landing-mark-in absolute inset-x-[16.67%] top-[8%]">
           <Image
             src="/icon-512.png"
             alt="MY PT STUDIO"
             width={512}
             height={512}
             priority={priority}
+            fetchPriority={priority ? 'high' : undefined}
             sizes={`${size}px`}
             className="h-auto w-full"
             style={{ filter: MARK.shadow }}
           />
-        </m.div>
+        </div>
       </div>
     </div>
   );

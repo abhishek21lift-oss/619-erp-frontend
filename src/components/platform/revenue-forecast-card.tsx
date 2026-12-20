@@ -99,7 +99,7 @@ export default function RevenueForecastCard() {
             ))}
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" role="region" aria-label="Revenue forecast" tabIndex={0}>
             <table className="w-full min-w-[420px] border-collapse text-left">
               <caption className="sr-only">Projected cash collections and MRR for the next {data.horizon_months} months</caption>
               <thead>

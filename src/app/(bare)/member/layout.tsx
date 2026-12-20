@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import MotionProvider from '@/components/MotionProvider';
 
 // ── The member portal is its own installable app ────────────────────────────
 //
@@ -16,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function MemberLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <MotionProvider>{children}</MotionProvider>;
 }

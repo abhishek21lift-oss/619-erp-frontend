@@ -169,7 +169,7 @@ const KNOWN = [
   'components/auth/NativeBiometricPrompt.tsx:100',
   // SignInScreen: local key cleanup after the server answered REVOKED. The
   // credential row is already gone, so the key can never authenticate.
-  'components/auth/SignInScreen.tsx:405',
+  'components/auth/SignInScreen.tsx:403',
 ].sort();
 
 describe('silent catches are listed, and the list only shrinks', () => {

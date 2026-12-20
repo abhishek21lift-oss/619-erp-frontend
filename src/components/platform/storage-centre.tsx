@@ -219,7 +219,7 @@ function StudioTable({ rows, onSaved }: { rows: StorageStudio[]; onSaved: () => 
       <p className="px-4 pt-3 text-[12px] sm:hidden" style={{ color: 'var(--text-disabled)' }}>
         Swipe the table sideways for all columns.
       </p>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" role="region" aria-label="Storage by studio" tabIndex={0}>
         <table className="w-full min-w-[700px] text-left">
           <thead>
             <tr style={{ borderBottom: '1px solid var(--border)' }}>
@@ -283,7 +283,7 @@ function LargestTable({ rows }: { rows: StorageObject[] }) {
       <p className="px-4 pt-3 text-[12px] sm:hidden" style={{ color: 'var(--text-disabled)' }}>
         Swipe the table sideways for all columns.
       </p>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" role="region" aria-label="Largest stored objects" tabIndex={0}>
         <table className="w-full min-w-[620px] text-left">
           <thead>
             <tr style={{ borderBottom: '1px solid var(--border)' }}>

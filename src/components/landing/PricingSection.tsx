@@ -1,5 +1,3 @@
-'use client';
-
 import { Check, ChevronRight, Crown, LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Container, Reveal, Section, SectionHeader } from './primitives';
@@ -49,7 +47,7 @@ export default function PricingSection({
           <Reveal delay={0.12}>
             <p className="mx-auto mt-6 flex w-fit items-center gap-2 rounded-full px-4 py-2 text-[12.5px] font-[500]" style={{ background: C.goldSoft, color: C.goldHi }}>
               <Crown size={14} aria-hidden />
-              Founder&apos;s Club — {founderSlots} lifetime-locked {founderSlots === 1 ? 'place' : 'places'} left
+              Founder&apos;s Club: {founderSlots} lifetime-locked {founderSlots === 1 ? 'place' : 'places'} left
             </p>
           </Reveal>
         )}
@@ -59,7 +57,7 @@ export default function PricingSection({
             <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-[20px] px-6 py-10 text-center" style={{ background: C.panel, boxShadow: SHADOW.card }}>
               <LoaderCircle size={20} className="animate-spin" style={{ color: C.blueHi }} aria-hidden />
               <p className="text-[13.5px] font-medium" style={{ color: C.muted }}>
-                Plan pricing is loading — or{' '}
+                Plan pricing is loading, or{' '}
                 <Link href="/login" className="relative font-[500] underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-[14px] after:content-['']" style={{ color: C.blueHi }}>
                   log in
                 </Link>{' '}
@@ -104,7 +102,9 @@ export default function PricingSection({
 
                       <div className="mt-5 flex items-end gap-1.5">
                         <span className="text-[36px] font-[600] tracking-[-0.03em] tabular-nums" style={{ color: C.ink }}>
-                          ₹{p.effective_price_inr.toLocaleString('en-IN')}
+                          {/* System font for the rupee glyph only: Inter's
+                              latin-ext face is 85 KB and is fetched for ₹ alone. */}
+                          <span style={{ fontFamily: 'system-ui, sans-serif' }}>₹</span>{p.effective_price_inr.toLocaleString('en-IN')}
                         </span>
                         <span className="pb-1.5 text-[13px]" style={{ color: C.muted }}>
                           {planTerm(p.duration_months)}
@@ -116,17 +116,17 @@ export default function PricingSection({
                       {p.is_launch && p.effective_price_inr < p.price_inr && (
                         <div className="mt-1 text-[12.5px]">
                           <span className="line-through" style={{ color: C.faint }}>
-                            ₹{p.price_inr.toLocaleString('en-IN')}
+                            <span style={{ fontFamily: 'system-ui, sans-serif' }}>₹</span>{p.price_inr.toLocaleString('en-IN')}
                           </span>
                           <span className="ml-1.5 font-[500]" style={{ color: C.emerald }}>
-                            save ₹{(p.price_inr - p.effective_price_inr).toLocaleString('en-IN')}
+                            save <span style={{ fontFamily: 'system-ui, sans-serif' }}>₹</span>{(p.price_inr - p.effective_price_inr).toLocaleString('en-IN')}
                           </span>
                         </div>
                       )}
 
                       <Link
                         href="/start-free"
-                        className="mt-6 inline-flex items-center justify-center gap-1 rounded-full px-4 py-2.5 text-[14px] font-[500] transition-colors"
+                        className="mt-6 inline-flex min-h-[44px] items-center justify-center gap-1 rounded-full px-4 py-2.5 text-[14px] font-[500] transition-colors"
                         style={
                           highlight
                             ? { background: C.blue, color: C.canvas }
@@ -154,7 +154,7 @@ export default function PricingSection({
 
         <Reveal delay={0.1}>
           <p className="mt-10 text-center text-[12.5px]" style={{ color: C.faint }}>
-            Founder&apos;s Club places are allocated by the team at onboarding — availability shown above is live.
+            Founder&apos;s Club places are allocated by the team at onboarding; availability shown above is live.
           </p>
         </Reveal>
       </Container>

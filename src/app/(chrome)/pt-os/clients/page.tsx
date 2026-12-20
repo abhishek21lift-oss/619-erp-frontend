@@ -355,7 +355,7 @@ export default function PtClientsPage() {
             {/* ── THE LIST ── */}
             <div className="overflow-hidden rounded-[22px]"
               style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" role="region" aria-label="Clients" tabIndex={0}>
                 <table className="w-full text-left">
                   <thead>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>

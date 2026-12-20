@@ -5,7 +5,7 @@ import {
   Bell,
   Menu, CheckCheck, ExternalLink, ChevronRight, Sun, Moon, UserPlus,
 } from 'lucide-react';
-import { LazyMotion, domAnimation, AnimatePresence, m } from 'framer-motion';
+import { LazyMotion, MotionConfig, domAnimation, AnimatePresence, m } from 'framer-motion';
 import { useAuth } from '@/lib/auth-context';
 import { useTheme } from '@/components/ThemeProvider';
 import { usePathname, useRouter } from 'next/navigation';
@@ -278,8 +278,9 @@ function AppShellContent({ children }: AppShellProps) {
   }, [mobileMenuOpen]);
 
   return (
-    <LazyMotion features={domAnimation} strict>
-      <ImpersonationBanner />
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation} strict>
+        <ImpersonationBanner />
       <p role="status" aria-live="polite" className="sr-only">{notifStatus}</p>
       {/* The Aurora field is painted on the shell itself, so it costs no extra
           layer and nothing can sit between it and the content. */}
@@ -629,7 +630,8 @@ function AppShellContent({ children }: AppShellProps) {
               button back is this one line. */}
         </div>
       </div>
-    </LazyMotion>
+      </LazyMotion>
+    </MotionConfig>
   );
 }
 

@@ -14,10 +14,9 @@
  */
 
 import Image from 'next/image';
-import { m, AnimatePresence } from 'framer-motion';
 import { ArrowDown, Check } from 'lucide-react';
 import { BRAND, clamp } from './utils';
-import { BOUNCE_EASE, POP_SPRING, arrowRotation, indicatorOpacity, indicatorScale } from './animations';
+import { BOUNCE_EASE, arrowRotation, indicatorOpacity, indicatorScale } from './animations';
 import type { PullIndicatorProps } from './types';
 
 const SIZE = 46;
@@ -103,55 +102,39 @@ export default function PullIndicator({ phase, progress, pullDistance, reducedMo
           />
         </svg>
 
-        {/* Centre content — swaps between stages */}
-        <AnimatePresence mode="wait" initial={false}>
-          {success ? (
-            <m.span
-              key="check"
-              initial={reducedMotion ? false : { scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={reducedMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }}
-              transition={POP_SPRING}
-              style={{ display: 'grid', placeItems: 'center' }}
-            >
-              <Check size={20} color={BRAND.success} strokeWidth={3} />
-            </m.span>
-          ) : refreshing ? (
-            <m.span
-              key="logo"
-              initial={reducedMotion ? false : { scale: 0.6, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={reducedMotion ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}
-              transition={POP_SPRING}
+        {/* Centre content — swaps between stages (CSS pop, no animation runtime) */}
+        {success ? (
+          <span key="check" className="pull-pop" style={{ display: 'grid', placeItems: 'center' }}>
+            <Check size={20} color={BRAND.success} strokeWidth={3} />
+          </span>
+        ) : refreshing ? (
+          <span key="logo" className="pull-pop" style={{ display: 'grid', placeItems: 'center' }}>
+            <Image
+              src="/refresh-logo.png"
+              alt=""
+              width={24}
+              height={24}
               style={{
-                display: 'grid',
-                placeItems: 'center',
+                width: 24,
+                height: 24,
+                objectFit: 'contain',
                 animation: reducedMotion ? undefined : 'spin 0.9s linear infinite',
               }}
-            >
-              <Image src="/refresh-logo.png" alt="" width={24} height={24} style={{ width: 24, height: 24, objectFit: 'contain' }} />
-            </m.span>
-          ) : (
-            <m.span
-              key="arrow"
-              initial={false}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={reducedMotion ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}
-              transition={POP_SPRING}
-              style={{ display: 'grid', placeItems: 'center' }}
-            >
-              <ArrowDown
-                size={18}
-                color={armed ? BRAND.gold : BRAND.mute}
-                strokeWidth={2.5}
-                style={{
-                  transform: `rotate(${arrowRotation(p)}deg)`,
-                  transition: dragging ? 'none' : 'transform 0.3s ease, color 0.2s ease',
-                }}
-              />
-            </m.span>
-          )}
-        </AnimatePresence>
+            />
+          </span>
+        ) : (
+          <span key="arrow" className="pull-pop" style={{ display: 'grid', placeItems: 'center' }}>
+            <ArrowDown
+              size={18}
+              color={armed ? BRAND.gold : BRAND.mute}
+              strokeWidth={2.5}
+              style={{
+                transform: `rotate(${arrowRotation(p)}deg)`,
+                transition: dragging ? 'none' : 'transform 0.3s ease, color 0.2s ease',
+              }}
+            />
+          </span>
+        )}
       </div>
     </div>
   );

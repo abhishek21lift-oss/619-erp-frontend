@@ -106,6 +106,8 @@ export default function Guard({ children, role, roles }: Props) {
 export function GuardPending() {
   return (
     <div
+      role="status"
+      aria-label="Loading"
       style={{
         display: 'flex',
         alignItems: 'center',

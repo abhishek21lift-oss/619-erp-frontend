@@ -18,7 +18,6 @@
 'use client';
 
 import * as React from 'react';
-import { m, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 import { cn } from '@/components/ui/cn';
 
@@ -273,14 +272,12 @@ function ToastViewport({
         'pointer-events-none fixed inset-x-3 bottom-4 z-[9999] flex flex-col items-stretch gap-2',
         'sm:inset-auto sm:right-6 sm:bottom-6 sm:max-w-sm sm:items-end',
       )}
-      role="group"
+      role="region"
       aria-label="Notifications"
     >
-      <AnimatePresence initial={false}>
-        {toasts.map((t) => (
-          <ToastItem key={t.id} toast={t} onClose={() => onClose(t.id)} />
-        ))}
-      </AnimatePresence>
+      {toasts.map((t) => (
+        <ToastItem key={t.id} toast={t} onClose={() => onClose(t.id)} />
+      ))}
     </div>
   );
 }
@@ -295,16 +292,11 @@ function ToastItem({
   const style = STYLES[toast.type];
   const { Icon } = style;
   return (
-    <m.div
-      layout
-      initial={{ opacity: 0, y: 20, scale: 0.94 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.92, y: 8, transition: { duration: 0.15, ease: 'easeIn' } }}
-      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+    <div
       role={toast.type === 'error' ? 'alert' : 'status'}
       aria-live={style.live}
       className={cn(
-        'pointer-events-auto w-full overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-inset dark:bg-[#0F172A] dark:ring-white/10',
+        'toast-in pointer-events-auto w-full overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-inset dark:bg-[#0F172A] dark:ring-white/10',
         style.ring,
       )}
     >
@@ -354,6 +346,6 @@ function ToastItem({
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
-    </m.div>
+    </div>
   );
 }

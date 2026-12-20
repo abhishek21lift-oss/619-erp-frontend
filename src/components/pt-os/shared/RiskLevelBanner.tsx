@@ -1,6 +1,3 @@
-'use client';
-
-import { m } from 'framer-motion';
 import { CheckCircle2, AlertTriangle, ShieldAlert } from 'lucide-react';
 
 export type RiskBannerLevel = 'low' | 'medium' | 'high';
@@ -68,11 +65,8 @@ export function RiskLevelBanner({ level, title, message, stat, className }: Risk
   const isHigh = level === 'high';
 
   return (
-    <m.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className={`rounded-[24px] overflow-hidden ${className ?? ''}`}
+    <div
+      className={`surface-rise rounded-[24px] overflow-hidden ${className ?? ''}`}
       style={{
         background: meta.bg,
         border: `${isHigh ? 2.5 : 1.5}px solid ${meta.border}`,
@@ -116,7 +110,7 @@ export function RiskLevelBanner({ level, title, message, stat, className }: Risk
           </div>
         </div>
       </div>
-    </m.div>
+    </div>
   );
 }
 

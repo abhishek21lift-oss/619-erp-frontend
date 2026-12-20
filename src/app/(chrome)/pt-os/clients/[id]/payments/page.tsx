@@ -377,7 +377,7 @@ export default function PtClientPaymentsPage({ params }: { params: Promise<{ id:
               </div>
 
               {/* Table */}
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" role="region" aria-label="Client payments" tabIndex={0}>
                 <table className="w-full text-left">
                   <thead>
                     <tr className="bg-zinc-50" style={{ borderBottom: '1px solid var(--border)' }}>

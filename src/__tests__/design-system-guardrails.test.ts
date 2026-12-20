@@ -24,6 +24,7 @@ const PATTERNS = {
 type Pattern = keyof typeof PATTERNS;
 
 const BASELINE_PATH = join(process.cwd(), 'src/__tests__/fixtures/design-baseline.json');
+const THEME_BASELINE_PATH = join(process.cwd(), 'src/__tests__/fixtures/design-theme-baseline.json');
 const UPDATE = process.env.UPDATE_BASELINE === '1';
 
 function scan() {
@@ -63,6 +64,71 @@ const counts = scan();
 const baseline: Partial<Record<Pattern, number>> = existsSync(BASELINE_PATH)
   ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
   : {};
+
+// The decorative theme modules and globals.css are exempt from the global
+// baseline above because they own their palettes, but they were not themselves
+// ratcheted: a new hex/rgba literal could land there unnoticed. Freeze each
+// file's literal count (downward only) so drift is still caught.
+function scanThemeLiterals() {
+  const out: Record<string, { literalHex: number; rgbaLiteral: number }> = {};
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir)) {
+      const p = join(dir, entry);
+      if (statSync(p).isDirectory()) {
+        if (entry === '__tests__') continue;
+        walk(p);
+        continue;
+      }
+      if (!/\.(tsx?|css)$/.test(entry)) continue;
+      const relToSrc = relative(join(process.cwd(), 'src'), p).replaceAll(sep, '/');
+      if (relToSrc !== 'app/globals.css' && !isDecorativeTheme(relToSrc)) continue;
+      const text = readFileSync(p, 'utf8');
+      const literalHex = (text.match(PATTERNS.literalHex) ?? []).length;
+      const rgbaLiteral = (text.match(PATTERNS.rgbaLiteral) ?? []).length;
+      if (literalHex || rgbaLiteral) out[relToSrc] = { literalHex, rgbaLiteral };
+    }
+  };
+  walk(join(process.cwd(), 'src/app'));
+  walk(join(process.cwd(), 'src/components'));
+  return out;
+}
+
+const themeCounts = scanThemeLiterals();
+const themeBaseline: Record<string, { literalHex: number; rgbaLiteral: number }> =
+  existsSync(THEME_BASELINE_PATH) ? JSON.parse(readFileSync(THEME_BASELINE_PATH, 'utf8')) : {};
+
+describe('decorative theme literals stay within their frozen budget', () => {
+  if (UPDATE) {
+    it('rewrites the theme baseline downward only', () => {
+      const next: Record<string, { literalHex: number; rgbaLiteral: number }> = {};
+      for (const [file, current] of Object.entries(themeCounts)) {
+        const previous = themeBaseline[file];
+        if (previous && (current.literalHex > previous.literalHex || current.rgbaLiteral > previous.rgbaLiteral)) {
+          throw new Error(
+            `Refusing to raise ${file}: hex ${previous.literalHex}->${current.literalHex}, rgba ${previous.rgbaLiteral}->${current.rgbaLiteral}.`,
+          );
+        }
+        next[file] = current;
+      }
+      mkdirSync(dirname(THEME_BASELINE_PATH), { recursive: true });
+      writeFileSync(THEME_BASELINE_PATH, `${JSON.stringify(next, null, 2)}\n`);
+    });
+  } else {
+    it('each theme or globals.css file does not exceed its literal budget', () => {
+      const offenders: string[] = [];
+      for (const [file, current] of Object.entries(themeCounts)) {
+        const limit = themeBaseline[file] ?? { literalHex: 0, rgbaLiteral: 0 };
+        if (current.literalHex > limit.literalHex) {
+          offenders.push(`${file}: literalHex ${current.literalHex} > ${limit.literalHex}`);
+        }
+        if (current.rgbaLiteral > limit.rgbaLiteral) {
+          offenders.push(`${file}: rgbaLiteral ${current.rgbaLiteral} > ${limit.rgbaLiteral}`);
+        }
+      }
+      expect(offenders).toEqual([]);
+    });
+  }
+});
 
 describe('design-system guardrails', () => {
   if (UPDATE) {

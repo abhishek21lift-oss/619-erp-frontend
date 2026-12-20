@@ -1,5 +1,3 @@
-'use client';
-
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import {
@@ -116,7 +114,7 @@ const LOOP: { n: string; icon: ReactNode; title: string; body: string }[] = [
     n: '05',
     icon: <Repeat size={16} aria-hidden />,
     title: 'Renew',
-    body: 'The package runs out — flagged before the client lapses.',
+    body: 'The package runs out: flagged before the client lapses.',
   },
 ];
 
@@ -133,14 +131,14 @@ const PANELS: { icon: ReactNode; title: string; body: string; chips: string[]; w
     icon: <Dumbbell size={19} aria-hidden />,
     title: 'The work itself',
     body:
-      'Build structured programmes from the exercise library, add nutrition plans, and track strength and adherence over time — so a progress review is evidence, not a feeling.',
+      'Build structured programmes from the exercise library, add nutrition plans, and track strength and adherence over time, so a progress review is evidence, not a feeling.',
     chips: ['Programme builder', 'Templates', 'Exercise library', 'Nutrition plans', 'Progress tracking'],
   },
   {
     icon: <Wallet size={19} aria-hidden />,
     title: 'The business around it',
     body:
-      'Invoices, UPI and cash payments, dues and reminders, all reconciled against the same client in rupees — without a second ledger or a spreadsheet on your phone.',
+      'Invoices, UPI and cash payments, dues and reminders, all reconciled against the same client in rupees, without a second ledger or a spreadsheet on your phone.',
     chips: ['Invoices', 'UPI & cash', 'Dues', 'Receipts', 'WhatsApp reminders', 'QR check-in'],
   },
 ];
@@ -204,7 +202,7 @@ export default function PtOsLanding() {
                   style={{ color: C.muted }}
                 >
                   Clients, programmes, assessments, nutrition, progress, payments and
-                  renewals in one professional workspace — built for the way personal
+                  renewals in one professional workspace, built for the way personal
                   trainers in India actually work.
                 </p>
               </Reveal>
@@ -293,7 +291,7 @@ export default function PtOsLanding() {
               id="product-title"
               eyebrow="What PT OS is"
               title="One workspace for the whole coaching relationship"
-              sub="Six disconnected tools is how most trainers run a business today. PT OS puts the client, the work and the money on one record — so nothing has to be remembered twice."
+              sub="Six disconnected tools is how most trainers run a business today. PT OS puts the client, the work and the money on one record, so nothing has to be remembered twice."
             />
 
             <div className="mt-14 grid gap-4 lg:grid-cols-2">
@@ -404,7 +402,7 @@ export default function PtOsLanding() {
                   </h3>
                   <p className="mt-2.5 text-[14px] leading-[1.55]" style={{ color: C.muted }}>
                     Record cash and UPI transfers, verify them before marking paid, and track dues,
-                    invoices and package balances in rupees — no side spreadsheet.
+                    invoices and package balances in rupees, with no side spreadsheet.
                   </p>
                 </article>
               </Reveal>
@@ -509,8 +507,8 @@ export default function PtOsLanding() {
                 style={{ color: C.faint }}
               >
                 Generic gym software tracks front-desk operations for hundreds of members. PT OS
-                tracks the coaching relationship — programmes, assessments, progress photos and
-                personal follow-ups — which is what a personal training business actually sells.
+                tracks the coaching relationship: programmes, assessments, progress photos and
+                personal follow-ups, which is what a personal training business actually sells.
               </p>
             </Reveal>
           </Container>
@@ -530,6 +528,9 @@ export default function PtOsLanding() {
               <div
                 className="mt-12 overflow-x-auto rounded-[20px]"
                 style={{ background: C.panel, boxShadow: SHADOW.card }}
+                role="region"
+                aria-label="PT OS comparison table"
+                tabIndex={0}
               >
                 <table className="w-full min-w-[660px] border-collapse text-left">
                   <caption className="sr-only">
@@ -593,7 +594,7 @@ export default function PtOsLanding() {
               >
                 A spreadsheet can add up fees, but it cannot send a renewal reminder, verify a UPI
                 transfer or give a client their own login. PT OS keeps those jobs on the same client
-                record — and if your gym also needs retail POS or supplement inventory, read{' '}
+                record. And if your gym also needs retail POS or supplement inventory, read{' '}
                 <Link
                   href="/gym-software-india"
                   className="font-[500] underline underline-offset-4"

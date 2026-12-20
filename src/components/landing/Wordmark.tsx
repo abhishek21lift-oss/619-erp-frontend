@@ -1,5 +1,3 @@
-'use client';
-
 import Image from 'next/image';
 import { C } from './tokens';
 import { BRAND_TINT_FROM } from '@/lib/brand';
@@ -38,7 +36,7 @@ export function Wordmark({ size = 34, priority = false, tile = false }: { size?:
     >
       <Image
         src="/icon-512.png"
-        alt="MY PT STUDIO"
+        alt=""
         width={size}
         height={size}
         priority={priority}
@@ -49,7 +47,7 @@ export function Wordmark({ size = 34, priority = false, tile = false }: { size?:
   ) : (
     <Image
       src="/icon-512.png"
-      alt="MY PT STUDIO"
+      alt=""
       width={size}
       height={size}
       priority={priority}

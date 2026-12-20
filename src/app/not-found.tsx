@@ -3,7 +3,7 @@ import Link from 'next/link';
 export default function NotFound() {
   return (
     <>
-      <a href="#main-content" className="skip-link" style={{ position: 'absolute', top: '-999px', left: 0, zIndex: 9999, padding: '8px 16px', background: '#fff', color: '#111', fontWeight: 600, borderRadius: '0 0 8px 0' }}>
+      <a href="#main-content" className="skip-link" style={{ position: 'absolute', top: '-999px', left: 0, zIndex: 9999, display: 'inline-flex', minHeight: '44px', alignItems: 'center', padding: '8px 16px', background: '#fff', color: '#111', fontWeight: 600, borderRadius: '0 0 8px 0' }}>
         Skip to main content
       </a>
       <div id="main-content"

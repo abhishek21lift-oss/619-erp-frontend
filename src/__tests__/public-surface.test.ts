@@ -89,6 +89,12 @@ describe('every text token is legible on every surface it lands on', () => {
       expect(ratio, `${name} on ${surfaceName}`).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it('goldHi clears 4.5:1 on the soft gold pill over the grey band', () => {
+    // rgba(255,149,0,0.12) blended over canvasAlt (#F5F5F7) = #F6E9D9.
+    // The pill is 12.5px text, so 4.5:1 applies rather than the 3:1 large-text bar.
+    expect(contrast(C.goldHi, '#F6E9D9')).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 describe('the primary action is a filled blue button', () => {

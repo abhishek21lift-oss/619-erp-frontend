@@ -1,15 +1,8 @@
 // Reusable animation primitives for the pull-to-refresh indicator.
-// Framer Motion spring transitions + a couple of interpolation helpers so
-// the physics live in one place and stay consistent across stages.
+// Interpolation helpers plus the shared settle curve so the physics live in
+// one place and stay consistent across stages.
 
-import type { Transition } from 'framer-motion';
 import { clamp } from './utils';
-
-/** Snappy pop used when the centre icon swaps between stages. */
-export const POP_SPRING: Transition = { type: 'spring', stiffness: 520, damping: 20, mass: 0.7 };
-
-/** Arrow flip when the pull arms past the threshold. */
-export const ARROW_SPRING: Transition = { type: 'spring', stiffness: 300, damping: 20 };
 
 /** Elastic rubber-band curve for content/indicator settle on release —
  *  slight overshoot gives the native "bounce back" feel. */

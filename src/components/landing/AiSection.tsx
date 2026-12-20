@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Sparkles, Dumbbell, ChefHat, FileQuestion, BookOpen, BarChart3,
   ShieldCheck, UserRound,
@@ -15,32 +13,32 @@ const LAYERS = [
   {
     icon: <Sparkles size={17} />,
     title: 'Workout generation',
-    body: 'Generates complete, periodised programmes from a client profile, goals, PAR-Q and available equipment — in the trainer’s voice.',
+    body: 'Generates complete, periodised programmes from a client profile, goals, PAR-Q and available equipment, in the trainer’s voice.',
   },
   {
     icon: <ChefHat size={17} />,
     title: 'Diet generation',
-    body: 'Nutrition plans built around the client’s goals, training load and food preferences — Indian meals included, macros tracked.',
+    body: 'Nutrition plans built around the client’s goals, training load and food preferences, Indian meals included, macros tracked.',
   },
   {
     icon: <BarChart3 size={17} />,
     title: 'Progress analysis',
-    body: 'Reads records and measurements to show what is working — strength, adherence and body-composition trends over time.',
+    body: 'Reads records and measurements to show what is working: strength, adherence and body-composition trends over time.',
   },
   {
     icon: <BookOpen size={17} />,
     title: 'Training knowledge base',
-    body: 'A searchable science library every generation is grounded in — methodology, cues and coaching notes, not guesswork.',
+    body: 'A searchable science library every generation is grounded in: methodology, cues and coaching notes, not guesswork.',
   },
   {
     icon: <FileQuestion size={17} />,
     title: 'Client-aware answers',
-    body: 'Ask about a specific client — an injury, a plateau, a missed week — and the answer takes their history, programme and constraints into account.',
+    body: 'Ask about a specific client (an injury, a plateau, a missed week) and the answer takes their history, programme and constraints into account.',
   },
   {
     icon: <Dumbbell size={17} />,
     title: 'Exercise library',
-    body: 'Movements with cues, tempo and equipment tags — the source of every generated set, and yours to extend.',
+    body: 'Movements with cues, tempo and equipment tags: the source of every generated set, and yours to extend.',
   },
 ];
 
@@ -61,7 +59,7 @@ export default function AiSection() {
           id="ai-title"
           eyebrow="AI Training Layer"
           title="AI drafts. Trainers decide."
-          sub="MY PT STUDIO’s AI doesn’t replace coaching — it removes the hours of drafting, formatting and re-typing so trainers can spend time with clients. Every output is grounded in your studio’s knowledge, reviewable and editable."
+          sub="MY PT STUDIO’s AI doesn’t replace coaching; it removes the hours of drafting, formatting and re-typing so trainers can spend time with clients. Every output is grounded in your studio’s knowledge, reviewable and editable."
         />
 
         <Reveal delay={0.08}>
@@ -102,7 +100,7 @@ export default function AiSection() {
                     <h3 className="text-[14px] font-[600]" style={{ color: C.ink }}>The AI does the heavy lifting</h3>
                     <p className="mt-1.5 text-[12.5px] leading-[1.6]" style={{ color: C.muted }}>
                       Draft programmes, plan diets, summarise client history, spot who is at risk of churning, suggest the next
-                      renewal message — in minutes, not evenings.
+                      renewal message in minutes, not evenings.
                     </p>
                   </div>
                 </div>
@@ -118,7 +116,7 @@ export default function AiSection() {
                   <div>
                     <h3 className="text-[14px] font-[600]" style={{ color: C.ink }}>The trainer stays the expert</h3>
                     <p className="mt-1.5 text-[12.5px] leading-[1.6]" style={{ color: C.muted }}>
-                      Review, edit, personalise and send. The client sees the trainer’s name — the AI never talks to clients directly.
+                      Review, edit, personalise and send. The client sees the trainer’s name; the AI never talks to clients directly.
                     </p>
                   </div>
                 </div>

@@ -80,6 +80,10 @@ const eslintConfig = [
       'jsx-a11y/role-has-required-aria-props': 'error',
       'jsx-a11y/interactive-supports-focus': 'error',
       'jsx-a11y/html-has-lang': 'error',
+      // A scrollable table wrapper is a named `role="region"` made focusable
+      // on purpose so keyboard users can scroll its overflow; tabpanels use
+      // the same pattern so arrow/tab navigation can reach their content.
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { roles: ['region', 'tabpanel'] }],
 
       // `depth: 3`, because the default of 2 cannot see far enough.
       //

@@ -343,6 +343,9 @@ describe('the app uses only the palette', () => {
     expect(users.sort()).toEqual([
       'components/dashboards/PtOsDashboard.tsx',
       'components/dashboards/cockpit/NextBestActionCard.tsx',
+      'components/dashboards/cockpit/RenewalsDueCard.tsx',
+      'components/dashboards/cockpit/SessionActivityCard.tsx',
+      'components/dashboards/cockpit/dashboardShared.tsx',
     ]);
   });
 
