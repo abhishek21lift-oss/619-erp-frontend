@@ -708,7 +708,7 @@ export default function SignInScreen({
               labelAside={
                 // The reset flow existed on the backend but had no way in from
                 // the UI, so a locked-out user had to ask an admin.
-                <Link href="/forgot-password" className="relative text-[13px] font-[650] after:absolute after:-inset-x-2 after:-inset-y-[14px] hover:underline" style={{ color: C.blueHi }}>
+                <Link href="/forgot-password" className="relative inline-flex min-h-[44px] items-center text-[13px] font-[650] hover:underline" style={{ color: C.blueHi }}>
                   Forgot password?
                 </Link>
               }

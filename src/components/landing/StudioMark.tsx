@@ -41,8 +41,8 @@ export default function StudioMark({
 
         <m.div
           className="absolute inset-x-[16.67%] top-[8%]"
-          initial={{ opacity: 0, y: 14, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
+          initial={{ y: 14, scale: 0.97 }}
+          animate={{ y: 0, scale: 1 }}
           transition={{ duration: 0.9, ease: EASE }}
         >
           <Image
@@ -51,6 +51,7 @@ export default function StudioMark({
             width={512}
             height={512}
             priority={priority}
+            fetchPriority={priority ? 'high' : undefined}
             sizes={`${size}px`}
             className="h-auto w-full"
             style={{ filter: MARK.shadow }}

@@ -13,7 +13,7 @@ const STEPS = [
   {
     icon: <UserRoundPlus size={17} />,
     title: 'Onboard a client',
-    body: 'Profile, PAR-Q, goals, measurements and history — captured once at signup.',
+    body: 'Profile, PAR-Q, goals, measurements and history: captured once at signup.',
     tag: 'Day 1',
   },
   {
@@ -25,7 +25,7 @@ const STEPS = [
   {
     icon: <PenLine size={17} />,
     title: 'Trainer reviews & edits',
-    body: 'Tweak sets, tempo or the whole split — the AI never bypasses your judgement.',
+    body: 'Tweak sets, tempo or the whole split; the AI never bypasses your judgement.',
     tag: 'Your call',
   },
   {
@@ -43,7 +43,7 @@ const STEPS = [
   {
     icon: <BrainCircuit size={17} />,
     title: 'AI analyses the data',
-    body: 'Insights surface what is working and what needs attention — with the “why”.',
+    body: 'Insights surface what is working and what needs attention, with the “why”.',
     tag: 'Weekly',
   },
   {
@@ -55,7 +55,7 @@ const STEPS = [
   {
     icon: <MessageSquareText size={17} />,
     title: 'Follow-ups on WhatsApp',
-    body: 'Renewal nudges, birthday wishes and check-in reminders — sent from the profile.',
+    body: 'Renewal nudges, birthday wishes and check-in reminders, sent from the profile.',
     tag: 'In seconds',
   },
 ];
@@ -80,7 +80,7 @@ export default function WorkflowSection() {
         <SectionHeader
           id="workflow-title"
           eyebrow="The workflow"
-          title="From first enquiry to loyal client — one loop"
+          title="From first enquiry to loyal client: one loop"
           sub="Every step below is a real screen in the product. The AI removes the busywork at each stage; the trainer owns the outcome."
         />
 
@@ -103,8 +103,8 @@ export default function WorkflowSection() {
 
           <ol className="space-y-3">
             {STEPS.map((s, i) => (
-              <Reveal key={s.title} delay={0.03} y={20}>
-                <li className="relative flex gap-4 sm:gap-6">
+              <li key={s.title}>
+                <Reveal delay={0.03} y={20} className="relative flex gap-4 sm:gap-6">
                   <span
                     className="relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-2xl border sm:h-14 sm:w-14"
                     style={{
@@ -137,8 +137,8 @@ export default function WorkflowSection() {
                     </div>
                     <p className="mt-1.5 text-[13px] leading-[1.5]" style={{ color: C.muted }}>{s.body}</p>
                   </div>
-                </li>
-              </Reveal>
+                </Reveal>
+              </li>
             ))}
           </ol>
         </div>

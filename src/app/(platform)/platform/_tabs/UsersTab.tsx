@@ -512,7 +512,7 @@ export function UsersTab() {
 
           {/* Horizontal scroll on the CONTAINER, so the page itself never
               scrolls sideways; the Account column sticks while scrolled. */}
-          <div className="hidden overflow-x-auto rounded-[14px] md:block" style={{ border: '1px solid var(--border)' }}>
+          <div className="hidden overflow-x-auto rounded-[14px] md:block" style={{ border: '1px solid var(--border)' }} role="region" aria-label="Platform users" tabIndex={0}>
             <table className="w-full min-w-[860px] border-collapse text-[13px]">
               <thead>
                 <tr style={{ background: 'var(--bg-subtle)' }}>

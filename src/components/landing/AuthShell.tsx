@@ -56,7 +56,7 @@ export default function AuthShell({
       {nav}
       <StageBackdrop />
 
-      <main className="relative z-10 flex flex-1 items-center justify-center" style={mainStyle}>
+      <main id="main-content" className="relative z-10 flex flex-1 items-center justify-center" style={mainStyle}>
         <div className="grid w-full max-w-[1000px] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16">
           {/* ── What this door is for (desktop) ───────────────────────────── */}
           <m.section

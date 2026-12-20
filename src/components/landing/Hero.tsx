@@ -18,9 +18,11 @@ import { C, EASE, PRIMARY_BUTTON, STAGE } from './tokens';
 
 /** `trialDays` is null until the live plan config has loaded — never a guess. */
 export default function Hero({ trialDays }: { trialDays: number | null }) {
+  // Transform only: the server-rendered hero stays visible and readable before
+  // hydration, so the first paint is not waiting on the client bundle.
   const rise = (delay: number, y = 20) => ({
-    initial: { opacity: 0, y },
-    animate: { opacity: 1, y: 0 },
+    initial: { y },
+    animate: { y: 0 },
     transition: { duration: 0.7, delay, ease: EASE },
   });
 
@@ -51,7 +53,7 @@ export default function Hero({ trialDays }: { trialDays: number | null }) {
             className="mx-auto mt-6 max-w-[620px] text-[17px] leading-[1.5] sm:text-[20px]"
             style={{ color: C.muted }}
           >
-            The client management app for personal trainers and PT-led gyms in India — clients,
+            The client management app for personal trainers and PT-led gyms in India: clients,
             programmes, nutrition, UPI &amp; cash payments, GST invoices and WhatsApp reminders in
             one place. AI drafts workouts and diet plans; you review and edit before a client sees
             them.
@@ -78,6 +80,25 @@ export default function Hero({ trialDays }: { trialDays: number | null }) {
 
         <m.div {...rise(0.34, 30)} className="mx-auto mt-10 max-w-[420px] sm:mt-14">
           <StudioMark size={340} priority />
+        </m.div>
+
+        {/* The studio's training week: the one owned motif on the public
+            surface, kept quiet and decorative so it never reads as data. */}
+        <m.div {...rise(0.42, 14)} aria-hidden className="mx-auto mt-7 flex w-fit items-center gap-1.5">
+          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, i) => {
+            const training = i === 0 || i === 2 || i === 4;
+            return (
+              <span
+                key={i}
+                className="grid h-8 w-8 place-items-center rounded-full text-[12px] font-[600]"
+                style={training
+                  ? { background: i === 2 ? C.blue : C.blueWash, color: i === 2 ? C.canvas : C.blueHi }
+                  : { background: C.canvasAlt, color: C.faint }}
+              >
+                {day}
+              </span>
+            );
+          })}
         </m.div>
       </Container>
     </section>

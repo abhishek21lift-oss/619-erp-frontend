@@ -462,7 +462,7 @@ function RevenueAnalytics() {
           {monthly.error && !monthly.data ? (
             <LoadError what="monthly revenue" onRetry={monthly.refetch} />
           ) : (
-          <div className="overflow-x-auto -mx-4 sm:-mx-5 px-4 sm:px-5">
+          <div className="overflow-x-auto -mx-4 sm:-mx-5 px-4 sm:px-5" role="region" aria-label="Monthly revenue breakdown" tabIndex={0}>
             <table className="w-full border-collapse text-[12.5px]" style={{ minWidth: 480 }}>
               <caption className="sr-only">
                 Monthly collected revenue, incentives and payment counts for {year}

@@ -79,7 +79,7 @@ export default function FaqSection({
                     transition={reduce ? { duration: 0 } : { duration: 0.3, ease: EASE }}
                     className="overflow-hidden"
                   >
-                    <p className="px-5 pb-5 text-[14px] leading-[1.6]" style={{ color: C.muted }}>{f.a}</p>
+                    <p className="max-w-[65ch] px-5 pb-5 text-[14px] leading-[1.6]" style={{ color: C.muted }}>{f.a}</p>
                   </m.div>
                 </div>
               </Reveal>

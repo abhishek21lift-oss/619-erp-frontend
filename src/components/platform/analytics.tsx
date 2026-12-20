@@ -79,7 +79,7 @@ function CohortGrid({ cohorts }: { cohorts: AnalyticsCohort[] }) {
     <Panel padded={false}>
       {/* The grid can outgrow a phone, so it scrolls inside its own box
           rather than pushing the page sideways. */}
-      <div className="overflow-x-auto p-3.5 sm:p-5">
+      <div className="overflow-x-auto p-3.5 sm:p-5" role="region" aria-label="Retention by cohort" tabIndex={0}>
         <table className="w-full border-separate" style={{ borderSpacing: '3px' }}>
           <thead>
             <tr>
@@ -294,7 +294,7 @@ export default function AnalyticsPanel() {
                   description="No subscribed studio has gone quiet in the last 30 days." />
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" role="region" aria-label="Studios needing attention" tabIndex={0}>
                 <table className="w-full min-w-[520px] text-left">
                   <thead>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
@@ -334,7 +334,7 @@ export default function AnalyticsPanel() {
         <SectionLabel hint="Last 30 days">Most active studios</SectionLabel>
         <Reveal>
           <Panel padded={false}>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" role="region" aria-label="Most active studios" tabIndex={0}>
               <table className="w-full min-w-[520px] text-left">
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>

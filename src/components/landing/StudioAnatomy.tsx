@@ -17,7 +17,7 @@ const PARTS: Array<{ icon: ReactNode; title: string; body: string; detail: strin
   {
     icon: <UsersRound size={19} />,
     title: 'Clients',
-    body: 'One profile per client, from the first enquiry onwards — screening, assessments, goals and the full history of their training with you.',
+    body: 'One profile per client, from the first enquiry onwards: screening, assessments, goals and the full history of their training with you.',
     detail: ['Leads', 'PAR-Q & consent', 'Assessments', 'Measurements', 'Progress photos'],
   },
   {
@@ -35,7 +35,7 @@ const PARTS: Array<{ icon: ReactNode; title: string; body: string; detail: strin
   {
     icon: <Wallet size={19} />,
     title: 'Payments',
-    body: 'Record what was paid, check UPI transfers before you mark them paid, and see what is still due — without a spreadsheet on the side.',
+    body: 'Record what was paid, check UPI transfers before you mark them paid, and see what is still due, with no spreadsheet on the side.',
     detail: ['Record payment', 'UPI verification', 'Dues', 'Invoices'],
   },
   {
@@ -47,7 +47,7 @@ const PARTS: Array<{ icon: ReactNode; title: string; body: string; detail: strin
   {
     icon: <Smartphone size={19} />,
     title: 'Member app',
-    body: 'Your clients sign in to their own portal to see their membership, payments, attendance and progress — theirs, and nobody else’s.',
+    body: 'Your clients sign in to their own portal to see their membership, payments, attendance and progress, theirs and nobody else’s.',
     detail: ['Membership', 'Payments', 'Attendance', 'Progress'],
   },
 ];

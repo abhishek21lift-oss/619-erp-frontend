@@ -475,7 +475,7 @@ function BodyMeasurements({ rows }: { rows: MeMeasurement[] }) {
       {rows.length > 1 && (
         <Section title="Measurement history">
           <Card>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" role="region" aria-label="Measurement history" tabIndex={0}>
               <table className="w-full min-w-[420px] text-[12px]">
                 <caption className="sr-only">Body measurements by date</caption>
                 <thead>

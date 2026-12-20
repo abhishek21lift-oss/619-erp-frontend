@@ -51,7 +51,7 @@ export const C = {
   // Decorative product colour, used on small surfaces and gradients. Text
   // versions are dark enough to pass on white.
   gold: '#FF9500',
-  goldHi: '#C2410C', // 5.0:1
+  goldHi: '#9A3412', // 6.6:1 on white; clears 4.5:1 on goldSoft over the grey band
   goldSoft: 'rgba(255,149,0,0.12)',
   goldGlow: 'rgba(255,149,0,0.20)',
   onGold: '#1D1D1F', // dark ink on orange, 6.4:1

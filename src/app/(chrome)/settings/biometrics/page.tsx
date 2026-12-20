@@ -209,7 +209,7 @@ function BiometricInner() {
               <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>No passkeys registered yet.</p>
             </div>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap" role="region" aria-label="Passkeys" tabIndex={0}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ background: 'var(--bg-subtle)', borderBottom: '1px solid var(--border)' }}>
@@ -284,7 +284,7 @@ function BiometricInner() {
               No audit events yet.
             </div>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap" role="region" aria-label="Security audit events" tabIndex={0}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ background: 'var(--bg-subtle)', borderBottom: '1px solid var(--border)' }}>

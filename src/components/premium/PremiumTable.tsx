@@ -11,9 +11,10 @@ type PremiumTableProps<T> = {
   data: T[];
   keyExtractor: (item: T) => string;
   emptyMessage?: string;
+  ariaLabel?: string;
 };
 
-export function PremiumTable<T>({ columns, data, keyExtractor, emptyMessage = 'No data' }: PremiumTableProps<T>) {
+export function PremiumTable<T>({ columns, data, keyExtractor, emptyMessage = 'No data', ariaLabel = 'Table data' }: PremiumTableProps<T>) {
   if (!data.length) {
     return (
       <div className="flex items-center justify-center py-12 text-[13px] text-slate-400">
@@ -23,7 +24,7 @@ export function PremiumTable<T>({ columns, data, keyExtractor, emptyMessage = 'N
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" role="region" aria-label={ariaLabel} tabIndex={0}>
       <table className="w-full">
         <thead>
           <tr className="border-b border-slate-100">

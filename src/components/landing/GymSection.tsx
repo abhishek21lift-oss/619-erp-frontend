@@ -9,32 +9,32 @@ const BENEFITS = [
   {
     icon: <Building2 size={17} />,
     title: 'One dashboard for the studio',
-    body: 'Collections, sessions and renewals for the whole studio on one screen — what came in, what is due and who is next.',
+    body: 'Collections, sessions and renewals for the whole studio on one screen: what came in, what is due and who is next.',
   },
   {
     icon: <UserRoundCheck size={17} />,
     title: 'Client check-in',
-    body: 'QR check-in that runs on a phone at the door — no desktop terminal required.',
+    body: 'QR check-in that runs on a phone at the door, with no desktop terminal required.',
   },
   {
     icon: <CalendarCheck2 size={17} />,
     title: 'Packages & renewals',
-    body: 'Packages, renewals and lapses tracked for you — see whose sessions are running out before they do.',
+    body: 'Packages, renewals and lapses tracked for you: see whose sessions are running out before they do.',
   },
   {
     icon: <Wallet size={17} />,
     title: 'Collections that reconcile',
-    body: 'Payments, pending dues and invoices in one place — collected and pending, always visible.',
+    body: 'Payments, pending dues and invoices in one place: collected and pending, always visible.',
   },
   {
     icon: <BadgePercent size={17} />,
     title: 'Offers & campaigns',
-    body: 'Run referral offers and WhatsApp campaigns to your client base — engagement that can be measured.',
+    body: 'Run referral offers and WhatsApp campaigns to your client base: engagement that can be measured.',
   },
   {
     icon: <MessageSquareText size={17} />,
     title: 'WhatsApp engagement',
-    body: 'Birthdays, renewals and nudges reach clients on WhatsApp — where Indian fitness clients actually reply.',
+    body: 'Birthdays, renewals and nudges reach clients on WhatsApp, where Indian fitness clients actually reply.',
   },
   {
     icon: <Radar size={17} />,
@@ -55,7 +55,7 @@ export default function GymSection() {
           id="for-pt-business-title"
           eyebrow="For PT businesses"
           title="The business side of personal training, handled"
-          sub="Packages, client check-ins, payments, renewals and engagement — the daily machinery of a PT business, operated from one place that your whole team can actually use."
+          sub="Packages, client check-ins, payments, renewals and engagement: the daily machinery of a PT business, operated from one place that your whole team can actually use."
         />
 
         <div className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -78,7 +78,7 @@ export default function GymSection() {
         <Reveal delay={0.1}>
           <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[20px] px-6 py-5 sm:flex-row" style={{ background: C.panel, boxShadow: SHADOW.card }}>
             <p className="text-center text-[13.5px] font-medium sm:text-left" style={{ color: C.body }}>
-              Trainers, managers and owners — the whole team works from the same data. No training academy required.
+              Trainers, managers and owners: the whole team works from the same data. No training academy required.
             </p>
             <Link
               href="/start-free"

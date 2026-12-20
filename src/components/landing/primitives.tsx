@@ -52,16 +52,19 @@ export function Section({
   children,
   className = '',
   alt = false,
+  'aria-labelledby': labelledBy,
 }: {
   id?: string;
   children: ReactNode;
   className?: string;
   /** Alternate band background for rhythm between sections. */
   alt?: boolean;
+  'aria-labelledby'?: string;
 }) {
   return (
     <section
       id={id}
+      aria-labelledby={labelledBy}
       className={`relative scroll-mt-24 py-24 sm:py-32 ${className}`}
       style={alt ? { background: C.canvasAlt } : undefined}
     >

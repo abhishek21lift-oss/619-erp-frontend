@@ -18,17 +18,17 @@ const ITEMS = [
   {
     icon: <Fingerprint size={17} />,
     title: 'Passkey sign-in',
-    body: 'Face ID or fingerprint sign-in on supported devices — phishing-resistant, with nothing to share or write down.',
+    body: 'Face ID or fingerprint sign-in on supported devices, phishing-resistant, with nothing to share or write down.',
   },
   {
     icon: <BrainCircuit size={17} />,
     title: 'Authorised AI knowledge',
-    body: 'The AI is given only your own studio’s records — its answers never draw on another studio’s clients.',
+    body: 'The AI is given only your own studio’s records; its answers never draw on another studio’s clients.',
   },
   {
     icon: <ShieldCheck size={17} />,
     title: 'One studio, one trainer',
-    body: 'You run your studio; your members see only their own training, payments and progress — never each other’s.',
+    body: 'You run your studio; your members see only their own training, payments and progress, never each other’s.',
   },
   {
     icon: <ServerCog size={17} />,
@@ -52,7 +52,7 @@ export default function SecurityStrip() {
               eyebrow="Trust & security"
               align="left"
               title="Your clients' data is treated like your business depends on it"
-              sub="Because it does. Every architectural decision below is enforced at the storage and API layers — not as a marketing promise."
+              sub="Because it does. Every architectural decision below is enforced at the storage and API layers, not as a marketing promise."
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">

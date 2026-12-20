@@ -114,7 +114,7 @@ function StudioTable({ rows, onChanged }: { rows: AiStudioUsage[]; onChanged: ()
   return (
     <Panel padded={false}>
       {/* Scrolls inside its own box rather than pushing the page sideways. */}
-      <div className="overflow-x-auto p-3.5 sm:p-5">
+      <div className="overflow-x-auto p-3.5 sm:p-5" role="region" aria-label="AI usage by studio" tabIndex={0}>
         <table className="w-full text-[12px]">
           <thead>
             <tr style={{ color: 'var(--text-disabled)' }}>
@@ -188,7 +188,7 @@ function ModelTable({ rows, onRate }: { rows: AiModelUsage[]; onRate: (m: AiMode
   }
   return (
     <Panel padded={false}>
-      <div className="overflow-x-auto p-3.5 sm:p-5">
+      <div className="overflow-x-auto p-3.5 sm:p-5" role="region" aria-label="AI usage by model" tabIndex={0}>
         <table className="w-full text-[12px]">
           <thead>
             <tr style={{ color: 'var(--text-disabled)' }}>

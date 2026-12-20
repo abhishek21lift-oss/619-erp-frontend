@@ -234,7 +234,7 @@ function Inner() {
         ) : error && monthly.length === 0 ? null : (
           <>
             {/* Desktop table */}
-            <div className="hidden sm:block" style={{ overflowX: 'auto' }}>
+            <div className="hidden sm:block" style={{ overflowX: 'auto' }} role="region" aria-label="Revenue by month" tabIndex={0}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <caption className="sr-only">
                   {year} revenue by month: actual, month to date or forecast, and each month against the

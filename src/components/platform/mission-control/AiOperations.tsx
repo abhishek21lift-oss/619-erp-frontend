@@ -276,7 +276,7 @@ const Routing: React.FC<{ ai: AiTelemetry | null; gw: FreeLlmApiTelemetry | null
   const byTier = new Map((gw?.models?.configured ?? []).map((c) => [c.tier, c]));
   return (
     <>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" role="region" aria-label="AI model routing" tabIndex={0}>
       <table className="w-full table-fixed text-[12px]">
         <thead>
           <tr className="text-left text-[12px] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
@@ -406,7 +406,7 @@ const Gateway: React.FC<{ card: CommandCenterCard | undefined; gw: FreeLlmApiTel
         </Note>
       )}
 
-      <div className="mt-2 overflow-x-auto border-t pt-2" style={{ borderColor: 'var(--border)' }}>
+      <div className="mt-2 overflow-x-auto border-t pt-2" style={{ borderColor: 'var(--border)' }} role="region" aria-label="Provider usage" tabIndex={0}>
         {pr?.items && pr.items.length > 0 ? (
           <table className="w-full table-fixed text-[12px]">
             <thead>
@@ -540,7 +540,7 @@ const Inventory: React.FC = () => {
         {fmtNum(inv.models.filter((mm) => mm.available === true).length)} of {fmtNum(inv.models.length)} models available · {inv.source} · read {when(inv.checked_at)}
         {!inv.usage_readable && ' · usage log unreadable, so last-used is unknown'}
       </p>
-      <div className="max-h-[360px] overflow-x-auto overflow-y-auto">
+      <div className="max-h-[360px] overflow-x-auto overflow-y-auto" role="region" aria-label="Model catalog" tabIndex={0}>
         {rows.length === 0 ? (
           <Note>{filter === 'configured' ? 'No configured model is in the catalog.' : 'No model matches.'}</Note>
         ) : (

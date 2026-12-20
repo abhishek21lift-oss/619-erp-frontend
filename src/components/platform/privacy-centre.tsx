@@ -241,7 +241,7 @@ export default function PrivacyCentre() {
         {requests.length === 0 && !loading ? (
           <p className="py-8 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>No data requests recorded.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" role="region" aria-label="Data requests" tabIndex={0}>
             <table className="w-full min-w-[740px] text-left">
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
@@ -372,7 +372,7 @@ export default function PrivacyCentre() {
         {holds.length === 0 && !loading ? (
           <p className="py-8 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>No legal holds on record.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" role="region" aria-label="Legal holds" tabIndex={0}>
             <table className="w-full min-w-[680px] text-left">
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>

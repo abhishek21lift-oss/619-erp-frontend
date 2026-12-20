@@ -54,7 +54,7 @@ export function ChartDataTable({
           {emptyMessage}
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
           <table className="w-full border-collapse text-[12.5px]" style={{ minWidth: 320 }}>
             <caption className="sr-only">{caption}</caption>
             <thead>
