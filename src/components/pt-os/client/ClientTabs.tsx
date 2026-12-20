@@ -305,10 +305,10 @@ export function ClientTabs({ active, onChange, clientId, clientName }: ClientTab
                 animate={{ opacity: 1, scale: on ? 1.06 : 1 }}
                 transition={{ delay: reduce ? 0 : i * 0.03, duration: 0.25, ease: EASE }}
                 style={{
-                  background: `linear-gradient(135deg, ${t.color}, ${t.color}cc)`,
+                  background: `linear-gradient(135deg, ${t.color}, color-mix(in srgb, ${t.color} 80%, transparent))`,
                   boxShadow: on
-                    ? `0 0 0 2.5px ${t.color}59, 0 6px 16px ${t.color}55`
-                    : `0 4px 10px ${t.color}35`,
+                    ? `0 0 0 2.5px color-mix(in srgb, ${t.color} 34.9%, transparent), 0 6px 16px color-mix(in srgb, ${t.color} 33.33%, transparent)`
+                    : `0 4px 10px color-mix(in srgb, ${t.color} 20.78%, transparent)`,
                 }}
               >
                 {t.icon}
@@ -323,7 +323,7 @@ export function ClientTabs({ active, onChange, clientId, clientName }: ClientTab
                   </span>
                 )}
               </m.span>
-              <span className="text-[11px] font-[680] leading-tight whitespace-nowrap"
+              <span className="text-[12px] font-[680] leading-tight whitespace-nowrap"
                 style={{ color: on ? 'var(--text-primary)' : 'var(--text-muted)' }}>
                 {t.label}
               </span>
@@ -339,7 +339,7 @@ export function ClientTabs({ active, onChange, clientId, clientName }: ClientTab
             type="button"
             onClick={() => revealActive(reduce ? 'auto' : 'smooth')}
             aria-label={`Show active tab: ${current.label}`}
-            className="absolute left-0 top-1/2 z-10 inline-flex min-h-[44px] -translate-y-1/2 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-[700] shadow-sm"
+            className="absolute left-0 top-1/2 z-10 inline-flex min-h-[44px] -translate-y-1/2 items-center gap-1 rounded-full px-2.5 text-[12px] font-[700] shadow-sm"
             style={{ background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border)' }}
           >
             {activeOff === 'left' ? <ChevronLeft size={12} aria-hidden /> : <ChevronRight size={12} aria-hidden />}
@@ -391,7 +391,7 @@ export function EmptyPanel({
       style={{ ...cardSurface }}>
       <div className="flex h-12 w-12 items-center justify-center rounded-[16px]"
         style={color
-          ? { background: `linear-gradient(135deg, ${color}, ${color}cc)`, color: '#fff', boxShadow: `0 4px 12px ${color}40` }
+          ? { background: `linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 80%, transparent))`, color: '#fff', boxShadow: `0 4px 12px color-mix(in srgb, ${color} 25.1%, transparent)` }
           : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
         {icon}
       </div>
@@ -456,7 +456,7 @@ export function LinkPanel({
       <div className="mb-3.5 flex items-center gap-2.5 pb-3.5" style={{ borderBottom: '1px solid var(--border)' }}>
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
           style={color
-            ? { background: `linear-gradient(135deg, ${color}, ${color}cc)`, color: '#fff', boxShadow: `0 3px 10px ${color}40` }
+            ? { background: `linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 80%, transparent))`, color: '#fff', boxShadow: `0 3px 10px color-mix(in srgb, ${color} 25.1%, transparent)` }
             : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>{icon}</div>
         <h2 className="text-[13.5px] font-[740]" style={{ color: 'var(--text-primary)' }}>{title}</h2>
       </div>
@@ -469,13 +469,13 @@ export function LinkPanel({
             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
             {l.icon && l.color && (
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-white"
-                style={{ background: `linear-gradient(135deg, ${l.color}, ${l.color}cc)`, boxShadow: `0 3px 8px ${l.color}40` }}>
+                style={{ background: `linear-gradient(135deg, ${l.color}, color-mix(in srgb, ${l.color} 80%, transparent))`, boxShadow: `0 3px 8px color-mix(in srgb, ${l.color} 25.1%, transparent)` }}>
                 {l.icon}
               </span>
             )}
             <span className="min-w-0 flex-1">
               <span className="block text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{l.label}</span>
-              {l.hint && <span className="mt-0.5 block text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>{l.hint}</span>}
+              {l.hint && <span className="mt-0.5 block text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>{l.hint}</span>}
             </span>
             <ChevronRight size={14} style={{ color: 'var(--text-muted)' }} />
           </Link>

@@ -42,7 +42,7 @@ export function Card({
   const mouseY = useMotionValue(-spotlightSize);
 
   const handleMouseMove = React.useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
+    (e: React.PointerEvent<HTMLDivElement>) => {
       if (!spotlight) return;
       const { left, top } = e.currentTarget.getBoundingClientRect();
       mouseX.set(e.clientX - left);
@@ -57,12 +57,12 @@ export function Card({
     mouseY.set(-spotlightSize);
   }, [mouseX, mouseY, spotlight, spotlightSize]);
 
-  const spotlightBg = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${mouseX}px ${mouseY}px, rgba(var(--rgb-brand) / 0.07), transparent 70%)`;
+  const spotlightBg = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${mouseX}px ${mouseY}px, rgb(var(--rgb-brand) / 0.07), transparent 70%)`;
 
   return (
     <div
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onPointerMove={handleMouseMove}
+      onPointerLeave={handleMouseLeave}
       className={cn(
         'group relative overflow-hidden rounded-[var(--radius-xl,24px)]',
         'bg-[var(--bg-card)]',

@@ -77,11 +77,11 @@ export function PageTitle({ icon, title, sub, accent = 'workout', aside }: {
     >
       {/* One soft glow and a top sheen, for depth without height. */}
       <span aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full"
-        style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.22), transparent 68%)' }} />
+        style={{ background: 'radial-gradient(circle, rgb(var(--rgb-white) / 0.22), transparent 68%)' }} />
       <span aria-hidden className="pointer-events-none absolute inset-0"
-        style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.08), transparent 45%)' }} />
+        style={{ background: 'linear-gradient(180deg, rgb(var(--rgb-white) / 0.08), transparent 45%)' }} />
       <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-[14px]"
-        style={{ background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.28)' }}>
+        style={{ background: 'rgb(var(--rgb-white) / 0.18)', border: '1px solid rgb(var(--rgb-white) / 0.28)' }}>
         {icon}
       </span>
       <div className="relative min-w-0 flex-1">
@@ -97,7 +97,7 @@ export function Section({ title, aside, children }: { title: string; aside?: Rea
   return (
     <section className="mb-4">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="text-[10px] font-[780] uppercase tracking-[0.13em]" style={{ color: MC.muted }}>{title}</h2>
+        <h2 className="text-[12px] font-[780] uppercase tracking-[0.13em]" style={{ color: MC.muted }}>{title}</h2>
         {aside}
       </div>
       {children}
@@ -167,7 +167,7 @@ export function PageSkeleton() {
 export function Stat({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
     <div className="rounded-[14px] px-3 py-2.5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-      <p className="text-[9px] font-[720] uppercase tracking-[0.1em]" style={{ color: MC.muted }}>{label}</p>
+      <p className="text-[12px] font-[720] uppercase tracking-[0.1em]" style={{ color: MC.muted }}>{label}</p>
       <p className="mt-1 text-[16px] font-[820] leading-none tabular-nums tracking-[-0.02em]"
         style={{ color: tone ?? MC.ink }}>
         {value}

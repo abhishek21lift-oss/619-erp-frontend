@@ -111,7 +111,7 @@ const Dot: React.FC<{ status: string }> = ({ status }) => (
 const Pill: React.FC<{ status: string; children: React.ReactNode }> = ({ status, children }) => {
   const t = toneFor(status);
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-[750]"
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-[750]"
       style={{ background: t.bg, color: t.text }}>
       <Dot status={status} />{children}
     </span>
@@ -121,7 +121,7 @@ const Pill: React.FC<{ status: string; children: React.ReactNode }> = ({ status,
 /** A label/value line. Dense on purpose: this is a reading surface. */
 const Fact: React.FC<{ label: string; value: React.ReactNode; hint?: string }> = ({ label, value, hint }) => (
   <div className="flex items-baseline justify-between gap-3 py-1">
-    <dt className="shrink-0 text-[11px]" style={{ color: 'var(--text-tertiary)' }}>{label}</dt>
+    <dt className="shrink-0 text-[12px]" style={{ color: 'var(--text-tertiary)' }}>{label}</dt>
     <dd className="min-w-0 truncate text-right text-[12px] font-[700] tabular-nums" style={{ color: 'var(--text-primary)' }} title={hint}>
       {value}
     </dd>
@@ -133,7 +133,7 @@ const Block: React.FC<{ title: string; source: string; children: React.ReactNode
     <header className="mb-2 flex items-start justify-between gap-3">
       <div className="min-w-0">
         <h4 className="text-[12.5px] font-[850]" style={{ color: 'var(--text-primary)' }}>{title}</h4>
-        <p className="truncate text-[10px]" style={{ color: 'var(--text-tertiary)' }}>{source}</p>
+        <p className="truncate text-[12px]" style={{ color: 'var(--text-tertiary)' }}>{source}</p>
       </div>
       {aside}
     </header>
@@ -142,7 +142,7 @@ const Block: React.FC<{ title: string; source: string; children: React.ReactNode
 );
 
 const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p className="text-[11px] leading-snug" style={{ color: 'var(--text-tertiary)' }}>{children}</p>
+  <p className="text-[12px] leading-snug" style={{ color: 'var(--text-tertiary)' }}>{children}</p>
 );
 
 const actionStyle: React.CSSProperties = {
@@ -210,14 +210,14 @@ const TestResult: React.FC<{ o: CommandOutcome }> = ({ o }) => (
       <span className="mt-1.5"><Dot status={o.status} /></span>{o.text}
     </p>
     {o.detail?.ok && (
-      <p className="mt-1 text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>
+      <p className="mt-1 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
         Requested {o.detail.requested_model ?? '—'} ({o.detail.requested_tier ?? '—'}) · served {o.detail.model ?? '—'}
         {o.detail.served_tier ? ` (${o.detail.served_tier})` : ''} · provider {o.detail.provider ?? 'not reported'}
         {o.detail.provider_source ? ` — ${o.detail.provider_source}` : ''}
       </p>
     )}
     {o.detail && !o.detail.ok && Array.isArray(o.detail.attempts) && (
-      <ul className="mt-1 space-y-0.5 text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>
+      <ul className="mt-1 space-y-0.5 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
         {o.detail.attempts.map((a, i) => (
           <li key={i} className="truncate">
             {a.tier ?? '—'} · {a.model ?? '—'} · {a.error_class}{a.http_status ? ` ${a.http_status}` : ''} — {a.error}
@@ -246,18 +246,18 @@ const Reconciliation: React.FC<{ ai: AiTelemetry | null; status: string | null }
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <Pill status={RECONCILIATION_TONE[rec.state] ?? 'unavailable'}>{RECONCILIATION_LABEL[rec.state] ?? rec.state}</Pill>
-        <span className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+        <span className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
           Routing settings, environment, ai_usage_log and the gateway, compared
         </span>
       </div>
       {findings.length > 0 ? (
         <ul className="space-y-1">
           {findings.map((f) => (
-            <li key={`${f.code}:${f.message}`} className="flex items-start gap-2 text-[11.5px] leading-snug">
+            <li key={`${f.code}:${f.message}`} className="flex items-start gap-2 text-[12px] leading-snug">
               <span className="mt-1.5"><Dot status={sevStatus(f)} /></span>
               <span className="min-w-0">
                 <span style={{ color: 'var(--text-primary)' }}>{f.message}</span>
-                <span className="block text-[10px]" style={{ color: 'var(--text-tertiary)' }}>{f.source}</span>
+                <span className="block text-[12px]" style={{ color: 'var(--text-tertiary)' }}>{f.source}</span>
               </span>
             </li>
           ))}
@@ -277,9 +277,9 @@ const Routing: React.FC<{ ai: AiTelemetry | null; gw: FreeLlmApiTelemetry | null
   return (
     <>
       <div className="overflow-x-auto">
-      <table className="w-full table-fixed text-[11.5px]">
+      <table className="w-full table-fixed text-[12px]">
         <thead>
-          <tr className="text-left text-[10px] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
+          <tr className="text-left text-[12px] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
             <th className="w-[72px] pb-1 font-[750]">Tier</th>
             <th className="pb-1 font-[750]">Configured model</th>
             <th className="hidden w-[150px] pb-1 font-[750] sm:table-cell">Gateway catalog</th>
@@ -293,7 +293,7 @@ const Routing: React.FC<{ ai: AiTelemetry | null; gw: FreeLlmApiTelemetry | null
                 <td className="py-1.5 font-[700] capitalize" style={{ color: 'var(--text-secondary)' }}>{t}</td>
                 <td className="min-w-0 py-1.5">
                   <span className="block truncate font-[700]" style={{ color: 'var(--text-primary)' }} title={ai.routing[t] ?? undefined}>{ai.routing[t] ?? '—'}</span>
-                  <span className="block text-[10px]" style={{ color: 'var(--text-tertiary)' }}>{SOURCE_LABEL[ai.routing.sources?.[t]] ?? '—'}</span>
+                  <span className="block text-[12px]" style={{ color: 'var(--text-tertiary)' }}>{SOURCE_LABEL[ai.routing.sources?.[t]] ?? '—'}</span>
                   <span className="mt-0.5 sm:hidden"><Pill status={st.status}>{st.label}</Pill></span>
                 </td>
                 <td className="hidden py-1.5 sm:table-cell"><Pill status={st.status}>{st.label}</Pill></td>
@@ -310,10 +310,10 @@ const Routing: React.FC<{ ai: AiTelemetry | null; gw: FreeLlmApiTelemetry | null
       </dl>
       {ai.served_models_24h && ai.served_models_24h.length > 0 && (
         <div className="mt-1.5">
-          <p className="text-[10px] font-[750] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>Served in the last 24h</p>
+          <p className="text-[12px] font-[750] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>Served in the last 24h</p>
           <ul className="mt-1 space-y-0.5">
             {ai.served_models_24h.slice(0, 5).map((s) => (
-              <li key={s.model} className="flex justify-between gap-3 text-[11px]">
+              <li key={s.model} className="flex justify-between gap-3 text-[12px]">
                 <span className="truncate" style={{ color: 'var(--text-secondary)' }} title={s.model}>{s.model}</span>
                 <span className="shrink-0 tabular-nums" style={{ color: 'var(--text-tertiary)' }}>{fmtNum(s.requests)} req · {when(s.last_at)}</span>
               </li>
@@ -353,7 +353,7 @@ const Traffic: React.FC<{ ai: AiTelemetry | null }> = ({ ai }) => {
         />
       </dl>
       <div className="mt-2 border-t pt-2" style={{ borderColor: 'var(--border)' }}>
-        <p className="text-[10px] font-[750] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
+        <p className="text-[12px] font-[750] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
           This API process, last 15 min
         </p>
         {o ? (
@@ -408,9 +408,9 @@ const Gateway: React.FC<{ card: CommandCenterCard | undefined; gw: FreeLlmApiTel
 
       <div className="mt-2 overflow-x-auto border-t pt-2" style={{ borderColor: 'var(--border)' }}>
         {pr?.items && pr.items.length > 0 ? (
-          <table className="w-full table-fixed text-[11.5px]">
+          <table className="w-full table-fixed text-[12px]">
             <thead>
-              <tr className="text-left text-[10px] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
+              <tr className="text-left text-[12px] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
                 <th className="pb-1 font-[750]">Provider</th>
                 <th className="w-[118px] pb-1 font-[750]">State</th>
                 <th className="w-[72px] pb-1 text-right font-[750]">Models</th>
@@ -422,8 +422,8 @@ const Gateway: React.FC<{ card: CommandCenterCard | undefined; gw: FreeLlmApiTel
                 <tr key={p.id} className="align-top" style={{ borderTop: '1px solid var(--border)' }}>
                   <td className="min-w-0 py-1.5">
                     <span className="block truncate font-[700]" style={{ color: 'var(--text-primary)' }}>{p.name}</span>
-                    {p.last_error && <span className="block truncate text-[10px]" style={{ color: 'var(--text-tertiary)' }} title={p.last_error}>{p.last_error}</span>}
-                    {p.status === 'rate_limited' && p.resume_at && <span className="block text-[10px]" style={{ color: 'var(--text-tertiary)' }}>resumes {new Date(p.resume_at).toLocaleTimeString()}</span>}
+                    {p.last_error && <span className="block truncate text-[12px]" style={{ color: 'var(--text-tertiary)' }} title={p.last_error}>{p.last_error}</span>}
+                    {p.status === 'rate_limited' && p.resume_at && <span className="block text-[12px]" style={{ color: 'var(--text-tertiary)' }}>resumes {new Date(p.resume_at).toLocaleTimeString()}</span>}
                   </td>
                   <td className="py-1.5"><Pill status={PROVIDER_STATUS[p.status] ?? 'unavailable'}>{PROVIDER_LABEL[p.status] ?? p.status}</Pill></td>
                   <td className="py-1.5 text-right tabular-nums" style={{ color: 'var(--text-secondary)' }}>
@@ -441,7 +441,7 @@ const Gateway: React.FC<{ card: CommandCenterCard | undefined; gw: FreeLlmApiTel
 
       <div className="mt-2 flex items-start gap-2 rounded-[10px] px-2.5 py-2" style={{ background: 'var(--surface)' }}>
         <KeyRound size={13} className="mt-0.5 shrink-0" style={{ color: 'var(--text-tertiary)' }} aria-hidden />
-        <p className="text-[11px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
+        <p className="text-[12px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
           {fmtNum(keys?.total)} enabled key{keys?.total === 1 ? '' : 's'} across providers. {keys?.healthy_unavailable_reason ?? 'Key health unavailable from provider.'}
         </p>
       </div>
@@ -490,7 +490,7 @@ const Inventory: React.FC = () => {
           className="flex min-h-[36px] items-center gap-1.5 rounded-[10px] px-3 text-[12px] font-[700] disabled:opacity-60" style={actionStyle}>
           {loading ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />} Load inventory
         </button>
-        {error && <p className="w-full text-[11.5px]" style={{ color: toneFor('critical').text }} role="alert">{error}</p>}
+        {error && <p className="w-full text-[12px]" style={{ color: toneFor('critical').text }} role="alert">{error}</p>}
       </div>
     );
   }
@@ -520,7 +520,7 @@ const Inventory: React.FC = () => {
         <div className="flex gap-1 rounded-[10px] p-0.5" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }} role="group" aria-label="Filter models">
           {FILTERS.map((f) => (
             <button key={f.id} type="button" onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}
-              className="rounded-[8px] px-2.5 py-1 text-[11px] font-[700]"
+              className="rounded-[8px] px-2.5 py-1 text-[12px] font-[700]"
               style={filter === f.id ? { background: 'var(--bg-subtle)', color: 'var(--text-primary)' } : { color: 'var(--text-tertiary)' }}>
               {f.label}
             </button>
@@ -529,14 +529,14 @@ const Inventory: React.FC = () => {
         <label className="flex min-w-[160px] flex-1 items-center gap-1.5 rounded-[10px] px-2.5 py-1" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
           <Search size={12} style={{ color: 'var(--text-tertiary)' }} aria-hidden />
           <input value={q} onChange={(e) => setQ(e.target.value)}
-            aria-label="Search models" className="w-full bg-transparent text-[11.5px] outline-none" style={{ color: 'var(--text-primary)' }} />
+            aria-label="Search models" className="w-full bg-transparent text-[12px] outline-none" style={{ color: 'var(--text-primary)' }} />
         </label>
         <button type="button" onClick={() => load(true)} disabled={loading} aria-label="Re-read the catalog"
-          className="flex min-h-[30px] items-center gap-1.5 rounded-[10px] px-2.5 text-[11px] font-[700] disabled:opacity-60" style={actionStyle}>
+          className="flex min-h-[30px] items-center gap-1.5 rounded-[10px] px-2.5 text-[12px] font-[700] disabled:opacity-60" style={actionStyle}>
           <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> Re-read
         </button>
       </div>
-      <p className="text-[10px]" style={{ color: 'var(--text-tertiary)' }}>
+      <p className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
         {fmtNum(inv.models.filter((mm) => mm.available === true).length)} of {fmtNum(inv.models.length)} models available · {inv.source} · read {when(inv.checked_at)}
         {!inv.usage_readable && ' · usage log unreadable, so last-used is unknown'}
       </p>
@@ -544,9 +544,9 @@ const Inventory: React.FC = () => {
         {rows.length === 0 ? (
           <Note>{filter === 'configured' ? 'No configured model is in the catalog.' : 'No model matches.'}</Note>
         ) : (
-          <table className="w-full table-fixed text-[11.5px]">
+          <table className="w-full table-fixed text-[12px]">
             <thead className="sticky top-0" style={{ background: 'var(--bg-subtle)' }}>
-              <tr className="text-left text-[10px] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
+              <tr className="text-left text-[12px] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
                 <th className="pb-1 font-[750]">Model</th>
                 <th className="w-[124px] pb-1 font-[750]">Availability</th>
                 <th className="hidden w-[96px] pb-1 font-[750] md:table-cell">Tier</th>
@@ -561,7 +561,7 @@ const Inventory: React.FC = () => {
                   <tr key={mm.id} style={{ borderTop: '1px solid var(--border)' }}>
                     <td className="min-w-0 py-1.5">
                       <span className="block truncate font-[700]" style={{ color: 'var(--text-primary)' }} title={mm.id}>{mm.id}</span>
-                      <span className="block truncate text-[10px]" style={{ color: 'var(--text-tertiary)' }}>{mm.provider ?? 'provider not reported'}</span>
+                      <span className="block truncate text-[12px]" style={{ color: 'var(--text-tertiary)' }}>{mm.provider ?? 'provider not reported'}</span>
                     </td>
                     <td className="py-1.5"><Pill status={st}>{label}</Pill></td>
                     <td className="hidden py-1.5 capitalize md:table-cell" style={{ color: 'var(--text-secondary)' }}>{mm.configured_tiers.join(', ') || '—'}</td>
@@ -600,15 +600,15 @@ export const AiOperations: React.FC<{ snap: CommandCenterSnapshot; onRefresh: ()
         <div className="min-w-0">
           <h3 className="text-[15px] font-[900] tracking-[-.02em]" style={{ color: 'var(--text-primary)' }}>AI operations</h3>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+            <span className="flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
               <Bot size={13} aria-hidden /> AI <Pill status={aiCard?.status ?? 'unavailable'}>{toneFor(aiCard?.status).label}</Pill>
             </span>
-            <span className="flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+            <span className="flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
               <Network size={13} aria-hidden /> Gateway <Pill status={gwCard?.status ?? 'unavailable'}>{toneFor(gwCard?.status).label}</Pill>
             </span>
           </div>
           {(aiCard?.reason || gwCard?.reason) && (
-            <p className="mt-1.5 max-w-[75ch] text-[11.5px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
+            <p className="mt-1.5 max-w-[75ch] text-[12px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
               {[aiCard?.reason, gwCard?.reason].filter(Boolean).join(' · ')}
             </p>
           )}
@@ -648,7 +648,7 @@ export const AiOperations: React.FC<{ snap: CommandCenterSnapshot; onRefresh: ()
       </div>
 
       <Block title="Gateway, providers and keys" source="FreeLLMAPI /livez, /readyz, GET /v1/providers"
-        aside={gw?.gateway?.checked_at ? <span className="shrink-0 text-[10px]" style={{ color: 'var(--text-tertiary)' }}>read {when(gw.gateway.checked_at)}</span> : undefined}>
+        aside={gw?.gateway?.checked_at ? <span className="shrink-0 text-[12px]" style={{ color: 'var(--text-tertiary)' }}>read {when(gw.gateway.checked_at)}</span> : undefined}>
         <Gateway card={gwCard} gw={gw} ai={ai} />
       </Block>
 

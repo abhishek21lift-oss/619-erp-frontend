@@ -140,20 +140,20 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>{feature.name}</span>
               {core && (
-                <span className="flex items-center gap-1 rounded-[6px] px-1.5 py-0.5 text-[10px] font-[700]"
+                <span className="flex items-center gap-1 rounded-[6px] px-1.5 py-0.5 text-[12px] font-[700]"
                   style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                   <Lock size={9} /> Core
                 </span>
               )}
               {feature.is_plan_gated && (
-                <span className="rounded-[6px] px-1.5 py-0.5 text-[10px] font-[700]"
-                  style={{ background: 'rgba(163,55,87,0.12)', color: '#A33757' }}>
+                <span className="rounded-[6px] px-1.5 py-0.5 text-[12px] font-[700]"
+                  style={{ background: 'rgb(var(--rgb-brand) / 0.12)', color: 'var(--brand)' }}>
                   Plan-gated
                 </span>
               )}
               {!feature.global_enabled && (
-                <span className="rounded-[6px] px-1.5 py-0.5 text-[10px] font-[750]"
-                  style={{ background: 'rgba(239,68,68,0.12)', color: 'var(--danger-text)' }}>
+                <span className="rounded-[6px] px-1.5 py-0.5 text-[12px] font-[750]"
+                  style={{ background: 'rgb(var(--rgb-red-500) / 0.12)', color: 'var(--danger-text)' }}>
                   Off everywhere
                 </span>
               )}
@@ -161,13 +161,13 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
                 // A badge, not part of the description: this is the number that
                 // says how much a global flip is about to disturb, and on a
                 // phone the truncating description was cutting it off.
-                <span className="flex items-center gap-1 rounded-[6px] px-1.5 py-0.5 text-[10px] font-[700]"
-                  style={{ background: 'rgba(245,158,11,0.14)', color: '#b45309' }}>
+                <span className="flex items-center gap-1 rounded-[6px] px-1.5 py-0.5 text-[12px] font-[700]"
+                  style={{ background: 'rgb(var(--rgb-amber-500) / 0.14)', color: 'var(--amber-700)' }}>
                   <Users size={9} aria-hidden /> {feature.override_count} studio{feature.override_count === 1 ? '' : 's'}
                 </span>
               )}
             </div>
-            <p className="mt-0.5 line-clamp-2 text-[11.5px] sm:truncate" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-0.5 line-clamp-2 text-[12px] sm:truncate" style={{ color: 'var(--text-muted)' }}>
               {feature.description}
             </p>
           </div>
@@ -201,12 +201,12 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
           >
             <div className="space-y-3.5 px-3 pb-4 sm:px-4">
               {feature.description && (
-                <p className="text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                   {feature.description}
                 </p>
               )}
               {core ? (
-                <p className="flex items-start gap-1.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="flex items-start gap-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   <Info size={12} className="mt-0.5 shrink-0" />
                   Core to the product. Included in every plan and cannot be switched off — a studio
                   without it would have nothing to use.
@@ -233,12 +233,12 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
                       </span>
                     </label>
                   </div>
-                  <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                     “On by default” is the fallback when no plan or studio override applies.
                   </p>
 
                   <div>
-                    <h4 className="mb-1.5 text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
+                    <h4 className="mb-1.5 text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
                       Included in plan
                     </h4>
                     <div className="flex flex-wrap gap-2">
@@ -249,9 +249,9 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
                             key={p.code} disabled={busy || !feature.is_plan_gated}
                             onClick={() => togglePlan(p.code)}
                             aria-pressed={on}
-                            className="min-h-[44px] rounded-[9px] px-2.5 text-[11.5px] font-[700] transition disabled:opacity-45"
+                            className="min-h-[44px] rounded-[9px] px-2.5 text-[12px] font-[700] transition disabled:opacity-45"
                             style={on
-                              ? { background: 'rgba(16,185,129,0.12)', color: 'var(--success-text)', border: '1px solid rgba(16,185,129,0.25)' }
+                              ? { background: 'rgb(var(--rgb-emerald-500) / 0.12)', color: 'var(--success-text)', border: '1px solid rgb(var(--rgb-emerald-500) / 0.25)' }
                               : { background: 'var(--bg-subtle)', color: 'var(--text-muted)', border: '1px solid var(--border)' }}
                           >
                             {p.name}
@@ -262,7 +262,7 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
                     {!feature.is_plan_gated && (
                       // Without this the greyed-out row reads as broken rather
                       // than inactive-by-design.
-                      <p className="mt-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <p className="mt-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                         The plan matrix applies only when the feature is restricted to plans.
                       </p>
                     )}
@@ -272,7 +272,7 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
 
               {feature.override_count > 0 && (
                 <div>
-                  <h4 className="mb-1.5 flex items-center gap-1.5 text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
+                  <h4 className="mb-1.5 flex items-center gap-1.5 text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
                     <Users size={11} aria-hidden /> Studios overriding this
                   </h4>
                   {overrides === null && (
@@ -281,7 +281,7 @@ function FeatureRow({ feature, plans, planRow, onChanged }: {
                   {overrides?.map((o) => {
                     const expired = isExpired(o.expires_at);
                     return (
-                      <div key={o.organization_id} className="flex items-start justify-between gap-3 py-1.5 text-[11.5px]"
+                      <div key={o.organization_id} className="flex items-start justify-between gap-3 py-1.5 text-[12px]"
                         style={{ borderTop: '1px solid var(--border)' }}>
                         <div className="min-w-0">
                           <p className="truncate font-[650]" style={{ color: 'var(--text-secondary)' }}>{o.organization_name}</p>
@@ -376,7 +376,7 @@ export default function FeatureManager() {
     <div className="space-y-4">
       {error && (
         <div role="alert" className="flex items-center justify-between gap-3 rounded-[12px] px-3 py-2 text-[12px]"
-          style={{ background: 'rgba(239,68,68,0.10)', color: 'var(--danger-text)' }}>
+          style={{ background: 'rgb(var(--rgb-red-500) / 0.10)', color: 'var(--danger-text)' }}>
           <span className="flex items-start gap-1.5">
             <AlertTriangle size={14} className="mt-0.5 shrink-0" />
             {error}
@@ -394,7 +394,7 @@ export default function FeatureManager() {
           </span>
         </p>
         {offCount > 0 && (
-          <p className="mt-2 flex items-center gap-1.5 text-[12px] font-[650]" style={{ color: '#b45309' }}>
+          <p className="mt-2 flex items-center gap-1.5 text-[12px] font-[650]" style={{ color: 'var(--amber-700)' }}>
             <AlertTriangle size={12} />
             {offCount} feature{offCount === 1 ? ' is' : 's are'} currently off platform-wide.
           </p>
@@ -422,7 +422,7 @@ export default function FeatureManager() {
 
       {grouped.map(([category, rows]) => (
         <div key={category}>
-          <h3 className="mb-1.5 text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
+          <h3 className="mb-1.5 text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
             {CATEGORY_LABEL[category] ?? category}
           </h3>
           <div className="overflow-hidden rounded-[16px]" style={cardStyle}>

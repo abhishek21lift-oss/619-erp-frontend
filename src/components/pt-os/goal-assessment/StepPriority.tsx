@@ -27,21 +27,21 @@ export function StepPriority({ form, set, step, error }: StepPriorityProps) {
                 aria-pressed={selected}
                 className="flex flex-col items-center gap-2 rounded-[16px] px-3 py-4 text-center transition-all duration-200"
                 style={{
-                  background: selected ? 'rgba(163,55,87,0.06)' : 'var(--bg-subtle)',
-                  border: selected ? '2px solid #A33757' : '2px solid var(--border)',
-                  boxShadow: selected ? '0 4px 16px rgba(163,55,87,0.12)' : 'none',
+                  background: selected ? 'rgb(var(--rgb-brand) / 0.06)' : 'var(--bg-subtle)',
+                  border: selected ? '2px solid var(--brand)' : '2px solid var(--border)',
+                  boxShadow: selected ? '0 4px 16px rgb(var(--rgb-brand) / 0.12)' : 'none',
                 }}
               >
-                <p.icon size={20} style={{ color: selected ? '#852E4E' : 'var(--text-muted)' }} />
-                <span className="text-[12px] font-[700]" style={{ color: selected ? '#852E4E' : 'var(--text-secondary)' }}>{p.label}</span>
+                <p.icon size={20} style={{ color: selected ? 'var(--brand-lo)' : 'var(--text-muted)' }} />
+                <span className="text-[12px] font-[700]" style={{ color: selected ? 'var(--brand-lo)' : 'var(--text-secondary)' }}>{p.label}</span>
               </button>
             );
           })}
         </div>
 
-        {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+        {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
 
-        <p className="text-[11.5px]" style={{ color: indigo[700] }}>
+        <p className="text-[12px]" style={{ color: indigo[700] }}>
           SMART&apos;s R is confirmed at the final review, when the client agrees to this goal.
         </p>
       </div>

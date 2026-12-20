@@ -26,25 +26,15 @@
 // explicit empty state rather than inventing a placeholder slice.
 
 import * as React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-
-// Recharts needs real layout to place a slice, and jsdom has none — but what
-// is under test is which colour each slice is handed and how many there are,
-// and that is a decision the component makes before recharts is involved.
-vi.mock('recharts', () => ({
-  ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  PieChart: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  Pie: ({ children }: { children: React.ReactNode }) => <div data-testid="pie">{children}</div>,
-  Cell: ({ fill }: { fill: string }) => <span data-testid="slice" data-fill={fill} />,
-  Tooltip: () => null,
-  Legend: () => null,
-}));
 
 import { DonutChart } from '@/components/ui/DonutChart';
 
+// DonutChart draws plain SVG, so each slice carries its colour directly on
+// the shape it paints.
 const fills = () =>
-  screen.getAllByTestId('slice').map((el) => el.getAttribute('data-fill') ?? '');
+  screen.getAllByTestId('slice').map((el) => el.getAttribute('fill') ?? el.getAttribute('stroke') ?? '');
 
 describe('DonutChart gives every slice its own colour', () => {
   it('draws six slices in six different colours', () => {

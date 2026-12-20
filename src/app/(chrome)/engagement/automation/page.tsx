@@ -58,11 +58,11 @@ const TRIGGER_EVENTS = [
 ];
 
 const KPIS = [
-  { label:'Total (30d)', key:'total', color:'#A33757', bg:'linear-gradient(135deg, rgba(163,55,87,0.1), rgba(163,55,87,0.05))' },
-  { label:'Sent', key:'sent', color:'#A33757', bg:'linear-gradient(135deg, rgba(163,55,87,0.1), rgba(163,55,87,0.05))' },
-  { label:'Delivered', key:'delivered', color:'#10b981', bg:'linear-gradient(135deg, rgba(16,185,129,0.1), rgba(16,185,129,0.05))' },
-  { label:'Read', key:'read', color:'#A33757', bg:'linear-gradient(135deg, rgba(163,55,87,0.1), rgba(133,46,78,0.05))' },
-  { label:'Failed', key:'failed', color:'#dc2626', bg:'linear-gradient(135deg, rgba(239,68,68,0.1), rgba(220,38,38,0.05))' },
+  { label:'Total (30d)', key:'total', color:'var(--brand)', bg:'linear-gradient(135deg, rgb(var(--rgb-brand) / 0.1), rgb(var(--rgb-brand) / 0.05))' },
+  { label:'Sent', key:'sent', color:'var(--brand)', bg:'linear-gradient(135deg, rgb(var(--rgb-brand) / 0.1), rgb(var(--rgb-brand) / 0.05))' },
+  { label:'Delivered', key:'delivered', color:'var(--emerald-500)', bg:'linear-gradient(135deg, rgb(var(--rgb-emerald-500) / 0.1), rgb(var(--rgb-emerald-500) / 0.05))' },
+  { label:'Read', key:'read', color:'var(--brand)', bg:'linear-gradient(135deg, rgb(var(--rgb-brand) / 0.1), rgb(var(--rgb-indigo-600) / 0.05))' },
+  { label:'Failed', key:'failed', color:'var(--red-600)', bg:'linear-gradient(135deg, rgb(var(--rgb-red-500) / 0.1), rgb(var(--rgb-red-600) / 0.05))' },
 ];
 
 /** The one card surface on this page. Token-driven, so dark mode works. */
@@ -224,11 +224,11 @@ function AutoContent() {
             const vals = keys.map(kk => logStats.data?.[kk] ?? 0);
             return (
               <m.div key={k.label} variants={itemVariants}
-                style={{ position:'relative', overflow:'hidden', borderRadius:20, padding:'20px 22px', background:k.bg, border:`1px solid ${k.color}22`, boxShadow:'0 2px 12px rgba(0,0,0,0.06)' }}>
+                style={{ position:'relative', overflow:'hidden', borderRadius:20, padding:'20px 22px', background:k.bg, border:`1px solid color-mix(in srgb, ${k.color} 13.33%, transparent)`, boxShadow:'0 2px 12px rgb(var(--rgb-black) / 0.06)' }}>
                 <div style={{ fontSize:26, fontWeight:800, color:k.color, marginBottom:4 }}>
                   {logStats.loading ? '—' : vals[i]}
                 </div>
-                <div style={{ fontSize:10, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.06em' }}>{k.label}</div>
+                <div style={{ fontSize:12, fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.06em' }}>{k.label}</div>
               </m.div>
             );
           })}
@@ -244,9 +244,9 @@ function AutoContent() {
       {/* ── CREATE/EDIT FORM ── */}
       {showForm && (
         <m.div initial={{ opacity: 0, y: -10, scale:0.98 }} animate={{ opacity: 1, y: 0, scale:1 }}
-          style={{ ...CARD, boxShadow:'0 4px 20px rgba(0,0,0,0.08)', padding:24, marginBottom:22 }}>
+          style={{ ...CARD, boxShadow:'0 4px 20px rgb(var(--rgb-black) / 0.08)', padding:24, marginBottom:22 }}>
           <h3 style={{ margin:'0 0 20px', fontSize:15, fontWeight:700, color:'var(--text-primary)', display:'flex', gap:8, alignItems:'center' }}>
-            <Bot size={16} color="#A33757"/> {editing?'Edit Rule':'Create Rule'}
+            <Bot size={16} color="var(--brand)"/> {editing?'Edit Rule':'Create Rule'}
           </h3>
           <form noValidate onSubmit={(e) => { e.preventDefault(); f.submit(); }} style={{ display:'grid', gap:14 }}>
             <FormErrorBanner errors={f.errors} />
@@ -280,7 +280,7 @@ function AutoContent() {
                   is a disabled field that says what it is rather than a select
                   that pretends. */}
               <div>
-                <span className="mb-1 block text-[10px] font-[700] uppercase tracking-wide" style={{ color:'var(--text-muted)' }}>
+                <span className="mb-1 block text-[12px] font-[700] uppercase tracking-wide" style={{ color:'var(--text-muted)' }}>
                   Channel
                 </span>
                 <p
@@ -313,7 +313,7 @@ function AutoContent() {
 
             {preview.trim() && (
               <div aria-live="polite" style={{ display:'flex', flexDirection:'column', gap:6 }}>
-                <p style={{ fontSize:11, fontWeight:700, color:'var(--text-muted)', margin:0, textTransform:'uppercase', letterSpacing:'0.06em' }}>
+                <p style={{ fontSize:12, fontWeight:700, color:'var(--text-muted)', margin:0, textTransform:'uppercase', letterSpacing:'0.06em' }}>
                   Preview · example client
                 </p>
                 {/* A WhatsApp-style outgoing bubble. The copy is exactly what
@@ -322,7 +322,7 @@ function AutoContent() {
                   alignSelf:'flex-end', maxWidth:'92%', whiteSpace:'pre-wrap', wordBreak:'break-word',
                   fontSize:13, lineHeight:1.45, color:palette.gray[900], padding:'8px 12px',
                   borderRadius:'14px 14px 4px 14px', background:palette.emerald[100],
-                  boxShadow:'0 1px 2px rgba(0,0,0,0.12)',
+                  boxShadow:'0 1px 2px rgb(var(--rgb-black) / 0.12)',
                 }}>
                   {preview}
                 </div>
@@ -344,7 +344,7 @@ function AutoContent() {
               <button type="button" onClick={cancelForm}
                 style={{ fontSize:12, fontWeight:700, padding:'8px 18px', borderRadius:10, border:'1px solid var(--border-2)', background:'transparent', color:'var(--text-muted)', cursor:'pointer' }}>Cancel</button>
               <button type="submit" disabled={!f.canSubmit}
-                style={{ display:'flex', alignItems:'center', gap:6, fontSize:12, fontWeight:700, padding:'8px 20px', borderRadius:12, background:'linear-gradient(135deg, #A33757, #852E4E)', color:'#fff', border:'none', cursor:f.isSubmitting?'not-allowed':'pointer', opacity:f.isSubmitting?0.7:1, boxShadow:'0 4px 16px rgba(163,55,87,0.35)' }}>
+                style={{ display:'flex', alignItems:'center', gap:6, fontSize:12, fontWeight:700, padding:'8px 20px', borderRadius:12, background:'linear-gradient(135deg, var(--brand), var(--brand-lo))', color:'#fff', border:'none', cursor:f.isSubmitting?'not-allowed':'pointer', opacity:f.isSubmitting?0.7:1, boxShadow:'0 4px 16px rgb(var(--rgb-brand) / 0.35)' }}>
                 {f.isSubmitting ? <><Loader2 size={13} className="animate-spin"/> Saving…</> : <><Plus size={13}/> {editing?'Update Rule':'Create Rule'}</>}
               </button>
             </div>
@@ -358,24 +358,24 @@ function AutoContent() {
         <m.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
           style={{ ...CARD, boxShadow:'var(--shadow-xs)', padding:20 }}>
           <h2 style={{ fontSize:16, fontWeight:700, color:'var(--text-primary)', margin:'0 0 16px', display:'flex', alignItems:'center', gap:8 }}>
-            <Zap size={16} color="#A33757"/> Active Rules
+            <Zap size={16} color="var(--brand)"/> Active Rules
           </h2>
           <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
             {((rules.data as AutomationRule[]) || []).map((r) => (
               <m.div key={r.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
-                style={{ borderRadius:12, padding:'14px 16px', background:r.is_active?'rgba(163,55,87,0.05)':'var(--bg-subtle)', border:`1px solid ${r.is_active?'rgba(163,55,87,0.2)':'var(--border)'}`, opacity:r.is_active?1:0.65, transition:'all 0.2s' }}>
+                style={{ borderRadius:12, padding:'14px 16px', background:r.is_active?'rgb(var(--rgb-brand) / 0.05)':'var(--bg-subtle)', border:`1px solid ${r.is_active?'rgb(var(--rgb-brand) / 0.2)':'var(--border)'}`, opacity:r.is_active?1:0.65, transition:'all 0.2s' }}>
                 <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
                   <div style={{ flex:1, minWidth:0 }}>
                     <p style={{ margin:0, fontSize:14, fontWeight:700, color:'var(--text-primary)' }}>{r.name}</p>
                     <div style={{ display:'flex', alignItems:'center', gap:8, marginTop:5, flexWrap:'wrap' }}>
-                      <span style={{ fontSize:10, fontWeight:700, padding:'2px 8px', borderRadius:5, background:'rgba(163,55,87,0.1)', color:'#A33757', textTransform:'capitalize' }}>
+                      <span style={{ fontSize:12, fontWeight:700, padding:'2px 8px', borderRadius:5, background:'rgb(var(--rgb-brand) / 0.1)', color:'var(--brand)', textTransform:'capitalize' }}>
                         {r.trigger_event?.replace(/_/g, ' ')}
                       </span>
-                      <span style={{ fontSize:10, color:'var(--text-muted)' }}>via {r.channel}</span>
-                      {r.delay_minutes > 0 && <span style={{ fontSize:10, color:'var(--text-muted)' }}>· {r.delay_minutes}m delay</span>}
+                      <span style={{ fontSize:12, color:'var(--text-muted)' }}>via {r.channel}</span>
+                      {r.delay_minutes > 0 && <span style={{ fontSize:12, color:'var(--text-muted)' }}>· {r.delay_minutes}m delay</span>}
                     </div>
                     {r.template && (
-                      <p style={{ margin:'6px 0 0', fontSize:11, color:'#94a3b8', lineHeight:1.4, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:300 }}>{r.template}</p>
+                      <p style={{ margin:'6px 0 0', fontSize:12, color:'var(--gray-400)', lineHeight:1.4, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:300 }}>{r.template}</p>
                     )}
                   </div>
                   <div style={{ display:'flex', alignItems:'center', gap:4, flexShrink:0 }}>
@@ -388,14 +388,14 @@ function AutoContent() {
                       <Edit2 size={12}/>
                     </button>
                     <button onClick={() => deleteRule(r.id)} title="Delete rule" aria-label={`Delete ${r.name}`}
-                      style={{ display:'flex', alignItems:'center', justifyContent:'center', width:30, height:30, borderRadius:7, border:'none', background:'rgba(239,68,68,0.08)', color:'#dc2626', cursor:'pointer' }}>
+                      style={{ display:'flex', alignItems:'center', justifyContent:'center', width:30, height:30, borderRadius:7, border:'none', background:'rgb(var(--rgb-red-500) / 0.08)', color:'var(--red-600)', cursor:'pointer' }}>
                       <Trash2 size={12}/>
                     </button>
                     <button onClick={() => toggleRule(r)} title={r.is_active?'Disable':'Enable'}
                       aria-label={`${r.is_active ? 'Disable' : 'Enable'} ${r.name}`} aria-pressed={r.is_active}
                       style={{ display:'flex', alignItems:'center', justifyContent:'center', width:30, height:30, borderRadius:7, border:'none',
-                        background:r.is_active?'rgba(16,185,129,0.1)':'#f1f5f9', cursor:'pointer' }}>
-                      {r.is_active ? <Power size={13} color="#10b981"/> : <PowerOff size={13} color="#94a3b8"/>}
+                        background:r.is_active?'rgb(var(--rgb-emerald-500) / 0.1)':'var(--gray-100)', cursor:'pointer' }}>
+                      {r.is_active ? <Power size={13} color="var(--emerald-500)"/> : <PowerOff size={13} color="var(--gray-400)"/>}
                     </button>
                   </div>
                 </div>
@@ -404,8 +404,8 @@ function AutoContent() {
             {(!rules.data || (rules.data as AutomationRule[]).length === 0) && (
               <div style={{ padding:'40px 16px', textAlign:'center' }}>
                 <Bot size={32} color="var(--text-disabled)" style={{ marginBottom:12 }}/>
-                <p style={{ fontSize:13, fontWeight:600, color:'#334155', margin:0 }}>No automation rules yet.</p>
-                <p style={{ fontSize:11, color:'#94a3b8', marginTop:4 }}>Click "New Rule" to create your first one.</p>
+                <p style={{ fontSize:13, fontWeight:600, color:'var(--gray-700)', margin:0 }}>No automation rules yet.</p>
+                <p style={{ fontSize:12, color:'var(--gray-400)', marginTop:4 }}>Click "New Rule" to create your first one.</p>
               </div>
             )}
           </div>
@@ -415,15 +415,15 @@ function AutoContent() {
         <m.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay:0.1 }}
           style={{ ...CARD, boxShadow:'var(--shadow-xs)', padding:20 }}>
           <h2 style={{ fontSize:16, fontWeight:700, color:'var(--text-primary)', margin:'0 0 16px', display:'flex', alignItems:'center', gap:8 }}>
-            <MessageSquare size={16} color="#A33757"/> Recent Logs
+            <MessageSquare size={16} color="var(--brand)"/> Recent Logs
           </h2>
           <div style={{ display:'flex', flexDirection:'column', gap:6, maxHeight:480, overflowY:'auto' }}>
             {(logs.data ?? []).map((l) => {
               const stages = deliveryStages(l);
               const failure = failureLine(l);
               const tone = failureTone(l);
-              const logStatusColor = l.status === 'delivered' || l.status === 'read' ? '#10b981' : l.status === 'failed' ? '#dc2626' : 'var(--text-muted)';
-              const logStatusBg = l.status === 'delivered' || l.status === 'read' ? 'rgba(16,185,129,0.1)' : l.status === 'failed' ? 'rgba(220,38,38,0.08)' : 'var(--bg-subtle)';
+              const logStatusColor = l.status === 'delivered' || l.status === 'read' ? 'var(--emerald-500)' : l.status === 'failed' ? 'var(--red-600)' : 'var(--text-muted)';
+              const logStatusBg = l.status === 'delivered' || l.status === 'read' ? 'rgb(var(--rgb-emerald-500) / 0.1)' : l.status === 'failed' ? 'rgb(var(--rgb-red-600) / 0.08)' : 'var(--bg-subtle)';
               return (
                 <div key={l.id}
                   style={{ borderRadius:10, padding:'10px 14px', display:'flex', alignItems:'center', justifyContent:'space-between', background:'var(--bg-subtle)', border:'1px solid var(--border)' }}>
@@ -431,7 +431,7 @@ function AutoContent() {
                     <p style={{ margin:0, fontSize:12, fontWeight:700, color:'var(--text-primary)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                       {l.recipient_name || l.recipient_id}
                     </p>
-                    <p style={{ margin:'2px 0 0', fontSize:10, color:'var(--text-muted)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+                    <p style={{ margin:'2px 0 0', fontSize:12, color:'var(--text-muted)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                       {l.message?.slice(0, 80)}
                     </p>
 
@@ -446,15 +446,15 @@ function AutoContent() {
                       <div style={{ margin:'4px 0 0', display:'flex', alignItems:'center', gap:6, flexWrap:'wrap' }}>
                         {stages.map((st, i) => (
                           <span key={st.label} style={{ display:'flex', alignItems:'center', gap:3 }}>
-                            {i > 0 && <span aria-hidden="true" style={{ color:'var(--text-disabled)', fontSize:10, marginRight:3 }}>→</span>}
+                            {i > 0 && <span aria-hidden="true" style={{ color:'var(--text-disabled)', fontSize:12, marginRight:3 }}>→</span>}
                             {st.label === 'Read'
-                              ? <CheckCheck size={10} color="#10b981" aria-hidden="true"/>
+                              ? <CheckCheck size={10} color="var(--emerald-500)" aria-hidden="true"/>
                               : st.label === 'Delivered'
                                 ? <CheckCheck size={10} color="var(--text-muted)" aria-hidden="true"/>
-                                : <Check size={10} color="#94a3b8" aria-hidden="true"/>}
+                                : <Check size={10} color="var(--gray-400)" aria-hidden="true"/>}
                             <span
                               title={`${st.label} ${fullTimestamp(st.at)}`}
-                              style={{ fontSize:10, color: st.label === 'Read' ? 'var(--success-text, #059669)' : 'var(--text-muted)', fontVariantNumeric:'tabular-nums' }}
+                              style={{ fontSize:12, color: st.label === 'Read' ? 'var(--success-text, var(--emerald-600))' : 'var(--text-muted)', fontVariantNumeric:'tabular-nums' }}
                             >
                               {st.label} {shortTime(st.at)}
                             </span>
@@ -480,18 +480,18 @@ function AutoContent() {
                     {failure && (
                       <div style={{ margin:'4px 0 0', display:'flex', alignItems:'flex-start', gap:4 }}>
                         {tone === 'error'
-                          ? <AlertCircle size={11} color="#dc2626" style={{ flexShrink:0, marginTop:1 }} aria-hidden="true"/>
-                          : <Info size={11} color={tone === 'retrying' ? '#b45309' : 'var(--text-muted)'} style={{ flexShrink:0, marginTop:1 }} aria-hidden="true"/>}
-                        <span style={{ fontSize:10, color: tone === 'error' ? '#b91c1c' : tone === 'retrying' ? '#b45309' : 'var(--text-muted)', lineHeight:1.4 }}>
+                          ? <AlertCircle size={11} color="var(--red-600)" style={{ flexShrink:0, marginTop:1 }} aria-hidden="true"/>
+                          : <Info size={11} color={tone === 'retrying' ? 'var(--amber-700)' : 'var(--text-muted)'} style={{ flexShrink:0, marginTop:1 }} aria-hidden="true"/>}
+                        <span style={{ fontSize:12, color: tone === 'error' ? 'var(--red-700)' : tone === 'retrying' ? 'var(--amber-700)' : 'var(--text-muted)', lineHeight:1.4 }}>
                           {failure}
                         </span>
                       </div>
                     )}
                   </div>
                   <div style={{ display:'flex', alignItems:'center', gap:6, marginLeft:8, flexShrink:0 }}>
-                    <span style={{ fontSize:9, fontWeight:700, textTransform:'uppercase', padding:'2px 7px', borderRadius:4, background:logStatusBg, color:logStatusColor }}>{l.status}</span>
-                    <span style={{ fontSize:9, fontWeight:600, textTransform:'uppercase', color:'#94a3b8' }}>{l.channel}</span>
-                    {l.created_at&&<span style={{ fontSize:9, color:'#94a3b8', display:'flex', alignItems:'center', gap:2 }}><Clock size={8}/>{new Date(l.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}</span>}
+                    <span style={{ fontSize:12, fontWeight:700, textTransform:'uppercase', padding:'2px 7px', borderRadius:4, background:logStatusBg, color:logStatusColor }}>{l.status}</span>
+                    <span style={{ fontSize:12, fontWeight:600, textTransform:'uppercase', color:'var(--gray-400)' }}>{l.channel}</span>
+                    {l.created_at&&<span style={{ fontSize:12, color:'var(--gray-400)', display:'flex', alignItems:'center', gap:2 }}><Clock size={8}/>{new Date(l.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}</span>}
                   </div>
                 </div>
               );
@@ -499,8 +499,8 @@ function AutoContent() {
             {(!logs.data || logs.data.length === 0) && (
               <div style={{ padding:'40px 16px', textAlign:'center' }}>
                 <MessageSquare size={32} color="var(--text-disabled)" style={{ marginBottom:12 }}/>
-                <p style={{ fontSize:13, fontWeight:600, color:'#334155', margin:0 }}>No communication logs yet.</p>
-                <p style={{ fontSize:11, color:'#94a3b8', marginTop:4 }}>Logs will appear here once automation rules fire.</p>
+                <p style={{ fontSize:13, fontWeight:600, color:'var(--gray-700)', margin:0 }}>No communication logs yet.</p>
+                <p style={{ fontSize:12, color:'var(--gray-400)', marginTop:4 }}>Logs will appear here once automation rules fire.</p>
               </div>
             )}
           </div>

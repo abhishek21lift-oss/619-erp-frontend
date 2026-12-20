@@ -20,9 +20,9 @@ import { AiClientPicker, type AiClientOption } from '@/components/ai/AiClientPic
 import { applyFacts, hasAnyFact, useAiClientPrefill } from '@/lib/ai-client-prefill';
 import GenerationEvidence from '@/components/pt-os/GenerationEvidence';
 
-const ACCENT = '#A33757';
-const ACCENT_SOFT = '#A33757';
-const ACCENT_DIM = 'rgba(163,55,87,0.10)';
+const ACCENT = 'var(--brand)';
+const ACCENT_SOFT = 'var(--brand)';
+const ACCENT_DIM = 'rgb(var(--rgb-brand) / 0.10)';
 const ACCENT_GRADIENT = `linear-gradient(135deg, ${ACCENT_SOFT}, ${ACCENT})`;
 
 /**
@@ -86,26 +86,26 @@ function ExerciseRow({ ex, index }: { ex: AiWorkoutExercise; index: number }) {
   return (
     <div className="flex items-start gap-3 rounded-[12px] px-4 py-3"
       style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-      <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-[700]"
+      <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-[700]"
         style={{ background: ACCENT_DIM, color: ACCENT }}>{index + 1}</span>
       <div className="min-w-0 flex-1">
         <div className="text-[14px] font-[650]" style={{ color: 'var(--text-primary)' }}>{ex.name}</div>
         <div className="mt-1 flex flex-wrap gap-1.5">
-          <span className="rounded-md px-2 py-0.5 text-[11px] font-[700]" style={{ background: ACCENT_DIM, color: ACCENT }}>
+          <span className="rounded-md px-2 py-0.5 text-[12px] font-[700]" style={{ background: ACCENT_DIM, color: ACCENT }}>
             {ex.sets} × {ex.reps}
           </span>
           {ex.tempo && (
-            <span className="rounded-md px-2 py-0.5 text-[11px] font-[600]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
+            <span className="rounded-md px-2 py-0.5 text-[12px] font-[600]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
               Tempo {ex.tempo}
             </span>
           )}
           {ex.rest_seconds ? (
-            <span className="rounded-md px-2 py-0.5 text-[11px] font-[600]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
+            <span className="rounded-md px-2 py-0.5 text-[12px] font-[600]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
               Rest {ex.rest_seconds}s
             </span>
           ) : null}
         </div>
-        {ex.notes && <div className="mt-1.5 text-[11.5px] italic" style={{ color: 'var(--text-disabled)' }}>{ex.notes}</div>}
+        {ex.notes && <div className="mt-1.5 text-[12px] italic" style={{ color: 'var(--text-disabled)' }}>{ex.notes}</div>}
       </div>
     </div>
   );
@@ -130,7 +130,7 @@ function DayCard({ dayKey, day, index }: { dayKey: string; day: AiWorkoutDay; in
           </div>
         </div>
         <div className="flex flex-shrink-0 items-center gap-2.5">
-          <span className="rounded-full px-2.5 py-1 text-[11.5px] font-[700]" style={{ background: ACCENT_DIM, color: ACCENT }}>
+          <span className="rounded-full px-2.5 py-1 text-[12px] font-[700]" style={{ background: ACCENT_DIM, color: ACCENT }}>
             {day.exercises?.length ?? 0}
           </span>
           {open ? <ChevronUp size={16} style={{ color: 'var(--text-disabled)' }} /> : <ChevronDown size={16} style={{ color: 'var(--text-disabled)' }} />}
@@ -154,7 +154,7 @@ function NoteCard({ title, text, index }: { title: string; text: string | string
     <m.div variants={fadeUp} initial="hidden" animate="show" custom={index}
       className="rounded-[18px] px-5 py-4"
       style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-      <div className="mb-2 text-[11px] font-[700] uppercase tracking-[0.08em]" style={{ color: ACCENT }}>{title}</div>
+      <div className="mb-2 text-[12px] font-[700] uppercase tracking-[0.08em]" style={{ color: ACCENT }}>{title}</div>
       <p className="m-0 whitespace-pre-line text-[13.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{body}</p>
     </m.div>
   );
@@ -603,7 +603,7 @@ export default function WorkoutGeneratorPage() {
 
           {error && (
             <div className="mt-4 rounded-[12px] px-4 py-2.5 text-[13px] font-[600]"
-              style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: '#dc2626' }}>
+              style={{ background: 'rgb(var(--rgb-red-500) / 0.08)', border: '1px solid rgb(var(--rgb-red-500) / 0.2)', color: 'var(--red-600)' }}>
               {error}
             </div>
           )}
@@ -611,7 +611,7 @@ export default function WorkoutGeneratorPage() {
           {activeProgram && (
             <div role="alert"
               className="mt-4 rounded-[12px] px-4 py-3 text-[13px] font-[600]"
-              style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', color: '#92400e' }}>
+              style={{ background: 'rgb(var(--rgb-amber-500) / 0.08)', border: '1px solid rgb(var(--rgb-amber-500) / 0.3)', color: 'var(--amber-800)' }}>
               <div>{activeProgram.message}</div>
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 {([
@@ -631,7 +631,7 @@ export default function WorkoutGeneratorPage() {
           {clearance && (
             <div role="alert"
               className="mt-4 rounded-[12px] px-4 py-3 text-[13px] font-[600]"
-              style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.3)', color: '#92400e' }}>
+              style={{ background: 'rgb(var(--rgb-amber-500) / 0.08)', border: '1px solid rgb(var(--rgb-amber-500) / 0.3)', color: 'var(--amber-800)' }}>
               <div>{clearance.message}</div>
               <div className="mt-3">
                 <button onClick={() => handleGenerate(lastModeRef.current, true)} disabled={loading}
@@ -650,7 +650,7 @@ export default function WorkoutGeneratorPage() {
                 background: ACCENT_GRADIENT,
                 opacity: loading ? 0.6 : 1,
                 cursor: loading ? 'not-allowed' : 'pointer',
-                boxShadow: loading ? 'none' : '0 8px 24px rgba(163,55,87,0.35)',
+                boxShadow: loading ? 'none' : '0 8px 24px rgb(var(--rgb-brand) / 0.35)',
               }}>
               {loading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
               {loading ? 'Generating Plan…' : 'Generate Workout Plan'}
@@ -673,7 +673,7 @@ export default function WorkoutGeneratorPage() {
           <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             className="flex flex-col items-center gap-5 py-14">
             <div className="relative flex h-20 w-20 items-center justify-center rounded-[24px]"
-              style={{ background: ACCENT_DIM, border: '1px solid rgba(163,55,87,0.2)' }}>
+              style={{ background: ACCENT_DIM, border: '1px solid rgb(var(--rgb-brand) / 0.2)' }}>
               <span className="absolute inset-0 animate-ping rounded-[24px] opacity-20" style={{ background: ACCENT }} />
               <Dumbbell size={30} color={ACCENT} />
             </div>
@@ -752,7 +752,7 @@ export default function WorkoutGeneratorPage() {
                       </div>
                     )}
                     {!!saved.screening_warnings?.length && (
-                      <p className="mb-0 mt-2" style={{ color: '#92400e' }}>
+                      <p className="mb-0 mt-2" style={{ color: 'var(--amber-800)' }}>
                         {saved.screening_warnings.join(' ')}
                       </p>
                     )}
@@ -765,7 +765,7 @@ export default function WorkoutGeneratorPage() {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <div className="text-[14px] font-[750]" style={{ color: 'var(--text-primary)' }}>Happy with this plan?</div>
-                      <p className="mb-0 mt-1 text-[12.5px] leading-relaxed" style={{ color: criticalCount ? '#DC2626' : 'var(--text-muted)' }}>
+                      <p className="mb-0 mt-1 text-[12.5px] leading-relaxed" style={{ color: criticalCount ? 'var(--red-600)' : 'var(--text-muted)' }}>
                         {criticalCount
                           ? `Cannot save — ${criticalCount} critical safety finding${criticalCount === 1 ? '' : 's'}. Regenerate the programme.`
                           : 'Save & assign makes it their live programme. Save as draft keeps it unassigned so you can edit it in the builder first.'}
@@ -793,7 +793,7 @@ export default function WorkoutGeneratorPage() {
                 )}
                 {saveError && (
                   <div role="alert" className="mt-3 rounded-[12px] px-4 py-2.5 text-[13px] font-[600]"
-                    style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: '#dc2626' }}>
+                    style={{ background: 'rgb(var(--rgb-red-500) / 0.08)', border: '1px solid rgb(var(--rgb-red-500) / 0.2)', color: 'var(--red-600)' }}>
                     {saveError}
                   </div>
                 )}
@@ -802,10 +802,10 @@ export default function WorkoutGeneratorPage() {
             {meta && (
               <m.div variants={fadeUp} initial="hidden" animate="show" custom={0}
                 className="flex w-fit items-center gap-2 rounded-full px-3.5 py-2"
-                style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)' }}>
-                <Sparkles size={13} color="#B45309" />
-                <span className="text-[12px] font-[650]" style={{ color: '#B45309' }}>Generated by {meta.model}</span>
-                {meta.used_fallback && <span className="text-[11px]" style={{ color: '#B45309', opacity: 0.7 }}>(fallback)</span>}
+                style={{ background: 'rgb(var(--rgb-amber-500) / 0.08)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)' }}>
+                <Sparkles size={13} color="var(--amber-700)" />
+                <span className="text-[12px] font-[650]" style={{ color: 'var(--amber-700)' }}>Generated by {meta.model}</span>
+                {meta.used_fallback && <span className="text-[12px]" style={{ color: 'var(--amber-700)', opacity: 0.7 }}>(fallback)</span>}
               </m.div>
             )}
 
@@ -813,7 +813,7 @@ export default function WorkoutGeneratorPage() {
             <m.div variants={fadeUp} initial="hidden" animate="show" custom={1}
               className="overflow-hidden rounded-[22px]"
               style={{ border: '1px solid var(--border)', background: 'var(--bg-card)' }}>
-              <div className="px-6 py-5" style={{ background: 'linear-gradient(135deg, #F1F5F9, #F8FAFC)', borderBottom: '1px solid var(--border)' }}>
+              <div className="px-6 py-5" style={{ background: 'linear-gradient(135deg, var(--gray-100), var(--gray-50))', borderBottom: '1px solid var(--border)' }}>
                 <h2 className="m-0 text-[20px] font-[820] tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>{plan.name}</h2>
                 <p className="mb-0 mt-1.5 text-[13px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>{plan.description}</p>
               </div>
@@ -826,7 +826,7 @@ export default function WorkoutGeneratorPage() {
                   <div key={i} className="px-3 py-4 text-center" style={{ borderRight: i < 2 ? '1px solid var(--border)' : 'none' }}>
                     <div className="mb-1.5 flex justify-center">{s.icon}</div>
                     <div className="text-[16px] font-[800] capitalize sm:text-[18px]" style={{ color: 'var(--text-primary)' }}>{s.value}</div>
-                    <div className="mt-0.5 text-[10.5px] font-[600] uppercase tracking-wide" style={{ color: 'var(--text-disabled)' }}>{s.label}</div>
+                    <div className="mt-0.5 text-[12px] font-[600] uppercase tracking-wide" style={{ color: 'var(--text-disabled)' }}>{s.label}</div>
                   </div>
                 ))}
               </div>
@@ -845,7 +845,7 @@ export default function WorkoutGeneratorPage() {
             {plan.warm_up && <NoteCard title="Warm-Up Protocol" text={plan.warm_up} index={2} />}
 
             <div>
-              <div className="mb-3 text-[11px] font-[700] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
+              <div className="mb-3 text-[12px] font-[700] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
                 Weekly Schedule
               </div>
               <div className="flex flex-col gap-2.5">

@@ -17,7 +17,7 @@ import { generationErrorMessage, mapApiError } from '@/lib/forms/errors';
 import { ApiError } from '@/lib/http';
 import { AiClientPicker } from '@/components/ai/AiClientPicker';
 
-const ACCENT = '#FBBF24';
+const ACCENT = 'var(--amber-400)';
 
 interface Client { id: string | number; name: string; email?: string; }
 
@@ -44,13 +44,13 @@ function TrendBadge({ direction }: { direction: string }) {
   if (up) return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--success-text)' }}>
       <TrendingUp size={15} />
-      <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Up</span>
+      <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Up</span>
     </div>
   );
   if (down) return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--danger-text)' }}>
       <TrendingDown size={15} />
-      <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Down</span>
+      <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Down</span>
     </div>
   );
   // Unknown is "no data", never "Stable" — absence of a reading must not
@@ -58,13 +58,13 @@ function TrendBadge({ direction }: { direction: string }) {
   if (direction === 'stable' || direction === 'flat') return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--text-muted)' }}>
       <Minus size={15} />
-      <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Stable</span>
+      <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Stable</span>
     </div>
   );
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--text-muted)' }}>
       <Minus size={15} />
-      <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>No data</span>
+      <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>No data</span>
     </div>
   );
 }
@@ -272,7 +272,7 @@ function ProgressAnalysisInner() {
               disabled={loading || !selectedClient}
               className="flex items-center gap-2 rounded-xl px-7 py-3 text-[14px] font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--warning-text)]"
               style={{
-                background: !selectedClient || loading ? 'rgba(251,191,36,0.3)' : 'var(--gradient-gold)',
+                background: !selectedClient || loading ? 'rgb(var(--rgb-amber-400) / 0.3)' : 'var(--gradient-gold)',
                 // Gold is a fill, not a theme text surface: keep a dark ink on it
                 // in both themes. `--text-primary` turns white in dark mode.
                 color: selectedClient && !loading ? 'var(--gray-950)' : 'var(--text-muted)', border: 'none',
@@ -307,9 +307,9 @@ function ProgressAnalysisInner() {
                 <m.div variants={fadeUp} initial="hidden" animate="show" custom={0}
                   className="flex w-fit items-center gap-2 rounded-[20px] px-3.5 py-2"
                   style={{ background: 'var(--warning-soft)', border: '1px solid var(--warning-border)' }}>
-                  <Sparkles size={13} color="#F59E0B" />
+                  <Sparkles size={13} color="var(--amber-500)" />
                   <span className="text-[12px] font-semibold" style={{ color: 'var(--warning-text)' }}>Analysed by {meta.model}</span>
-                  {meta.used_fallback && <span className="ml-1 text-[11px]" style={{ color: 'var(--warning-text)' }}>(fallback)</span>}
+                  {meta.used_fallback && <span className="ml-1 text-[12px]" style={{ color: 'var(--warning-text)' }}>(fallback)</span>}
                 </m.div>
               )}
               {updatedAt && (
@@ -392,7 +392,7 @@ function ProgressAnalysisInner() {
               <m.div variants={fadeUp} initial="hidden" animate="show" custom={1}
                 className="rounded-[20px] p-6"
                 style={{ background: 'var(--warning-soft)', border: '1px solid var(--warning-border)' }}>
-                <div className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--warning-text)' }}>AI Summary</div>
+                <div className="mb-2.5 text-[12px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--warning-text)' }}>AI Summary</div>
                 <p className="m-0 text-[15px] leading-[1.7]" style={{ color: 'var(--text-primary)' }}>{analysis.summary}</p>
                 {analysis.period_analysed && (
                   <div className="mt-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>
@@ -421,7 +421,7 @@ function ProgressAnalysisInner() {
                   className="rounded-[16px] border border-[var(--border)] bg-[var(--bg-card)] p-5"
                   style={{ boxShadow: 'var(--shadow-xs)' }}>
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>Weight</span>
+                    <span className="text-[12px] font-bold uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>Weight</span>
                     <TrendBadge direction={analysis.weight_trend.direction} />
                   </div>
                   {typeof analysis.weight_trend.change_kg === 'number' && Number.isFinite(analysis.weight_trend.change_kg) ? (
@@ -431,7 +431,7 @@ function ProgressAnalysisInner() {
                     </div>
                   ) : null}
                   <p className="m-0 text-[12px] leading-[1.5]" style={{ color: 'var(--text-muted)' }}>{analysis.weight_trend.insight}</p>
-                  <p className="m-0 mt-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>AI estimate</p>
+                  <p className="m-0 mt-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>AI estimate</p>
                 </m.div>
               )}
               {analysis.strength_trend && (
@@ -439,7 +439,7 @@ function ProgressAnalysisInner() {
                   className="rounded-[16px] border border-[var(--border)] bg-[var(--bg-card)] p-5"
                   style={{ boxShadow: 'var(--shadow-xs)' }}>
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>Strength</span>
+                    <span className="text-[12px] font-bold uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>Strength</span>
                     <TrendBadge direction={analysis.strength_trend.direction} />
                   </div>
                   <div className="mb-1.5 text-[16px] font-bold" style={{ color: 'var(--text-primary)' }}>{analysis.strength_trend.highlight}</div>
@@ -451,7 +451,7 @@ function ProgressAnalysisInner() {
                   className="rounded-[16px] border border-[var(--border)] bg-[var(--bg-card)] p-5"
                   style={{ boxShadow: 'var(--shadow-xs)' }}>
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>Attendance</span>
+                    <span className="text-[12px] font-bold uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>Attendance</span>
                     <TrendBadge direction={(analysis.attendance_trend as { direction?: string }).direction ?? ''} />
                   </div>
                   <div className="mb-1.5 text-[28px] font-extrabold" style={{ color: 'var(--text-primary)' }}>
@@ -459,7 +459,7 @@ function ProgressAnalysisInner() {
                     <span className="ml-0.5 text-[14px] font-medium" style={{ color: 'var(--text-muted)' }}>%</span>
                   </div>
                   <p className="m-0 text-[12px] leading-[1.5]" style={{ color: 'var(--text-muted)' }}>{analysis.attendance_trend.insight}</p>
-                  <p className="m-0 mt-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>AI estimate</p>
+                  <p className="m-0 mt-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>AI estimate</p>
                 </m.div>
               )}
             </div>
@@ -470,13 +470,13 @@ function ProgressAnalysisInner() {
                 className="rounded-[20px] px-6 py-5"
                 style={{ background: 'var(--success-bg)', border: '1px solid var(--success-border)' }}>
                 <div className="mb-3.5 flex items-center gap-2">
-                  <CheckCircle2 size={18} color="#10b981" />
+                  <CheckCircle2 size={18} color="var(--emerald-500)" />
                   <span className="text-[14px] font-bold" style={{ color: 'var(--success-text)' }}>Wins &amp; Achievements</span>
                 </div>
                 <div className="flex flex-col gap-2">
                   {analysis.wins.map((w, i) => (
                     <div key={i} className="flex items-start gap-2.5">
-                      <div className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: '#10b981' }} />
+                      <div className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: 'var(--emerald-500)' }} />
                       <span className="text-[14px] leading-[1.5]" style={{ color: 'var(--success-text)' }}>{w}</span>
                     </div>
                   ))}
@@ -501,7 +501,7 @@ function ProgressAnalysisInner() {
                     <div className="mb-1.5 flex items-center gap-2.5">
                       <span className="text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>{r.risk}</span>
                       {r.severity && (
-                        <span className="rounded-[20px] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.05em]"
+                        <span className="rounded-[20px] px-2 py-0.5 text-[12px] font-bold uppercase tracking-[0.05em]"
                           style={{
                             background: r.severity === 'high' ? 'var(--danger-soft)' : r.severity === 'medium' ? 'var(--warning-soft)' : 'var(--neutral-bg)',
                             color: r.severity === 'high' ? 'var(--danger-text)' : r.severity === 'medium' ? 'var(--warning-text)' : 'var(--text-secondary)',
@@ -551,7 +551,7 @@ function ProgressAnalysisInner() {
                   <Brain size={18} color={ACCENT} />
                 </div>
                 <div>
-                  <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--warning-text)' }}>Next Month Strategy</div>
+                  <div className="mb-2 text-[12px] font-bold uppercase tracking-[0.08em]" style={{ color: 'var(--warning-text)' }}>Next Month Strategy</div>
                   <p className="m-0 text-[14px] leading-[1.6]" style={{ color: 'var(--text-secondary)' }}>{analysis.next_month_strategy}</p>
                 </div>
               </m.div>

@@ -60,10 +60,10 @@ export default function CoachFitComparePage() {
         sub="CoachFit is gym management software for Indian gyms with one per-gym price and add-ons for branches and WhatsApp messages. Here is what it publishes, what MY PT STUDIO does, and how to choose — based on public pages checked on 18 December 2026."
         actions={
           <>
-            <Link href="/start-free" className={`${PRIMARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}>
+            <Link href="/start-free" className={`${PRIMARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}>
               Start free
             </Link>
-            <Link href="/pricing" className={`${SECONDARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}>
+            <Link href="/pricing" className={`${SECONDARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}>
               See our live pricing
             </Link>
           </>

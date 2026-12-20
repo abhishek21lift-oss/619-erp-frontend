@@ -245,7 +245,7 @@ export default function ChatThread({
             <div key={x.id}>
               {newDay && (
                 <div className="my-3 flex justify-center">
-                  <span className="rounded-full px-2.5 py-0.5 text-[10.5px] font-[700]"
+                  <span className="rounded-full px-2.5 py-0.5 text-[12px] font-[700]"
                     style={{ background: 'var(--bg-card)', color: MUTED, border: '1px solid var(--border)' }}>
                     {dayLabel(x.created_at)}
                   </span>
@@ -263,7 +263,7 @@ export default function ChatThread({
                         name={peer.name}
                         photoUrl={peer.photoUrl}
                         alt=""
-                        className="flex h-7 w-7 items-center justify-center rounded-full text-[10.5px] font-[800]"
+                        className="flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-[800]"
                         style={{ background: tint(tone, 0.2), color: INK }}
                       />
                     )}
@@ -284,7 +284,7 @@ export default function ChatThread({
                     {x.body}
                   </button>
                   {(x.pending || failed || x.id === lastMineId || !grouped) && (
-                    <span className="mt-0.5 flex items-center gap-1 px-1 text-[10.5px] font-[600]"
+                    <span className="mt-0.5 flex items-center gap-1 px-1 text-[12px] font-[600]"
                       style={{ color: failed ? palette.red[600] : MUTED }}>
                       {x.pending === 'sending' ? 'Sending…'
                         : x.pending === 'failed' ? <><AlertCircle size={11} aria-hidden /> Not sent — tap to retry</>
@@ -294,7 +294,7 @@ export default function ChatThread({
                               <span>Not sent — {failureText(x.failure_reason)}</span>
                               {retryMessage && (
                                 <button type="button" onClick={() => void retryServer(x)}
-                                  className="ml-0.5 rounded-full px-1.5 py-0.5 text-[10.5px] font-[750]"
+                                  className="ml-0.5 rounded-full px-1.5 py-0.5 text-[12px] font-[750]"
                                   style={{ color: palette.red[600], border: `1px solid ${rgba(palette.red[500], 0.35)}` }}>
                                   Retry
                                 </button>
@@ -339,7 +339,7 @@ export default function ChatThread({
           />
         )}
         {refusal && (
-          <p className="px-3 pt-1.5 text-[11px] font-[600]" style={{ color: palette.red[600] }} aria-live="polite">
+          <p className="px-3 pt-1.5 text-[12px] font-[600]" style={{ color: palette.red[600] }} aria-live="polite">
             {refusal}
           </p>
         )}

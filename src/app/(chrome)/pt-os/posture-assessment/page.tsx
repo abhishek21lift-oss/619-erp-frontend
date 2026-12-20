@@ -608,7 +608,7 @@ function PostureWizard({ clientId, clientName, editing, previous, toast, onDone 
           >
             Download report
           </Button>
-          <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
             {recordId ? 'The report reflects the last saved version.' : 'Save once to enable the report.'}
           </p>
         </div>

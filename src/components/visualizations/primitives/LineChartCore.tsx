@@ -17,6 +17,14 @@ import { ChartTooltipCard } from './ChartTooltip';
 import { useChartMotion } from './useChartMotion';
 import type { Surface } from '../theme/surface';
 
+export interface ChartMarker {
+  axis: 'x' | 'y';
+  value: number | string;
+  label?: string;
+  color?: string;
+  dash?: string;
+}
+
 export interface LineChartCoreProps {
   data: readonly Record<string, unknown>[];
   xKey: string;
@@ -29,6 +37,8 @@ export interface LineChartCoreProps {
   surface?: Surface;
   showPoints?: boolean;
   ariaLabel?: string;
+  /** Dashed reference lines, e.g. a daily target. */
+  markers?: readonly ChartMarker[];
   /**
    * Bottom of the y domain. Omit for the old 0-based scale; `'auto'` pads the
    * data range so a body metric (78 → 72 kg) is not flattened against zero.
@@ -75,6 +85,7 @@ export function LineChartCore({
   showPoints = true,
   ariaLabel,
   yMin,
+  markers,
 }: LineChartCoreProps) {
   const motionProps = useChartMotion();
   const compact = useIsCompactChart();
@@ -146,6 +157,14 @@ export function LineChartCore({
       useMesh
       role="img"
       isFocusable
+      markers={markers?.map((m) => ({
+        axis: m.axis,
+        value: m.value,
+        legend: m.label,
+        legendPosition: 'top-right',
+        lineStyle: { stroke: m.color ?? 'var(--text-disabled)', strokeWidth: 1.5, strokeDasharray: m.dash ?? '4 4' },
+        textStyle: { fill: 'var(--text-muted)', fontSize: 12 },
+      }))}
       theme={nivoThemeFor(surface)}
       {...motionProps}
       sliceTooltip={({ slice }) => (

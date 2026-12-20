@@ -61,7 +61,7 @@ function EvidenceLine({ kind, text }: { kind: 'fired' | 'absent' | 'unchecked'; 
       : <HelpCircle size={11} color={semantic.warning} className="mt-[3px] flex-shrink-0" />;
 
   return (
-    <li className="flex gap-1.5 text-[11.5px] leading-snug"
+    <li className="flex gap-1.5 text-[12px] leading-snug"
       style={{ color: kind === 'fired' ? 'var(--text-secondary)' : 'var(--text-tertiary)' }}>
       {icon}
       <span>{text}</span>
@@ -140,7 +140,7 @@ function FindingCard({ finding }: { finding: GuardianFinding }) {
         <div className="h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: 'var(--bg-subtle)' }}>
           <div className="h-full rounded-full" style={{ width: `${pct}%`, background: tone.color }} />
         </div>
-        <span className="flex-shrink-0 text-[10.5px] font-[700] tabular-nums" style={{ color: 'var(--text-tertiary)' }}>
+        <span className="flex-shrink-0 text-[12px] font-[700] tabular-nums" style={{ color: 'var(--text-tertiary)' }}>
           {confidenceLabel(finding.confidence)} · {pct}%
         </span>
       </div>
@@ -148,7 +148,7 @@ function FindingCard({ finding }: { finding: GuardianFinding }) {
       {open && (
         <div className="mt-3 space-y-3 rounded-[10px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
           <div>
-            <p className="mb-1 text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="mb-1 text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
               Why this fired
             </p>
             <ul className="space-y-1">
@@ -159,7 +159,7 @@ function FindingCard({ finding }: { finding: GuardianFinding }) {
 
           {evidence.absent.length > 0 && (
             <div>
-              <p className="mb-1 text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
+              <p className="mb-1 text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-tertiary)' }}>
                 Checked, not present
               </p>
               <ul className="space-y-1">
@@ -172,7 +172,7 @@ function FindingCard({ finding }: { finding: GuardianFinding }) {
             <div>
               {/* The section most versions of this screen omit, and the reason
                   the confidence is lower than it looks like it should be. */}
-              <p className="mb-1 text-[10px] font-[700] uppercase tracking-wide" style={{ color: semantic.warning }}>
+              <p className="mb-1 text-[12px] font-[700] uppercase tracking-wide" style={{ color: semantic.warning }}>
                 Could not be checked — confidence reduced
               </p>
               <ul className="space-y-1">
@@ -182,14 +182,14 @@ function FindingCard({ finding }: { finding: GuardianFinding }) {
           )}
 
           {finding.advice && (
-            <p className="flex gap-1.5 text-[11.5px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
+            <p className="flex gap-1.5 text-[12px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
               <Lightbulb size={12} className="mt-[2px] flex-shrink-0" color={semantic.warning} />
               {finding.advice}
             </p>
           )}
 
           {finding.recommend.length > 0 && (
-            <p className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
               {/* Advisory, and labelled as such. The Guardian never runs
                   anything — the commands are below, and a human presses them. */}
               Suggested next, in the Commands panel below:{' '}
@@ -209,7 +209,7 @@ function FindingCard({ finding }: { finding: GuardianFinding }) {
           <button
             onClick={explain}
             disabled={asking}
-            className="flex items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 text-[11.5px] font-[650] disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 text-[12px] font-[650] disabled:opacity-50"
             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
           >
             <Sparkles size={11} />
@@ -220,7 +220,7 @@ function FindingCard({ finding }: { finding: GuardianFinding }) {
         {narration?.narration && (
           <div className="rounded-[10px] px-3 py-2.5"
             style={{ background: rgba(semantic.primary, 0.06), border: `1px dashed ${rgba(semantic.primary, 0.35)}` }}>
-            <p className="mb-1 flex items-center gap-1 text-[10px] font-[700] uppercase tracking-wide"
+            <p className="mb-1 flex items-center gap-1 text-[12px] font-[700] uppercase tracking-wide"
               style={{ color: semantic.primary }}>
               <Sparkles size={10} />
               AI-written · advisory
@@ -232,7 +232,7 @@ function FindingCard({ finding }: { finding: GuardianFinding }) {
         )}
 
         {narration && !narration.narration && (
-          <p className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+          <p className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
             {/* The finding is unaffected — the deterministic text above is what
                 matters, and this was only ever a garnish. */}
             {narration.unavailable_reason ?? 'Narration unavailable.'} The diagnosis above stands on its own.
@@ -268,7 +268,7 @@ export default function Guardian() {
 
   if (error) {
     return (
-      <p className="rounded-[12px] px-3 py-2 text-[11.5px]"
+      <p className="rounded-[12px] px-3 py-2 text-[12px]"
         style={{ background: rgba(semantic.danger, 0.08), color: semantic.danger }}>
         {error}
       </p>
@@ -298,7 +298,7 @@ export default function Guardian() {
             <p className="text-[14px] font-[800]" style={{ color: 'var(--text-primary)' }}>
               AI Guardian
             </p>
-            <p className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
               {/* "Ran and matched nothing" is a different claim from "did not
                   run", and the operator is told which. */}
               {clean
@@ -311,7 +311,7 @@ export default function Guardian() {
         {!clean && (
           <button
             onClick={() => setCollapsed((c) => !c)}
-            className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-[650]"
+            className="flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[12px] font-[650]"
             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
           >
             {collapsed ? 'Show' : 'Hide'}

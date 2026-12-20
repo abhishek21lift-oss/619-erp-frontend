@@ -42,8 +42,8 @@ import { FormField, SelectInput, TextArea, TextInput } from '@/components/ui/for
 
 /** Muscle-group hues. Fixed per group so a group keeps its colour everywhere. */
 const GROUP_TONE: Record<string, string> = {
-  chest: '#dc2626', back: '#A33757', legs: '#A33757', shoulders: '#f59e0b',
-  arms: '#852E4E', core: '#d97706', cardio: '#059669', 'full body': '#64748b',
+  chest: 'var(--red-600)', back: 'var(--brand)', legs: 'var(--brand)', shoulders: 'var(--amber-500)',
+  arms: 'var(--brand-lo)', core: 'var(--amber-600)', cardio: 'var(--emerald-600)', 'full body': 'var(--gray-500)',
 };
 const toneFor = (group?: string | null) =>
   GROUP_TONE[(group || '').toLowerCase()] ?? 'var(--brand)';
@@ -208,7 +208,7 @@ export default function ExerciseCard({
         background: isDragging ? 'var(--bg-elevated)' : 'transparent',
         borderTop: isDragging ? '1px solid var(--border)' : 'none',
         borderBottom: '1px solid var(--border)',
-        boxShadow: isDragging ? '0 12px 32px rgba(15,23,42,0.18)' : 'none',
+        boxShadow: isDragging ? '0 12px 32px rgb(var(--rgb-gray-900) / 0.18)' : 'none',
       }}
     >
       {/* ── Name → muscle group → actions ── */}
@@ -242,8 +242,8 @@ export default function ExerciseCard({
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             {exercise.muscle_group && (
               <span
-                className="rounded-full px-2 py-0.5 text-[10.5px] font-[700] uppercase tracking-wide"
-                style={{ background: `${tone}1A`, color: tone }}
+                className="rounded-full px-2 py-0.5 text-[12px] font-[700] uppercase tracking-wide"
+                style={{ background: `color-mix(in srgb, ${tone} 10.2%, transparent)`, color: tone }}
               >
                 {exercise.muscle_group}
               </span>
@@ -251,7 +251,7 @@ export default function ExerciseCard({
             <TrackingChip exercise={exercise} mode={mode} onCommit={commit} readOnly={readOnly} />
             {exercise.superset_group && (
               <span
-                className="rounded-full px-2 py-0.5 text-[10.5px] font-[700]"
+                className="rounded-full px-2 py-0.5 text-[12px] font-[700]"
                 style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
               >
                 Superset {exercise.superset_group}
@@ -260,7 +260,7 @@ export default function ExerciseCard({
             {demo && (
               <a
                 href={demo} target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[10.5px] font-[650]"
+                className="inline-flex items-center gap-1 text-[12px] font-[650]"
                 style={{ color: 'var(--brand)' }}
               >
                 <PlayCircle size={12} /> Demo
@@ -411,7 +411,7 @@ function RampLine({
   if (!moved || moved.from == null || moved.to == null) return null;
 
   return (
-    <div className="mt-2 flex items-center gap-1.5 text-[11.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+    <div className="mt-2 flex items-center gap-1.5 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
       <TrendingUp size={12} style={{ color: 'var(--brand)' }} />
       <span>
         W{first.week} {moved.from} → W{last.week}{' '}
@@ -427,7 +427,7 @@ function StaticField({ spec, exercise }: { spec: FieldSpec; exercise: WorkoutPla
   const text = v === null || v === undefined || v === '' ? '—' : String(v);
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+      <span className="text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
         {spec.label}
       </span>
       <div
@@ -436,7 +436,7 @@ function StaticField({ spec, exercise }: { spec: FieldSpec; exercise: WorkoutPla
       >
         <span className="truncate text-[14px] font-[700]" style={{ color: 'var(--text-primary)' }}>{text}</span>
         {spec.suffix && text !== '—' && (
-          <span className="text-[10px] font-[600]" style={{ color: 'var(--text-muted)' }}>{spec.suffix}</span>
+          <span className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>{spec.suffix}</span>
         )}
       </div>
     </div>
@@ -456,7 +456,7 @@ function PlanList({
   if (!items || items.length === 0) return null;
   return (
     <div className="pt-1">
-      <span className="text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+      <span className="text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
         {label}
       </span>
       <ul className="mt-0.5 space-y-0.5 text-[12px]" style={{ color: 'var(--text-primary)' }}>
@@ -497,7 +497,7 @@ function DropSetField({
   if (readOnly) {
     if (drops === 0) return null;
     return (
-      <p className="pt-2 text-[11.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+      <p className="pt-2 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
         {drops} drop set{drops === 1 ? '' : 's'} after the last working set
       </p>
     );
@@ -515,7 +515,7 @@ function DropSetField({
 
   return (
     <div className="flex flex-wrap items-center gap-2 pt-3">
-      <span className="text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+      <span className="text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
         Drop sets
       </span>
       <div className="flex gap-1.5" role="radiogroup" aria-label={`Drop sets for ${exercise.name}`}>
@@ -566,7 +566,7 @@ function TrackingChip({
 
   if (readOnly || options.length < 2) {
     return (
-      <span className="rounded-full px-2 py-0.5 text-[10.5px] font-[700]" style={chipStyle}>
+      <span className="rounded-full px-2 py-0.5 text-[12px] font-[700]" style={chipStyle}>
         {TRACKING_MODE_LABEL[mode]}
       </span>
     );
@@ -585,7 +585,7 @@ function TrackingChip({
         value={mode}
         onChange={(e) => change(e.target.value as TrackingMode)}
         // 44px like every other control here — this one is tapped at the rack.
-        className="h-[44px] w-auto cursor-pointer rounded-[12px] px-2.5 pr-7 text-[11px] font-[700]"
+        className="h-[44px] w-auto cursor-pointer rounded-[12px] px-2.5 pr-7 text-[12px] font-[700]"
         style={{ ...chipStyle, border: 0 }}
       >
         {options.map((m) => <option key={m} value={m}>{TRACKING_MODE_LABEL[m]}</option>)}
@@ -606,13 +606,13 @@ function StaticConfigField({ spec, exercise }: { spec: ConfigSpec; exercise: Wor
   const text = configText(exercise, spec) || '—';
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+      <span className="text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
         {spec.label}
       </span>
       <div className="flex h-[44px] items-center justify-center gap-0.5 px-1.5" style={inputStyle}>
         <span className="truncate text-[14px] font-[700]" style={{ color: 'var(--text-primary)' }}>{text}</span>
         {text !== '—' && (
-          <span className="text-[10px] font-[600]" style={{ color: 'var(--text-muted)' }}>{spec.suffix}</span>
+          <span className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>{spec.suffix}</span>
         )}
       </div>
     </div>
@@ -676,7 +676,7 @@ function ConfigField({
           style={{ background: 'transparent', border: 'none', color: 'var(--text-primary)' }}
         />
         {draft !== '' && (
-          <span className="shrink-0 pr-2 text-[10px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+          <span className="shrink-0 pr-2 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
             {spec.suffix}
           </span>
         )}
@@ -760,7 +760,7 @@ function CardioPrescriptionLine({
 
   return (
     <div
-      className="mt-2 rounded-[10px] border px-2.5 py-2 text-[11.5px]"
+      className="mt-2 rounded-[10px] border px-2.5 py-2 text-[12px]"
       style={{ borderColor: 'var(--border)', background: 'var(--bg-subtle)' }}
     >
       {hasPersisted && (
@@ -787,7 +787,7 @@ function CardioPrescriptionLine({
           <button
             type="button"
             onClick={apply}
-            className="h-[36px] rounded-[9px] px-3 text-[11.5px] font-[750] text-white"
+            className="h-[36px] rounded-[9px] px-3 text-[12px] font-[750] text-white"
             style={{ background: 'var(--brand)' }}
           >
             Apply
@@ -796,7 +796,7 @@ function CardioPrescriptionLine({
             type="button"
             onClick={dismiss}
             aria-label="Dismiss saved cardio prescription"
-            className="h-[36px] rounded-[9px] border px-2.5 text-[11.5px] font-[700]"
+            className="h-[36px] rounded-[9px] border px-2.5 text-[12px] font-[700]"
             style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
           >
             Dismiss
@@ -913,7 +913,7 @@ function InlineField({
         />
         {spec.suffix && draft !== '' && (
           <span
-            className="shrink-0 pr-2 text-[10px] font-[600]"
+            className="shrink-0 pr-2 text-[12px] font-[600]"
             style={{ color: 'var(--text-muted)' }}
           >
             {spec.suffix}

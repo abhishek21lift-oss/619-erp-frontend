@@ -79,7 +79,7 @@ export interface FormFieldProps {
    *
    * `compact` is the tiny uppercase caption used inside dense list rows —
    * a certification card, an education entry, a builder step. It was
-   * hand-written in nineteen files as `text-[10px] font-[700] uppercase
+   * hand-written in nineteen files as `text-[12px] font-[700] uppercase
    * tracking-wide`, each copy carrying its own `<span>` and therefore no
    * `htmlFor`, no `aria-describedby` and nowhere to put an error. It is a
    * label style, not a different kind of field, so it belongs here rather
@@ -190,8 +190,8 @@ export function FormField({
               htmlFor={id}
               className={cn(
                 compact
-                  ? 'text-[10px] font-[700] uppercase tracking-wide leading-none'
-                  : 'text-[11.5px] font-[650] leading-none',
+                  ? 'text-[12px] font-[700] uppercase tracking-wide leading-none'
+                  : 'text-[12px] font-[650] leading-none',
                 labelClassName,
               )}
               style={{
@@ -208,7 +208,7 @@ export function FormField({
               // aria-hidden because `required` on the control already carries
               // this to assistive tech; announcing "star" as well is noise.
               <span aria-hidden
-                className={compact ? 'text-[10px] font-[700] leading-none' : 'text-[11.5px] font-[650] leading-none'}
+                className={compact ? 'text-[12px] font-[700] leading-none' : 'text-[12px] font-[650] leading-none'}
                 style={{ color: 'var(--danger-text)' }}>*</span>
             )}
           </span>
@@ -219,7 +219,7 @@ export function FormField({
 
         {/* One row, one purpose. The error takes it when there is an error. */}
         {(error || description || reserveMessageSpace) && (
-          <div className={cn('mt-1.5 text-[11.5px] leading-[1.35]', reserveMessageSpace && 'min-h-[16px]')}>
+          <div className={cn('mt-1.5 text-[12px] leading-[1.35]', reserveMessageSpace && 'min-h-[16px]')}>
             {error ? (
               // Not role="alert": on a form that validates on blur, several of
               // these can appear at once and each would interrupt the previous

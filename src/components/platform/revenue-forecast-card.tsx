@@ -57,7 +57,7 @@ export default function RevenueForecastCard() {
               type="button"
               onClick={() => setMonths(h)}
               aria-pressed={months === h}
-              className="rounded-full px-2.5 py-1 text-[11px] font-[750]"
+              className="rounded-full px-2.5 py-1 text-[12px] font-[750]"
               style={{
                 background: months === h ? 'var(--text-primary)' : 'var(--bg-subtle)',
                 color: months === h ? 'var(--bg-canvas)' : 'var(--text-secondary)',
@@ -75,11 +75,11 @@ export default function RevenueForecastCard() {
           <Loader2 size={15} className="animate-spin" /> Fitting the trend…
         </div>
       ) : error ? (
-        <div className="flex items-start gap-2 rounded-[12px] p-3" style={{ background: 'var(--danger-bg, rgba(220,38,38,0.08))' }}>
+        <div className="flex items-start gap-2 rounded-[12px] p-3" style={{ background: 'var(--danger-bg, rgb(var(--rgb-red-600) / 0.08))' }}>
           <AlertTriangle size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--danger-text)' }} />
           <div className="min-w-0 flex-1">
             <p className="text-[12px]" style={{ color: 'var(--danger-text)' }}>{error}</p>
-            <button onClick={load} className="mt-1 text-[11.5px] font-[750] underline" style={{ color: 'var(--danger-text)' }}>Retry</button>
+            <button onClick={load} className="mt-1 text-[12px] font-[750] underline" style={{ color: 'var(--danger-text)' }}>Retry</button>
           </div>
         </div>
       ) : !data ? null : (
@@ -92,9 +92,9 @@ export default function RevenueForecastCard() {
               { label: `MRR · ${data.horizon_months}m out`, value: lastMrr ? inrCompact(lastMrr.mrr_inr) : '—', sub: lastMrr ? lastMrr.label : 'insufficient history' },
             ].map((s) => (
               <div key={s.label} className="min-w-0 rounded-[14px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
-                <p className="truncate text-[9.5px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{s.label}</p>
+                <p className="truncate text-[12px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{s.label}</p>
                 <p className="mt-0.5 truncate text-[18px] font-[850] tabular-nums" style={{ color: 'var(--text-primary)' }}>{s.value}</p>
-                <p className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>{s.sub}</p>
+                <p className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>{s.sub}</p>
               </div>
             ))}
           </div>
@@ -103,7 +103,7 @@ export default function RevenueForecastCard() {
             <table className="w-full min-w-[420px] border-collapse text-left">
               <caption className="sr-only">Projected cash collections and MRR for the next {data.horizon_months} months</caption>
               <thead>
-                <tr className="text-[9.5px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
+                <tr className="text-[12px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
                   <th scope="col" className="py-1.5 pr-3">Month</th>
                   <th scope="col" className="py-1.5 pr-3 text-right">Cash</th>
                   <th scope="col" className="py-1.5 pr-3 text-right">Range</th>
@@ -118,7 +118,7 @@ export default function RevenueForecastCard() {
                     <tr key={row.month} className="border-t text-[12px]" style={{ borderColor: 'var(--border)' }}>
                       <th scope="row" className="py-1.5 pr-3 font-[700]" style={{ color: 'var(--text-secondary)' }}>{row.label}</th>
                       <td className="py-1.5 pr-3 text-right tabular-nums font-[750]" style={{ color: 'var(--text-primary)' }}>{c ? inrCompact(c.revenue_inr) : '—'}</td>
-                      <td className="py-1.5 pr-3 text-right tabular-nums text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{c ? `${inrCompact(c.low_inr)}–${inrCompact(c.high_inr)}` : '—'}</td>
+                      <td className="py-1.5 pr-3 text-right tabular-nums text-[12px]" style={{ color: 'var(--text-muted)' }}>{c ? `${inrCompact(c.low_inr)}–${inrCompact(c.high_inr)}` : '—'}</td>
                       <td className="py-1.5 text-right tabular-nums font-[750]" style={{ color: 'var(--text-primary)' }}>{m ? inrCompact(m.mrr_inr) : '—'}</td>
                     </tr>
                   );
@@ -127,7 +127,7 @@ export default function RevenueForecastCard() {
             </table>
           </div>
 
-          <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+          <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
             <span className="inline-flex items-center gap-1">
               <Info size={11} />
               Cash: {data.cash_model.reason ? 'not enough history' : `least squares · R² ${data.cash_model.r2 ?? '—'} · ${data.cash_model.months_fitted} months`}
@@ -137,7 +137,7 @@ export default function RevenueForecastCard() {
               MRR: {data.mrr_model.reason ? 'not enough history' : `net studio growth ${data.mrr_model.monthly_growth_pct}%/mo${data.mrr_model.clamped ? ` (clamped to ±${data.mrr_model.clamp_pct}%)` : ''}`}
             </span>
           </div>
-          <p className="text-[10px]" style={{ color: 'var(--text-disabled)' }}>
+          <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
             Projections are a scenario, not a promise. Annual plans land in one month, so the cash band is wide by design.
           </p>
         </div>

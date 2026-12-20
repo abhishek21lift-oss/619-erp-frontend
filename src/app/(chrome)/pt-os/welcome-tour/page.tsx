@@ -116,7 +116,7 @@ function WelcomeTour({ clientId }: { clientId: string }) {
   if (loadError) {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
-        <AlertCircle size={32} style={{ color: '#ef4444', margin: '0 auto 12px' }} />
+        <AlertCircle size={32} style={{ color: 'var(--red-500)', margin: '0 auto 12px' }} />
         <p className="text-[14px] font-[600] text-[color:var(--text-secondary)]">{loadError}</p>
         <Button variant="outline" className="mt-4" onClick={load}>Retry</Button>
       </div>
@@ -164,7 +164,7 @@ function WelcomeTour({ clientId }: { clientId: string }) {
       <div className="mt-5">
         {done ? (
           <p role="status" className="mb-3 rounded-[14px] px-3 py-2.5 text-[12.5px]"
-            style={{ background: 'rgba(16,185,129,0.10)', color: 'var(--text-primary)' }}>
+            style={{ background: 'rgb(var(--rgb-emerald-500) / 0.10)', color: 'var(--text-primary)' }}>
             Tour completed on {new Date(completedAt as string).toLocaleDateString()}. This record is read-only.
           </p>
         ) : (

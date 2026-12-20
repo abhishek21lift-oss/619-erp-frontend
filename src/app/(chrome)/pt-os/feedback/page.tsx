@@ -62,8 +62,8 @@ function Stars({ value, size = 13 }: { value: number | null; size?: number }) {
           size={size}
           aria-hidden
           style={{
-            color: n <= filled ? '#f59e0b' : 'var(--border-2)',
-            fill: n <= filled ? '#f59e0b' : 'transparent',
+            color: n <= filled ? 'var(--amber-500)' : 'var(--border-2)',
+            fill: n <= filled ? 'var(--amber-500)' : 'transparent',
           }}
         />
       ))}
@@ -161,7 +161,7 @@ function FeedbackBody() {
             {!s && summary.loading && <Skeleton className="h-32 rounded-[12px]" />}
             {(s?.distribution ?? []).slice().reverse().map((bucket) => (
               <div key={bucket.stars} className="flex items-center gap-2.5">
-                <span className="w-7 text-right text-[11px] font-[700]" style={{ color: 'var(--text-muted)' }}>
+                <span className="w-7 text-right text-[12px] font-[700]" style={{ color: 'var(--text-muted)' }}>
                   {bucket.stars}★
                 </span>
                 <span className="h-2.5 flex-1 overflow-hidden rounded-full" style={{ background: 'var(--bg-subtle)' }}>
@@ -171,7 +171,7 @@ function FeedbackBody() {
                       background: bucket.stars <= 3 ? 'var(--danger)' : 'var(--warning)',
                     }} />
                 </span>
-                <span className="w-6 text-right text-[11.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>
+                <span className="w-6 text-right text-[12px] font-[750]" style={{ color: 'var(--text-primary)' }}>
                   {bucket.count}
                 </span>
               </div>
@@ -197,7 +197,7 @@ function FeedbackBody() {
               <div className="flex h-28 items-end gap-2">
                 {trend.map((t) => (
                   <div key={t.month} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                    <span className="text-[10.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>
+                    <span className="text-[12px] font-[750]" style={{ color: 'var(--text-primary)' }}>
                       {t.average.toFixed(1)}
                     </span>
                     <span className="w-full rounded-t-[6px]"
@@ -206,7 +206,7 @@ function FeedbackBody() {
                         background: 'var(--gradient-brand)',
                         opacity: 0.85,
                       }} />
-                    <span className="text-[10px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+                    <span className="text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
                       {monthLabel(t.month)}
                     </span>
                   </div>
@@ -283,7 +283,7 @@ function FeedbackBody() {
                           {row.client_name}
                           {row.session_title ? <span className="font-[600]" style={{ color: 'var(--text-muted)' }}> · {row.session_title}</span> : null}
                         </p>
-                        <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                           {day(row.completed_at)}
                           {row.trainer_name ? ` · ${row.trainer_name}` : ''}
                         </p>
@@ -294,7 +294,7 @@ function FeedbackBody() {
                           {scoreText(row)}
                         </span>
                         {low && (
-                          <span className="rounded-full px-1.5 py-0.5 text-[9.5px] font-[800]"
+                          <span className="rounded-full px-1.5 py-0.5 text-[12px] font-[800]"
                             style={{ background: 'var(--danger-soft)', color: 'var(--danger-text)' }}>
                             Flag
                           </span>
@@ -314,18 +314,18 @@ function FeedbackBody() {
                           ['Motivation', row.motivation_guidance],
                         ].map(([label, value]) => (
                           <div key={label} className="flex items-baseline justify-between gap-3">
-                            <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{label}</span>
+                            <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{label}</span>
                             <span className="text-[12px] font-[700]" style={{ color: 'var(--text-primary)' }}>
                               {value ? ANSWER_LABELS[value] ?? value : '—'}
                             </span>
                           </div>
                         ))}
                         <div className="flex items-baseline justify-between gap-3">
-                          <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>Overall</span>
+                          <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Overall</span>
                           <Stars value={row.overall_stars} />
                         </div>
                         <div className="flex items-baseline justify-between gap-3">
-                          <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>Session score</span>
+                          <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Session score</span>
                           <span className="text-[12px] font-[800]" style={{ color: 'var(--text-primary)' }}>
                             {scoreText(row)} / 5
                           </span>
@@ -345,7 +345,7 @@ function FeedbackBody() {
           </ul>
 
           {list.data && rows.length > 0 && (
-            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
               Showing {rows.length} of {total} rating{total === 1 ? '' : 's'}.
             </p>
           )}

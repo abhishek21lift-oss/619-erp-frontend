@@ -225,14 +225,14 @@ function NavLeaf({ item, active, badgeCount, onLinkClick, layoutId, mobile = fal
         )}
       </div>
       <span
-        className={cn('truncate relative z-10 flex-1', mobile ? 'text-[14px]' : 'text-[11.5px]')}
+        className={cn('truncate relative z-10 flex-1', mobile ? 'text-[14px]' : 'text-[12px]')}
         style={{ color: active && !isDisabled ? BRAND : THEME.inactiveText }}
       >
         {item.label}
       </span>
       {isDisabled && (
         <span
-          className="relative z-10 ml-1 shrink-0 rounded-full px-1.5 py-px text-[8px] font-bold uppercase tracking-wider"
+          className="relative z-10 ml-1 shrink-0 rounded-full px-1.5 py-px text-[12px] font-bold uppercase tracking-wider"
           style={{ background: 'rgba(148,163,184,0.12)', color: '#94A3B8', border: '1px solid rgba(148,163,184,0.2)' }}
         >
           SOON
@@ -247,8 +247,8 @@ function NavLeaf({ item, active, badgeCount, onLinkClick, layoutId, mobile = fal
       {!isDisabled && badgeCount > 0 && (
         <span
           className={cn(
-            'relative z-10 ml-1 shrink-0 flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1 font-bold text-white',
-            mobile ? 'text-[10px]' : 'text-[9px]',
+            'relative z-10 ml-1 shrink-0 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full px-1 font-bold text-white',
+            mobile ? 'text-[12px]' : 'text-[12px]',
           )}
           style={{ background: BRAND }}
         >
@@ -432,7 +432,7 @@ function SidebarNav({ collapsed, onLinkClick, onExpand, mobile, drawerOpen, poll
           {!collapsed ? (
             <>
               <p
-                className={cn('px-3 pt-2 pb-1 font-bold uppercase tracking-[0.14em]', mobile ? 'text-[10.5px]' : 'text-[9.5px]')}
+                className={cn('px-3 pt-2 pb-1 font-bold uppercase tracking-[0.14em]', mobile ? 'text-[12px]' : 'text-[12px]')}
                 style={{ color: THEME.sectionLabel }}
               >
                 Workspace
@@ -464,7 +464,7 @@ function SidebarNav({ collapsed, onLinkClick, onExpand, mobile, drawerOpen, poll
                     aria-label={item.label}
                     title={item.label}
                     aria-current={active ? 'page' : undefined}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-200"
+                    className="flex h-[44px] w-[44px] items-center justify-center rounded-xl transition-all duration-200"
                     style={{ background: active ? THEME.iconBg : THEME.iconBgIdle }}
                   >
                     <Icon size={17} strokeWidth={active ? 2.5 : 1.5} style={{ color: active ? '#fff' : THEME.inactiveIcon }} />
@@ -494,7 +494,7 @@ function SidebarNav({ collapsed, onLinkClick, onExpand, mobile, drawerOpen, poll
                   />
                 )}
                 <p
-                  className={cn('px-3 font-bold uppercase tracking-[0.14em]', mobile ? 'text-[10.5px]' : 'text-[9.5px]')}
+                  className={cn('px-3 font-bold uppercase tracking-[0.14em]', mobile ? 'text-[12px]' : 'text-[12px]')}
                   style={{ color: THEME.sectionLabel }}
                 >
                   {sectionLabel}
@@ -551,7 +551,7 @@ function SidebarNav({ collapsed, onLinkClick, onExpand, mobile, drawerOpen, poll
 
                 {collapsed ? (
                   <div
-                    className="flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-200"
+                    className="flex h-[44px] w-[44px] items-center justify-center rounded-xl transition-all duration-200"
                     style={{
                       background: hasActiveChild ? THEME.iconBg : THEME.iconBgIdle,
                       boxShadow: hasActiveChild ? `0 0 16px ${BRAND}28` : 'none',
@@ -683,11 +683,11 @@ function SidebarProfile({ collapsed, onClose, mobile }: { collapsed?: boolean; o
           href="/settings/profile"
           onClick={onClose}
           title={`${user?.name || 'Profile'} · ${roleLabel(user?.role) || 'Trainer'}`}
-          className="relative"
+          className="relative after:absolute after:-inset-[8px] after:content-['']"
         >
           <UserPhoto url={user?.avatar_url} name={user?.name} size={32} radius={8} fallback={
             <div
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[11px] font-bold text-white select-none"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[12px] font-bold text-white select-none"
               style={{ background: 'linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%)' }}
             >
               {initials}
@@ -702,7 +702,7 @@ function SidebarProfile({ collapsed, onClose, mobile }: { collapsed?: boolean; o
           type="button"
           onClick={handleLogout}
           aria-label="Logout"
-          className="flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-150 hover:bg-red-500/15 hover:text-red-400"
+          className="relative flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-150 after:absolute after:-inset-[10px] after:content-[''] hover:bg-red-500/15 hover:text-red-400"
           style={{ color: THEME.inactiveIcon }}
         >
           <LogOut size={13} strokeWidth={1.5} />
@@ -743,7 +743,7 @@ function SidebarProfile({ collapsed, onClose, mobile }: { collapsed?: boolean; o
             <p className={cn('truncate font-bold leading-tight', mobile ? 'text-[14px]' : 'text-[12.5px]')} style={{ color: 'rgba(255,255,255,0.9)' }}>
               {user?.name || 'User'}
             </p>
-            <p className={cn('truncate leading-tight mt-0.5', mobile ? 'text-[12px]' : 'text-[10.5px]')} style={{ color: 'rgba(255,255,255,0.72)' }}>
+            <p className={cn('truncate leading-tight mt-0.5', mobile ? 'text-[12px]' : 'text-[12px]')} style={{ color: 'rgba(255,255,255,0.72)' }}>
               {user?.email || user?.role || 'member'}
             </p>
           </div>
@@ -754,7 +754,7 @@ function SidebarProfile({ collapsed, onClose, mobile }: { collapsed?: boolean; o
           <span
             className={cn(
               'inline-flex items-center rounded-full px-2 py-0.5 font-bold uppercase tracking-wider',
-              mobile ? 'text-[10px]' : 'text-[9px]',
+              mobile ? 'text-[12px]' : 'text-[12px]',
             )}
             style={{ background: 'rgba(255,187,148,0.15)', color: BRAND, border: '1px solid rgba(255,187,148,0.2)' }}
           >
@@ -992,7 +992,7 @@ export default function Sidebar({
                     <FounderBadge number={founderNumber} size="sm" className="mt-[5px]" />
                   )}
                   {studioOwner && (
-                    <p className={cn('mt-[3px] truncate font-semibold text-[var(--text-muted)] tracking-[0.06em]', isMobile ? 'max-w-[180px] text-[11px]' : 'max-w-[160px] text-[9.5px]')}>
+                    <p className={cn('mt-[3px] truncate font-semibold text-[var(--text-muted)] tracking-[0.06em]', isMobile ? 'max-w-[180px] text-[12px]' : 'max-w-[160px] text-[12px]')}>
                       {studioOwner}
                     </p>
                   )}
@@ -1008,7 +1008,7 @@ export default function Sidebar({
               onClick={toggleCollapsed}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="flex h-8 w-8 items-center justify-center rounded-md transition-colors duration-150"
+              className="relative flex h-8 w-8 items-center justify-center rounded-md transition-colors duration-150 after:absolute after:-inset-[8px] after:content-['']"
               style={{ color: 'rgba(255,255,255,0.40)' }}
               onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,187,148,0.12)'; }}
               onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}

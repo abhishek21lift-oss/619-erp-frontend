@@ -236,10 +236,10 @@ export default function BusinessInsightsPage() {
             {!isEmpty && kpis && (
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {[
-                  { label: 'Collections', sub: periodLabel, value: fmt(kpis.mrr), from: '#DC586D', to: '#A33757' },
-                  { label: 'Renewal rate', sub: 'expired cohort', value: pct(kpis.renewal_rate_pct), from: '#10B981', to: '#059669' },
-                  { label: 'Utilisation', sub: 'this month', value: pct(kpis.avg_session_utilisation_pct), from: '#F59E0B', to: '#D97706' },
-                  { label: 'Revenue / trainer', sub: 'period', value: fmt(kpis.revenue_per_trainer), from: '#FB9590', to: '#DC586D' },
+                  { label: 'Collections', sub: periodLabel, value: fmt(kpis.mrr), from: 'var(--logo-blue-hi)', to: 'var(--brand)' },
+                  { label: 'Renewal rate', sub: 'expired cohort', value: pct(kpis.renewal_rate_pct), from: 'var(--emerald-500)', to: 'var(--emerald-600)' },
+                  { label: 'Utilisation', sub: 'this month', value: pct(kpis.avg_session_utilisation_pct), from: 'var(--amber-500)', to: 'var(--amber-600)' },
+                  { label: 'Revenue / trainer', sub: 'period', value: fmt(kpis.revenue_per_trainer), from: 'var(--indigo-400)', to: 'var(--logo-blue-hi)' },
                 ].map((k) => (
                   <div
                     key={k.label}
@@ -288,7 +288,7 @@ export default function BusinessInsightsPage() {
               <PremiumBarChart
                 data={raw.monthly_revenue.map((m) => ({ month: m.month_name || `M${m.month_num}`, revenue: m.revenue }))}
                 xKey="month"
-                bars={[{ key: 'revenue', label: 'Collections', color: '#A33757' }]}
+                bars={[{ key: 'revenue', label: 'Collections', color: 'var(--brand)' }]}
                 title="Collections by month"
                 subtitle="Verified payment totals for the current year"
                 formatValue={(v) => fmt(v)}
@@ -350,7 +350,7 @@ export default function BusinessInsightsPage() {
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-amber-800">{r.risk}</span>
                       {r.severity && (
-                        <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${r.severity === 'high' ? 'bg-red-100 text-red-700' : r.severity === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'}`}>
+                        <span className={`rounded px-1.5 py-0.5 text-[12px] font-medium ${r.severity === 'high' ? 'bg-red-100 text-red-700' : r.severity === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'}`}>
                           {r.severity}
                         </span>
                       )}

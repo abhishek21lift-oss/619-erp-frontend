@@ -41,7 +41,7 @@ export function StepMilestones({ form, set, step, today, error }: StepMilestones
   return (
     <GoalStepCard icon={CalendarRange} title="Time Horizons" step={step}
       badge={
-        <span className="rounded-full px-3 py-1.5 text-[11.5px] font-[760]" style={{ background: gray[100], color: gray[600] }}>
+        <span className="rounded-full px-3 py-1.5 text-[12px] font-[760]" style={{ background: gray[100], color: gray[600] }}>
           {form.milestones.length} set
         </span>
       }>
@@ -63,7 +63,7 @@ export function StepMilestones({ form, set, step, today, error }: StepMilestones
               <div className="flex items-start gap-3">
                 <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <p className="mb-1.5 text-[11px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Tier</p>
+                    <p className="mb-1.5 text-[12px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Tier</p>
                     <SelectInput
                       aria-label={`Milestone ${i + 1} tier`}
                       value={m.type}
@@ -118,7 +118,7 @@ export function StepMilestones({ form, set, step, today, error }: StepMilestones
         )}
 
         {(localError || error) && (
-          <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{localError || error}</p>
+          <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{localError || error}</p>
         )}
       </div>
     </GoalStepCard>

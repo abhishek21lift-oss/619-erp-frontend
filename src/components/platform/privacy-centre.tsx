@@ -190,7 +190,7 @@ export default function PrivacyCentre() {
           payments and invoices are retained for their legal retention period.
         </p>
         <button type="button" onClick={load} disabled={loading}
-          className="flex shrink-0 items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 text-[11.5px] font-[650]"
+          className="flex shrink-0 items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 text-[12px] font-[650]"
           style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
           {loading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
           Refresh
@@ -199,7 +199,7 @@ export default function PrivacyCentre() {
 
       {error && (
         <p role="alert" className="rounded-[10px] px-3 py-2 text-[12px]"
-          style={{ background: 'rgba(220,38,38,0.08)', color: 'var(--danger-text)' }}>{error}</p>
+          style={{ background: 'rgb(var(--rgb-red-600) / 0.08)', color: 'var(--danger-text)' }}>{error}</p>
       )}
 
       <SectionLabel hint="recorded ask → explicit action">Data requests</SectionLabel>
@@ -234,7 +234,7 @@ export default function PrivacyCentre() {
             </button>
           </div>
         </div>
-        {formError && <p role="alert" className="mt-2 text-[11.5px]" style={{ color: 'var(--danger-text)' }}>{formError}</p>}
+        {formError && <p role="alert" className="mt-2 text-[12px]" style={{ color: 'var(--danger-text)' }}>{formError}</p>}
       </Panel>
 
       <Panel padded={false} className="overflow-hidden">
@@ -246,7 +246,7 @@ export default function PrivacyCentre() {
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
                   {['Studio', 'Member', 'Type', 'Status', 'Reason', 'Actions'].map((h) => (
-                    <th key={h} className="px-3 py-2 text-[9.5px] font-[750] uppercase tracking-wide"
+                    <th key={h} className="px-3 py-2 text-[12px] font-[750] uppercase tracking-wide"
                       style={{ color: 'var(--text-disabled)' }}>{h}</th>
                   ))}
                 </tr>
@@ -255,32 +255,32 @@ export default function PrivacyCentre() {
                 {requests.map((r) => (
                   <tr key={r.id} style={{ borderBottom: '1px solid var(--border)' }}>
                     <td className="px-3 py-2.5">
-                      <p className="text-[11px] font-[650]" style={{ color: 'var(--text-primary)' }}>
+                      <p className="text-[12px] font-[650]" style={{ color: 'var(--text-primary)' }}>
                         {r.organization_id.slice(0, 8)}…
                       </p>
-                      <p className="text-[9.5px]" style={{ color: 'var(--text-disabled)' }}>{shortDate(r.requested_at)}</p>
+                      <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>{shortDate(r.requested_at)}</p>
                     </td>
-                    <td className="px-3 py-2.5 text-[11px]" style={{ color: 'var(--text-secondary)' }}>{scopeOf(r)}</td>
-                    <td className="px-3 py-2.5 text-[11px]" style={{ color: 'var(--text-secondary)' }}>{r.type}</td>
+                    <td className="px-3 py-2.5 text-[12px]" style={{ color: 'var(--text-secondary)' }}>{scopeOf(r)}</td>
+                    <td className="px-3 py-2.5 text-[12px]" style={{ color: 'var(--text-secondary)' }}>{r.type}</td>
                     <td className="px-3 py-2.5">
-                      <span className="rounded-full px-1.5 py-0.5 text-[9.5px] font-[750] uppercase tracking-wide"
+                      <span className="rounded-full px-1.5 py-0.5 text-[12px] font-[750] uppercase tracking-wide"
                         style={{
                           background: 'var(--bg-subtle)',
                           color: r.status === 'completed' ? 'var(--success-text)'
                             : r.status === 'failed' ? 'var(--danger-text)' : 'var(--text-secondary)',
                         }}>{r.status}</span>
                       {r.error && (
-                        <p className="mt-1 max-w-[190px] text-[9.5px]" style={{ color: 'var(--danger-text)' }}>{r.error}</p>
+                        <p className="mt-1 max-w-[190px] text-[12px]" style={{ color: 'var(--danger-text)' }}>{r.error}</p>
                       )}
                     </td>
                     <td className="px-3 py-2.5">
-                      <p className="max-w-[220px] text-[11px]" style={{ color: 'var(--text-secondary)' }}>{r.reason}</p>
+                      <p className="max-w-[220px] text-[12px]" style={{ color: 'var(--text-secondary)' }}>{r.reason}</p>
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="flex flex-wrap gap-1">
                         {r.status === 'pending' && r.type === 'export' && (
                           <button type="button" onClick={() => download(r)}
-                            className="flex items-center gap-1 rounded-[7px] px-2 py-1 text-[10.5px] font-[650]"
+                            className="flex items-center gap-1 rounded-[7px] px-2 py-1 text-[12px] font-[650]"
                             style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
                             <Download size={11} /> Export
                           </button>
@@ -288,14 +288,14 @@ export default function PrivacyCentre() {
                         {r.status === 'pending' && r.type === 'erasure' && (
                           <button type="button" aria-label={`Erase ${r.id}`}
                             onClick={() => { setAction({ kind: 'erase', id: r.id }); setActionError(''); setActionReason(''); setActionConfirm(''); }}
-                            className="flex items-center gap-1 rounded-[7px] px-2 py-1 text-[10.5px] font-[650]"
-                            style={{ background: 'rgba(220,38,38,0.08)', color: 'var(--danger-text)' }}>
+                            className="flex items-center gap-1 rounded-[7px] px-2 py-1 text-[12px] font-[650]"
+                            style={{ background: 'rgb(var(--rgb-red-600) / 0.08)', color: 'var(--danger-text)' }}>
                             <Eraser size={11} /> Erase
                           </button>
                         )}
                         {r.status === 'pending' && (
                           <button type="button" onClick={() => { setAction({ kind: 'reject', id: r.id }); setActionError(''); setActionReason(''); }}
-                            className="rounded-[7px] px-2 py-1 text-[10.5px] font-[650]"
+                            className="rounded-[7px] px-2 py-1 text-[12px] font-[650]"
                             style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                             Reject
                           </button>
@@ -317,16 +317,16 @@ export default function PrivacyCentre() {
                             <TextInput className="w-full" value={actionReason}
                               onChange={(e) => setActionReason(e.target.value)} />
                           </FormField>
-                          {actionError && <p role="alert" className="mb-1 text-[10.5px]" style={{ color: 'var(--danger-text)' }}>{actionError}</p>}
+                          {actionError && <p role="alert" className="mb-1 text-[12px]" style={{ color: 'var(--danger-text)' }}>{actionError}</p>}
                           <div className="flex gap-1">
                             <button type="button" onClick={runAction} disabled={busy}
-                              className="flex items-center gap-1 rounded-[7px] px-2 py-1 text-[10.5px] font-[700] text-white disabled:opacity-50"
+                              className="flex items-center gap-1 rounded-[7px] px-2 py-1 text-[12px] font-[700] text-white disabled:opacity-50"
                               style={{ background: action.kind === 'erase' ? 'var(--danger)' : 'var(--brand)' }}>
                               {busy ? <Loader2 size={11} className="animate-spin" /> : <ShieldCheck size={11} />}
                               {action.kind === 'erase' ? 'Confirm erasure' : 'Confirm rejection'}
                             </button>
                             <button type="button" onClick={() => setAction(null)}
-                              className="rounded-[7px] px-2 py-1 text-[10.5px]"
+                              className="rounded-[7px] px-2 py-1 text-[12px]"
                               style={{ color: 'var(--text-muted)' }}>Cancel</button>
                           </div>
                         </div>
@@ -365,7 +365,7 @@ export default function PrivacyCentre() {
             </button>
           </div>
         </div>
-        {holdError && <p role="alert" className="mt-2 text-[11.5px]" style={{ color: 'var(--danger-text)' }}>{holdError}</p>}
+        {holdError && <p role="alert" className="mt-2 text-[12px]" style={{ color: 'var(--danger-text)' }}>{holdError}</p>}
       </Panel>
 
       <Panel padded={false} className="overflow-hidden">
@@ -377,7 +377,7 @@ export default function PrivacyCentre() {
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
                   {['Scope', 'Reason', 'Placed', 'Placed by', 'Release'].map((h) => (
-                    <th key={h} className="px-3 py-2 text-[9.5px] font-[750] uppercase tracking-wide"
+                    <th key={h} className="px-3 py-2 text-[12px] font-[750] uppercase tracking-wide"
                       style={{ color: 'var(--text-disabled)' }}>{h}</th>
                   ))}
                 </tr>
@@ -385,32 +385,32 @@ export default function PrivacyCentre() {
               <tbody>
                 {holds.map((h) => (
                   <tr key={h.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td className="px-3 py-2.5 text-[11px]" style={{ color: 'var(--text-secondary)' }}>{scopeOf(h)}</td>
-                    <td className="px-3 py-2.5 text-[11px]" style={{ color: 'var(--text-primary)' }}>{h.reason}</td>
-                    <td className="px-3 py-2.5 text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>{shortDate(h.placed_at)}</td>
-                    <td className="px-3 py-2.5 text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>{h.placed_by_name ?? '—'}</td>
+                    <td className="px-3 py-2.5 text-[12px]" style={{ color: 'var(--text-secondary)' }}>{scopeOf(h)}</td>
+                    <td className="px-3 py-2.5 text-[12px]" style={{ color: 'var(--text-primary)' }}>{h.reason}</td>
+                    <td className="px-3 py-2.5 text-[12px]" style={{ color: 'var(--text-secondary)' }}>{shortDate(h.placed_at)}</td>
+                    <td className="px-3 py-2.5 text-[12px]" style={{ color: 'var(--text-secondary)' }}>{h.placed_by_name ?? '—'}</td>
                     <td className="px-3 py-2.5">
                       {h.released_at ? (
-                        <span className="text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>released {shortDate(h.released_at)}</span>
+                        <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>released {shortDate(h.released_at)}</span>
                       ) : releasing?.id === h.id ? (
                         <div>
                           <TextInput aria-label="Reason for release" className="w-full"
                             value={releasing.reason}
                             onChange={(e) => setReleasing({ id: h.id, reason: e.target.value })} />
-                          {releaseError && <p role="alert" className="mt-1 text-[10px]" style={{ color: 'var(--danger-text)' }}>{releaseError}</p>}
+                          {releaseError && <p role="alert" className="mt-1 text-[12px]" style={{ color: 'var(--danger-text)' }}>{releaseError}</p>}
                           <div className="mt-1 flex gap-1">
                             <button type="button" onClick={releaseHold} disabled={busy}
-                              className="flex items-center gap-1 rounded-[7px] px-2 py-1 text-[10.5px] font-[700] text-white disabled:opacity-50"
+                              className="flex items-center gap-1 rounded-[7px] px-2 py-1 text-[12px] font-[700] text-white disabled:opacity-50"
                               style={{ background: 'var(--brand)' }}>
                               {busy ? <Loader2 size={11} className="animate-spin" /> : <Unlock size={11} />} Release
                             </button>
                             <button type="button" onClick={() => setReleasing(null)}
-                              className="rounded-[7px] px-2 py-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>Cancel</button>
+                              className="rounded-[7px] px-2 py-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>Cancel</button>
                           </div>
                         </div>
                       ) : (
                         <button type="button" onClick={() => { setReleasing({ id: h.id, reason: '' }); setReleaseError(''); }}
-                          className="flex items-center gap-1 rounded-[7px] px-2 py-1 text-[10.5px] font-[650]"
+                          className="flex items-center gap-1 rounded-[7px] px-2 py-1 text-[12px] font-[650]"
                           style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
                           <Unlock size={11} /> Release
                         </button>
@@ -424,7 +424,7 @@ export default function PrivacyCentre() {
         )}
       </Panel>
 
-      <p className="flex items-start gap-1.5 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+      <p className="flex items-start gap-1.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
         <AlertTriangle size={12} className="mt-0.5 shrink-0" />
         Uploaded file bytes are not bundled in an export. Photo and consent URLs are listed; download
         them from the studio before erasure.

@@ -249,12 +249,12 @@ function ExerciseLibrary() {
             value={filters.q}
             onChange={(e) => { setFilter('q', e.target.value); setSeededQ(e.target.value); }}
             aria-label="Search exercises"
-            className="h-12 w-full rounded-2xl border border-slate-200/70 bg-white py-2.5 pl-11 pr-24 text-[14px] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-all placeholder:text-slate-400 focus:border-[rgba(163,55,87,0.5)] focus:shadow-[0_0_0_4px_rgba(163,55,87,0.12)] dark:border-white/10 dark:bg-white/[0.05] dark:placeholder:text-white/30"
+            className="h-12 w-full rounded-2xl border border-slate-200/70 bg-white py-2.5 pl-11 pr-24 text-[14px] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-all placeholder:text-slate-400 focus:border-[rgb(var(--rgb-brand) / 0.5)] focus:shadow-[0_0_0_4px_rgba(163,55,87,0.12)] dark:border-white/10 dark:bg-white/[0.05] dark:placeholder:text-white/30"
           />
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="absolute right-3 top-1/2 hidden -translate-y-1/2 items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[10.5px] font-[650] text-[var(--text-muted)] transition-colors hover:text-[var(--brand)] dark:bg-white/10 sm:flex"
+            className="absolute right-3 top-1/2 hidden -translate-y-1/2 items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[12px] font-[650] text-[var(--text-muted)] transition-colors hover:text-[var(--brand)] dark:bg-white/10 sm:flex"
           >
             <Command size={10} /> K
           </button>
@@ -375,7 +375,7 @@ function ExerciseLibrary() {
                     'inline-flex items-center gap-1.5 rounded-full py-1 pl-3 pr-2 text-[12px] font-[650] transition-colors',
                     c.region
                       ? 'bg-[var(--rg-wash)] text-[var(--rg-ink)] hover:bg-[var(--rg-wash-hi)] dark:text-[var(--rg-ink-d)]'
-                      : 'bg-[rgba(163,55,87,0.1)] text-[var(--brand)] hover:bg-[rgba(163,55,87,0.15)]',
+                      : 'bg-[rgb(var(--rgb-brand) / 0.1)] text-[var(--brand)] hover:bg-[rgb(var(--rgb-brand) / 0.15)]',
                   )}
                 >
                   {c.label}
@@ -386,7 +386,7 @@ function ExerciseLibrary() {
           )}
 
           {error ? (
-            <div className="flex flex-col items-center gap-3 rounded-[24px] border border-[rgba(239,68,68,0.2)] bg-[rgba(239,68,68,0.05)] px-6 py-12 text-center">
+            <div className="flex flex-col items-center gap-3 rounded-[24px] border border-[rgb(var(--rgb-red-500) / 0.2)] bg-[rgb(var(--rgb-red-500) / 0.05)] px-6 py-12 text-center">
               <AlertCircle size={24} className="text-[var(--danger-text)]" />
               <div>
                 <p className="text-sm font-medium text-[var(--text-primary)]">Could not load the library</p>
@@ -586,7 +586,7 @@ function RegionTile({
       )}
     >
       {/* Gloss: a light top edge and a soft highlight, the Apple tile finish. */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_0%_0%,rgba(255,255,255,0.28),transparent_55%)]" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_0%_0%,rgb(var(--rgb-white) / 0.28),transparent_55%)]" />
       <span aria-hidden className="pointer-events-none absolute -bottom-5 -right-4 opacity-20 transition-transform duration-500 group-hover:scale-110">
         <Icon size={64} strokeWidth={1.6} />
       </span>
@@ -594,7 +594,7 @@ function RegionTile({
         <Icon size={16} strokeWidth={2.3} />
       </span>
       <span className="relative mt-3 text-[14px] font-[750] leading-tight tracking-[-0.01em]">{region}</span>
-      <span className="relative mt-0.5 text-[11.5px] font-[600] tabular-nums text-white/80">
+      <span className="relative mt-0.5 text-[12px] font-[600] tabular-nums text-white/80">
         {count.toLocaleString()} {count === 1 ? 'exercise' : 'exercises'}
       </span>
       {active && (

@@ -96,7 +96,7 @@ export function CouponsTab() {
     } catch { /* the row still renders without its history */ }
   };
 
-  if (loading) return <Center><Loader2 size={26} className="animate-spin" style={{ color: '#A33757' }} /></Center>;
+  if (loading) return <Center><Loader2 size={26} className="animate-spin" style={{ color: 'var(--brand)' }} /></Center>;
   if (error) return <ErrorState error={error} onRetry={load} />;
 
   // Coupon analytics — aggregated from the same rows already loaded for the
@@ -127,7 +127,7 @@ export function CouponsTab() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1" style={{ minWidth: 220 }}>
           <p className="text-[13px] font-[780]" style={{ color: 'var(--text-primary)' }}>Discount coupons</p>
-          <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
             Applied at activation. Redemption counts come from the ledger, so they always reconcile with payments.
           </p>
         </div>
@@ -140,10 +140,10 @@ export function CouponsTab() {
 
       {!showForm && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-[650]" style={{ color: 'var(--text-muted)' }}>Quick start:</span>
+          <span className="text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>Quick start:</span>
           {couponTemplates().map((t) => (
             <button key={t.key} onClick={() => openTemplate(t)}
-              className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11.5px] font-[650] transition-colors"
+              className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[12px] font-[650] transition-colors"
               style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}>
               {t.icon} {t.label}
             </button>
@@ -174,7 +174,7 @@ export function CouponsTab() {
               <div key={c.id} className="rounded-[16px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="flex h-9 w-9 items-center justify-center rounded-[11px]"
-                    style={{ background: live ? 'rgba(16,185,129,0.12)' : 'var(--bg-subtle)', color: live ? '#10b981' : 'var(--text-muted)' }}>
+                    style={{ background: live ? 'rgb(var(--rgb-emerald-500) / 0.12)' : 'var(--bg-subtle)', color: live ? 'var(--emerald-500)' : 'var(--text-muted)' }}>
                     {c.discount_type === 'percent' ? <Percent size={15} /> : <Ticket size={15} />}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -183,12 +183,12 @@ export function CouponsTab() {
                       <Badge tone={live ? 'success' : 'neutral'}>
                         {!c.is_active ? 'Inactive' : exhausted ? 'Fully redeemed' : expired ? 'Expired' : 'Live'}
                       </Badge>
-                      <span className="text-[11.5px] font-[650]" style={{ color: 'var(--text-secondary)' }}>
+                      <span className="text-[12px] font-[650]" style={{ color: 'var(--text-secondary)' }}>
                         {c.discount_type === 'percent' ? `${c.discount_value}% off` : `${fmtINR(c.discount_value)} off`}
                         {c.max_discount_inr != null ? ` (max ${fmtINR(c.max_discount_inr)})` : ''}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                       {c.description ? `${c.description} · ` : ''}
                       {c.times_redeemed}
                       {c.max_redemptions != null ? `/${c.max_redemptions}` : ''} redeemed
@@ -221,13 +221,13 @@ export function CouponsTab() {
                 {expanded === c.id && (
                   <div className="mt-3 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
                     {!redemptions[c.id] ? (
-                      <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>Loading…</p>
+                      <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Loading…</p>
                     ) : redemptions[c.id].length === 0 ? (
-                      <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>No redemptions recorded.</p>
+                      <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>No redemptions recorded.</p>
                     ) : (
                       <div className="space-y-1.5">
                         {redemptions[c.id].map((r) => (
-                          <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+                          <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                             <span style={{ color: 'var(--text-secondary)' }}>
                               {r.organization_name || 'Unknown studio'} · {fmtDate(r.redeemed_at)}
                             </span>
@@ -424,7 +424,7 @@ export function CouponForm({ plans, initial, onCreated }: {
       <form.Field name="appliesTo">
         {(field) => (
           <fieldset className="mt-3 border-0 p-0">
-            <legend className="text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+            <legend className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
               Limit to plans (none selected = all plans)
             </legend>
             <div className="mt-1.5 flex flex-wrap gap-2">
@@ -435,9 +435,9 @@ export function CouponForm({ plans, initial, onCreated }: {
                     onClick={() => field.handleChange(
                       on ? field.state.value.filter((x) => x !== p.code) : [...field.state.value, p.code],
                     )}
-                    className="rounded-full px-3 py-1.5 text-[11.5px] font-[650] transition"
+                    className="rounded-full px-3 py-1.5 text-[12px] font-[650] transition"
                     style={on
-                      ? { background: 'rgba(163,55,87,0.15)', color: '#A33757', border: '1px solid rgba(163,55,87,0.4)' }
+                      ? { background: 'rgb(var(--rgb-brand) / 0.15)', color: 'var(--brand)', border: '1px solid rgb(var(--rgb-brand) / 0.4)' }
                       : { background: 'var(--bg-subtle)', color: 'var(--text-muted)', border: '1px solid var(--border)' }}>
                     {p.name}
                   </button>

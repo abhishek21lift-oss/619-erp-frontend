@@ -176,11 +176,11 @@ function PlanBlock({ plan, titled, current = false, today }: { plan: MeWorkoutPl
 
   return (
     <Section title={titled ? plan.name : 'This week'}
-      aside={plan.end_date ? <span className="text-[10.5px] font-[600]" style={{ color: MC.muted }}>Ends {longDate(plan.end_date)}</span> : null}>
+      aside={plan.end_date ? <span className="text-[12px] font-[600]" style={{ color: MC.muted }}>Ends {longDate(plan.end_date)}</span> : null}>
       {facts.length > 0 && (
         <div className="mb-2.5 flex flex-wrap gap-1.5">
           {facts.map((f) => (
-            <span key={f} className="rounded-full px-2.5 py-1 text-[11px] font-[650]"
+            <span key={f} className="rounded-full px-2.5 py-1 text-[12px] font-[650]"
               style={{ background: rgba(MC.primary, 0.08), color: MC.primaryText }}>{f}</span>
           ))}
         </div>
@@ -202,7 +202,7 @@ function PlanBlock({ plan, titled, current = false, today }: { plan: MeWorkoutPl
             <div className="space-y-2.5">
               {protocols.map(([heading, lines]) => (
                 <div key={heading}>
-                  <p className="text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: MC.muted }}>{heading}</p>
+                  <p className="text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: MC.muted }}>{heading}</p>
                   <ul className="mt-1 space-y-0.5">
                     {lines.map((line, i) => (
                       <li key={`${heading}-${i}`} className="text-[12px] leading-relaxed" style={{ color: MC.ink }}>{line}</li>
@@ -238,11 +238,11 @@ function PlanBlock({ plan, titled, current = false, today }: { plan: MeWorkoutPl
                     <p className="text-[14px] font-[750]" style={{ color: MC.ink }}>
                       {DAY_NAMES[d.day_of_week] ?? `Day ${d.day_of_week}`}
                       {isToday && (
-                        <span className="ml-2 rounded-full px-2 py-0.5 align-middle text-[9.5px] font-[750] uppercase tracking-[0.08em]"
+                        <span className="ml-2 rounded-full px-2 py-0.5 align-middle text-[12px] font-[750] uppercase tracking-[0.08em]"
                           style={{ background: MC.primary, color: '#fff' }}>Today</span>
                       )}
                     </p>
-                    <p className="mt-0.5 text-[11.5px] font-[550]" style={{ color: MC.muted }}>
+                    <p className="mt-0.5 text-[12px] font-[550]" style={{ color: MC.muted }}>
                       {d.exercises.length} exercise{d.exercises.length === 1 ? '' : 's'}
                       {d.phase ? ` · ${d.phase.label}${d.phase.is_deload ? ' — deload' : ''}` : ''}
                     </p>
@@ -289,7 +289,7 @@ function ExerciseRow({ x, n }: { x: MeWorkoutExercise; n: number }) {
 
   return (
     <li className="flex gap-3 px-4 py-3" style={{ borderBottom: '1px solid var(--border)' }}>
-      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-[800] tabular-nums"
+      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] font-[800] tabular-nums"
         style={{ background: 'var(--bg-subtle)', color: MC.ink }}>{n}</span>
       <div className="min-w-0 flex-1">
         <p className="text-[13.5px] font-[700]" style={{ color: MC.ink }}>{x.name}</p>
@@ -300,27 +300,27 @@ function ExerciseRow({ x, n }: { x: MeWorkoutExercise; n: number }) {
             ))}
           </p>
         )}
-        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11.5px]" style={{ color: MC.muted }}>
+        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[12px]" style={{ color: MC.muted }}>
           {x.rest_seconds ? <span className="inline-flex items-center gap-1"><Timer size={11} /> Rest {x.rest_seconds}s</span> : null}
           {x.warmup_sets ? <span>{x.warmup_sets} warm-up {x.warmup_sets === 1 ? 'set' : 'sets'}</span> : null}
           {x.superset_group ? <span>Superset {x.superset_group}</span> : null}
           {x.equipment ? <span>{x.equipment}</span> : null}
         </div>
-        {x.notes && <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: MC.muted }}>{x.notes}</p>}
+        {x.notes && <p className="mt-1 text-[12px] leading-relaxed" style={{ color: MC.muted }}>{x.notes}</p>}
         {x.cues && x.cues.length > 0 && (
-          <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: MC.muted }}>
+          <p className="mt-1 text-[12px] leading-relaxed" style={{ color: MC.muted }}>
             <strong style={{ color: MC.ink }}>Cues:</strong> {x.cues.join(' · ')}
           </p>
         )}
         {x.alternatives && x.alternatives.length > 0 && (
-          <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: MC.muted }}>
+          <p className="mt-1 text-[12px] leading-relaxed" style={{ color: MC.muted }}>
             <strong style={{ color: MC.ink }}>If this doesn&apos;t work:</strong>{' '}
             {x.alternatives.map((a) => (typeof a === 'string' ? a : a.name)).join(', ')}
           </p>
         )}
         {x.video_url && (
           <a href={x.video_url} target="_blank" rel="noopener noreferrer"
-            className="mt-1 inline-block text-[11.5px] font-[700]" style={{ color: MC.primaryText }}>
+            className="mt-1 inline-block text-[12px] font-[700]" style={{ color: MC.primaryText }}>
             Watch how →
           </a>
         )}

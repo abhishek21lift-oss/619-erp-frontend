@@ -170,7 +170,7 @@ function Inner() {
         <CanonicalDateRange from={from} to={to} onFrom={setFrom} onTo={setTo} dark />
       </PageHero>
 
-      {(error || canonical.error) && <div style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 12, padding: '10px 16px', fontSize: 13, color: '#dc2626' }}>{error || canonical.error?.message}</div>}
+      {(error || canonical.error) && <div style={{ background: 'rgb(var(--rgb-red-500) / 0.08)', border: '1px solid rgb(var(--rgb-red-500) / 0.2)', borderRadius: 12, padding: '10px 16px', fontSize: 13, color: 'var(--red-600)' }}>{error || canonical.error?.message}</div>}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Total Check-ins" value={totalCheckins} icon={<Users size={16} />} accent="blue" loading={canonical.loading && !canonical.data} />
@@ -180,10 +180,10 @@ function Inner() {
       </div>
 
       <div>
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 16, padding: '22px 20px 18px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 16, padding: '22px 20px 18px', boxShadow: '0 2px 8px rgb(var(--rgb-black) / 0.04)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ width: 3, height: 18, borderRadius: 2, background: 'linear-gradient(180deg, #A33757, #852E4E)' }} />
+              <div style={{ width: 3, height: 18, borderRadius: 2, background: 'linear-gradient(180deg, var(--brand), var(--brand-lo))' }} />
               <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>Check-ins by Hour</span>
             </div>
           </div>
@@ -191,8 +191,8 @@ function Inner() {
             <div style={{ height: 220, background: 'var(--bg-subtle)', borderRadius: 10 }} />
           ) : totalCheckins === 0 ? (
             <div style={{ height: 220, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-              <div style={{ width: 56, height: 56, borderRadius: 16, background: 'linear-gradient(135deg, rgba(163,55,87,0.1), rgba(163,55,87,0.04))', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(163,55,87,0.15)' }}>
-                <BarChart3 size={24} color="#852E4E" />
+              <div style={{ width: 56, height: 56, borderRadius: 16, background: 'linear-gradient(135deg, rgb(var(--rgb-brand) / 0.1), rgb(var(--rgb-brand) / 0.04))', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgb(var(--rgb-brand) / 0.15)' }}>
+                <BarChart3 size={24} color="var(--brand-lo)" />
               </div>
               <div style={{ fontWeight: 600, fontSize: 15, color: 'var(--text-muted)' }}>No check-in data for this period</div>
               <div style={{ fontSize: 12, color: 'var(--text-disabled)', maxWidth: 300, textAlign: 'center' }}>Select a different date range to see attendance patterns.</div>
@@ -202,8 +202,13 @@ function Inner() {
                narrower than the hour label under them. The chart scrolls
                inside its own card rather than squeezing, so the page body
                never scrolls sideways. */
+            /* Scrollable chart viewport: focusable so keyboard users can scroll it. */
+            /* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */
             <div
               ref={chartScroller}
+              role="region"
+              aria-label="Check-ins by hour"
+              tabIndex={0}
               className="-mx-1 overflow-x-auto px-1"
               onPointerDown={stopAutoScroll}
               onWheel={stopAutoScroll}
@@ -213,31 +218,35 @@ function Inner() {
               <div className="min-w-[520px]">
               <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 220 }}>
                 {byHour.map((h, i) => (
-                  <div key={i} data-hour-index={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', gap: 4 }}
-                    onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)}>
+                  <button key={i} type="button" data-hour-index={i} aria-label={`${h.hour}: ${h.count} check-ins`}
+                    className="border-0 bg-transparent p-0"
+                    style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', gap: 4 }}
+                    onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)}
+                    onFocus={() => setHovered(i)} onBlur={() => setHovered(null)}>
                     {hovered === i && h.count > 0 && (
-                      <div style={{ fontSize: 11, color: '#fff', fontWeight: 700, background: 'rgba(163,55,87,0.9)', borderRadius: 6, padding: '3px 8px', marginBottom: 2, whiteSpace: 'nowrap' }}>
+                      <div style={{ fontSize: 12, color: '#fff', fontWeight: 700, background: 'rgb(var(--rgb-brand) / 0.9)', borderRadius: 6, padding: '3px 8px', marginBottom: 2, whiteSpace: 'nowrap' }}>
                         {h.count} check-ins
                       </div>
                     )}
-                    <div style={{ fontSize: 10, color: 'var(--text-disabled)', marginTop: 'auto', fontWeight: 600 }}>{hovered !== i ? (h.count > 0 ? h.count : '') : ''}</div>
-                    <div style={{ width: '100%', height: `${Math.max((h.count / max) * 100, h.count > 0 ? 4 : 0)}%`, background: h.count > 0 ? 'linear-gradient(180deg, #A33757 0%, #852E4E 50%, rgba(163,55,87,0.3) 100%)' : '#f1f5f9', borderRadius: '6px 6px 0 0', minHeight: h.count > 0 ? 6 : 2, transition: 'height 0.4s, opacity 0.15s', opacity: hovered !== null && hovered !== i ? 0.5 : 1, boxShadow: h.count > 0 ? '0 2px 8px rgba(163,55,87,0.2)' : 'none' }} />
-                  </div>
+                    <div style={{ fontSize: 12, color: 'var(--text-disabled)', marginTop: 'auto', fontWeight: 600 }}>{hovered !== i ? (h.count > 0 ? h.count : '') : ''}</div>
+                    <div style={{ width: '100%', height: `${Math.max((h.count / max) * 100, h.count > 0 ? 4 : 0)}%`, background: h.count > 0 ? 'linear-gradient(180deg, var(--brand) 0%, var(--brand-lo) 50%, rgb(var(--rgb-brand) / 0.3) 100%)' : 'var(--gray-100)', borderRadius: '6px 6px 0 0', minHeight: h.count > 0 ? 6 : 2, transition: 'height 0.4s, opacity 0.15s', opacity: hovered !== null && hovered !== i ? 0.5 : 1, boxShadow: h.count > 0 ? '0 2px 8px rgb(var(--rgb-brand) / 0.2)' : 'none' }} />
+                  </button>
                 ))}
               </div>
               <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
                 {byHour.map((h, i) => (
-                  <div key={i} style={{ flex: 1, textAlign: 'center', fontSize: 10, color: 'var(--text-disabled)', fontWeight: 600, letterSpacing: '0.5px' }}>{h.hour}</div>
+                  <div key={i} style={{ flex: 1, textAlign: 'center', fontSize: 12, color: 'var(--text-disabled)', fontWeight: 600, letterSpacing: '0.5px' }}>{h.hour}</div>
                 ))}
               </div>
               </div>
             </div>
+            /* eslint-enable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */
           )}
         </div>
 
-        <div className="mt-4 rounded-[16px] p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+        <div className="mt-4 rounded-[16px] p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 8px rgb(var(--rgb-black) / 0.04)' }}>
           <div className="mb-3 flex items-center gap-2.5">
-            <div style={{ width: 3, height: 18, borderRadius: 2, background: 'linear-gradient(180deg, #10b981, #059669)' }} />
+            <div style={{ width: 3, height: 18, borderRadius: 2, background: 'linear-gradient(180deg, var(--emerald-500), var(--emerald-600))' }} />
             <h2 className="text-[13px] font-[600]" style={{ color: 'var(--text-primary)' }}>Check-ins by day of week</h2>
           </div>
           {canonical.loading && !canonical.data ? (
@@ -246,7 +255,7 @@ function Inner() {
             <PremiumBarChart
               data={byWeekday as Record<string, unknown>[]}
               xKey="day"
-              bars={[{ key: 'count', label: 'Check-ins', color: '#10b981' }]}
+              bars={[{ key: 'count', label: 'Check-ins', color: 'var(--emerald-500)' }]}
               height={220}
               bordered={false}
             />

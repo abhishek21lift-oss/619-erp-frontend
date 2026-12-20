@@ -50,7 +50,7 @@ export function FormSection({ label, children }: { label: string; children: Reac
           darker ink settle which is which. */}
       <div className="flex items-center gap-2.5">
         <h3
-          className="shrink-0 text-[10.5px] font-[750] uppercase tracking-wide"
+          className="shrink-0 text-[12px] font-[750] uppercase tracking-wide"
           style={{ color: 'var(--text-secondary)' }}
         >
           {label}

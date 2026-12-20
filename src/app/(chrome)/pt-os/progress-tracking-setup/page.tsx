@@ -89,9 +89,9 @@ function BaselineDashboard({ clientId }: BaselineDashboardProps) {
   const hasStrength = strengthLogs.length > 0;
 
   const items: CompletionItem[] = [
-    { key: 'measurements', label: 'Measurements Saved', done: hasMeasurements, icon: <Ruler size={16} />, href: `/pt-os/assessment?client_id=${clientId}`, accent: '#10b981' },
-    { key: 'photos', label: 'Photos Uploaded', done: hasPhotos, icon: <Camera size={16} />, href: `/pt-os/progress-photos?client_id=${clientId}`, accent: '#F59E0B' },
-    { key: 'strength', label: 'Strength Baseline', done: hasStrength, icon: <Zap size={16} />, href: `/pt-os/strength-tracking?client_id=${clientId}`, accent: '#f59e0b' },
+    { key: 'measurements', label: 'Measurements Saved', done: hasMeasurements, icon: <Ruler size={16} />, href: `/pt-os/assessment?client_id=${clientId}`, accent: 'var(--emerald-500)' },
+    { key: 'photos', label: 'Photos Uploaded', done: hasPhotos, icon: <Camera size={16} />, href: `/pt-os/progress-photos?client_id=${clientId}`, accent: 'var(--amber-500)' },
+    { key: 'strength', label: 'Strength Baseline', done: hasStrength, icon: <Zap size={16} />, href: `/pt-os/strength-tracking?client_id=${clientId}`, accent: 'var(--amber-500)' },
   ];
 
   const scores = [
@@ -145,7 +145,7 @@ function BaselineDashboard({ clientId }: BaselineDashboardProps) {
                 >
                   {it.done ? <Check size={11} strokeWidth={3} style={{ color: 'var(--success-text)' }} /> : <X size={11} style={{ color: 'var(--text-disabled)' }} />}
                 </span>
-                <span className="text-[11px] font-[640]" style={{ color: it.done ? 'var(--text-primary)' : 'var(--text-muted)' }}>{it.label}</span>
+                <span className="text-[12px] font-[640]" style={{ color: it.done ? 'var(--text-primary)' : 'var(--text-muted)' }}>{it.label}</span>
               </div>
             ))}
           </div>
@@ -159,7 +159,7 @@ function BaselineDashboard({ clientId }: BaselineDashboardProps) {
             className="flex items-center gap-4 rounded-[20px] p-5 transition-all hover:scale-[1.01]"
             style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}
           >
-            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[13px]" style={{ background: `${it.accent}18`, color: it.accent }}>
+            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[13px]" style={{ background: `color-mix(in srgb, ${it.accent} 9.41%, transparent)`, color: it.accent }}>
               {it.icon}
             </div>
             <div className="flex-1 min-w-0">

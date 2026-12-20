@@ -14,7 +14,7 @@ import { CcBars } from '@/components/platform/cc-viz';
 import { attentionHeadline } from '@/components/platform/CommandCenterOverview';
 
 const labelSpans = (el: HTMLElement) =>
-  Array.from(el.querySelectorAll('span[class*="text-[9.5px]"]')) as HTMLElement[];
+  Array.from(el.querySelectorAll('span[class*="text-[12px]"]')) as HTMLElement[];
 
 describe('the attention headline conjugates its verb', () => {
   it('says "needs a look" for one signal', () => {

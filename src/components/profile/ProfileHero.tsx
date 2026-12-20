@@ -50,7 +50,7 @@ function Meta({ icon, children }: { icon: React.ReactNode; children: React.React
 function Badge({ icon, label, tone }: { icon: React.ReactNode; label: string; tone: Tone }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-[760] text-white"
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[760] text-white"
       style={{ background: gradient(tone), boxShadow: `0 4px 12px -4px ${tone.glow}` }}
     >
       {icon} {label}
@@ -81,13 +81,13 @@ function CoverAction({ icon, label, onClick, disabled }: {
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="inline-flex items-center gap-1.5 rounded-full px-3.5 text-[11.5px] font-[700] text-white transition-opacity disabled:opacity-50"
+      className="inline-flex items-center gap-1.5 rounded-full px-3.5 text-[12px] font-[700] text-white transition-opacity disabled:opacity-50"
       style={{
         minHeight: 44,
-        background: 'rgba(15,23,42,0.62)',
+        background: 'rgb(var(--rgb-gray-900) / 0.62)',
         backdropFilter: 'blur(10px)',
         WebkitBackdropFilter: 'blur(10px)',
-        border: '1px solid rgba(255,255,255,0.32)',
+        border: '1px solid rgb(var(--rgb-white) / 0.32)',
       }}
     >
       {icon}
@@ -167,7 +167,7 @@ export function ProfileHero({
   return (
     <section
       className="relative mb-7 overflow-hidden rounded-[28px]"
-      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 24px 50px -30px rgba(107,36,64,0.42), 0 2px 12px rgba(15,23,42,0.05)' }}
+      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 24px 50px -30px rgb(var(--rgb-indigo-700) / 0.42), 0 2px 12px rgb(var(--rgb-gray-900) / 0.05)' }}
       aria-label="Profile header"
     >
       {/* ── COVER ────────────────────────────────────────────────────────── */}
@@ -196,10 +196,13 @@ export function ProfileHero({
         />
 
         {cover && (
-          // eslint-disable-next-line @next/next/no-img-element
+          // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/no-noninteractive-element-interactions
           <img
             src={cover}
             alt=""
+            width={800}
+            height={240}
+            decoding="async"
             onLoad={() => setCoverLoaded(true)}
             className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
             style={{ opacity: coverLoaded ? 1 : 0 }}
@@ -209,7 +212,7 @@ export function ProfileHero({
         {/* A scrim under the controls only — a full-image overlay would dull a
             banner somebody chose deliberately. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-16"
-          style={{ background: 'linear-gradient(to bottom,rgba(15,23,42,0.28),transparent)' }} />
+          style={{ background: 'linear-gradient(to bottom,rgb(var(--rgb-gray-900) / 0.28),transparent)' }} />
 
         <div className="absolute right-3 top-3 flex items-center gap-2 sm:right-4 sm:top-4">
           <input aria-label="Upload a banner image" ref={coverInput} type="file" accept={ACCEPT} className="hidden"
@@ -246,13 +249,13 @@ export function ProfileHero({
                 // transparent border.
                 background: `${avatar ? 'linear-gradient(var(--bg-card), var(--bg-card))' : gradient(tones.indigo)} padding-box, conic-gradient(from 200deg, ${ringStops.join(', ')}, ${tones.violet.from}, ${ringStops[0]}) border-box`,
                 border: '4px solid transparent',
-                boxShadow: '0 14px 30px -12px rgba(163,55,87,0.45), 0 0 0 4px var(--bg-card)',
+                boxShadow: '0 14px 30px -12px rgb(var(--rgb-brand) / 0.45), 0 0 0 4px var(--bg-card)',
                 letterSpacing: '-0.02em',
               }}
             >
               {avatar
-                // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={avatar} alt="" onError={() => setAvatarBroken(avatar)} className="h-full w-full rounded-full object-cover" />
+                // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/no-noninteractive-element-interactions
+                ? <img src={avatar} alt="" width={104} height={104} decoding="async" onError={() => setAvatarBroken(avatar)} className="h-full w-full rounded-full object-cover" />
                 : initials(me.name)}
               {/*
                 The scrim stays hover-only — it is an enhancement, and dimming
@@ -262,7 +265,7 @@ export function ProfileHero({
               <span
                 aria-hidden
                 className="absolute inset-0 hidden items-center justify-center rounded-full opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 sm:flex"
-                style={{ background: 'rgba(15,23,42,0.55)' }}
+                style={{ background: 'rgb(var(--rgb-gray-900) / 0.55)' }}
               >
                 <Camera size={18} className="text-white" />
               </span>
@@ -292,7 +295,7 @@ export function ProfileHero({
                 height: 28, width: 28,
                 background: gradient(tones.sunset),
                 border: '2.5px solid var(--bg-card)',
-                boxShadow: '0 2px 8px rgba(15,23,42,0.28)',
+                boxShadow: '0 2px 8px rgb(var(--rgb-gray-900) / 0.28)',
               }}
             >
               {avatarUploading
@@ -355,11 +358,11 @@ export function ProfileHero({
                 border: '1px solid var(--border)',
               }}>
               <div className="rounded-[14px] p-[2px]" style={{ background: gradient(tones.violet) }}>
-                <StudioMark name={organizationName || me.name} logoUrl={studioLogo.url} size={48} radius={12} background="#FFFFFF" />
+                <StudioMark name={organizationName || me.name} logoUrl={studioLogo.url} size={48} radius={12} background="var(--gray-0)" />
               </div>
               <div className="min-w-[180px] flex-1">
                 <p className="text-[13px] font-[780]" style={{ color: 'var(--text-primary)' }}>Studio logo</p>
-                <p className="text-[11.5px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>
                   {studioLogo.url
                     ? 'Shown at the top of your sidebar and in your clients\u2019 app.'
                     : 'Add your logo and it replaces the letters at the top of your sidebar. Your photo shows at the top right.'}

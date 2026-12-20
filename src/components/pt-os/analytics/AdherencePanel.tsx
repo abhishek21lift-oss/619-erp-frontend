@@ -123,7 +123,7 @@ function Head() {
   return (
     <div className="mb-3 flex items-center gap-2">
       <div className="flex h-7 w-7 items-center justify-center rounded-[8px]"
-        style={{ background: 'rgba(5,150,105,0.14)', color: '#059669' }}>
+        style={{ background: 'rgb(var(--rgb-emerald-600) / 0.14)', color: 'var(--emerald-600)' }}>
         <CalendarCheck size={14} />
       </div>
       <span className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
@@ -143,11 +143,11 @@ function Legend() {
   return (
     <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
       {[
-        ['#059669', 'Target met'],
+        ['var(--emerald-600)', 'Target met'],
         ['var(--danger-text)', 'Short of target'],
-        ['#94a3b8', 'Extra session'],
+        ['var(--gray-400)', 'Extra session'],
       ].map(([c, label]) => (
-        <span key={label} className="flex items-center gap-1 text-[10px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+        <span key={label} className="flex items-center gap-1 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
           <span className="h-2 w-2 rounded-[3px]" style={{ background: c }} />
           {label}
         </span>

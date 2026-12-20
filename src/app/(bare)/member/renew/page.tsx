@@ -142,7 +142,7 @@ function OfferCard({ offer }: { offer: NonNullable<MeRenewal['offer']> }) {
         style={{ background: `linear-gradient(150deg, ${palette.gray[900]} 0%, ${palette.blue[800]} 60%, ${palette.blue[600]} 100%)` }}>
         <span aria-hidden className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full"
           style={{ background: `radial-gradient(circle, ${rgba(palette.blue[400], 0.45)}, transparent 70%)` }} />
-        <p className="relative flex items-center gap-1.5 text-[11px] font-[750] uppercase tracking-[0.14em] opacity-80">
+        <p className="relative flex items-center gap-1.5 text-[12px] font-[750] uppercase tracking-[0.14em] opacity-80">
           <Sparkles size={13} aria-hidden /> From your trainer
         </p>
         <h2 className="relative mt-1 text-[22px] font-[820] leading-tight tracking-[-0.02em]">{offer.package_name}</h2>
@@ -153,7 +153,7 @@ function OfferCard({ offer }: { offer: NonNullable<MeRenewal['offer']> }) {
           <p className="relative mt-1 text-[12px] opacity-75">{inr(offer.base_amount)} + GST {offer.gst_percent}% ({inr(offer.gst_amount)})</p>
         )}
 
-        <div className="relative mt-4 rounded-[14px] p-3" style={{ background: 'rgba(255,255,255,0.1)' }}>
+        <div className="relative mt-4 rounded-[14px] p-3" style={{ background: 'rgb(var(--rgb-white) / 0.1)' }}>
           <p className="flex items-center gap-2 text-[13px] font-[700]">
             <BadgeCheck size={15} aria-hidden /> Active until {longDate(offer.window.activated_to)}
           </p>
@@ -176,7 +176,7 @@ function OfferCard({ offer }: { offer: NonNullable<MeRenewal['offer']> }) {
               style={{ background: '#fff', color: palette.gray[900] }}>
               <CreditCard size={16} aria-hidden /> Pay {inr(offer.total_amount)} by UPI
             </button>
-            <p className="relative mt-2 flex items-center justify-center gap-1 text-[11.5px] opacity-75">
+            <p className="relative mt-2 flex items-center justify-center gap-1 text-[12px] opacity-75">
               <Clock size={11} aria-hidden /> Offer open until {longDate(offer.expires_at)}
             </p>
           </>

@@ -88,7 +88,7 @@ export default function ClientBirthdaysPage() {
           >
             {todayCount > 0 && (
               <div className="inline-flex items-center gap-2 rounded-[12px] px-3.5 py-2.5"
-                style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.2)' }}>
+                style={{ background: 'rgb(var(--rgb-white) / 0.14)', border: '1px solid rgb(var(--rgb-white) / 0.2)' }}>
                 <PartyPopper size={15} className="shrink-0 text-white" />
                 <span className="text-[12.5px] font-[700] text-white">
                   {todayCount} {todayCount === 1 ? 'client has' : 'clients have'} a birthday today
@@ -112,7 +112,7 @@ export default function ClientBirthdaysPage() {
                 const active = filter === f.key;
                 return (
                   <button key={f.key} onClick={() => setFilter(f.key)}
-                    style={{ fontSize: 11, fontWeight: 700, padding: '7px 14px', borderRadius: 10, border: `1.5px solid ${active ? 'rgba(163,55,87,0.3)' : 'var(--border)'}`, background: active ? 'rgba(163,55,87,0.1)' : 'transparent', color: active ? '#852E4E' : 'var(--text-muted)', cursor: 'pointer', transition: 'all 0.2s' }}>
+                    style={{ fontSize: 12, fontWeight: 700, padding: '7px 14px', borderRadius: 10, border: `1.5px solid ${active ? 'rgb(var(--rgb-brand) / 0.3)' : 'var(--border)'}`, background: active ? 'rgb(var(--rgb-brand) / 0.1)' : 'transparent', color: active ? 'var(--brand-lo)' : 'var(--text-muted)', cursor: 'pointer', transition: 'all 0.2s' }}>
                     {f.label}
                   </button>
                 );
@@ -146,40 +146,40 @@ export default function ClientBirthdaysPage() {
                 return (
                   <m.div key={c.id}
                     initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.02, 0.3) }}
-                    style={{ position: 'relative', borderRadius: 16, padding: 16, background: 'var(--bg-card)', border: c.is_today ? '1.5px solid rgba(163,55,87,0.35)' : '1px solid var(--border)', boxShadow: c.is_today ? '0 4px 20px rgba(163,55,87,0.12)' : '0 1px 4px rgba(0,0,0,0.04)', transition: 'transform 0.15s' }}
+                    style={{ position: 'relative', borderRadius: 16, padding: 16, background: 'var(--bg-card)', border: c.is_today ? '1.5px solid rgb(var(--rgb-brand) / 0.35)' : '1px solid var(--border)', boxShadow: c.is_today ? '0 4px 20px rgb(var(--rgb-brand) / 0.12)' : '0 1px 4px rgb(var(--rgb-black) / 0.04)', transition: 'transform 0.15s' }}
                     onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; }}
                     onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}>
                     <Link href={`/pt-os/clients/${c.id}`} aria-label={`Open ${c.name}`}
                       className="absolute inset-0 rounded-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                      style={{ outlineColor: '#A33757' }} />
+                      style={{ outlineColor: 'var(--brand)' }} />
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 44, height: 44, borderRadius: 12, flexShrink: 0, fontSize: 15, fontWeight: 800, color: '#852E4E', background: 'rgba(163,55,87,0.12)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 44, height: 44, borderRadius: 12, flexShrink: 0, fontSize: 15, fontWeight: 800, color: 'var(--brand-lo)', background: 'rgb(var(--rgb-brand) / 0.12)' }}>
                         {c.is_today ? <PartyPopper size={18} /> : initials(c.name)}
                       </div>
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</p>
-                        <p style={{ margin: '2px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
+                        <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
                           {fmtBirthday(c.dob)} · Turning {c.turning_age}
                         </p>
                         {c.trainer_name && (
-                          <p style={{ margin: '2px 0 0', fontSize: 10.5, color: 'var(--text-disabled)' }}>{c.trainer_name}</p>
+                          <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--text-disabled)' }}>{c.trainer_name}</p>
                         )}
                       </div>
-                      <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', padding: '4px 9px', borderRadius: 20, color: c.is_today ? '#fff' : '#852E4E', background: c.is_today ? 'linear-gradient(135deg, #A33757, #f59e0b)' : 'rgba(163,55,87,0.1)' }}>
+                      <span style={{ flexShrink: 0, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', padding: '4px 9px', borderRadius: 20, color: c.is_today ? '#fff' : 'var(--brand-lo)', background: c.is_today ? 'linear-gradient(135deg, var(--brand), var(--amber-500))' : 'rgb(var(--rgb-brand) / 0.1)' }}>
                         {daysLabel(c.days_until_birthday)}
                       </span>
                     </div>
                     {(c.mobile || wa) && (
-                      <div style={{ position: 'relative', zIndex: 1, display: 'flex', gap: 6, marginTop: 12 }} onClick={(e) => e.stopPropagation()}>
+                      <div style={{ position: 'relative', zIndex: 1, display: 'flex', gap: 6, marginTop: 12 }}>
                         {c.mobile && (
                           <a href={`tel:${c.mobile}`}
-                            style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 700, padding: '6px 10px', borderRadius: 9, background: 'rgba(163,55,87,0.1)', color: '#852E4E', textDecoration: 'none' }}>
+                            style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, padding: '6px 10px', borderRadius: 9, background: 'rgb(var(--rgb-brand) / 0.1)', color: 'var(--brand-lo)', textDecoration: 'none' }}>
                             <Phone size={11} /> Call
                           </a>
                         )}
                         {wa && (
                           <a href={wa} target="_blank" rel="noopener noreferrer"
-                            style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 700, padding: '6px 10px', borderRadius: 9, background: 'rgba(16,185,129,0.1)', color: '#10b981', textDecoration: 'none' }}>
+                            style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, padding: '6px 10px', borderRadius: 9, background: 'rgb(var(--rgb-emerald-500) / 0.1)', color: 'var(--emerald-500)', textDecoration: 'none' }}>
                             <MessageCircle size={11} /> {c.is_today ? 'Wish on WhatsApp' : 'WhatsApp'}
                           </a>
                         )}
@@ -194,7 +194,7 @@ export default function ClientBirthdaysPage() {
           {!bd.loading && filtered.length > 0 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center', marginTop: 20 }}>
               <Sparkles size={12} style={{ color: 'var(--text-disabled)' }} />
-              <span style={{ fontSize: 11.5, color: 'var(--text-disabled)' }}>
+              <span style={{ fontSize: 12, color: 'var(--text-disabled)' }}>
                 Showing {filtered.length} of {clients.length}
               </span>
             </div>

@@ -38,7 +38,7 @@ export function StepSmartGoal({ form, set, step, error }: StepSmartGoalProps) {
       hint="write the goal the way the client would say it"
       badge={
         <span
-          className="rounded-full px-3 py-1.5 text-[11.5px] font-[760]"
+          className="rounded-full px-3 py-1.5 text-[12px] font-[760]"
           style={{ background: done === checklist.length ? tint(emerald[500], 0.12) : gray[100], color: done === checklist.length ? emerald[700] : gray[600] }}
         >
           {done} / {checklist.length} SMART
@@ -53,7 +53,7 @@ export function StepSmartGoal({ form, set, step, error }: StepSmartGoalProps) {
         />
 
         <div className="rounded-[18px] p-4" style={{ background: gray[50], border: `1px solid ${gray[200]}` }}>
-          <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>SMART Check</p>
+          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>SMART Check</p>
           <ul className="space-y-2">
             {checklist.map((row) => (
               <li key={row.key} className="flex items-start gap-3">
@@ -63,25 +63,25 @@ export function StepSmartGoal({ form, set, step, error }: StepSmartGoalProps) {
                 >
                   {row.done
                     ? <Check size={12} strokeWidth={3} style={{ color: emerald[700] }} />
-                    : <span className="text-[10.5px] font-[800]" style={{ color: gray[600] }}>{row.key}</span>}
+                    : <span className="text-[12px] font-[800]" style={{ color: gray[600] }}>{row.key}</span>}
                 </span>
                 <div className="min-w-0">
                   <p className="text-[12.5px] font-[700]" style={{ color: row.done ? gray[700] : row.key === 'S' ? red[600] : gray[500] }}>
                     {row.label}
                   </p>
-                  {!row.done && <p className="text-[11.5px]" style={{ color: gray[500] }}>{row.detail}</p>}
+                  {!row.done && <p className="text-[12px]" style={{ color: gray[500] }}>{row.detail}</p>}
                 </div>
               </li>
             ))}
           </ul>
           {/* Targets, priority and deadline live in later steps; saying so
               beats an amber tick that looks like a problem on step 2. */}
-          <p className="mt-3 text-[11.5px]" style={{ color: gray[400] }}>
+          <p className="mt-3 text-[12px]" style={{ color: gray[400] }}>
             Measurable, Achievable and Time-bound complete as you fill in the measure and deadline in the next steps; Relevant completes when the client agrees at the final review.
           </p>
         </div>
 
-        {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+        {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
       </div>
     </GoalStepCard>
   );

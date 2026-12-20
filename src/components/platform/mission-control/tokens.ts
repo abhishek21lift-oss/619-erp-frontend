@@ -146,7 +146,7 @@ export const surface = {
     background:
       'linear-gradient(155deg, color-mix(in srgb, var(--surface) 97%, transparent), '
       + 'color-mix(in srgb, var(--bg-subtle) 92%, transparent))',
-    boxShadow: '0 18px 50px rgba(15,23,42,.07), inset 0 1px 0 rgba(255,255,255,.55)',
+    boxShadow: '0 18px 50px rgb(var(--rgb-gray-900) / .07), inset 0 1px 0 rgb(var(--rgb-white) / .55)',
     borderRadius: 20,
   } as const,
   inset: {

@@ -19,8 +19,8 @@ export function StepDigestiveHealth({ form, set }: StepDigestiveHealthProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-4">
-        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-          <Activity size={20} color="#FFBB94" />
+        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+          <Activity size={20} color="var(--indigo-300)" />
         </div>
         <div>
           <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Digestive Health</h2>
@@ -45,7 +45,7 @@ export function StepDigestiveHealth({ form, set }: StepDigestiveHealthProps) {
 
       <div className="flex items-center gap-3 rounded-[16px] p-4" style={{ background: 'var(--bg-subtle)' }}>
         <span className="text-[12.5px] font-[600] text-[color:var(--text-muted)]">Digestive Health Score</span>
-        <span className="text-[16px] font-[800]" style={{ color: score == null ? 'var(--text-muted)' : score >= 70 ? '#059669' : score >= 50 ? '#d97706' : '#dc2626' }}>{score ?? '—'}</span>
+        <span className="text-[16px] font-[800]" style={{ color: score == null ? 'var(--text-muted)' : score >= 70 ? 'var(--emerald-600)' : score >= 50 ? 'var(--amber-600)' : 'var(--red-600)' }}>{score ?? '—'}</span>
       </div>
     </div>
   );

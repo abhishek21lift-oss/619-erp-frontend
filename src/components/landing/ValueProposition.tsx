@@ -52,7 +52,7 @@ export default function ValueProposition() {
                 {before.map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full" style={{ background: C.redSoft, color: C.red }} aria-hidden>
-                      <span className="text-[11px] leading-none">✕</span>
+                      <span className="text-[12px] leading-none">✕</span>
                     </span>
                     <p className="text-[14px] leading-[1.55]" style={{ color: C.body }}>{item}</p>
                   </li>
@@ -85,7 +85,7 @@ export default function ValueProposition() {
                 {after.map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full" style={{ background: C.emeraldSoft, color: C.emerald }} aria-hidden>
-                      <span className="text-[11px] leading-none">✓</span>
+                      <span className="text-[12px] leading-none">✓</span>
                     </span>
                     <p className="text-[14px] leading-[1.55]" style={{ color: C.ink }}>{item}</p>
                   </li>

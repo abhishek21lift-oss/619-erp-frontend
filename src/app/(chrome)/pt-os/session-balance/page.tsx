@@ -166,14 +166,14 @@ function SessionBalanceInner() {
               </h2>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setScope('low')} aria-pressed={scope === 'low'}
-                  className="text-[11px] font-semibold px-3 py-1.5 rounded-[8px]"
+                  className="text-[12px] font-semibold px-3 py-1.5 rounded-[8px]"
                   style={scope === 'low'
                     ? { background: 'var(--danger-bg)', color: 'var(--danger-text)' }
                     : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                   Low ({((balances.data as any[]) || []).length})
                 </button>
                 <button type="button" onClick={() => setScope('all')} aria-pressed={scope === 'all'}
-                  className="text-[11px] font-semibold px-3 py-1.5 rounded-[8px]"
+                  className="text-[12px] font-semibold px-3 py-1.5 rounded-[8px]"
                   style={scope === 'all'
                     ? { background: 'var(--success-bg)', color: 'var(--success-text)' }
                     : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
@@ -187,15 +187,15 @@ function SessionBalanceInner() {
                   style={{ background: sb.remaining_sessions <= 3 ? 'var(--danger-bg)' : 'var(--bg-subtle)', border: `1px solid ${sb.remaining_sessions <= 3 ? 'var(--danger-border)' : 'var(--border)'}` }}>
                   <div className="min-w-0">
                     <p className="text-[13px] font-[700] truncate" style={{ color: 'var(--text-primary)' }}>{sb.client_name}</p>
-                    <p className="text-[11px] truncate" style={{ color: 'var(--text-disabled)' }}>{sb.package_name || 'PT Package'}</p>
+                    <p className="text-[12px] truncate" style={{ color: 'var(--text-disabled)' }}>{sb.package_name || 'PT Package'}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="text-right">
                       <p className="text-[16px] font-[800]" style={{ color: sb.remaining_sessions <= 3 ? 'var(--danger-text)' : 'var(--success-text)' }}>
                         {sb.remaining_sessions}
-                        <span className="text-[11px] font-normal" style={{ color: 'var(--text-disabled)' }}>/{sb.total_sessions}</span>
+                        <span className="text-[12px] font-normal" style={{ color: 'var(--text-disabled)' }}>/{sb.total_sessions}</span>
                       </p>
-                      <p className="text-[10px]" style={{ color: 'var(--text-disabled)' }}>{sb.used_sessions} used</p>
+                      <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>{sb.used_sessions} used</p>
                     </div>
                     <button type="button" onClick={() => handleUse(sb)}
                       disabled={usingId === sb.id || sb.remaining_sessions <= 0 || sb.status !== 'active'}
@@ -203,7 +203,7 @@ function SessionBalanceInner() {
                         : sb.status !== 'active' ? 'This package is not active'
                         : `Use one session for ${sb.client_name}`}
                       aria-label={`Use one session for ${sb.client_name}`}
-                      className="shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-[8px] transition disabled:cursor-not-allowed disabled:opacity-40"
+                      className="shrink-0 text-[12px] font-semibold px-3 py-1.5 rounded-[8px] transition disabled:cursor-not-allowed disabled:opacity-40"
                       style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>
                       {usingId === sb.id ? <Loader2 size={13} className="animate-spin" /> : 'Use 1'}
                     </button>

@@ -66,7 +66,7 @@ export function ChartDataTable({
                       key={i}
                       scope="col"
                       className={cn(
-                        'px-3 py-2 text-[10px] font-bold uppercase tracking-wider',
+                        'px-3 py-2 text-[12px] font-bold uppercase tracking-wider',
                         align === 'right' ? 'text-right' : 'text-left',
                       )}
                       style={{ borderBottom: '1px solid var(--border)' }}

@@ -79,12 +79,12 @@ export default function BodyScoreMap({ domains }: { domains: DomainScore[] }) {
             <li key={d.key} className="flex min-w-0 items-center gap-1.5">
               <span
                 aria-hidden
-                className="grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full text-[9.5px] font-[800] text-white"
+                className="grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full text-[12px] font-[800] text-white"
                 style={{ background: tierColor(d.tier) }}
               >
                 {i + 1}
               </span>
-              <span className="truncate text-[11px] font-[620]" style={{ color: 'var(--text-secondary)' }}>
+              <span className="truncate text-[12px] font-[620]" style={{ color: 'var(--text-secondary)' }}>
                 {d.label}
               </span>
             </li>

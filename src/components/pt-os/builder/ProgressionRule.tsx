@@ -154,7 +154,7 @@ export default function ProgressionRule({ plan, onChange }: ProgressionRuleProps
       >
         <TrendingUp size={15} style={{ color: 'var(--brand)' }} aria-hidden />
         <span className="min-w-0 flex-1">
-          <span className="block text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+          <span className="block text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
             Progression
           </span>
           <span className="block truncate text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>
@@ -201,7 +201,7 @@ export default function ProgressionRule({ plan, onChange }: ProgressionRuleProps
                     background: active ? 'var(--gradient-brand)' : 'var(--bg-subtle)',
                     color: active ? '#fff' : 'var(--text-muted)',
                     border: `1px solid ${active ? 'transparent' : 'var(--border)'}`,
-                    boxShadow: active ? '0 4px 14px -4px rgba(163,55,87,0.5)' : 'none',
+                    boxShadow: active ? '0 4px 14px -4px rgb(var(--rgb-brand) / 0.5)' : 'none',
                   }}
                 >
                   {RULES[t].label}
@@ -240,7 +240,7 @@ export default function ProgressionRule({ plan, onChange }: ProgressionRuleProps
                       className="h-[44px] w-full min-w-0 flex-1 bg-transparent px-2 text-center text-[14px] font-[700]"
                       style={{ background: 'transparent', border: 'none', borderRadius: 0, color: 'var(--text-primary)' }}
                     />
-                    <span className="shrink-0 pr-2 text-[10px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+                    <span className="shrink-0 pr-2 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                       {rule.unit}
                     </span>
                   </div>
@@ -335,7 +335,7 @@ export default function ProgressionRule({ plan, onChange }: ProgressionRuleProps
                       className="h-[44px] w-full min-w-0 flex-1 bg-transparent px-2 text-center text-[14px] font-[700]"
                       style={{ background: 'transparent', border: 'none', borderRadius: 0, color: 'var(--text-primary)' }}
                     />
-                    <span className="shrink-0 pr-2 text-[10px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+                    <span className="shrink-0 pr-2 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                       % load
                     </span>
                   </div>

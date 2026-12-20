@@ -111,12 +111,12 @@ export default function StudioHome({
                 borderRadius: '50%',
                 background: 'radial-gradient(circle, var(--brand-glow) 0%, transparent 70%)',
                 filter: 'blur(14px)',
-                animation: 'pulse-glow 1.8s ease-in-out infinite',
+                animation: 'pulse-glow 1.8s ease-in-out 3 both',
               }}
             />
             <BrandLogo size={140} />
           </div>
-          <div style={{ fontSize: 11, color: 'var(--muted)', letterSpacing: '2.4px', textTransform: 'uppercase', fontWeight: 700 }}>
+          <div style={{ fontSize: 12, color: 'var(--muted)', letterSpacing: '2.4px', textTransform: 'uppercase', fontWeight: 700 }}>
             Initialising …
           </div>
         </div>

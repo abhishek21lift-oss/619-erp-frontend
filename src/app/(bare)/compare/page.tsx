@@ -77,10 +77,10 @@ export default function ComparePage() {
         sub="Three date-stamped comparisons built from each provider’s own public pricing and product pages. MY PT STUDIO is our own product, so every competitor link is included for you to check the details yourself."
         actions={
           <>
-            <Link href="/pricing" className={`${PRIMARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}>
+            <Link href="/pricing" className={`${PRIMARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}>
               See our live pricing
             </Link>
-            <Link href="/start-free" className={`${SECONDARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}>
+            <Link href="/start-free" className={`${SECONDARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}>
               Start free
             </Link>
           </>

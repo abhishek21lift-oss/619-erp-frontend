@@ -45,9 +45,9 @@ const Node: React.FC<{
     >
       <div className="flex items-center gap-1.5">
         <span className="h-1.5 w-1.5 rounded-full" style={{ background: tone.color }} aria-hidden />
-        <b className="truncate text-[11px] font-[850]" style={{ color: 'var(--text-primary)' }}>{label}</b>
+        <b className="truncate text-[12px] font-[850]" style={{ color: 'var(--text-primary)' }}>{label}</b>
       </div>
-      <div className="mt-0.5 truncate text-[9.5px]" style={{ color: tone.text }}>{sub}</div>
+      <div className="mt-0.5 truncate text-[12px]" style={{ color: tone.text }}>{sub}</div>
     </div>
   );
 };
@@ -65,7 +65,7 @@ const Edge: React.FC<{ live: boolean; label?: string }> = ({ live, label }) => (
       />
     </svg>
     {label && (
-      <span className="mt-0.5 whitespace-nowrap text-[8px] font-[750] uppercase tracking-wide"
+      <span className="mt-0.5 whitespace-nowrap text-[12px] font-[750] uppercase tracking-wide"
         style={{ color: live ? 'var(--text-disabled)' : toneFor('critical').color }}>
         {label}
       </span>
@@ -87,7 +87,7 @@ export const Topology: React.FC<{ snap: CommandCenterSnapshot }> = ({ snap }) =>
   return (
     <section style={surface.panel} className="p-4">
       <header className="mb-4">
-        <div className="text-[9.5px] font-[900] uppercase tracking-[.18em]"
+        <div className="text-[12px] font-[900] uppercase tracking-[.18em]"
           style={{ color: 'var(--text-tertiary)' }}>
           Infrastructure topology
         </div>
@@ -98,7 +98,7 @@ export const Topology: React.FC<{ snap: CommandCenterSnapshot }> = ({ snap }) =>
       </header>
 
       {/* The request path. */}
-      <p className="text-[10.5px] sm:hidden" style={{ color: 'var(--text-disabled)' }}>
+      <p className="text-[12px] sm:hidden" style={{ color: 'var(--text-disabled)' }}>
         Swipe sideways to follow the path.
       </p>
       <div className="flex items-center gap-1 overflow-x-auto pb-1">
@@ -112,12 +112,12 @@ export const Topology: React.FC<{ snap: CommandCenterSnapshot }> = ({ snap }) =>
       {/* The queue lanes — the part that actually answers "what is affected". */}
       <div className="mt-4">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-[9px] font-[900] uppercase tracking-[.16em]"
+          <span className="text-[12px] font-[900] uppercase tracking-[.16em]"
             style={{ color: 'var(--text-tertiary)' }}>
             Queues
           </span>
           {degradation?.active && (
-            <span className="rounded-full px-2 py-0.5 text-[9px] font-[850]"
+            <span className="rounded-full px-2 py-0.5 text-[12px] font-[850]"
               style={{ background: toneFor('critical').bg, color: toneFor('critical').text }}>
               fallback active
             </span>
@@ -142,15 +142,15 @@ export const Topology: React.FC<{ snap: CommandCenterSnapshot }> = ({ snap }) =>
                     style={{ background: t.color }} aria-hidden />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <b className="truncate text-[10.5px] font-[800]" style={{ color: 'var(--text-primary)' }}>
+                      <b className="truncate text-[12px] font-[800]" style={{ color: 'var(--text-primary)' }}>
                         {q.queue}
                       </b>
-                      <span className="shrink-0 rounded px-1.5 py-px text-[8px] font-[850] uppercase tracking-wide"
+                      <span className="shrink-0 rounded px-1.5 py-px text-[12px] font-[850] uppercase tracking-wide"
                         style={{ background: t.bg, color: t.text }}>
                         {copy.label}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[9.5px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                    <p className="mt-0.5 text-[12px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
                       {q.impact}
                     </p>
                   </div>
@@ -171,7 +171,7 @@ const QueueLanes: React.FC<{ data: QueuesTelemetry | null }> = ({ data }) => {
   const lanes = data?.queues ?? [];
   if (!lanes.length) {
     return (
-      <p className="rounded-[11px] p-3 text-[10.5px]"
+      <p className="rounded-[11px] p-3 text-[12px]"
         style={{ background: 'var(--bg-subtle)', color: 'var(--text-tertiary)' }}>
         No queue readings in this snapshot.
       </p>
@@ -189,12 +189,12 @@ const QueueLanes: React.FC<{ data: QueuesTelemetry | null }> = ({ data }) => {
         return (
           <div key={q.name} className="rounded-[11px] px-2.5 py-2" style={{ background: 'var(--bg-subtle)' }}>
             <div className="flex items-center justify-between gap-2">
-              <b className="truncate text-[10.5px] font-[800]" style={{ color: 'var(--text-primary)' }}>
+              <b className="truncate text-[12px] font-[800]" style={{ color: 'var(--text-primary)' }}>
                 {q.name}
-                {q.paused && <span className="ml-1.5 text-[9px] font-[750]" style={{ color: t.text }}>paused</span>}
-                {q.starved && <span className="ml-1.5 text-[9px] font-[750]" style={{ color: t.text }}>no worker</span>}
+                {q.paused && <span className="ml-1.5 text-[12px] font-[750]" style={{ color: t.text }}>paused</span>}
+                {q.starved && <span className="ml-1.5 text-[12px] font-[750]" style={{ color: t.text }}>no worker</span>}
               </b>
-              <span className="shrink-0 text-[9.5px] tabular-nums" style={{ color: 'var(--text-tertiary)' }}>
+              <span className="shrink-0 text-[12px] tabular-nums" style={{ color: 'var(--text-tertiary)' }}>
                 {waiting} waiting · {active} active{failed ? ` · ${failed} failed` : ''}
               </span>
             </div>

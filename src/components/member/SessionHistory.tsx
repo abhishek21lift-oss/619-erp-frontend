@@ -61,7 +61,7 @@ export default function SessionHistory({ sessions, today, onChanged }: {
 
   return (
     <Section title="Recent sessions"
-      aside={<span className="text-[10.5px] font-[600]" style={{ color: MC.muted }}>{doneThisMonth} this month</span>}>
+      aside={<span className="text-[12px] font-[600]" style={{ color: MC.muted }}>{doneThisMonth} this month</span>}>
       <div className="space-y-2">
         {sessions.map((s) => {
           const isOpen = open === s.id;
@@ -87,19 +87,19 @@ export default function SessionHistory({ sessions, today, onChanged }: {
                   <p className="text-[13.5px] font-[720]" style={{ color: MC.ink }}>
                     {longDate(s.session_date) ?? s.session_date}
                     {statusLabel && (
-                      <span className="ml-2 text-[10.5px] font-[650]" style={{ color: MC.muted }}>{statusLabel}</span>
+                      <span className="ml-2 text-[12px] font-[650]" style={{ color: MC.muted }}>{statusLabel}</span>
                     )}
                   </p>
-                  <p className="mt-0.5 truncate text-[11.5px]" style={{ color: MC.muted }}>
+                  <p className="mt-0.5 truncate text-[12px]" style={{ color: MC.muted }}>
                     {[s.source === 'member' ? 'Logged by you' : null, s.program_name, meta].filter(Boolean).join(' · ') || 'Session'}
                   </p>
                 </div>
                 {s.review_status && (
-                  <span className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-[750]"
+                  <span className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[12px] font-[750]"
                     style={s.review_status === 'approved'
                       ? { background: rgba(MC.success, 0.14), color: MC.successText }
                       : s.review_status === 'changes_requested'
-                        ? { background: 'rgba(245,158,11,0.16)', color: '#b45309' }
+                        ? { background: 'rgb(var(--rgb-amber-500) / 0.16)', color: 'var(--amber-700)' }
                         : { background: 'var(--bg-subtle)', color: MC.muted }}>
                     {s.review_status === 'approved'
                       ? 'Approved'
@@ -107,7 +107,7 @@ export default function SessionHistory({ sessions, today, onChanged }: {
                   </span>
                 )}
                 {prs > 0 && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[750]"
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[750]"
                     style={{ background: rgba(MC.success, 0.14), color: MC.success }}>
                     <Trophy size={11} /> {prs} PR{prs === 1 ? '' : 's'}
                   </span>
@@ -121,7 +121,7 @@ export default function SessionHistory({ sessions, today, onChanged }: {
                 <div className="border-t" style={{ borderColor: 'var(--border)' }}>
                   {s.review_feedback && (
                     <div className="px-4 pt-3">
-                      <p className="text-[10.5px] font-[750] uppercase tracking-[0.08em]" style={{ color: MC.muted }}>
+                      <p className="text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: MC.muted }}>
                         Trainer feedback
                       </p>
                       <p className="mt-1 text-[12.5px] leading-relaxed" style={{ color: MC.ink }}>
@@ -136,11 +136,11 @@ export default function SessionHistory({ sessions, today, onChanged }: {
                         style={{ background: MC.primary, color: '#fff' }}>
                         {reopening === s.id ? 'Reopening…' : 'Correct this workout'}
                       </button>
-                      <p className="mt-1.5 text-[11px] leading-relaxed" style={{ color: MC.muted }}>
+                      <p className="mt-1.5 text-[12px] leading-relaxed" style={{ color: MC.muted }}>
                         Reopens this same session with what you logged, so you can fix it and submit again.
                       </p>
                       {reopenError && (
-                        <p className="mt-1.5 text-[11.5px] font-[650]" style={{ color: '#b91c1c' }}>
+                        <p className="mt-1.5 text-[12px] font-[650]" style={{ color: 'var(--red-700)' }}>
                           {reopenError}
                         </p>
                       )}
@@ -153,7 +153,7 @@ export default function SessionHistory({ sessions, today, onChanged }: {
                         {e.sets.length > 0 ? (
                           <div className="mt-1 flex flex-wrap gap-1.5">
                             {e.sets.map((x, j) => (
-                              <span key={j} className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11.5px] font-[650] tabular-nums"
+                              <span key={j} className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-[650] tabular-nums"
                                 style={{
                                   background: x.is_pr ? rgba(MC.success, 0.14) : 'var(--bg-subtle)',
                                   color: x.is_pr ? MC.successText : MC.ink,
@@ -164,7 +164,7 @@ export default function SessionHistory({ sessions, today, onChanged }: {
                             ))}
                           </div>
                         ) : (
-                          <p className="mt-0.5 text-[11.5px]" style={{ color: MC.muted }}>No sets recorded</p>
+                          <p className="mt-0.5 text-[12px]" style={{ color: MC.muted }}>No sets recorded</p>
                         )}
                       </li>
                     ))}

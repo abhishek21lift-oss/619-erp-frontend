@@ -63,12 +63,12 @@ export default function ImpersonationStartModal({
         <div
           className="flex items-start gap-3 rounded-[14px] p-3"
           style={{
-            background: full ? 'rgba(220,38,38,0.08)' : 'rgba(163,55,87,0.07)',
-            border: `1px solid ${full ? 'rgba(220,38,38,0.22)' : 'rgba(163,55,87,0.18)'}`,
+            background: full ? 'rgb(var(--rgb-red-600) / 0.08)' : 'rgb(var(--rgb-brand) / 0.07)',
+            border: `1px solid ${full ? 'rgb(var(--rgb-red-600) / 0.22)' : 'rgb(var(--rgb-brand) / 0.18)'}`,
           }}
         >
-          {full ? <ShieldAlert size={18} className="mt-0.5 shrink-0" style={{ color: '#dc2626' }} />
-            : <Eye size={18} className="mt-0.5 shrink-0" style={{ color: '#A33757' }} />}
+          {full ? <ShieldAlert size={18} className="mt-0.5 shrink-0" style={{ color: 'var(--red-600)' }} />
+            : <Eye size={18} className="mt-0.5 shrink-0" style={{ color: 'var(--brand)' }} />}
           <div className="min-w-0 text-[12.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             <p className="font-[750]" style={{ color: 'var(--text-primary)' }}>
               {full ? `You can change ${orgName}'s live data.` : `Read-only view of ${orgName}.`}

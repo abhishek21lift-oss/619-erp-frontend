@@ -143,8 +143,8 @@ export default function PhotosPanel({ clientId }: { clientId: string }) {
             <img src={p.photo_url} alt={`${p.photo_type} view, ${fmtDateMedium(p.taken_at)}`}
               width={320} height={320} loading="lazy" decoding="async"
               className="h-full w-full object-cover" />
-            <span className="absolute inset-x-0 bottom-0 truncate px-1.5 py-1 text-[11px] font-[700] text-white"
-              style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.65), transparent)' }}>
+            <span className="absolute inset-x-0 bottom-0 truncate px-1.5 py-1 text-[12px] font-[700] text-white"
+              style={{ background: 'linear-gradient(to top, rgb(var(--rgb-black) / 0.65), transparent)' }}>
               {fmtDateMedium(p.taken_at)}
             </span>
           </div>
@@ -162,26 +162,27 @@ export default function PhotosPanel({ clientId }: { clientId: string }) {
           // missing here.
           data-no-pull-refresh
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-          style={{ background: 'rgba(0,0,0,0.85)' }}
-          onClick={() => setPreview(null)}>
+          style={{ background: 'rgb(var(--rgb-black) / 0.85)' }}>
+          <button type="button" aria-label="Close photo preview" tabIndex={-1} className="absolute inset-0"
+            onClick={() => setPreview(null)} />
           <div
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={`${preview.photo_type} photo from ${fmtDateMedium(preview.taken_at)}`}
-            className="relative flex max-h-full max-w-full flex-col items-center outline-none"
-            onClick={(e) => e.stopPropagation()}>
+            className="relative flex max-h-full max-w-full flex-col items-center outline-none">
             <button type="button" onClick={() => setPreview(null)}
               aria-label="Close photo preview"
               className="absolute -top-14 right-0 flex h-[44px] w-[44px] items-center justify-center rounded-full text-white"
-              style={{ background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.28)' }}>
+              style={{ background: 'rgb(var(--rgb-white) / 0.16)', border: '1px solid rgb(var(--rgb-white) / 0.28)' }}>
               <X size={20} />
             </button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={preview.photo_url}
               alt={`${preview.photo_type} view from ${fmtDateMedium(preview.taken_at)}, enlarged`}
+              decoding="async"
               className="max-h-[80vh] max-w-full rounded-[16px] object-contain" />
-            <p className="mt-2 text-[11px] font-[620] text-white/75">
+            <p className="mt-2 text-[12px] font-[620] text-white/75">
               {preview.photo_type} · {fmtDateMedium(preview.taken_at)}
             </p>
           </div>

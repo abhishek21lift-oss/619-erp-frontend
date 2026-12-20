@@ -27,9 +27,9 @@ const cardStyle = { background: 'var(--bg-card)', border: '1px solid var(--borde
    means something different depending on which side of the desk you sit: to us
    it is "waiting on them", to them it is "they have replied". */
 const STATUS: Record<TicketStatus, { label: string; bg: string; fg: string }> = {
-  open:     { label: 'With support', bg: 'rgba(163,55,87,0.12)', fg: '#A33757' },
-  pending:  { label: 'Replied',      bg: 'rgba(16,185,129,0.12)', fg: '#059669' },
-  resolved: { label: 'Resolved',     bg: 'rgba(16,185,129,0.12)', fg: '#059669' },
+  open:     { label: 'With support', bg: 'rgb(var(--rgb-brand) / 0.12)', fg: 'var(--brand)' },
+  pending:  { label: 'Replied',      bg: 'rgb(var(--rgb-emerald-500) / 0.12)', fg: 'var(--emerald-600)' },
+  resolved: { label: 'Resolved',     bg: 'rgb(var(--rgb-emerald-500) / 0.12)', fg: 'var(--emerald-600)' },
   closed:   { label: 'Closed',       bg: 'var(--bg-subtle)',      fg: 'var(--text-muted)' },
 };
 
@@ -96,11 +96,11 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
       <div className="rounded-[16px] p-4" style={cardStyle}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <p className="text-[14px] font-[750]" style={{ color: 'var(--text-primary)' }}>{ticket.subject}</p>
-          <span className="rounded-[6px] px-2 py-0.5 text-[10.5px] font-[750]" style={{ background: st.bg, color: st.fg }}>
+          <span className="rounded-[6px] px-2 py-0.5 text-[12px] font-[750]" style={{ background: st.bg, color: st.fg }}>
             {st.label}
           </span>
         </div>
-        <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
           Raised {fmtWhen(ticket.created_at)} by {ticket.created_by_name || 'someone at your studio'}
         </p>
       </div>
@@ -115,11 +115,11 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
                   style={us
                     ? { background: 'var(--brand-soft)', border: '1px solid var(--border)' }
                     : { background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-                  <p className="mb-0.5 text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>
+                  <p className="mb-0.5 text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>
                     {us ? (m.author_name || 'You') : 'MY PT STUDIO support'}
                   </p>
                   <p className="whitespace-pre-wrap text-[12.5px]" style={{ color: 'var(--text-primary)' }}>{m.body}</p>
-                  <p className="mt-0.5 text-[10px]" style={{ color: 'var(--text-disabled)' }}>{fmtWhen(m.created_at)}</p>
+                  <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>{fmtWhen(m.created_at)}</p>
                 </div>
               </div>
             );
@@ -127,7 +127,7 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
         </div>
 
         {closed ? (
-          <p className="px-4 py-3 text-[11.5px]" style={{ color: 'var(--text-muted)', borderTop: '1px solid var(--border)' }}>
+          <p className="px-4 py-3 text-[12px]" style={{ color: 'var(--text-muted)', borderTop: '1px solid var(--border)' }}>
             This request is closed. Raise a new one and we will pick it up.
           </p>
         ) : (
@@ -172,7 +172,7 @@ function NewTicket({ onClose, onCreated }: { onClose: () => void; onCreated: () 
   };
 
   const chip = (on: boolean) => (on
-    ? { background: 'rgba(163,55,87,0.12)', color: '#A33757', border: '1px solid rgba(163,55,87,0.25)' }
+    ? { background: 'rgb(var(--rgb-brand) / 0.12)', color: 'var(--brand)', border: '1px solid rgb(var(--rgb-brand) / 0.25)' }
     : { background: 'var(--bg-subtle)', color: 'var(--text-muted)', border: '1px solid var(--border)' });
 
   return (
@@ -194,11 +194,11 @@ function NewTicket({ onClose, onCreated }: { onClose: () => void; onCreated: () 
         </FormField>
 
         <div>
-          <span className="text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Category</span>
+          <span className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Category</span>
           <div className="mt-1 flex flex-wrap gap-1.5">
             {CATEGORIES.map((c) => (
               <button key={c.id} type="button" onClick={() => setCategory(c.id)} aria-pressed={category === c.id}
-                className="min-h-[32px] rounded-[9px] px-2.5 text-[11.5px] font-[700]" style={chip(category === c.id)}>
+                className="min-h-[32px] rounded-[9px] px-2.5 text-[12px] font-[700]" style={chip(category === c.id)}>
                 {c.label}
               </button>
             ))}
@@ -206,19 +206,19 @@ function NewTicket({ onClose, onCreated }: { onClose: () => void; onCreated: () 
         </div>
 
         <div>
-          <span className="text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>How urgent?</span>
+          <span className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>How urgent?</span>
           <div className="mt-1 flex flex-wrap gap-1.5">
             {PRIORITIES.map((p) => (
               <button key={p.id} type="button" onClick={() => setPriority(p.id)} aria-pressed={priority === p.id}
                 title={p.hint}
-                className="min-h-[32px] rounded-[9px] px-2.5 text-[11.5px] font-[700]" style={chip(priority === p.id)}>
+                className="min-h-[32px] rounded-[9px] px-2.5 text-[12px] font-[700]" style={chip(priority === p.id)}>
                 {p.label}
               </button>
             ))}
           </div>
           {/* The hint is shown, not just a tooltip — on a phone there is no
               hover, and "urgent" means nothing without a yardstick. */}
-          <p className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
             {PRIORITIES.find((p) => p.id === priority)?.hint}
           </p>
         </div>
@@ -301,12 +301,12 @@ function SupportPage() {
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="rounded-[6px] px-1.5 py-0.5 text-[10px] font-[750]" style={{ background: st.bg, color: st.fg }}>
+                        <span className="rounded-[6px] px-1.5 py-0.5 text-[12px] font-[750]" style={{ background: st.bg, color: st.fg }}>
                           {st.label}
                         </span>
                         <span className="truncate text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{t.subject}</span>
                       </div>
-                      <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                         {t.message_count} message{t.message_count === 1 ? '' : 's'} · updated {fmtWhen(t.updated_at)}
                       </p>
                     </div>

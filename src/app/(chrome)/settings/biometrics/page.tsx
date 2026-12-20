@@ -32,18 +32,18 @@ function timeAgo(iso: string | null): string {
 }
 
 const EVENT_COLORS: Record<string, string> = {
-  webauthn_login_success: '#34D399',
-  webauthn_registered:    '#A33757',
-  action_verified:        '#A33757',
-  webauthn_login_failed:  '#F87171',
-  action_verify_failed:   '#F87171',
-  webauthn_register_failed: '#FBBF24',
-  webauthn_admin_revoke:  '#F87171',
-  passkey_removed:        '#FBBF24',
+  webauthn_login_success: 'var(--emerald-400)',
+  webauthn_registered:    'var(--brand)',
+  action_verified:        'var(--brand)',
+  webauthn_login_failed:  'var(--red-400)',
+  action_verify_failed:   'var(--red-400)',
+  webauthn_register_failed: 'var(--amber-400)',
+  webauthn_admin_revoke:  'var(--red-400)',
+  passkey_removed:        'var(--amber-400)',
 };
 
 function eventColor(event: string): string {
-  return EVENT_COLORS[event] ?? '#94A3B8';
+  return EVENT_COLORS[event] ?? 'var(--gray-400)';
 }
 
 function eventLabel(event: string): string {
@@ -65,7 +65,7 @@ function StatCard({ label, value, icon: Icon, color }: { label: string; value: n
         </span>
         <div style={{
           width: 32, height: 32, borderRadius: 8,
-          background: `${color}18`, border: `1px solid ${color}30`,
+          background: `color-mix(in srgb, ${color} 9.41%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 18.82%, transparent)`,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
           <Icon size={16} style={{ color }} />
@@ -153,8 +153,8 @@ function BiometricInner() {
       {error && (
         <div style={{
           display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px',
-          borderRadius: 12, background: 'rgba(239,68,68,0.08)',
-          border: '1px solid rgba(239,68,68,0.25)', color: '#F87171', fontSize: 13,
+          borderRadius: 12, background: 'rgb(var(--rgb-red-500) / 0.08)',
+          border: '1px solid rgb(var(--rgb-red-500) / 0.25)', color: 'var(--red-400)', fontSize: 13,
         }}>
           <AlertCircle size={16} /> {error}
         </div>
@@ -169,10 +169,10 @@ function BiometricInner() {
         </div>
       ) : stats && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
-          <StatCard label="Total Passkeys"     value={stats.total_credentials}   icon={Fingerprint}  color="#A33757" />
-          <StatCard label="Enrolled Users"     value={stats.users_with_passkeys} icon={Users}        color="#A33757" />
-          <StatCard label="Active"             value={stats.active_credentials}  icon={ShieldCheck}  color="#34D399" />
-          <StatCard label="Used (7 days)"      value={stats.used_last_7_days}    icon={ShieldAlert}  color="#F87171" />
+          <StatCard label="Total Passkeys"     value={stats.total_credentials}   icon={Fingerprint}  color="var(--brand)" />
+          <StatCard label="Enrolled Users"     value={stats.users_with_passkeys} icon={Users}        color="var(--brand)" />
+          <StatCard label="Active"             value={stats.active_credentials}  icon={ShieldCheck}  color="var(--emerald-400)" />
+          <StatCard label="Used (7 days)"      value={stats.used_last_7_days}    icon={ShieldAlert}  color="var(--red-400)" />
         </div>
       )}
 
@@ -214,7 +214,7 @@ function BiometricInner() {
               <thead>
                 <tr style={{ background: 'var(--bg-subtle)', borderBottom: '1px solid var(--border)' }}>
                   {['User', 'Device', 'Type', 'Last Used', 'Added', 'Action'].map((h) => (
-                    <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontWeight: 700, color: 'var(--text-muted)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontWeight: 700, color: 'var(--text-muted)', fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                       {h}
                     </th>
                   ))}
@@ -232,7 +232,7 @@ function BiometricInner() {
                     </td>
                     <td style={{ padding: '12px 16px' }}>
                       <span style={{
-                        fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 20,
+                        fontSize: 12, fontWeight: 700, padding: '3px 8px', borderRadius: 20,
                         background: 'var(--bg-subtle)', color: 'var(--text-muted)',
                         border: '1px solid var(--border)',
                       }}>
@@ -252,8 +252,8 @@ function BiometricInner() {
                         style={{
                           display: 'flex', alignItems: 'center', gap: 5,
                           padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600,
-                          background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)',
-                          color: '#F87171', cursor: 'pointer',
+                          background: 'rgb(var(--rgb-red-500) / 0.08)', border: '1px solid rgb(var(--rgb-red-500) / 0.25)',
+                          color: 'var(--red-400)', cursor: 'pointer',
                         }}
                       >
                         {revoking === c.id
@@ -289,7 +289,7 @@ function BiometricInner() {
               <thead>
                 <tr style={{ background: 'var(--bg-subtle)', borderBottom: '1px solid var(--border)' }}>
                   {['When', 'User', 'Event', 'IP', 'Detail'].map((h) => (
-                    <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontWeight: 700, color: 'var(--text-muted)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontWeight: 700, color: 'var(--text-muted)', fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                       {h}
                     </th>
                   ))}
@@ -310,10 +310,10 @@ function BiometricInner() {
                     </td>
                     <td style={{ padding: '10px 16px' }}>
                       <span style={{
-                        fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 20,
-                        background: `${eventColor(log.action)}15`,
+                        fontSize: 12, fontWeight: 700, padding: '3px 8px', borderRadius: 20,
+                        background: `color-mix(in srgb, ${eventColor(log.action)} 8.24%, transparent)`,
                         color: eventColor(log.action),
-                        border: `1px solid ${eventColor(log.action)}30`,
+                        border: `1px solid color-mix(in srgb, ${eventColor(log.action)} 18.82%, transparent)`,
                       }}>
                         {eventLabel(log.action)}
                       </span>
@@ -339,9 +339,9 @@ function BiometricInner() {
       {/* Security note */}
       <div style={{
         display: 'flex', alignItems: 'flex-start', gap: 12, padding: '14px 18px',
-        borderRadius: 12, background: 'rgba(16,185,129,0.04)', border: '1px solid rgba(16,185,129,0.15)',
+        borderRadius: 12, background: 'rgb(var(--rgb-emerald-500) / 0.04)', border: '1px solid rgb(var(--rgb-emerald-500) / 0.15)',
       }}>
-        <Activity size={16} style={{ color: '#34D399', marginTop: 2, flexShrink: 0 }} />
+        <Activity size={16} style={{ color: 'var(--emerald-400)', marginTop: 2, flexShrink: 0 }} />
         <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.7, margin: 0 }}>
           <strong style={{ color: 'var(--text-secondary)' }}>Security note: </strong>
           No fingerprint data or biometric templates are stored anywhere in this system.

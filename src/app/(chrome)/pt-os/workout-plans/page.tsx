@@ -380,7 +380,7 @@ function Inner() {
           <div className="flex justify-end">
             <div
               className="flex shrink-0 gap-0.5 rounded-full p-1"
-              style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.22)' }}
+              style={{ background: 'rgb(var(--rgb-white) / 0.14)', border: '1px solid rgb(var(--rgb-white) / 0.22)' }}
             >
               {(['grid', 'list'] as const).map((v) => (
                 <button key={v} type="button" onClick={() => setView(v)}
@@ -389,7 +389,7 @@ function Inner() {
                   className="flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                   style={{
                     background: view === v ? 'var(--bg-card)' : 'transparent',
-                    color: view === v ? 'var(--text-brand)' : 'rgba(255,255,255,0.72)',
+                    color: view === v ? 'var(--text-brand)' : 'rgb(var(--rgb-white) / 0.72)',
                   }}>
                   {v === 'grid' ? <LayoutGrid size={16} /> : <List size={16} />}
                 </button>
@@ -459,7 +459,7 @@ function Inner() {
                 <div className="flex items-center gap-1.5">
                   <span style={{ color: 'var(--text-disabled)' }}>{s.icon}</span>
                   <span
-                    className="truncate text-[10.5px] font-[700] uppercase"
+                    className="truncate text-[12px] font-[700] uppercase"
                     style={{ color: 'var(--text-muted)', letterSpacing: '0.07em' }}
                   >
                     {s.label}
@@ -520,7 +520,7 @@ function Inner() {
                 <span className="truncate">{tab.label}</span>
                 {tab.count !== undefined && (
                   <span
-                    className="shrink-0 text-[11px] font-[700] tabular-nums"
+                    className="shrink-0 text-[12px] font-[700] tabular-nums"
                     style={{ color: active ? ACCENT : 'var(--text-disabled)', opacity: active ? 0.75 : 1 }}
                   >
                     {tab.count}
@@ -654,7 +654,7 @@ function Inner() {
                   {(['All', ...bodyParts.slice(0, 12)]).map((bp) => (
                     <button key={bp}
                       onClick={() => setActiveBodyPart(bp)}
-                      style={{ flexShrink: 0, whiteSpace: 'nowrap', padding: '5px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', textTransform: 'capitalize', transition: 'all 0.18s', background: activeBodyPart === bp ? 'var(--brand-soft)' : 'transparent', color: activeBodyPart === bp ? 'var(--text-brand)' : 'var(--text-muted)', borderColor: activeBodyPart === bp ? 'var(--border-2)' : 'var(--border)' }}>
+                      style={{ flexShrink: 0, whiteSpace: 'nowrap', padding: '5px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', textTransform: 'capitalize', transition: 'all 0.18s', background: activeBodyPart === bp ? 'var(--brand-soft)' : 'transparent', color: activeBodyPart === bp ? 'var(--text-brand)' : 'var(--text-muted)', borderColor: activeBodyPart === bp ? 'var(--border-2)' : 'var(--border)' }}>
                       {bp}
                     </button>
                   ))}
@@ -734,7 +734,7 @@ function Inner() {
                       className="rounded-[14px] p-3.5 transition-shadow hover:shadow-[var(--shadow-card-hover)]"
                       style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
                       <h4 className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{f.title}</h4>
-                      <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>{f.desc}</p>
+                      <p className="mt-1 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>{f.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -756,7 +756,7 @@ function Inner() {
         {aiPanelOpen && (
           <>
             <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.25)', zIndex: 8999 }}
+              style={{ position: 'fixed', inset: 0, background: 'rgb(var(--rgb-black) / 0.25)', zIndex: 8999 }}
               onClick={() => setAiPanelOpen(false)} />
             <AiCoachPanel type="workout" onClose={() => setAiPanelOpen(false)} />
           </>
@@ -831,7 +831,6 @@ function AssignClientModal({
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-subtle)', borderRadius: 8, padding: '8px 12px', border: '1px solid var(--border)' }}>
           <Search size={13} color="var(--text-disabled)" />
           <input
-            autoFocus
             aria-label="Search clients"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -841,7 +840,7 @@ function AssignClientModal({
 
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '10px 12px', borderRadius: 10, background: 'var(--warning-bg)', border: '1px solid var(--warning-border)' }}>
           <ShieldAlert size={14} style={{ color: 'var(--warning-text)', marginTop: 1, flexShrink: 0 }} />
-          <p style={{ margin: 0, fontSize: 11.5, color: 'var(--warning-text)', lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: 12, color: 'var(--warning-text)', lineHeight: 1.5 }}>
             A medical stop blocks assignment: a high-risk PAR-Q without valid clearance, revoked consent, or a physician&apos;s advice against exercise. An expired or frozen term blocks it too, and a client who has never enrolled needs completed screening first. Otherwise, missing or out-of-date screening is a warning — the plan is assigned and the outstanding item is shown afterwards.
           </p>
         </div>

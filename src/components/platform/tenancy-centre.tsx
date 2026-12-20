@@ -93,11 +93,11 @@ export default function TenancyCentre() {
           <div key={s.key} className="relative min-w-0 overflow-hidden rounded-[22px] p-4" style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
             <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ background: STATE[s.status] }} />
             <div className="flex items-start justify-between gap-2">
-              <p className="text-[10.5px] font-[800] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>{s.label}</p>
+              <p className="text-[12px] font-[800] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>{s.label}</p>
             </div>
             <p className="mt-1.5 text-[24px] font-[850] tabular-nums tracking-[-0.04em]" style={{ color: 'var(--text-primary)' }}>{s.value}</p>
             <div className="mt-1"><CcChip color={STATE[s.status]}>{s.status.toLowerCase()}</CcChip></div>
-            <p className="mt-2 line-clamp-3 text-[11px] leading-4" style={{ color: 'var(--text-muted)' }}>{s.reason}</p>
+            <p className="mt-2 line-clamp-3 text-[12px] leading-4" style={{ color: 'var(--text-muted)' }}>{s.reason}</p>
           </div>
         ))}
       </div>
@@ -106,7 +106,7 @@ export default function TenancyCentre() {
         <CcCard tone="pink" eyebrow="Isolation proof" title="Can studio B see studio A?" icon={<FlaskConical size={16} />}
           action={
             <button type="button" onClick={runTests} disabled={running}
-              className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-[750] text-white disabled:opacity-60"
+              className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-[750] text-white disabled:opacity-60"
               style={{ background: 'linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 60%, black))' }}>
               {running ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} />} {running ? 'Running' : 'Run now'}
             </button>
@@ -120,7 +120,7 @@ export default function TenancyCentre() {
                 Creates two throwaway probe studios, writes under one, then reads, updates and deletes under the other.
                 Nothing on a real studio is touched, and the probes are removed afterwards.
               </p>
-              {last?.by_user_name && <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>Last run by <b style={{ color: 'var(--text-primary)' }}>{last.by_user_name}</b></p>}
+              {last?.by_user_name && <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Last run by <b style={{ color: 'var(--text-primary)' }}>{last.by_user_name}</b></p>}
               {runError && <p role="alert" className="text-[12px] font-[650]" style={{ color: 'var(--danger-text)' }}>{runError}</p>}
               {shown && (
                 <ul className="space-y-1.5">
@@ -130,7 +130,7 @@ export default function TenancyCentre() {
                       <span className="min-w-0 flex-1 truncate">{pretty(t.name)}</span>
                     </li>
                   ))}
-                  {shown.cleanup_failed && <li className="text-[11.5px]" style={{ color: 'var(--danger-text)' }}>The probe studios could not be removed — see the audit log.</li>}
+                  {shown.cleanup_failed && <li className="text-[12px]" style={{ color: 'var(--danger-text)' }}>The probe studios could not be removed — see the audit log.</li>}
                 </ul>
               )}
             </div>
@@ -152,7 +152,7 @@ export default function TenancyCentre() {
                       <code className="truncate text-[12px] font-[750]" style={{ color: 'var(--text-primary)' }}>{g.table_name}</code>
                       <CcChip color={g.severity === 'high' ? ccState.critical : g.severity === 'medium' ? ccState.warning : ccState.unknown}>{g.severity}</CcChip>
                     </div>
-                    <p className="mt-1 text-[11px] leading-4" style={{ color: 'var(--text-muted)' }}>{g.reason}</p>
+                    <p className="mt-1 text-[12px] leading-4" style={{ color: 'var(--text-muted)' }}>{g.reason}</p>
                   </li>
                 ))}
               </ul>
@@ -175,9 +175,9 @@ export default function TenancyCentre() {
                 <li key={a.id} className="rounded-[14px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
                   <div className="flex items-center justify-between gap-2">
                     <p className="truncate text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{a.user_name ?? a.user_id ?? 'Unknown account'}</p>
-                    <span className="shrink-0 text-[11px]" style={{ color: 'var(--text-muted)' }}>{when(a.created_at)}</span>
+                    <span className="shrink-0 text-[12px]" style={{ color: 'var(--text-muted)' }}>{when(a.created_at)}</span>
                   </div>
-                  <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{pretty(a.action)}{a.entity_type ? ` · ${a.entity_type}` : ''}{a.ip_address ? ` · ${a.ip_address}` : ''}</p>
+                  <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{pretty(a.action)}{a.entity_type ? ` · ${a.entity_type}` : ''}{a.ip_address ? ` · ${a.ip_address}` : ''}</p>
                 </li>
               ))}
             </ul>

@@ -103,7 +103,7 @@ export default function LandmarkEditor({ open, onClose, onSaved }: LandmarkEdito
   return (
     <div
       data-no-pull-refresh className="fixed inset-0 z-[120] flex items-end justify-center sm:items-center"
-      style={{ background: 'rgba(15,23,42,0.45)' }}
+      style={{ background: 'rgb(var(--rgb-gray-900) / 0.45)' }}
       onClick={close}
       role="presentation"
     >
@@ -195,7 +195,7 @@ function LandmarkRow({
       <span className="min-w-[86px] flex-1 truncate text-[12.5px] font-[700] capitalize" style={{ color: 'var(--text-primary)' }}>
         {row.target_muscle}
         {row.is_custom && (
-          <span className="ml-1.5 text-[9.5px] font-[650] uppercase tracking-wide" style={{ color: 'var(--brand)' }}>
+          <span className="ml-1.5 text-[12px] font-[650] uppercase tracking-wide" style={{ color: 'var(--brand)' }}>
             yours
           </span>
         )}

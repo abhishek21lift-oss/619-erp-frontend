@@ -79,14 +79,14 @@ function ExerciseSection({
   return (
     <section className="rounded-[18px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
       <div className="mb-3 flex items-start gap-2.5">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'rgba(163,55,87,0.10)', color: '#A33757' }}>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'rgb(var(--rgb-brand) / 0.10)', color: 'var(--brand)' }}>
           <Icon size={15} />
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="text-[13px] font-[800]" style={{ color: 'var(--text-primary)' }}>{meta.title}</h3>
-          <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{meta.subtitle}</p>
+          <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{meta.subtitle}</p>
         </div>
-        <span className="rounded-full px-2 py-0.5 text-[10px] font-[750]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
+        <span className="rounded-full px-2 py-0.5 text-[12px] font-[750]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
           {list.length}
         </span>
       </div>
@@ -95,7 +95,7 @@ function ExerciseSection({
         {list.map((entry, index) => (
           <div key={entry.id} className="rounded-[13px] p-3" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-[10px] font-[750] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[12px] font-[750] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
                 {index + 1}. {entry.exercise || 'New entry'}
               </span>
               <div className="flex items-center gap-1">
@@ -111,7 +111,7 @@ function ExerciseSection({
                 </button>
                 <button type="button" onClick={() => onChange(updateList(plan, section, list.filter((e) => e.id !== entry.id)))}
                   className="flex h-8 w-8 items-center justify-center rounded-[8px]"
-                  style={{ background: 'rgba(220,38,38,0.08)', color: '#dc2626' }} aria-label={`Remove ${entry.exercise || 'entry'}`}>
+                  style={{ background: 'rgb(var(--rgb-red-600) / 0.08)', color: 'var(--red-600)' }} aria-label={`Remove ${entry.exercise || 'entry'}`}>
                   <Trash2 size={12} />
                 </button>
               </div>
@@ -162,7 +162,7 @@ export function StepCorrectivePlan({ form, set }: StepCorrectivePlanProps) {
     <div className="space-y-4">
       <section className="rounded-[18px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
         <h3 className="text-[13px] font-[800]" style={{ color: 'var(--text-primary)' }}>Assessment Summary</h3>
-        <p className="mb-3 mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="mb-3 mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
           The trainer's read of what was recorded. This is the narrative the report leads with.
         </p>
         <div className="grid gap-2.5 sm:grid-cols-2">
@@ -192,7 +192,7 @@ export function StepCorrectivePlan({ form, set }: StepCorrectivePlanProps) {
 
       <section className="rounded-[18px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
         <h3 className="mb-0.5 text-[13px] font-[800]" style={{ color: 'var(--text-primary)' }}>Trainer Recommendations</h3>
-        <p className="mb-3 text-[11px]" style={{ color: 'var(--text-muted)' }}>Carried into the client report and the next programme review.</p>
+        <p className="mb-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>Carried into the client report and the next programme review.</p>
         <div className="grid gap-2.5 sm:grid-cols-2">
           {RECOMMENDATION_FIELDS.map((field) => (
             <FloatInput

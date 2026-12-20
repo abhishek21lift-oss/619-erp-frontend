@@ -52,13 +52,13 @@ function DueBadge({ status }: { status: string }) {
   const overdue = status === 'OVERDUE';
   return (
     <span style={{
-      display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, fontWeight: 700,
+      display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700,
       textTransform: 'uppercase', letterSpacing: '0.06em', padding: '3px 10px', borderRadius: 20,
-      background: overdue ? 'rgba(220,38,38,0.10)' : 'rgba(245,158,11,0.12)',
-      color: overdue ? '#dc2626' : '#b45309',
+      background: overdue ? 'rgb(var(--rgb-red-600) / 0.10)' : 'rgb(var(--rgb-amber-500) / 0.12)',
+      color: overdue ? 'var(--red-600)' : 'var(--amber-700)',
       whiteSpace: 'nowrap',
     }}>
-      <span style={{ width: 5, height: 5, borderRadius: '50%', background: overdue ? '#dc2626' : '#f59e0b', display: 'inline-block' }} />
+      <span style={{ width: 5, height: 5, borderRadius: '50%', background: overdue ? 'var(--red-600)' : 'var(--amber-500)', display: 'inline-block' }} />
       {overdue ? 'Overdue' : 'Due'}
     </span>
   );
@@ -158,7 +158,7 @@ export default function BalanceSheetPage() {
           {overdueCount > 0 && (
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-[700]"
-                style={{ background: 'rgba(248,113,113,0.22)', border: '1px solid rgba(248,113,113,0.35)', color: '#FECACA' }}>
+                style={{ background: 'rgb(var(--rgb-red-400) / 0.22)', border: '1px solid rgb(var(--rgb-red-400) / 0.35)', color: 'var(--red-200)' }}>
                 <AlertCircle size={13} /> {overdueCount} overdue
               </span>
             </div>
@@ -244,37 +244,37 @@ export default function BalanceSheetPage() {
             <h2 id="ledger-totals-heading" className="text-[13px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
               Period totals
             </h2>
-            <p className="text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
               Entered values, not derived on this page
             </p>
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="text-[11px] font-[700] uppercase tracking-[0.06em]" style={{ color: 'var(--text-disabled)' }}>
+              <p className="text-[12px] font-[700] uppercase tracking-[0.06em]" style={{ color: 'var(--text-disabled)' }}>
                 Billed · current PT terms
               </p>
               <p className="mt-1 text-[22px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>
                 {fmtINR(totalBilled)}
               </p>
-              <p className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 Each client&apos;s current fee, set at enrolment or renewal.
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-[700] uppercase tracking-[0.06em]" style={{ color: 'var(--text-disabled)' }}>
+              <p className="text-[12px] font-[700] uppercase tracking-[0.06em]" style={{ color: 'var(--text-disabled)' }}>
                 Payments recorded · lifetime
               </p>
               <p className="mt-1 text-[22px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>
                 {fmtINR(totalPaid)}
               </p>
-              <p className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 Every payment on record; it does not reset when a client renews.
               </p>
             </div>
           </div>
 
-          <p className="mt-4 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-4 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
             These cover different periods, so they are not subtracted from each
             other and no collection rate is shown. Outstanding is the balance
             stored on each client record and recalculated when a payment is
@@ -308,7 +308,7 @@ export default function BalanceSheetPage() {
               ['DUE', 'Due'],
             ] as const).map(([value, label]) => {
               const active = filter === value;
-              const cfg = value === 'ALL' ? { color: '#852E4E', bg: 'rgba(163,55,87,0.1)', border: 'rgba(163,55,87,0.25)' } : value === 'OVERDUE' ? { color: '#dc2626', bg: 'rgba(220,38,38,0.1)', border: 'rgba(220,38,38,0.25)' } : { color: '#b45309', bg: 'rgba(245,158,11,0.1)', border: 'rgba(245,158,11,0.25)' };
+              const cfg = value === 'ALL' ? { color: 'var(--brand-lo)', bg: 'rgb(var(--rgb-brand) / 0.1)', border: 'rgb(var(--rgb-brand) / 0.25)' } : value === 'OVERDUE' ? { color: 'var(--red-600)', bg: 'rgb(var(--rgb-red-600) / 0.1)', border: 'rgb(var(--rgb-red-600) / 0.25)' } : { color: 'var(--amber-700)', bg: 'rgb(var(--rgb-amber-500) / 0.1)', border: 'rgb(var(--rgb-amber-500) / 0.25)' };
               return (
                 <button key={value} onClick={() => setFilter(value)}
                   aria-pressed={active}
@@ -332,13 +332,13 @@ export default function BalanceSheetPage() {
             this branch a broken API read as "all clear". */}
         {bs.error && (
           <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] px-4 py-3"
-            style={{ background: 'rgba(220,38,38,0.06)', border: '1px solid rgba(220,38,38,0.2)' }}>
-            <span className="text-[12.5px] font-[600]" style={{ color: '#b91c1c' }}>
+            style={{ background: 'rgb(var(--rgb-red-600) / 0.06)', border: '1px solid rgb(var(--rgb-red-600) / 0.2)' }}>
+            <span className="text-[12.5px] font-[600]" style={{ color: 'var(--red-700)' }}>
               Couldn&apos;t load the balance sheet. {bs.error.message}
             </span>
             <button type="button" onClick={refresh}
               className="inline-flex h-11 items-center gap-1.5 rounded-[10px] px-4 text-[12px] font-[700]"
-              style={{ border: '1px solid rgba(220,38,38,0.3)', background: '#fff', color: '#b91c1c', cursor: 'pointer' }}>
+              style={{ border: '1px solid rgb(var(--rgb-red-600) / 0.3)', background: '#fff', color: 'var(--red-700)', cursor: 'pointer' }}>
               <RefreshCw size={13} /> Retry
             </button>
           </div>
@@ -350,13 +350,13 @@ export default function BalanceSheetPage() {
         {/* Desktop table */}
         <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
           className="hidden overflow-hidden sm:block"
-          style={{ borderRadius: 20, border: '1px solid var(--border)', boxShadow: '0 2px 20px rgba(0,0,0,0.05)', background: 'var(--bg-card)' }}>
+          style={{ borderRadius: 20, border: '1px solid var(--border)', boxShadow: '0 2px 20px rgb(var(--rgb-black) / 0.05)', background: 'var(--bg-card)' }}>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-elevated)' }}>
                   {['Client', 'Package', 'Balance', 'Due', 'Days left'].map(h => (
-                    <th key={h} style={{ padding: '12px 16px', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-disabled)', textAlign: h === 'Balance' ? 'right' : 'left', whiteSpace: 'nowrap' }}>{h}</th>
+                    <th key={h} style={{ padding: '12px 16px', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-disabled)', textAlign: h === 'Balance' ? 'right' : 'left', whiteSpace: 'nowrap' }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -369,21 +369,21 @@ export default function BalanceSheetPage() {
                     onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
                     <td style={{ padding: '13px 16px' }}>
                       <div style={{ fontWeight: 650, fontSize: 13, color: 'var(--text-primary)' }}>{item.name}</div>
-                      <div style={{ fontSize: 11, color: 'var(--text-disabled)', marginTop: 1 }}>
+                      <div style={{ fontSize: 12, color: 'var(--text-disabled)', marginTop: 1 }}>
                         {[item.mobile, item.trainer_name].filter(Boolean).join(' · ') || '—'}
                       </div>
                     </td>
                     <td style={{ padding: '13px 16px' }}>
-                      <span style={{ fontSize: 11, color: 'var(--text-muted)', maxWidth: 160, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.package_type || '—'}</span>
+                      <span style={{ fontSize: 12, color: 'var(--text-muted)', maxWidth: 160, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.package_type || '—'}</span>
                     </td>
                     <td style={{ padding: '13px 16px', textAlign: 'right' }}>
-                      <span style={{ fontSize: 13, fontWeight: 800, color: '#dc2626', fontVariantNumeric: 'tabular-nums' }}>{fmtINR(item.balance_amount)}</span>
+                      <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--red-600)', fontVariantNumeric: 'tabular-nums' }}>{fmtINR(item.balance_amount)}</span>
                     </td>
                     <td style={{ padding: '13px 16px' }}>
                       <DueBadge status={item.due_status} />
                     </td>
                     <td style={{ padding: '13px 16px' }}>
-                      <span style={{ fontSize: 11, fontWeight: 600, color: item.days_left !== null && item.days_left < 0 ? '#dc2626' : 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                      <span style={{ fontSize: 12, fontWeight: 600, color: item.days_left !== null && item.days_left < 0 ? 'var(--red-600)' : 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
                         {dayLabel(item.days_left)}
                       </span>
                     </td>
@@ -403,15 +403,15 @@ export default function BalanceSheetPage() {
             <div key={item.id} className="border-b px-4 py-3 last:border-b-0" style={{ borderColor: 'var(--border)' }}>
               <div className="flex items-baseline justify-between gap-3">
                 <span className="truncate text-[13.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{item.name}</span>
-                <span className="shrink-0 text-[14px] font-[800] tabular-nums" style={{ color: '#dc2626' }}>{fmtINR(item.balance_amount)}</span>
+                <span className="shrink-0 text-[14px] font-[800] tabular-nums" style={{ color: 'var(--red-600)' }}>{fmtINR(item.balance_amount)}</span>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <DueBadge status={item.due_status} />
-                <span className="text-[11px]" style={{ color: item.days_left !== null && item.days_left < 0 ? '#dc2626' : 'var(--text-muted)' }}>
+                <span className="text-[12px]" style={{ color: item.days_left !== null && item.days_left < 0 ? 'var(--red-600)' : 'var(--text-muted)' }}>
                   {dayLabel(item.days_left)}
                 </span>
               </div>
-              <p className="mt-1 truncate text-[11.5px]" style={{ color: 'var(--text-disabled)' }}>
+              <p className="mt-1 truncate text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                 {[item.package_type, item.mobile, item.trainer_name].filter(Boolean).join(' · ') || '—'}
               </p>
             </div>
@@ -424,7 +424,7 @@ export default function BalanceSheetPage() {
 
         {filtered.length === 0 && !bs.loading && !bs.error && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '56px 20px' }}>
-            <CheckCircle size={36} style={{ color: '#10b981', marginBottom: 14 }} />
+            <CheckCircle size={36} style={{ color: 'var(--emerald-500)', marginBottom: 14 }} />
             <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-muted)', margin: 0, textAlign: 'center' }}>
               {search || filter !== 'ALL' ? 'No matching clients' : 'No outstanding balances — all clear!'}
             </p>
@@ -440,7 +440,7 @@ export default function BalanceSheetPage() {
 
         {bs.loading && !bs.data && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 20px' }}>
-            <div style={{ width: 24, height: 24, border: '2.5px solid #A33757', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+            <div style={{ width: 24, height: 24, border: '2.5px solid var(--brand)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
             <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
           </div>
         )}
@@ -459,7 +459,7 @@ function Footer({ filtered, total }: { filtered: BalanceItem[]; total: number })
         Showing <strong>{filtered.length}</strong> of <strong>{total}</strong> clients
       </span>
       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>
-        Filtered outstanding: <span style={{ color: '#dc2626' }}>{fmtINR(filtered.reduce((s, i) => s + Number(i.balance_amount), 0))}</span>
+        Filtered outstanding: <span style={{ color: 'var(--red-600)' }}>{fmtINR(filtered.reduce((s, i) => s + Number(i.balance_amount), 0))}</span>
       </span>
     </div>
   );

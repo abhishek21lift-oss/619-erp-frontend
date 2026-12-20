@@ -28,7 +28,7 @@
 // and are easy to undo by accident:
 //
 //   1. Every colour comes from a token, because the dark theme is not a tint
-//      of the light one — a hard-coded rgba(15,23,42,…) chip is invisible on
+//      of the light one — a hard-coded rgb(var(--rgb-gray-900) / …) chip is invisible on
 //      a dark card, and this screen used two of them.
 //   2. Nothing is said in colour alone. The time chip distinguishes a booked
 //      slot from somebody's usual hour with an icon and a label, not a hue;
@@ -147,7 +147,7 @@ function Today() {
         {clients.length > 1 && (
           <div
             className="h-1.5 w-full overflow-hidden rounded-full"
-            style={{ background: 'rgba(255,255,255,0.18)' }}
+            style={{ background: 'rgb(var(--rgb-white) / 0.18)' }}
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={clients.length}
@@ -213,7 +213,7 @@ function Today() {
           {clients.map((c, i) => (
             <Fragment key={c.client_id}>
               {c.is_rest_day && !clients[i - 1]?.is_rest_day && (
-                <h2 className="mt-3 text-[11px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+                <h2 className="mt-3 text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
                   Rest day
                 </h2>
               )}
@@ -333,7 +333,7 @@ function ClientRow({
               "6:00 AM" for the identical field. */}
           {c.start_time && (
             <span
-              className="mt-[2px] inline-flex shrink-0 items-center gap-1 rounded-[7px] px-1.5 py-0.5 text-[11px] font-[800] tabular-nums"
+              className="mt-[2px] inline-flex shrink-0 items-center gap-1 rounded-[7px] px-1.5 py-0.5 text-[12px] font-[800] tabular-nums"
               style={{
                 background: c.source === 'booked' ? 'var(--brand-soft)' : 'var(--bg-subtle)',
                 color: c.source === 'booked' ? 'var(--action-text)' : 'var(--text-secondary)',
@@ -367,7 +367,7 @@ function ClientRow({
         {/* The same programme warning the dashboard card shows (training audit
             T-6, T-9): a block that ran past its end, or one with nothing in it. */}
         {programmeNote(c) && (
-          <p className="mt-0.5 truncate text-[11.5px] font-[700]" style={{ color: 'var(--amber-700)' }}>
+          <p className="mt-0.5 truncate text-[12px] font-[700]" style={{ color: 'var(--amber-700)' }}>
             {programmeNote(c)}
           </p>
         )}

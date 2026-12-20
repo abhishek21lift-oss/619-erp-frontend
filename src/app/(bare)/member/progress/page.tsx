@@ -126,7 +126,7 @@ function ProgressBody() {
 
           <Section title="Weight"
             aside={delta !== null && delta !== 0 ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-[700]" style={{ color: MC.muted }}>
+              <span className="inline-flex items-center gap-1 text-[12px] font-[700]" style={{ color: MC.muted }}>
                 {delta < 0 ? <TrendingDown size={12} aria-hidden /> : <TrendingUp size={12} aria-hidden />}
                 since {longDate(first.date)}
               </span>
@@ -147,7 +147,7 @@ function ProgressBody() {
                   style={i === arr.length - 1 ? undefined : { borderBottom: '1px solid var(--border)' }}>
                   <span className="text-[12.5px] font-[650]" style={{ color: MC.ink }}>{longDate(p.date)}</span>
                   <span className="flex items-center gap-2">
-                    <span className="text-[11px]" style={{ color: MC.muted }}>
+                    <span className="text-[12px]" style={{ color: MC.muted }}>
                       {p.source === 'checkin' ? 'Check-in' : p.source === 'assessment' ? 'Fitness test' : 'Studio'}
                     </span>
                     <span className="w-[64px] text-right text-[13px] font-[780] tabular-nums" style={{ color: MC.ink }}>
@@ -219,7 +219,7 @@ function StrengthTrend() {
     <Section
       title="Strength"
       aside={best1rm > 0
-        ? <span className="text-[11px] font-[700]" style={{ color: MC.muted }}>Best est. 1RM {fmt(best1rm)} kg</span>
+        ? <span className="text-[12px] font-[700]" style={{ color: MC.muted }}>Best est. 1RM {fmt(best1rm)} kg</span>
         : null}
     >
       <Card className="px-4 pb-3 pt-3">
@@ -325,12 +325,12 @@ function AssessmentProgress() {
   return (
     <>
       <Section title="Fitness assessment"
-        aside={<Link href="/member/coach" className="text-[11.5px] font-[720]" style={{ color: MC.primaryText }}>Ask your trainer</Link>}>
+        aside={<Link href="/member/coach" className="text-[12px] font-[720]" style={{ color: MC.primaryText }}>Ask your trainer</Link>}>
         <Card className="overflow-hidden p-0">
-          <div className="p-4" style={{ background: 'linear-gradient(135deg, rgba(163,55,87,0.09), rgba(16,185,129,0.07))' }}>
+          <div className="p-4" style={{ background: 'linear-gradient(135deg, rgb(var(--rgb-brand) / 0.09), rgb(var(--rgb-emerald-500) / 0.07))' }}>
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10.5px] font-[760] uppercase tracking-[0.08em]" style={{ color: MC.muted }}>Next re-test</p>
+                <p className="text-[12px] font-[760] uppercase tracking-[0.08em]" style={{ color: MC.muted }}>Next re-test</p>
                 <p className="mt-1 text-[22px] font-[840] tracking-[-0.03em] tabular-nums" style={{ color: MC.ink }}>
                   {failed.retest ? 'Unavailable' : schedule ? longDate(schedule.scheduled_date) : 'Not scheduled'}
                 </p>
@@ -356,19 +356,19 @@ function AssessmentProgress() {
           </div>
           {comparison && summary && (
             <div className="border-t px-4 py-3" style={{ borderColor: 'var(--border)' }}>
-              <p className="text-[11px] font-[720]" style={{ color: MC.muted }}>
+              <p className="text-[12px] font-[720]" style={{ color: MC.muted }}>
                 Since your {longDate(comparison.baseline?.assessment_date as string | undefined) ?? 'baseline'} test
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                <span className="rounded-full px-2.5 py-1 text-[10.5px] font-[740]"
-                  style={{ background: 'rgba(16,185,129,0.10)', color: '#047857' }}>{summary.improved ?? 0} improved</span>
-                <span className="rounded-full px-2.5 py-1 text-[10.5px] font-[740]"
-                  style={{ background: 'rgba(239,68,68,0.09)', color: '#b91c1c' }}>{summary.declined ?? 0} declined</span>
-                <span className="rounded-full px-2.5 py-1 text-[10.5px] font-[740]"
+                <span className="rounded-full px-2.5 py-1 text-[12px] font-[740]"
+                  style={{ background: 'rgb(var(--rgb-emerald-500) / 0.10)', color: 'var(--emerald-700)' }}>{summary.improved ?? 0} improved</span>
+                <span className="rounded-full px-2.5 py-1 text-[12px] font-[740]"
+                  style={{ background: 'rgb(var(--rgb-red-500) / 0.09)', color: 'var(--red-700)' }}>{summary.declined ?? 0} declined</span>
+                <span className="rounded-full px-2.5 py-1 text-[12px] font-[740]"
                   style={{ background: 'var(--bg-subtle)', color: MC.muted }}>{summary.unchanged ?? 0} unchanged</span>
                 {(summary.incomparable ?? 0) > 0 && (
-                  <span className="rounded-full px-2.5 py-1 text-[10.5px] font-[740]"
-                    style={{ background: 'rgba(245,158,11,0.10)', color: '#92400e' }}>{summary.incomparable} not comparable</span>
+                  <span className="rounded-full px-2.5 py-1 text-[12px] font-[740]"
+                    style={{ background: 'rgb(var(--rgb-amber-500) / 0.10)', color: 'var(--amber-800)' }}>{summary.incomparable} not comparable</span>
                 )}
               </div>
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
@@ -376,19 +376,19 @@ function AssessmentProgress() {
                   const improved = d.metrics.filter((m) => m.outcome === 'improved').length;
                   const declined = d.metrics.filter((m) => m.outcome === 'declined').length;
                   return (
-                    <span key={d.key} className="text-[10.5px]" style={{ color: MC.muted }}>
+                    <span key={d.key} className="text-[12px]" style={{ color: MC.muted }}>
                       {d.label}: {!d.comparable ? 'protocol changed' : `${improved} up, ${declined} down`}
                     </span>
                   );
                 })}
               </div>
-              <p className="mt-2 text-[10.5px]" style={{ color: MC.muted }}>
+              <p className="mt-2 text-[12px]" style={{ color: MC.muted }}>
                 A missing or changed test is shown as “not comparable”, never as a zero.
               </p>
             </div>
           )}
           {failed.comparison && (
-            <p className="border-t px-4 py-3 text-[11.5px]" style={{ borderColor: 'var(--border)', color: MC.muted }}>
+            <p className="border-t px-4 py-3 text-[12px]" style={{ borderColor: 'var(--border)', color: MC.muted }}>
               The comparison could not be loaded right now. Your next test is still shown above.
             </p>
           )}
@@ -451,7 +451,7 @@ function BodyMeasurements({ rows }: { rows: MeMeasurement[] }) {
   return (
     <>
       <Section title="Body measurements" aside={
-        <span className="text-[11px] font-[650]" style={{ color: MC.muted }}>Latest {longDate(latest.measured_at)}</span>
+        <span className="text-[12px] font-[650]" style={{ color: MC.muted }}>Latest {longDate(latest.measured_at)}</span>
       }>
         <div className="grid grid-cols-3 gap-2">
           {cols.map((b) => {
@@ -462,7 +462,7 @@ function BodyMeasurements({ rows }: { rows: MeMeasurement[] }) {
               <div key={b.key}>
                 <Stat label={b.label} value={now === null ? '—' : `${fmt(now)} ${b.unit}`} />
                 {change !== null && change !== 0 && (
-                  <p className="mt-1 px-1 text-[10.5px] font-[650] tabular-nums" style={{ color: MC.muted }}>
+                  <p className="mt-1 px-1 text-[12px] font-[650] tabular-nums" style={{ color: MC.muted }}>
                     {change > 0 ? '+' : '−'}{fmt(Math.abs(change))} {b.unit} since start
                   </p>
                 )}

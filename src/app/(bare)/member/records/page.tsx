@@ -128,7 +128,7 @@ function RecordsBody() {
               </p>
               <p className="truncate text-[12px]" style={{ color: MC.muted }}>{fresh.map((x) => x.title).join(' · ')}</p>
             </div>
-            <button type="button" onClick={() => setFresh([])} className="text-[11.5px] font-[720]" style={{ color: MC.muted }}>
+            <button type="button" onClick={() => setFresh([])} className="text-[12px] font-[720]" style={{ color: MC.muted }}>
               Nice
             </button>
           </m.div>
@@ -160,7 +160,7 @@ function RecordsBody() {
       )}
 
       <Section title="Milestones" aside={
-        <span className="text-[11px] font-[650] tabular-nums" style={{ color: MC.muted }}>{earnedCount} of {list.length}</span>
+        <span className="text-[12px] font-[650] tabular-nums" style={{ color: MC.muted }}>{earnedCount} of {list.length}</span>
       }>
         <ul className="grid grid-cols-3 gap-2">
           {shown.map((ms, i) => (
@@ -170,8 +170,8 @@ function RecordsBody() {
               className="flex flex-col items-center rounded-[14px] px-2 py-3 text-center"
               style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', opacity: ms.earned ? 1 : 0.72 }}>
               <Badge ms={ms} size={38} />
-              <p className="mt-2 text-[11.5px] font-[750] leading-tight" style={{ color: MC.ink }}>{ms.title}</p>
-              <p className="mt-0.5 text-[10px] leading-tight" style={{ color: MC.muted }}>
+              <p className="mt-2 text-[12px] font-[750] leading-tight" style={{ color: MC.ink }}>{ms.title}</p>
+              <p className="mt-0.5 text-[12px] leading-tight" style={{ color: MC.muted }}>
                 {ms.earned ? 'Earned' : ms.detail}
               </p>
             </m.li>
@@ -197,7 +197,7 @@ function RecordsBody() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-[720]" style={{ color: MC.ink }}>{p.exercise}</p>
-                  <p className="text-[11.5px]" style={{ color: MC.muted }}>{PR_KIND[p.kind] ?? 'Personal best'} · {longDate(p.date)}</p>
+                  <p className="text-[12px]" style={{ color: MC.muted }}>{PR_KIND[p.kind] ?? 'Personal best'} · {longDate(p.date)}</p>
                 </div>
                 <span className="shrink-0 text-[13px] font-[800] tabular-nums" style={{ color: MC.ink }}>{lift(p)}</span>
               </div>
@@ -214,7 +214,7 @@ function RecordsBody() {
                 style={i === arr.length - 1 ? undefined : { borderBottom: '1px solid var(--border)' }}>
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-[700]" style={{ color: MC.ink }}>{r.exercise}</p>
-                  <p className="text-[11px]" style={{ color: MC.muted }}>{longDate(r.date)}</p>
+                  <p className="text-[12px]" style={{ color: MC.muted }}>{longDate(r.date)}</p>
                 </div>
                 <span className="shrink-0 text-[13px] font-[800] tabular-nums" style={{ color: MC.ink }}>{lift(r)}</span>
               </div>
@@ -244,7 +244,7 @@ function StreakHero({ a }: { a: MeAchievements }) {
       }}>
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[9.5px] font-[750] uppercase tracking-[0.16em] text-white/70">Training streak</p>
+          <p className="text-[12px] font-[750] uppercase tracking-[0.16em] text-white/70">Training streak</p>
           <p className="mt-1 flex items-baseline gap-1.5">
             <span className="text-[44px] font-[880] leading-none tabular-nums">{current}</span>
             <span className="text-[14px] font-[700] text-white/85">week{current === 1 ? '' : 's'}</span>
@@ -253,7 +253,7 @@ function StreakHero({ a }: { a: MeAchievements }) {
         <m.span aria-hidden
           animate={current > 0 ? { scale: [1, 1.08, 1] } : undefined}
           transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-          className="grid h-16 w-16 place-items-center rounded-full" style={{ background: 'rgba(255,255,255,0.2)' }}>
+          className="grid h-16 w-16 place-items-center rounded-full" style={{ background: 'rgb(var(--rgb-white) / 0.2)' }}>
           <Flame size={30} />
         </m.span>
       </div>
@@ -269,8 +269,8 @@ function StreakHero({ a }: { a: MeAchievements }) {
 
 function HeroCell({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
-    <div className="rounded-[13px] px-3 py-2.5" style={{ background: 'rgba(255,255,255,0.16)' }}>
-      <p className="flex items-center gap-1 text-[9px] font-[750] uppercase tracking-[0.1em] text-white/70">
+    <div className="rounded-[13px] px-3 py-2.5" style={{ background: 'rgb(var(--rgb-white) / 0.16)' }}>
+      <p className="flex items-center gap-1 text-[12px] font-[750] uppercase tracking-[0.1em] text-white/70">
         <Icon size={10} aria-hidden /> {label}
       </p>
       <p className="mt-1 text-[15px] font-[820] tabular-nums">{value}</p>
@@ -305,7 +305,7 @@ function Progress({ value, target, label }: { value: number; target: number; lab
         <m.div className="h-full rounded-full" style={{ background: MC.primary }}
           initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, ease: EASE }} />
       </div>
-      <p className="mt-1.5 text-right text-[10.5px] font-[650] tabular-nums" style={{ color: MC.muted }}>
+      <p className="mt-1.5 text-right text-[12px] font-[650] tabular-nums" style={{ color: MC.muted }}>
         {Math.round(pct)}%
       </p>
     </div>

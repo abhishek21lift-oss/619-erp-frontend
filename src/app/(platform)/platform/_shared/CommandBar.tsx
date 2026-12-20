@@ -192,13 +192,13 @@ export function CommandBar({ open, onClose, onNavigate }: { open: boolean; onClo
       // command bar belongs to it, never to the page behind it.
       data-no-pull-refresh
       className="fixed inset-0 z-[9500] flex items-start justify-center px-4 pt-[12vh]"
-      style={{ background: 'rgba(15,23,42,0.45)', backdropFilter: 'blur(3px)' }}
-      onClick={onClose}
     >
+      <button type="button" aria-label="Close command bar" tabIndex={-1} className="absolute inset-0"
+        style={{ background: 'rgb(var(--rgb-gray-900) / 0.45)', backdropFilter: 'blur(3px)' }} onClick={onClose} />
       <div
-        className="w-full max-w-lg overflow-hidden rounded-[18px]"
-        style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 24px 60px rgba(15,23,42,0.35)' }}
-        onClick={(e) => e.stopPropagation()}
+        role="dialog" aria-modal="true" aria-label="Command bar"
+        className="relative w-full max-w-lg overflow-hidden rounded-[18px]"
+        style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 24px 60px rgb(var(--rgb-gray-900) / 0.35)' }}
       >
         <div className="flex items-center gap-2.5 border-b px-4 py-3" style={{ borderColor: 'var(--border)' }}>
           <Search size={15} style={{ color: 'var(--text-muted)' }} />
@@ -210,13 +210,13 @@ export function CommandBar({ open, onClose, onNavigate }: { open: boolean; onClo
             className="flex-1 bg-transparent text-[14px] outline-none"
             style={{ color: 'var(--text-primary)' }}
           />
-          <kbd className="rounded-[5px] px-1.5 py-0.5 text-[10px] font-[700]" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>Esc</kbd>
+          <kbd className="rounded-[5px] px-1.5 py-0.5 text-[12px] font-[700]" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>Esc</kbd>
         </div>
 
         <div className="max-h-[60vh] overflow-y-auto overscroll-contain p-2">
           {navResults.length > 0 && (
             <div className="mb-1">
-              <p className="px-3 py-1.5 text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Jump to</p>
+              <p className="px-3 py-1.5 text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Jump to</p>
               {navResults.map((n) => {
                 rowIndex++;
                 const i = rowIndex;
@@ -232,7 +232,7 @@ export function CommandBar({ open, onClose, onNavigate }: { open: boolean; onClo
 
           {studioResults.length > 0 && (
             <div className="mb-1">
-              <p className="px-3 py-1.5 text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Studios</p>
+              <p className="px-3 py-1.5 text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Studios</p>
               {studioResults.map((s) => {
                 rowIndex++;
                 const i = rowIndex;
@@ -249,7 +249,7 @@ export function CommandBar({ open, onClose, onNavigate }: { open: boolean; onClo
 
           {couponResults.length > 0 && (
             <div className="mb-1">
-              <p className="px-3 py-1.5 text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Coupons</p>
+              <p className="px-3 py-1.5 text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Coupons</p>
               {couponResults.map((c) => {
                 rowIndex++;
                 const i = rowIndex;
@@ -257,7 +257,7 @@ export function CommandBar({ open, onClose, onNavigate }: { open: boolean; onClo
                   <button key={c.id} className={rowCls} style={rowStyle(i)} onMouseEnter={() => setActive(i)} onClick={() => activate({ kind: 'coupon', item: c })}>
                     <Ticket size={14} style={{ color: 'var(--text-muted)' }} />
                     <span className="text-[13px] font-[700] tabular-nums" style={{ color: 'var(--text-primary)' }}>{c.code}</span>
-                    <span className="truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{c.description || (c.discount_type === 'percent' ? `${c.discount_value}% off` : `₹${c.discount_value} off`)}</span>
+                    <span className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>{c.description || (c.discount_type === 'percent' ? `${c.discount_value}% off` : `₹${c.discount_value} off`)}</span>
                   </button>
                 );
               })}
@@ -275,7 +275,7 @@ export function CommandBar({ open, onClose, onNavigate }: { open: boolean; onClo
               if (items.length === 0) return null;
               return (
                 <div key={k} className="mb-1">
-                  <p className="px-3 py-1.5 text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>{SERVER_LABEL[k]}</p>
+                  <p className="px-3 py-1.5 text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>{SERVER_LABEL[k]}</p>
                   {items.map((r) => {
                     rowIndex++;
                     const i = rowIndex;
@@ -283,7 +283,7 @@ export function CommandBar({ open, onClose, onNavigate }: { open: boolean; onClo
                       <button key={`${k}-${r.id}`} className={rowCls} style={rowStyle(i)} onMouseEnter={() => setActive(i)} onClick={() => activate({ kind: 'server', item: r })}>
                         <span style={{ color: 'var(--text-muted)' }}>{SERVER_ICON[k]}</span>
                         <span className="text-[13px] font-[600] truncate" style={{ color: 'var(--text-primary)' }}>{r.title}</span>
-                        <span className="ml-1 truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{r.subtitle}</span>
+                        <span className="ml-1 truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>{r.subtitle}</span>
                         {r.status && <Badge tone={r.status === 'suspended' ? 'danger' : r.status === 'failed' ? 'danger' : r.status === 'active' ? 'success' : 'neutral'}>{r.status}</Badge>}
                       </button>
                     );
@@ -297,7 +297,7 @@ export function CommandBar({ open, onClose, onNavigate }: { open: boolean; onClo
             <p className="py-8 text-center text-[12.5px]" style={{ color: 'var(--text-muted)' }}>No matches for &quot;{query}&quot;.</p>
           )}
           {q.length >= 2 && searching && searchResults.length === 0 && (
-            <p className="py-6 text-center text-[11.5px]" style={{ color: 'var(--text-muted)' }}>Searching…</p>
+            <p className="py-6 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>Searching…</p>
           )}
         </div>
       </div>

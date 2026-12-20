@@ -126,14 +126,14 @@ const Row: React.FC<{
             {meta.title}
           </b>
           {isProcess && (
-            <span className="rounded px-1 py-px text-[8px] font-[850] uppercase tracking-wide"
+            <span className="rounded px-1 py-px text-[12px] font-[850] uppercase tracking-wide"
               style={{ background: 'var(--bg-subtle)', color: 'var(--text-tertiary)' }}
               title="Measures the one API process that answered this request, not the platform">
               this process
             </span>
           )}
           {card.cached && (
-            <span className="rounded px-1 py-px text-[8px] font-[750] tabular-nums"
+            <span className="rounded px-1 py-px text-[12px] font-[750] tabular-nums"
               style={{ background: 'var(--bg-subtle)', color: 'var(--text-tertiary)' }}
               title="Served from the collector's TTL cache rather than freshly probed">
               {typeof card.age_ms === 'number' ? `${Math.max(1, Math.round(card.age_ms / 1000))}s old` : 'cached'}
@@ -142,7 +142,7 @@ const Row: React.FC<{
         </span>
         {/* The reason, always visible. An operator should never have to click
             to find out WHY a row is not green. */}
-        <span className="mt-0.5 block truncate text-[10.5px] leading-snug"
+        <span className="mt-0.5 block truncate text-[12px] leading-snug"
           style={{ color: card.reason ? tone.text : 'var(--text-tertiary)' }}>
           {card.reason ?? meta.blurb}
         </span>
@@ -153,7 +153,7 @@ const Row: React.FC<{
           <span className="block text-[13px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>
             {metric.value}
           </span>
-          <span className="block text-[9px] font-[750] uppercase tracking-wide"
+          <span className="block text-[12px] font-[750] uppercase tracking-wide"
             style={{ color: 'var(--text-tertiary)' }}>
             {metric.label}
           </span>
@@ -161,7 +161,7 @@ const Row: React.FC<{
       )}
 
       <span className="flex shrink-0 items-center gap-1.5">
-        <span className="hidden rounded-full px-2 py-0.5 text-[9.5px] font-[850] md:inline"
+        <span className="hidden rounded-full px-2 py-0.5 text-[12px] font-[850] md:inline"
           style={{ background: tone.bg, color: tone.text }}>
           {tone.label}
         </span>
@@ -189,7 +189,7 @@ export const HealthMatrix: React.FC<{
     <section style={surface.panel} className="p-4">
       <header className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <div className="text-[9.5px] font-[900] uppercase tracking-[.18em]"
+          <div className="text-[12px] font-[900] uppercase tracking-[.18em]"
             style={{ color: 'var(--text-tertiary)' }}>
             Health matrix
           </div>
@@ -198,7 +198,7 @@ export const HealthMatrix: React.FC<{
             Every signal, worst first
           </h3>
         </div>
-        <span className="shrink-0 text-[10px] tabular-nums" style={{ color: 'var(--text-tertiary)' }}>
+        <span className="shrink-0 text-[12px] tabular-nums" style={{ color: 'var(--text-tertiary)' }}>
           collected in {snap.duration_ms ?? 0} ms
         </span>
       </header>
@@ -220,7 +220,7 @@ export const HealthMatrix: React.FC<{
           </React.Fragment>
         ))}
         {!cards.length && (
-          <p className="rounded-[12px] p-4 text-center text-[11px]"
+          <p className="rounded-[12px] p-4 text-center text-[12px]"
             style={{ ...surface.inset, color: 'var(--text-tertiary)' }}>
             No collectors registered on this build.
           </p>

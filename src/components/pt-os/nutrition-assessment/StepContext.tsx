@@ -79,8 +79,8 @@ export function StepContext({ form, set, clientId, parq, legacyMedicalConditions
   return (
     <div className="space-y-8">
       <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-            <Wallet size={20} color="#FFBB94" />
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+            <Wallet size={20} color="var(--indigo-300)" />
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Context</h2>
@@ -89,7 +89,7 @@ export function StepContext({ form, set, clientId, parq, legacyMedicalConditions
         </div>
 
         <div>
-          <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Who Prepares Meals?</p>
+          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Who Prepares Meals?</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {MEAL_PREPARER_OPTIONS.map((o) => {
               const selected = form.mealPreparer === o.value;
@@ -99,13 +99,13 @@ export function StepContext({ form, set, clientId, parq, legacyMedicalConditions
                   onClick={() => set('mealPreparer', o.value)}
                   className="flex flex-col items-center gap-2 rounded-[16px] px-3 py-4 text-center transition-all duration-200"
                   style={{
-                    background: selected ? 'rgba(163,55,87,0.06)' : 'var(--bg-subtle)',
-                    border: selected ? '2px solid #A33757' : '2px solid var(--border)',
-                    boxShadow: selected ? '0 4px 16px rgba(163,55,87,0.18)' : 'none',
+                    background: selected ? 'rgb(var(--rgb-brand) / 0.06)' : 'var(--bg-subtle)',
+                    border: selected ? '2px solid var(--brand)' : '2px solid var(--border)',
+                    boxShadow: selected ? '0 4px 16px rgb(var(--rgb-brand) / 0.18)' : 'none',
                   }}
                 >
                   <span className="text-[20px]">{o.icon}</span>
-                  <span className="text-[11.5px] font-[700]" style={{ color: selected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{o.label}</span>
+                  <span className="text-[12px] font-[700]" style={{ color: selected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{o.label}</span>
                 </button>
               );
             })}
@@ -113,7 +113,7 @@ export function StepContext({ form, set, clientId, parq, legacyMedicalConditions
         </div>
 
         <div>
-          <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Nutrition Budget</p>
+          <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Nutrition Budget</p>
           <div className="flex gap-2">
             {BUDGET_OPTIONS.map((o) => {
               const selected = form.nutritionBudget === o.value;
@@ -135,7 +135,7 @@ export function StepContext({ form, set, clientId, parq, legacyMedicalConditions
         </div>
 
         <div>
-          <p className="mb-1 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Medical Conditions</p>
+          <p className="mb-1 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Medical Conditions</p>
           <p className="mb-2 text-[12px] text-[color:var(--text-muted)]">
             Recorded in the PAR-Q and used for nutrition risk scoring.
           </p>
@@ -145,7 +145,7 @@ export function StepContext({ form, set, clientId, parq, legacyMedicalConditions
                 <span
                   key={c}
                   className="rounded-full px-3 py-1 text-[12px] font-[650]"
-                  style={{ background: 'rgba(163,55,87,0.08)', color: '#852E4E', border: '1px solid rgba(163,55,87,0.2)' }}
+                  style={{ background: 'rgb(var(--rgb-brand) / 0.08)', color: 'var(--brand-lo)', border: '1px solid rgb(var(--rgb-brand) / 0.2)' }}
                 >
                   {c}
                 </span>
@@ -159,14 +159,14 @@ export function StepContext({ form, set, clientId, parq, legacyMedicalConditions
           <Link
             href={`/pt-os/parq?client_id=${clientId}`}
             className="mt-2 inline-block text-[12px] font-[700]"
-            style={{ color: '#852E4E' }}
+            style={{ color: 'var(--brand-lo)' }}
           >
             Open PAR-Q
           </Link>
         </div>
 
         <div>
-          <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Medical Notes</p>
+          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Medical Notes</p>
           <div className="max-w-sm">
             <FloatInput label="Medical notes" maxLength={2000} value={form.medicalNotes} onChange={(v) => set('medicalNotes', v)} />
           </div>

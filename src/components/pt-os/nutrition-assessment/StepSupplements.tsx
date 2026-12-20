@@ -20,8 +20,8 @@ export function StepSupplements({ form, set, error }: StepSupplementsProps) {
   return (
     <div className="space-y-7">
       <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-            <Pill size={20} color="#FFBB94" />
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+            <Pill size={20} color="var(--indigo-300)" />
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Supplement Usage</h2>
@@ -53,7 +53,7 @@ export function StepSupplements({ form, set, error }: StepSupplementsProps) {
           <SupplementChecklist value={form.supplements} onChange={(v) => set('supplements', v)} />
         )}
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </div>
   );
 }

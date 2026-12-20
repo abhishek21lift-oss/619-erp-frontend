@@ -363,8 +363,8 @@ export default function WorkoutLauncher({ plans, sessions, allowSelfWorkout, ope
           whileTap={{ scale: 0.98 }}
           className="relative mb-3 flex w-full items-center gap-4 overflow-hidden rounded-[20px] p-4 text-left text-white disabled:opacity-80"
           style={{ background: `linear-gradient(135deg, ${MC.primary}, ${MC.primaryDeep})`, boxShadow: `0 12px 30px -12px ${rgba(MC.primary, 0.6)}` }}>
-          <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full" style={{ background: 'rgba(255,255,255,0.08)' }} />
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full" style={{ background: 'rgba(255,255,255,0.18)' }}>
+          <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full" style={{ background: 'rgb(var(--rgb-white) / 0.08)' }} />
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full" style={{ background: 'rgb(var(--rgb-white) / 0.18)' }}>
             {starting === hero.key ? <Loader2 size={18} className="animate-spin" aria-hidden /> : hero.icon}
           </span>
           <span className="min-w-0 flex-1">
@@ -394,7 +394,7 @@ export default function WorkoutLauncher({ plans, sessions, allowSelfWorkout, ope
                 You have an unfinished {conflict.session.workout_day || 'workout'}
                 {conflictSets > 0 ? ` with ${conflictSets} set${conflictSets === 1 ? '' : 's'} logged` : ''}.
               </p>
-              <p className="mt-0.5 text-[11.5px] leading-relaxed" style={{ color: MC.muted }}>
+              <p className="mt-0.5 text-[12px] leading-relaxed" style={{ color: MC.muted }}>
                 Discard it and start {conflict.pending.source.title}?
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">

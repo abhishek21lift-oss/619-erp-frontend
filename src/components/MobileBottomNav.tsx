@@ -139,8 +139,8 @@ export default function MobileBottomNav({ sidebarOpen = false, onMenuOpen }: Mob
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
         willChange: 'transform',
         boxShadow: pastelHome
-          ? '0 -8px 24px -14px rgba(32,32,32,0.35)'
-          : '0 -1px 16px rgba(0,0,0,0.16)',
+          ? '0 -8px 24px -14px rgb(var(--rgb-pastel-ink) / 0.35)'
+          : '0 -1px 16px rgb(var(--rgb-black) / 0.16)',
       }}
       animate={{ y: sidebarOpen ? '100%' : 0 }}
       transition={{ duration: dur, ease: EASE }}
@@ -152,8 +152,8 @@ export default function MobileBottomNav({ sidebarOpen = false, onMenuOpen }: Mob
         className="absolute top-0 left-0 right-0 h-px"
         style={{
           background: pastelHome
-            ? 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.18) 50%, transparent 100%)'
-            : 'linear-gradient(90deg, transparent 0%, rgba(255,187,148,0.18) 30%, rgba(255,187,148,0.30) 50%, rgba(255,187,148,0.18) 70%, transparent 100%)',
+            ? 'linear-gradient(90deg, transparent 0%, rgb(var(--rgb-white) / 0.18) 50%, transparent 100%)'
+            : 'linear-gradient(90deg, transparent 0%, rgb(var(--rgb-indigo-300) / 0.18) 30%, rgb(var(--rgb-indigo-300) / 0.30) 50%, rgb(var(--rgb-indigo-300) / 0.18) 70%, transparent 100%)',
         }}
       />
 
@@ -178,7 +178,7 @@ export default function MobileBottomNav({ sidebarOpen = false, onMenuOpen }: Mob
                   style={{
                     top:    3,
                     bottom: 3,
-                    background: pastelHome ? 'rgba(255,255,255,1)' : 'rgba(255,187,148,0.13)',
+                    background: pastelHome ? 'rgb(var(--rgb-white) / 1)' : 'rgb(var(--rgb-indigo-300) / 0.13)',
                   }}
                   transition={reducedMotion ? { duration: 0 } : SPRING}
                 />
@@ -206,7 +206,7 @@ export default function MobileBottomNav({ sidebarOpen = false, onMenuOpen }: Mob
                   the bar's height is fixed — letting it stack onto two lines
                   would push it out of the row. */}
               <span
-                className="relative z-10 select-none whitespace-nowrap text-[10.5px] font-bold uppercase leading-none"
+                className="relative z-10 select-none whitespace-nowrap text-[12px] font-bold uppercase leading-none"
                 style={{
                   letterSpacing: '0.065em',
                   color: active ? colors.activeLabel : colors.inactiveLabel,

@@ -97,7 +97,7 @@ export default function LeadFollowupAction() {
           >
             <div
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]"
-              style={{ background: 'linear-gradient(135deg, #A33757, #6B2440)', boxShadow: '0 6px 20px rgba(163,55,87,0.32)' }}
+              style={{ background: 'linear-gradient(135deg, var(--brand), var(--indigo-700))', boxShadow: '0 6px 20px rgb(var(--rgb-brand) / 0.32)' }}
             >
               <Sparkles size={19} className="text-white" />
             </div>
@@ -124,12 +124,12 @@ export default function LeadFollowupAction() {
               // fallback screen, so the error gets its own small state here).
               <div className="py-2">
                 <p className="rounded-[12px] px-3 py-2.5 text-[12px] font-[620]"
-                  style={{ background: 'rgba(239,68,68,0.10)', color: '#b91c1c' }}>
+                  style={{ background: 'rgb(var(--rgb-red-500) / 0.10)', color: 'var(--red-700)' }}>
                   {error}
                 </p>
                 <button type="button" onClick={() => void propose()}
                   className="mt-3 h-[38px] w-full rounded-[12px] text-[12.5px] font-[720]"
-                  style={{ background: 'rgba(15,23,42,0.06)', color: 'var(--text-primary)' }}>
+                  style={{ background: 'rgb(var(--rgb-gray-900) / 0.06)', color: 'var(--text-primary)' }}>
                   Try again
                 </button>
               </div>

@@ -101,7 +101,7 @@ export const Timeline: React.FC = () => {
               style={{ color: 'var(--text-primary)' }}>
               Incident timeline
             </h3>
-            <p className="text-[10.5px]" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
               Alerts and operator actions, newest first
             </p>
           </div>
@@ -115,7 +115,7 @@ export const Timeline: React.FC = () => {
               type="button"
               onClick={() => setHours(w.hours)}
               aria-pressed={hours === w.hours}
-              className="rounded-[8px] px-2.5 py-1 text-[10.5px] font-[800]"
+              className="rounded-[8px] px-2.5 py-1 text-[12px] font-[800]"
               style={{
                 background: hours === w.hours ? 'var(--surface)' : 'transparent',
                 color: hours === w.hours ? 'var(--text-primary)' : 'var(--text-tertiary)',
@@ -132,16 +132,16 @@ export const Timeline: React.FC = () => {
           <Loader2 size={18} className="animate-spin" style={{ color: 'var(--text-tertiary)' }} />
         </div>
       ) : error ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-[11.5px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-[12px]">
           <span style={{ color: semantic.dangerLo }}>{error}</span>
           <button type="button" onClick={() => setAttempt((n) => n + 1)}
-            className="rounded-[8px] px-2.5 py-1 text-[11px] font-[700]"
+            className="rounded-[8px] px-2.5 py-1 text-[12px] font-[700]"
             style={{ border: '1px solid var(--border)', color: 'var(--text-primary)' }}>
             Retry
           </button>
         </div>
       ) : events.length === 0 ? (
-        <p className="px-4 py-4 text-[11.5px]" style={{ color: 'var(--text-tertiary)' }}>
+        <p className="px-4 py-4 text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
           Nothing recorded in this window.
         </p>
       ) : (
@@ -160,20 +160,20 @@ export const Timeline: React.FC = () => {
                     <p className="text-[12px] font-[700]" style={{ color: 'var(--text-primary)' }}>
                       {event.title}
                     </p>
-                    <span className="text-[9.5px] font-[800] uppercase tracking-wide" style={{ color }}>
+                    <span className="text-[12px] font-[800] uppercase tracking-wide" style={{ color }}>
                       {label}
                     </span>
-                    <time className="ml-auto whitespace-nowrap text-[10px] tabular-nums"
+                    <time className="ml-auto whitespace-nowrap text-[12px] tabular-nums"
                       dateTime={event.at} style={{ color: 'var(--text-tertiary)' }}>
                       {when(event.at)}
                     </time>
                   </div>
                   {event.detail && (
-                    <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+                    <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
                       {event.detail}
                     </p>
                   )}
-                  <p className="mt-0.5 text-[9.5px]" style={{ color: 'var(--text-disabled)' }}>
+                  <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                     {event.kind === 'alert' ? `alert · ${event.source}` : `command · ${event.source}`}
                     {event.actor ? ` · ${event.actor}` : ''}
                   </p>

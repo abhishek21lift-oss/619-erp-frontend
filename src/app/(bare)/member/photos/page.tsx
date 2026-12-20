@@ -164,7 +164,7 @@ function AddPhoto({ onCancel, onAdded }: { onCancel: () => void; onAdded: (p: Me
         </div>
 
         <fieldset>
-          <legend className="mb-2 text-[11px] font-[720] uppercase tracking-[0.1em]" style={{ color: MC.muted }}>Pose</legend>
+          <legend className="mb-2 text-[12px] font-[720] uppercase tracking-[0.1em]" style={{ color: MC.muted }}>Pose</legend>
           <div className="grid grid-cols-4 gap-2">
             {POSES.map((p) => (
               <button key={p.value} type="button" onClick={() => setPose(p.value)} aria-pressed={pose === p.value}
@@ -184,10 +184,10 @@ function AddPhoto({ onCancel, onAdded }: { onCancel: () => void; onAdded: (p: Me
         {preview ? (
           <div className="relative mt-3 overflow-hidden rounded-[14px]" style={{ background: 'var(--bg-subtle)' }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a local blob: preview */}
-            <img src={preview} alt="Your selection" className="mx-auto max-h-[360px] w-auto object-contain" />
+            <img src={preview} alt="Your selection" decoding="async" className="mx-auto max-h-[360px] w-auto object-contain" />
             <button type="button" onClick={() => input.current?.click()}
               className="absolute bottom-2 right-2 rounded-full px-3 py-1.5 text-[12px] font-[720] text-white"
-              style={{ background: 'rgba(15,23,42,0.65)' }}>
+              style={{ background: 'rgb(var(--rgb-gray-900) / 0.65)' }}>
               Change
             </button>
           </div>
@@ -203,7 +203,7 @@ function AddPhoto({ onCancel, onAdded }: { onCancel: () => void; onAdded: (p: Me
 
         {error && <p role="alert" className="mt-2 text-[12.5px] font-[600]" style={{ color: 'var(--danger-text)' }}>{error}</p>}
 
-        <p className="mt-3 flex items-start gap-1.5 text-[11.5px] leading-relaxed" style={{ color: MC.muted }}>
+        <p className="mt-3 flex items-start gap-1.5 text-[12px] leading-relaxed" style={{ color: MC.muted }}>
           <Lock size={12} aria-hidden className="mt-0.5 shrink-0" />
           Only you and your trainer can see this. Location data is removed before upload.
         </p>
@@ -261,25 +261,25 @@ function Slider({ before, after }: { before: MePhoto; after: MePhoto }) {
       <div className="relative aspect-[3/4] w-full select-none overflow-hidden" style={{ background: 'var(--bg-subtle)' }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- private /uploads or data: image */}
         <img src={after.photo_url} alt={`${POSE_LABEL[after.photo_type]} photo, ${longDate(after.taken_at)}`}
-          className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+          width={300} height={400} decoding="async" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
         <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- private /uploads or data: image */}
           <img src={before.photo_url} alt={`${POSE_LABEL[before.photo_type]} photo, ${longDate(before.taken_at)}`}
-            className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+            width={300} height={400} decoding="async" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
         </div>
         <div aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow"
           style={{ left: `${pos}%` }} />
-        <span className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-[750] text-white" style={{ background: 'rgba(15,23,42,0.6)' }}>
+        <span className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[12px] font-[750] text-white" style={{ background: 'rgb(var(--rgb-gray-900) / 0.6)' }}>
           {longDate(before.taken_at)}
         </span>
-        <span className="absolute right-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-[750] text-white" style={{ background: 'rgba(15,23,42,0.6)' }}>
+        <span className="absolute right-2 top-2 rounded-full px-2 py-0.5 text-[12px] font-[750] text-white" style={{ background: 'rgb(var(--rgb-gray-900) / 0.6)' }}>
           {longDate(after.taken_at)}
         </span>
         <input type="range" min={0} max={100} value={pos} onChange={(e) => setPos(Number(e.target.value))}
           aria-label="Drag to compare before and after"
           className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0" />
       </div>
-      <p className="px-4 py-2.5 text-center text-[11.5px] font-[600]" style={{ color: MC.muted }}>
+      <p className="px-4 py-2.5 text-center text-[12px] font-[600]" style={{ color: MC.muted }}>
         Drag to compare · {Math.max(0, Math.round((new Date(day(after.taken_at)).getTime() - new Date(day(before.taken_at)).getTime()) / 86_400_000))} days apart
       </p>
     </Card>
@@ -310,8 +310,8 @@ function Timeline({ photos, onOpen }: { photos: MePhoto[]; onOpen: (p: MePhoto) 
                     style={{ background: 'var(--bg-subtle)' }}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- private /uploads or data: image */}
                     <img src={p.photo_url} alt="" width={300} height={400} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                    <span className="absolute bottom-1 left-1 rounded-full px-1.5 py-0.5 text-[10px] font-[750] text-white"
-                      style={{ background: 'rgba(15,23,42,0.6)' }}>
+                    <span className="absolute bottom-1 left-1 rounded-full px-1.5 py-0.5 text-[12px] font-[750] text-white"
+                      style={{ background: 'rgb(var(--rgb-gray-900) / 0.6)' }}>
                       {POSE_LABEL[p.photo_type] ?? p.photo_type}
                     </span>
                   </button>
@@ -356,7 +356,7 @@ function Viewer({ photo, onClose, onDeleted }: {
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element -- private /uploads or data: image */}
             <img src={photo.photo_url} alt={`${POSE_LABEL[photo.photo_type] ?? photo.photo_type}, ${longDate(photo.taken_at)}`}
-              className="max-h-[70vh] w-full rounded-t-[inherit] object-contain" style={{ background: '#000' }} />
+              width={600} height={800} decoding="async" className="max-h-[70vh] w-full rounded-t-[inherit] object-contain" style={{ background: '#000' }} />
             <div className="p-4">
               <DialogTitle className="text-[15px] font-[800]">
                 {POSE_LABEL[photo.photo_type] ?? photo.photo_type} · {longDate(photo.taken_at)}

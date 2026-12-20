@@ -152,17 +152,20 @@ function Tile({ item, resolveUrl, reordering, canUp, canDown, busy, onOpen, onPi
         <img
           src={resolveUrl(item.url)}
           alt={item.title || item.caption || ''}
+          width={400}
+          height={500}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
         {/* A scrim only where text sits, so the photograph is not dulled. */}
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/5"
-          style={{ background: 'linear-gradient(to top,rgba(15,23,42,0.78),transparent)' }} />
+          style={{ background: 'linear-gradient(to top,rgb(var(--rgb-gray-900) / 0.78),transparent)' }} />
 
         {item.kind === 'video_link' && (
           <span aria-hidden className="absolute inset-0 flex items-center justify-center">
             <span className="flex h-11 w-11 items-center justify-center rounded-full"
-              style={{ background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.35)' }}>
+              style={{ background: 'rgb(var(--rgb-gray-900) / 0.55)', backdropFilter: 'blur(8px)', border: '1px solid rgb(var(--rgb-white) / 0.35)' }}>
               <Play size={16} className="translate-x-[1px] text-white" fill="white" />
             </span>
           </span>
@@ -171,10 +174,10 @@ function Tile({ item, resolveUrl, reordering, canUp, canDown, busy, onOpen, onPi
         {(item.title || item.caption) && (
           <span className="absolute inset-x-0 bottom-0 block px-2.5 pb-2.5 text-left">
             {item.title && (
-              <span className="block truncate text-[11.5px] font-[760] text-white">{item.title}</span>
+              <span className="block truncate text-[12px] font-[760] text-white">{item.title}</span>
             )}
             {item.caption && (
-              <span className="block truncate text-[10.5px]" style={{ color: 'rgba(255,255,255,0.78)' }}>
+              <span className="block truncate text-[12px]" style={{ color: 'rgb(var(--rgb-white) / 0.78)' }}>
                 {item.caption}
               </span>
             )}
@@ -186,7 +189,7 @@ function Tile({ item, resolveUrl, reordering, canUp, canDown, busy, onOpen, onPi
           claim from a photo and should not need a tap to tell them apart. */}
       {item.kind !== 'image' && (
         <span aria-hidden className="pointer-events-none absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-lg text-white"
-          style={{ background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(8px)' }}>
+          style={{ background: 'rgb(var(--rgb-gray-900) / 0.55)', backdropFilter: 'blur(8px)' }}>
           {kind?.icon}
         </span>
       )}
@@ -234,9 +237,9 @@ function IconButton({ label, onClick, disabled, danger, children }: {
       title={label}
       className="flex h-7 w-7 items-center justify-center rounded-lg text-white transition-colors disabled:opacity-40"
       style={{
-        background: danger ? 'rgba(220,38,38,0.88)' : 'rgba(15,23,42,0.62)',
+        background: danger ? 'rgb(var(--rgb-red-600) / 0.88)' : 'rgb(var(--rgb-gray-900) / 0.62)',
         backdropFilter: 'blur(8px)',
-        border: '1px solid rgba(255,255,255,0.22)',
+        border: '1px solid rgb(var(--rgb-white) / 0.22)',
       }}
     >
       {children}
@@ -273,20 +276,20 @@ function Lightbox({ item, resolveUrl, onClose }: {
         // dvh, because 100vh on mobile Safari is taller than the visible area
         // and puts the caption behind the browser chrome.
         height: '100dvh',
-        background: 'rgba(15,23,42,0.94)',
+        background: 'rgb(var(--rgb-gray-900) / 0.94)',
         backdropFilter: 'blur(12px)',
         paddingTop: 'env(safe-area-inset-top,0px)',
         paddingBottom: 'env(safe-area-inset-bottom,0px)',
       }}
-      onClick={onClose}
     >
-      <div className="flex shrink-0 items-center justify-end p-3">
+      <button type="button" aria-label="Close" tabIndex={-1} className="absolute inset-0 cursor-zoom-out" onClick={onClose} />
+      <div className="relative z-10 flex shrink-0 items-center justify-end p-3">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
           className="flex h-9 w-9 items-center justify-center rounded-full text-white"
-          style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.22)' }}
+          style={{ background: 'rgb(var(--rgb-white) / 0.12)', border: '1px solid rgb(var(--rgb-white) / 0.22)' }}
         >
           <X size={17} />
         </button>
@@ -294,8 +297,7 @@ function Lightbox({ item, resolveUrl, onClose }: {
 
       {/* min-h-0 is load-bearing: without it this flex child refuses to shrink
           below its content and the caption is pushed off the bottom. */}
-      <div className="flex min-h-0 flex-1 items-center justify-center px-3"
-        onClick={(e) => e.stopPropagation()}>
+      <div className="relative z-10 flex min-h-0 flex-1 items-center justify-center px-3">
         {embed ? (
           <div className="w-full max-w-4xl" style={{ aspectRatio: '16 / 9' }}>
             <iframe
@@ -314,8 +316,8 @@ function Lightbox({ item, resolveUrl, onClose }: {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={resolveUrl(side.url)} alt={`${side.label} — ${item.title || 'portfolio item'}`}
                   decoding="async" className="max-h-full max-w-full rounded-xl object-contain" />
-                <figcaption className="absolute left-2 top-2 rounded-full px-2.5 py-1 text-[10px] font-[760] uppercase tracking-wide text-white"
-                  style={{ background: 'rgba(15,23,42,0.6)' }}>
+                <figcaption className="absolute left-2 top-2 rounded-full px-2.5 py-1 text-[12px] font-[760] uppercase tracking-wide text-white"
+                  style={{ background: 'rgb(var(--rgb-gray-900) / 0.6)' }}>
                   {side.label}
                 </figcaption>
               </figure>
@@ -328,13 +330,13 @@ function Lightbox({ item, resolveUrl, onClose }: {
         )}
       </div>
 
-      <div className="shrink-0 px-4 pb-4 pt-3 text-center" onClick={(e) => e.stopPropagation()}>
+      <div className="relative z-10 shrink-0 px-4 pb-4 pt-3 text-center">
         {item.title && <p className="text-[14px] font-[760] text-white">{item.title}</p>}
-        {item.caption && <p className="mt-0.5 text-[12.5px]" style={{ color: 'rgba(255,255,255,0.72)' }}>{item.caption}</p>}
+        {item.caption && <p className="mt-0.5 text-[12.5px]" style={{ color: 'rgb(var(--rgb-white) / 0.72)' }}>{item.caption}</p>}
         {item.externalUrl && (
           <a href={item.externalUrl} target="_blank" rel="noopener noreferrer"
             className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-[700]"
-            style={{ color: '#FFD0C6' }}>
+            style={{ color: 'var(--indigo-200)' }}>
             {embed ? 'Open on the original site' : 'Watch the video'} <ExternalLink size={11} />
           </a>
         )}
@@ -395,7 +397,7 @@ function FilePick({ label, file, onPick, max }: {
 
   return (
     <div>
-      <span className="mb-1 block text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+      <span className="mb-1 block text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
         {label}
       </span>
       <input aria-label={label}
@@ -415,22 +417,22 @@ function FilePick({ label, file, onPick, max }: {
       >
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="" decoding="async" className="h-full w-full object-cover" />
+          <img src={preview} alt="" width={320} height={112} decoding="async" className="h-full w-full object-cover" />
         ) : (
           <span className="flex flex-col items-center gap-1.5 px-3 text-center">
             <Plus size={16} style={{ color: 'var(--text-muted)' }} />
-            <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Choose an image · up to {MB(max)}</span>
+            <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Choose an image · up to {MB(max)}</span>
           </span>
         )}
       </button>
       {rejected && (
-        <p id={errorId} role="alert" className="mt-1 text-[10.5px] font-[650]" style={{ color: 'var(--danger-text)' }}>
+        <p id={errorId} role="alert" className="mt-1 text-[12px] font-[650]" style={{ color: 'var(--danger-text)' }}>
           {rejected}
         </p>
       )}
       {file && (
         <button type="button" onClick={() => void take(null)}
-          className="mt-1 text-[10.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+          className="mt-1 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
           Remove {file.name.length > 24 ? `${file.name.slice(0, 24)}…` : file.name}
         </button>
       )}
@@ -521,7 +523,7 @@ function UploadDialog({ open, onOpenChange, onCreated, remaining }: {
         >
           <div className="flex flex-col gap-4">
             <div>
-              <span className="mb-1.5 block text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+              <span className="mb-1.5 block text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
                 What are you adding
               </span>
               <div className="grid grid-cols-3 gap-1.5">
@@ -531,11 +533,11 @@ function UploadDialog({ open, onOpenChange, onCreated, remaining }: {
                     type="button"
                     aria-pressed={kind === k.value}
                     onClick={() => { setKind(k.value); clearErrors(); }}
-                    className="flex flex-col items-center gap-1 rounded-xl px-2 py-2.5 text-[10.5px] font-[700] transition-colors"
+                    className="flex flex-col items-center gap-1 rounded-xl px-2 py-2.5 text-[12px] font-[700] transition-colors"
                     style={{
-                      background: kind === k.value ? 'rgba(163,55,87,0.12)' : 'var(--bg-subtle)',
-                      border: `1px solid ${kind === k.value ? 'rgba(163,55,87,0.45)' : 'var(--border)'}`,
-                      color: kind === k.value ? '#A33757' : 'var(--text-secondary)',
+                      background: kind === k.value ? 'rgb(var(--rgb-brand) / 0.12)' : 'var(--bg-subtle)',
+                      border: `1px solid ${kind === k.value ? 'rgb(var(--rgb-brand) / 0.45)' : 'var(--border)'}`,
+                      color: kind === k.value ? 'var(--brand)' : 'var(--text-secondary)',
                     }}
                   >
                     {k.icon}
@@ -604,7 +606,7 @@ function UploadDialog({ open, onOpenChange, onCreated, remaining }: {
             </div>
 
             {fileProblem && !errors.formError && (
-              <p className="flex items-start gap-1.5 text-[11.5px] font-[620]"
+              <p className="flex items-start gap-1.5 text-[12px] font-[620]"
                 style={{ color: 'var(--text-muted)' }}>
                 <AlertTriangle size={12} className="mt-[1px] shrink-0" />
                 {fileProblem}
@@ -740,7 +742,7 @@ export default function PortfolioSection({ resolveUrl, onChanged, notify }: Port
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl py-10 text-center"
         style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-        <AlertTriangle size={18} style={{ color: '#d97706' }} />
+        <AlertTriangle size={18} style={{ color: 'var(--amber-600)' }} />
         <p className="text-[12.5px]" style={{ color: 'var(--text-secondary)' }}>{loadError}</p>
       </div>
     );
@@ -785,8 +787,8 @@ export default function PortfolioSection({ resolveUrl, onChanged, notify }: Port
       </div>
 
       {reordering && (
-        <p className="rounded-xl px-3 py-2 text-[11.5px]"
-          style={{ background: 'rgba(163,55,87,0.08)', border: '1px solid rgba(163,55,87,0.22)', color: '#A33757' }}>
+        <p className="rounded-xl px-3 py-2 text-[12px]"
+          style={{ background: 'rgb(var(--rgb-brand) / 0.08)', border: '1px solid rgb(var(--rgb-brand) / 0.22)', color: 'var(--brand)' }}>
           Use the arrows on each item. Pinned items always sit above the rest, so they reorder among themselves.
         </p>
       )}
@@ -795,8 +797,8 @@ export default function PortfolioSection({ resolveUrl, onChanged, notify }: Port
         <div className="flex flex-col items-center gap-3 rounded-2xl px-5 py-12 text-center"
           style={{ background: 'var(--bg-subtle)', border: '1px dashed var(--border)' }}>
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl"
-            style={{ background: 'linear-gradient(135deg,rgba(163,55,87,0.16),rgba(163,55,87,0.10))' }}>
-            <Images size={18} style={{ color: '#A33757' }} />
+            style={{ background: 'linear-gradient(135deg,rgb(var(--rgb-brand) / 0.16),rgb(var(--rgb-brand) / 0.10))' }}>
+            <Images size={18} style={{ color: 'var(--brand)' }} />
           </span>
           <div>
             <p className="text-[13.5px] font-[760]" style={{ color: 'var(--text-primary)' }}>Nothing here yet</p>
@@ -810,7 +812,7 @@ export default function PortfolioSection({ resolveUrl, onChanged, notify }: Port
         groups.map((g) => (
           <div key={g.key} className="flex flex-col gap-2.5">
             {g.label && (
-              <span className="flex items-center gap-1.5 text-[10px] font-[750] uppercase tracking-wide"
+              <span className="flex items-center gap-1.5 text-[12px] font-[750] uppercase tracking-wide"
                 style={{ color: 'var(--text-muted)' }}>
                 {g.key === 'pinned' && <Pin size={10} />}{g.label}
               </span>

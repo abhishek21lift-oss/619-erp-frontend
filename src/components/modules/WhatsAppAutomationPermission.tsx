@@ -25,8 +25,8 @@ import type { WhatsappAutomationSettings } from '@/lib/api/endpoints/engagement'
 import { errorMessage } from '@/lib/forms/errors';
 
 const card = {
-  borderRadius: 20, background: '#ffffff', border: '1px solid #e2e8f0',
-  boxShadow: '0 4px 20px rgba(0,0,0,0.08)', padding: 24, marginBottom: 22,
+  borderRadius: 20, background: 'var(--gray-0)', border: '1px solid var(--gray-200)',
+  boxShadow: '0 4px 20px rgb(var(--rgb-black) / 0.08)', padding: 24, marginBottom: 22,
 } as const;
 
 export default function WhatsAppAutomationPermission() {
@@ -57,16 +57,16 @@ export default function WhatsAppAutomationPermission() {
 
   return (
     <m.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} style={card}>
-      <h3 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 700, color: '#0F172A', display: 'flex', gap: 8, alignItems: 'center' }}>
-        <ShieldCheck size={16} color="#A33757" /> Automated WhatsApp permission
+      <h3 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 700, color: 'var(--gray-900)', display: 'flex', gap: 8, alignItems: 'center' }}>
+        <ShieldCheck size={16} color="var(--brand)" /> Automated WhatsApp permission
       </h3>
-      <p style={{ margin: '0 0 18px', fontSize: 12, color: '#64748b', lineHeight: 1.6 }}>
+      <p style={{ margin: '0 0 18px', fontSize: 12, color: 'var(--gray-500)', lineHeight: 1.6 }}>
         Messages are sent from your own connected WhatsApp number, never a shared one.
         While this switch is off, no rule sends anything.
       </p>
 
       {settings.loading && (
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, color: '#64748b' }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, color: 'var(--gray-500)' }}>
           <Loader2 size={14} className="animate-spin" /> Loading…
         </div>
       )}
@@ -75,14 +75,14 @@ export default function WhatsAppAutomationPermission() {
         <div style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16,
           padding: '14px 16px', borderRadius: 12,
-          background: enabled ? 'rgba(16,185,129,0.06)' : '#f8fafc',
-          border: `1px solid ${enabled ? 'rgba(16,185,129,0.25)' : '#e2e8f0'}`,
+          background: enabled ? 'rgb(var(--rgb-emerald-500) / 0.06)' : 'var(--gray-50)',
+          border: `1px solid ${enabled ? 'rgb(var(--rgb-emerald-500) / 0.25)' : 'var(--gray-200)'}`,
         }}>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--gray-900)' }}>
               Automated messaging for this studio
             </div>
-            <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+            <div style={{ fontSize: 12, color: 'var(--gray-500)', marginTop: 2 }}>
               {enabled
                 ? 'On. Active rules can send to your clients.'
                 : 'Off. No rule will send, whatever its settings say.'}
@@ -97,8 +97,8 @@ export default function WhatsAppAutomationPermission() {
               display: 'flex', alignItems: 'center', gap: 6, padding: '9px 14px',
               borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
               border: '1px solid', flexShrink: 0,
-              borderColor: enabled ? '#dc2626' : '#A33757',
-              color: enabled ? '#dc2626' : '#A33757',
+              borderColor: enabled ? 'var(--red-600)' : 'var(--brand)',
+              color: enabled ? 'var(--red-600)' : 'var(--brand)',
               background: '#fff',
             }}
           >

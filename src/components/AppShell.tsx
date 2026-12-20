@@ -308,11 +308,14 @@ function AppShellContent({ children }: AppShellProps) {
           }}
         >
           {/* Scoped blur overlay — background stays in place, only blurs + dims */}
-          <div
+          <button
+            type="button"
+            aria-label="Close menu"
+            tabIndex={mobileMenuOpen ? 0 : -1}
             className="absolute inset-0 z-50 lg:hidden"
             data-no-pull-refresh
             style={{
-              background: 'rgba(15,23,42,0.50)',
+              background: 'rgb(var(--rgb-gray-900) / 0.50)',
               backdropFilter: mobileMenuOpen ? 'blur(12px)' : 'blur(0px)',
               WebkitBackdropFilter: mobileMenuOpen ? 'blur(12px)' : 'blur(0px)',
               opacity: mobileMenuOpen ? 1 : 0,
@@ -335,8 +338,8 @@ function AppShellContent({ children }: AppShellProps) {
             animate={{
               y: 0,
               boxShadow: topBar === 'compact'
-                ? darkMode ? '0 1px 2px rgba(0,0,0,0.45), 0 6px 20px rgba(0,0,0,0.28)' : '0 1px 2px rgba(15,23,42,0.05), 0 6px 20px rgba(163,55,87,0.06)'
-                : darkMode ? '0 2px 6px rgba(0,0,0,0.5), 0 14px 36px rgba(0,0,0,0.32)' : '0 2px 6px rgba(15,23,42,0.06), 0 14px 36px rgba(163,55,87,0.09)',
+                ? darkMode ? '0 1px 2px rgb(var(--rgb-black) / 0.45), 0 6px 20px rgb(var(--rgb-black) / 0.28)' : '0 1px 2px rgb(var(--rgb-gray-900) / 0.05), 0 6px 20px rgb(var(--rgb-brand) / 0.06)'
+                : darkMode ? '0 2px 6px rgb(var(--rgb-black) / 0.5), 0 14px 36px rgb(var(--rgb-black) / 0.32)' : '0 2px 6px rgb(var(--rgb-gray-900) / 0.06), 0 14px 36px rgb(var(--rgb-brand) / 0.09)',
             }}
             transition={transConfig}
             initial={false}
@@ -437,7 +440,7 @@ function AppShellContent({ children }: AppShellProps) {
                       <m.span
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
-                        className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-0.5 text-[9px] font-bold text-white shadow-[0_0_6px_rgba(239,68,68,0.6)]"
+                        className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-0.5 text-[12px] font-bold text-white shadow-[0_0_6px_rgba(239,68,68,0.6)]"
                       >
                         {unreadCount > 9 ? '9+' : unreadCount}
                       </m.span>
@@ -463,14 +466,14 @@ function AppShellContent({ children }: AppShellProps) {
                         <div className="flex items-center gap-2">
                           <span className="text-[13px] font-semibold text-[var(--text-primary)]">Notifications</span>
                           {unreadCount > 0 && (
-                            <span className="flex h-4.5 items-center rounded-full bg-rose-500/15 px-1.5 text-[10px] font-bold text-rose-500">
+                            <span className="flex h-4.5 items-center rounded-full bg-rose-500/15 px-1.5 text-[12px] font-bold text-rose-500">
                               {unreadCount} new
                             </span>
                           )}
                         </div>
                         {unreadCount > 0 && (
                           <button onClick={markAllRead}
-                            className="flex items-center gap-1 text-[11px] font-medium text-[var(--brand)] hover:text-[var(--text-primary)] transition-colors">
+                            className="flex items-center gap-1 text-[12px] font-medium text-[var(--brand)] hover:text-[var(--text-primary)] transition-colors">
                             <CheckCheck size={12} />
                             Mark all read
                           </button>
@@ -512,9 +515,9 @@ function AppShellContent({ children }: AppShellProps) {
                                   {n.title}
                                 </p>
                                 {n.body && (
-                                  <p className="mt-0.5 text-[11px] text-[var(--text-disabled)] line-clamp-2">{n.body}</p>
+                                  <p className="mt-0.5 text-[12px] text-[var(--text-disabled)] line-clamp-2">{n.body}</p>
                                 )}
-                                <p className="mt-1 text-[10px] text-[var(--text-disabled)]">{timeAgo(n.created_at)}</p>
+                                <p className="mt-1 text-[12px] text-[var(--text-disabled)]">{timeAgo(n.created_at)}</p>
                               </div>
                               {n.link && (
                                 <ExternalLink size={12} className="mt-1 shrink-0 text-[var(--text-disabled)]" />
@@ -527,7 +530,7 @@ function AppShellContent({ children }: AppShellProps) {
                       {/* Footer */}
                       <div className="border-t border-[var(--border)] px-4 py-2.5">
                         <Link href="/engagement/notifications" onClick={() => setTopbarMenu(null)}
-                          className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-[var(--brand)] hover:text-[var(--text-primary)] transition-colors">
+                          className="flex items-center justify-center gap-1.5 text-[12px] font-medium text-[var(--brand)] hover:text-[var(--text-primary)] transition-colors">
                           View all notifications
                           <ChevronRight size={11} />
                         </Link>

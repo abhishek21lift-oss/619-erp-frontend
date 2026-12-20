@@ -30,7 +30,7 @@ export function PremiumTable<T>({ columns, data, keyExtractor, emptyMessage = 'N
             {columns.map((col) => (
               <th
                 key={col.key}
-                className="px-4 py-3 text-left text-[10.5px] font-[700] uppercase tracking-[0.06em] text-slate-400"
+                className="px-4 py-3 text-left text-[12px] font-[700] uppercase tracking-[0.06em] text-slate-400"
               >
                 {col.header}
               </th>

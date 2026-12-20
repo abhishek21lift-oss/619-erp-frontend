@@ -243,7 +243,7 @@ function Inner() {
                 <thead>
                   <tr style={{ background: 'var(--bg-subtle)' }}>
                     {['Month', 'Type', 'Amount', 'vs YTD avg'].map((h) => (
-                      <th key={h} scope="col" style={{ padding: '14px 20px', textAlign: h === 'Amount' ? 'right' : 'left', fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.8px', whiteSpace: 'nowrap' }}>{h}</th>
+                      <th key={h} scope="col" style={{ padding: '14px 20px', textAlign: h === 'Amount' ? 'right' : 'left', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.8px', whiteSpace: 'nowrap' }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -261,11 +261,11 @@ function Inner() {
                         <th scope="row" style={{ padding: '14px 20px', textAlign: 'left', fontWeight: 600, color: 'var(--text-primary)' }}>{m.month} {year}</th>
                         <td style={{ padding: '14px 20px' }}>
                           {isMtd ? (
-                            <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 20, padding: '3px 10px', background: 'var(--amber-50)', color: 'var(--amber-700)', border: '1px solid var(--amber-200)', whiteSpace: 'nowrap' }}>Month to date</span>
+                            <span style={{ fontSize: 12, fontWeight: 700, borderRadius: 20, padding: '3px 10px', background: 'var(--amber-50)', color: 'var(--amber-700)', border: '1px solid var(--amber-200)', whiteSpace: 'nowrap' }}>Month to date</span>
                           ) : m.actual ? (
-                            <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 20, padding: '3px 10px', background: 'var(--emerald-50)', color: 'var(--emerald-500)', border: '1px solid var(--emerald-300)' }}>Actual</span>
+                            <span style={{ fontSize: 12, fontWeight: 700, borderRadius: 20, padding: '3px 10px', background: 'var(--emerald-50)', color: 'var(--emerald-500)', border: '1px solid var(--emerald-300)' }}>Actual</span>
                           ) : (
-                            <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 20, padding: '3px 10px', background: 'var(--bg-canvas)', color: 'var(--indigo-500)', border: '1px solid var(--indigo-200)' }}>Forecast</span>
+                            <span style={{ fontSize: 12, fontWeight: 700, borderRadius: 20, padding: '3px 10px', background: 'var(--bg-canvas)', color: 'var(--indigo-500)', border: '1px solid var(--indigo-200)' }}>Forecast</span>
                           )}
                         </td>
                         <td style={{ padding: '14px 20px', textAlign: 'right', fontWeight: 800, fontSize: 15, color: m.actual ? 'var(--emerald-500)' : 'var(--indigo-500)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
@@ -308,14 +308,14 @@ function Inner() {
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                       {isMtd ? (
-                        <span style={{ fontSize: 10, fontWeight: 700, borderRadius: 20, padding: '2px 8px', background: 'var(--amber-50)', color: 'var(--amber-700)', border: '1px solid var(--amber-200)' }}>Month to date</span>
+                        <span style={{ fontSize: 12, fontWeight: 700, borderRadius: 20, padding: '2px 8px', background: 'var(--amber-50)', color: 'var(--amber-700)', border: '1px solid var(--amber-200)' }}>Month to date</span>
                       ) : m.actual ? (
-                        <span style={{ fontSize: 10, fontWeight: 700, borderRadius: 20, padding: '2px 8px', background: 'var(--emerald-50)', color: 'var(--emerald-500)', border: '1px solid var(--emerald-300)' }}>Actual</span>
+                        <span style={{ fontSize: 12, fontWeight: 700, borderRadius: 20, padding: '2px 8px', background: 'var(--emerald-50)', color: 'var(--emerald-500)', border: '1px solid var(--emerald-300)' }}>Actual</span>
                       ) : (
-                        <span style={{ fontSize: 10, fontWeight: 700, borderRadius: 20, padding: '2px 8px', background: 'var(--bg-canvas)', color: 'var(--indigo-500)', border: '1px solid var(--indigo-200)' }}>Forecast</span>
+                        <span style={{ fontSize: 12, fontWeight: 700, borderRadius: 20, padding: '2px 8px', background: 'var(--bg-canvas)', color: 'var(--indigo-500)', border: '1px solid var(--indigo-200)' }}>Forecast</span>
                       )}
                       {diffPct && amount > 0 && (
-                        <span style={{ fontSize: 11, fontWeight: 600, color: diff >= 0 ? 'var(--emerald-500)' : 'var(--red-500)' }}>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: diff >= 0 ? 'var(--emerald-500)' : 'var(--red-500)' }}>
                           {diff >= 0 ? '▲' : '▼'} {Math.abs(Number(diffPct))}% vs YTD avg
                         </span>
                       )}

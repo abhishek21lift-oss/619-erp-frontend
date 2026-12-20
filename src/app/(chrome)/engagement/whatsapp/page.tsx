@@ -222,21 +222,21 @@ function WAContent() {
         {/* ── KPI CARDS ── */}
         <m.div variants={containerVariants} initial="hidden" animate="visible" className="grid grid-cols-3 gap-3">
           {[
-            { label: 'Active members', value: members.length, icon: <Users size={18} />, color: '#A33757' },
-            { label: 'Selected', value: selected.length, icon: <CheckCircle2 size={18} />, color: '#A33757' },
-            { label: 'Chats opened', value: opened, icon: <MessageCircle size={18} />, color: '#10b981', hint: 'this session' },
+            { label: 'Active members', value: members.length, icon: <Users size={18} />, color: 'var(--brand)' },
+            { label: 'Selected', value: selected.length, icon: <CheckCircle2 size={18} />, color: 'var(--brand)' },
+            { label: 'Chats opened', value: opened, icon: <MessageCircle size={18} />, color: 'var(--emerald-500)', hint: 'this session' },
           ].map((k) => (
             <m.div key={k.label} variants={itemVariants}
               className="relative overflow-hidden rounded-[20px] border border-gray-200 bg-white p-4 sm:p-5"
               style={{ boxShadow: 'var(--shadow-xs)' }}>
               <div className="mb-2 flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: `${k.color}18`, color: k.color }}>
+                <div className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: `color-mix(in srgb, ${k.color} 9.41%, transparent)`, color: k.color }}>
                   {k.icon}
                 </div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-gray-500 sm:text-[11px]">{k.label}</span>
+                <span className="text-[12px] font-bold uppercase tracking-[0.06em] text-gray-500 sm:text-[12px]">{k.label}</span>
               </div>
               <div className="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">{k.value}</div>
-              {k.hint && <div className="mt-0.5 text-[10px] text-gray-400">{k.hint}</div>}
+              {k.hint && <div className="mt-0.5 text-[12px] text-gray-400">{k.hint}</div>}
             </m.div>
           ))}
         </m.div>
@@ -321,7 +321,7 @@ function WAContent() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-[13px] font-bold text-gray-900">{member.name || 'Unnamed member'}</div>
-                        <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-gray-500">
+                        <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[12px] text-gray-500">
                           <span className={`inline-flex items-center gap-1 ${reachable ? '' : 'text-red-600'}`}>
                             <Phone size={10} />{reachable ? member.mobile : 'No usable number'}
                           </span>
@@ -332,10 +332,10 @@ function WAContent() {
                         onClick={(e) => { e.stopPropagation(); openWhatsApp(member); }}
                         disabled={!reachable}
                         title={reachable ? 'Open a pre-filled WhatsApp chat' : 'Add a valid mobile number first'}
-                        className="flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-2 text-[11px] font-bold transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-2 text-[12px] font-bold transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
                         style={reachable
-                          ? { background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff', boxShadow: '0 4px 12px rgba(163,55,87,0.3)' }
-                          : { background: '#f1f5f9', color: '#94a3b8' }}
+                          ? { background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', color: '#fff', boxShadow: '0 4px 12px rgb(var(--rgb-brand) / 0.3)' }
+                          : { background: 'var(--gray-100)', color: 'var(--gray-400)' }}
                       >
                         <MessageCircle size={12} /> Open
                       </button>
@@ -353,7 +353,7 @@ function WAContent() {
                 <button
                   onClick={sendBulk}
                   className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-white"
-                  style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', boxShadow: '0 4px 16px rgba(163,55,87,0.35)' }}
+                  style={{ background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', boxShadow: '0 4px 16px rgb(var(--rgb-brand) / 0.35)' }}
                 >
                   <Send size={13} /> Open selected chats
                 </button>

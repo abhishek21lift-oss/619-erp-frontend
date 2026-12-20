@@ -59,12 +59,12 @@ export function CcHero({ tone, eyebrow, title, subtitle, icon, children, compact
       <div className={`relative items-start justify-between gap-4 ${compactOnMobile ? 'hidden sm:flex sm:flex-wrap' : 'flex flex-wrap'}`}>
         <div className="flex min-w-0 items-start gap-3.5">
           {icon && (
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.28)', backdropFilter: 'blur(10px)' }}>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'rgb(var(--rgb-white) / 0.18)', border: '1px solid rgb(var(--rgb-white) / 0.28)', backdropFilter: 'blur(10px)' }}>
               {icon}
             </span>
           )}
           <div className="min-w-0">
-            <p className="text-[10.5px] font-[800] uppercase tracking-[0.18em] text-white/75">{eyebrow}</p>
+            <p className="text-[12px] font-[800] uppercase tracking-[0.18em] text-white/75">{eyebrow}</p>
             <h1 className="mt-1 text-[24px] font-[850] leading-[1.1] tracking-[-0.035em] sm:text-[30px]">{title}</h1>
             {subtitle && <p className="mt-1.5 max-w-[720px] text-[12.5px] leading-5 text-white/80">{subtitle}</p>}
           </div>
@@ -78,10 +78,10 @@ export function CcHero({ tone, eyebrow, title, subtitle, icon, children, compact
 /** A stat that sits on the hero's glass. */
 export function CcHeroStat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
-    <div className="min-w-0 rounded-[18px] px-3.5 py-3" style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.22)', backdropFilter: 'blur(12px)' }}>
-      <p className="truncate text-[10px] font-[750] uppercase tracking-[0.12em] text-white/70">{label}</p>
+    <div className="min-w-0 rounded-[18px] px-3.5 py-3" style={{ background: 'rgb(var(--rgb-white) / 0.14)', border: '1px solid rgb(var(--rgb-white) / 0.22)', backdropFilter: 'blur(12px)' }}>
+      <p className="truncate text-[12px] font-[750] uppercase tracking-[0.12em] text-white/70">{label}</p>
       <p className="mt-0.5 truncate text-[22px] font-[850] tabular-nums tracking-[-0.03em]">{value}</p>
-      {sub && <p className="truncate text-[11px] text-white/75">{sub}</p>}
+      {sub && <p className="truncate text-[12px] text-white/75">{sub}</p>}
     </div>
   );
 }
@@ -110,7 +110,7 @@ export function CcCard({ title, eyebrow, icon, tone = 'blue', action, children, 
           <div className="flex min-w-0 items-center gap-3">
             {icon && <CcIcon tone={tone}>{icon}</CcIcon>}
             <div className="min-w-0">
-              {eyebrow && <p className="text-[10px] font-[800] uppercase tracking-[0.16em]" style={{ color: t.ink }}>{eyebrow}</p>}
+              {eyebrow && <p className="text-[12px] font-[800] uppercase tracking-[0.16em]" style={{ color: t.ink }}>{eyebrow}</p>}
               {title && <h2 className="line-clamp-2 text-[16px] font-[800] tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>{title}</h2>}
             </div>
           </div>
@@ -128,7 +128,7 @@ export function CcIcon({ tone, children, size = 36 }: { tone: Tone; children: Re
   return (
     <span
       className="flex shrink-0 items-center justify-center text-white"
-      style={{ width: size, height: size, borderRadius: size * 0.32, background: ccGradient(t), boxShadow: `0 6px 16px -6px rgba(${t.rgb},0.7), inset 0 1px 0 rgba(255,255,255,0.3)` }}
+      style={{ width: size, height: size, borderRadius: size * 0.32, background: ccGradient(t), boxShadow: `0 6px 16px -6px rgba(${t.rgb},0.7), inset 0 1px 0 rgb(var(--rgb-white) / 0.3)` }}
     >
       {children}
     </span>
@@ -138,7 +138,7 @@ export function CcIcon({ tone, children, size = 36 }: { tone: Tone; children: Re
 export function CcLink({ children, onClick, tone = 'blue' }: { children: React.ReactNode; onClick: () => void; tone?: Tone }) {
   const t = T(tone);
   return (
-    <button type="button" onClick={onClick} className="rounded-full px-3 py-1.5 text-[11px] font-[750] transition-opacity hover:opacity-80" style={{ color: t.ink, background: ccWash(t, 0.1) }}>
+    <button type="button" onClick={onClick} className="rounded-full px-3 py-1.5 text-[12px] font-[750] transition-opacity hover:opacity-80" style={{ color: t.ink, background: ccWash(t, 0.1) }}>
       {children}
     </button>
   );
@@ -159,11 +159,11 @@ export function CcStat({ label, value, sub, icon, tone, onClick }: {
     <>
       <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full blur-2xl" style={{ background: t.to, opacity: 0.16 }} />
       <div className="relative flex items-start justify-between gap-2">
-        <p className="line-clamp-2 min-w-0 text-[10.5px] font-[800] uppercase leading-tight tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>{label}</p>
+        <p className="line-clamp-2 min-w-0 text-[12px] font-[800] uppercase leading-tight tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>{label}</p>
         <CcIcon tone={tone} size={32}>{icon}</CcIcon>
       </div>
       <p className="relative mt-2 truncate text-[26px] font-[850] tabular-nums tracking-[-0.04em]" style={{ color: 'var(--text-primary)' }}>{value}</p>
-      {sub && <p className="relative mt-0.5 truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{sub}</p>}
+      {sub && <p className="relative mt-0.5 truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>{sub}</p>}
     </>
   );
   const cls = 'relative min-w-0 overflow-hidden rounded-[22px] p-4 text-left';
@@ -179,7 +179,7 @@ export function CcEmpty({ title, body, height = 160 }: { title: string; body?: s
   return (
     <div className="flex flex-col items-center justify-center rounded-[18px] px-4 text-center" style={{ minHeight: height, background: 'var(--bg-subtle)', border: '1px dashed var(--border-2)' }}>
       <p className="text-[12.5px] font-[700]" style={{ color: 'var(--text-secondary)' }}>{title}</p>
-      {body && <p className="mt-1 max-w-[320px] text-[11.5px] leading-4" style={{ color: 'var(--text-muted)' }}>{body}</p>}
+      {body && <p className="mt-1 max-w-[320px] text-[12px] leading-4" style={{ color: 'var(--text-muted)' }}>{body}</p>}
     </div>
   );
 }
@@ -225,7 +225,7 @@ export function CcDonut({ data, centerLabel, centerValue, size = 168, format = n
           <span className="text-[22px] font-[850] tabular-nums tracking-[-0.04em]" style={{ color: 'var(--text-primary)' }}>
             {total > 0 ? (centerValue ?? format(total)) : '—'}
           </span>
-          <span className="max-w-[70%] text-[9.5px] font-[750] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
+          <span className="max-w-[70%] text-[12px] font-[750] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
             {total > 0 ? centerLabel : empty}
           </span>
         </div>
@@ -239,7 +239,7 @@ export function CcDonut({ data, centerLabel, centerValue, size = 168, format = n
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: s.color, boxShadow: `0 0 0 3px color-mix(in srgb, ${s.color} 20%, transparent)` }} />
                 <span className="min-w-0 flex-1 truncate text-[12px] font-[650]" style={{ color: 'var(--text-secondary)' }}>{s.label}</span>
                 <span className="text-[12px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>{format(s.value)}</span>
-                <span className="w-9 text-right text-[10.5px] tabular-nums" style={{ color: 'var(--text-muted)' }}>{total > 0 ? `${pct}%` : '—'}</span>
+                <span className="w-9 text-right text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>{total > 0 ? `${pct}%` : '—'}</span>
               </li>
             );
           })}
@@ -294,7 +294,7 @@ export function CcBars({ data, tone = 'blue', format = nfIN, height = 150, empty
       </div>
       <div className="mt-2 flex gap-[3px] sm:gap-1.5">
         {data.map((d, i) => (
-          <span key={`${d.label}-l-${i}`} className={`min-w-0 flex-1 text-center text-[9.5px] font-[650] ${denseLabels ? 'truncate' : ''}`} style={{ color: 'var(--text-muted)' }}>
+          <span key={`${d.label}-l-${i}`} className={`min-w-0 flex-1 text-center text-[12px] font-[650] ${denseLabels ? 'truncate' : ''}`} style={{ color: 'var(--text-muted)' }}>
             {i % labelEvery === 0 ? d.label : ''}
           </span>
         ))}
@@ -376,7 +376,7 @@ export function CcArea({ values, labels, tone = 'blue', format = nfIN, height = 
         </svg>
         <span className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: `${x(n - 1)}%`, top: `${y(last)}%`, background: t.to, boxShadow: `0 0 0 4px rgba(${t.rgb},0.22)` }} />
       </div>
-      <div className="mt-2 flex justify-between text-[9.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+      <div className="mt-2 flex justify-between text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
         <span>{labels[0]}</span>
         {n > 2 && <span>{labels[Math.floor((n - 1) / 2)]}</span>}
         <span>{labels[n - 1]}</span>
@@ -418,8 +418,8 @@ export function CcRing({ pct, tone = 'blue', size = 120, label, sub, color }: {
           <span className="text-[20px] font-[850] tabular-nums tracking-[-0.04em]" style={{ color: 'var(--text-primary)' }}>{pct == null ? '—' : `${Math.round(v)}%`}</span>
         </div>
       </div>
-      <p className="text-center text-[11.5px] font-[750]" style={{ color: 'var(--text-secondary)' }}>{label}</p>
-      {sub && <p className="-mt-1 text-center text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{sub}</p>}
+      <p className="text-center text-[12px] font-[750]" style={{ color: 'var(--text-secondary)' }}>{label}</p>
+      {sub && <p className="-mt-1 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>{sub}</p>}
     </div>
   );
 }
@@ -428,7 +428,7 @@ export function CcRing({ pct, tone = 'blue', size = 120, label, sub, color }: {
 
 export function CcChip({ color, children }: { color: string; children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-[800] uppercase tracking-[0.06em]" style={{ color, background: `color-mix(in srgb, ${color} 13%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 28%, transparent)` }}>
+    <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[800] uppercase tracking-[0.06em]" style={{ color, background: `color-mix(in srgb, ${color} 13%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 28%, transparent)` }}>
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
       {children}
     </span>

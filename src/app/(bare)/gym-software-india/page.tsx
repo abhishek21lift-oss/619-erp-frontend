@@ -83,10 +83,10 @@ export default function GymSoftwareIndiaPage() {
         sub="MY PT STUDIO is gym and fitness studio software for Indian personal trainers and small studios: client management, programmes, QR check-in, UPI and cash payments, GST-aware invoices, WhatsApp reminders and renewals in one workspace."
         actions={
           <>
-            <Link href="/start-free" className={`${PRIMARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}>
+            <Link href="/start-free" className={`${PRIMARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}>
               Start free
             </Link>
-            <Link href="/pricing" className={`${SECONDARY_BUTTON} h-12 w-auto max-sm:w-full px-7 text-[17px]`}>
+            <Link href="/pricing" className={`${SECONDARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}>
               See pricing in INR
             </Link>
           </>

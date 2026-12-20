@@ -41,7 +41,7 @@ export function HamstringsFields({ state: h, derived, patch }: Props) {
     <div className="space-y-4">
       {(['left', 'right'] as const).map((side) => (
         <div key={side} className="rounded-[16px] p-4" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-          <p className="mb-3 text-[11px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+          <p className="mb-3 text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
             {side === 'left' ? 'Left leg' : 'Right leg'}
           </p>
           <div className="space-y-3">

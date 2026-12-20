@@ -84,7 +84,7 @@ export function KpiCard({
       <div className="relative z-10">
         {/* Header: label + icon */}
         <div className="flex items-start justify-between gap-3">
-          <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">
+          <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">
             {label}
           </p>
           {icon && (
@@ -117,7 +117,7 @@ export function KpiCard({
 
         {/* Hint line */}
         {hint && (
-          <p className="mt-1.5 truncate text-[11.5px] font-medium text-[var(--text-muted)]">
+          <p className="mt-1.5 truncate text-[12px] font-medium text-[var(--text-muted)]">
             {hint}
           </p>
         )}
@@ -140,7 +140,7 @@ function DeltaPill({ delta, deltaIs }: { delta: number; deltaIs: 'good' | 'bad' 
   return (
     <span
       className={cn(
-        'inline-flex flex-shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-bold',
+        'inline-flex flex-shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[12px] font-bold',
         isGreen
           ? 'bg-[var(--success-accent-soft)] text-[var(--success-accent-text)]'
           : 'bg-[var(--danger-soft)] text-[var(--danger-text)]',

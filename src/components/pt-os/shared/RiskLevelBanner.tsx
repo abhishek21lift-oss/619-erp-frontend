@@ -31,30 +31,30 @@ const LEVEL_META: Record<RiskBannerLevel, {
     label: 'LOW',
     defaultTitle: 'LOW — Approved for Exercise',
     defaultMessage: 'No red-flag answers detected. Client is cleared to begin a standard training program.',
-    bg: 'linear-gradient(135deg, rgba(16,185,129,0.10), rgba(16,185,129,0.03))',
-    border: 'rgba(16,185,129,0.35)',
-    iconBg: '#10b981',
-    color: '#059669',
+    bg: 'linear-gradient(135deg, rgb(var(--rgb-emerald-500) / 0.10), rgb(var(--rgb-emerald-500) / 0.03))',
+    border: 'rgb(var(--rgb-emerald-500) / 0.35)',
+    iconBg: 'var(--emerald-500)',
+    color: 'var(--emerald-600)',
   },
   medium: {
     icon: AlertTriangle,
     label: 'MEDIUM',
     defaultTitle: 'MEDIUM — Trainer Review Required',
     defaultMessage: 'Some answers need a closer look before programming. Review flagged items with the client.',
-    bg: 'linear-gradient(135deg, rgba(245,158,11,0.12), rgba(245,158,11,0.03))',
-    border: 'rgba(245,158,11,0.4)',
-    iconBg: '#F59E0B',
-    color: '#D97706',
+    bg: 'linear-gradient(135deg, rgb(var(--rgb-amber-500) / 0.12), rgb(var(--rgb-amber-500) / 0.03))',
+    border: 'rgb(var(--rgb-amber-500) / 0.4)',
+    iconBg: 'var(--amber-500)',
+    color: 'var(--amber-600)',
   },
   high: {
     icon: ShieldAlert,
     label: 'HIGH',
     defaultTitle: 'HIGH — Medical Clearance Required, Workout Assignment Disabled',
     defaultMessage: 'This client must obtain written medical clearance before any workout plan can be assigned.',
-    bg: 'linear-gradient(135deg, rgba(239,68,68,0.14), rgba(239,68,68,0.04))',
-    border: 'rgba(239,68,68,0.45)',
-    iconBg: '#dc2626',
-    color: '#dc2626',
+    bg: 'linear-gradient(135deg, rgb(var(--rgb-red-500) / 0.14), rgb(var(--rgb-red-500) / 0.04))',
+    border: 'rgb(var(--rgb-red-500) / 0.45)',
+    iconBg: 'var(--red-600)',
+    color: 'var(--red-600)',
   },
 };
 
@@ -76,7 +76,7 @@ export function RiskLevelBanner({ level, title, message, stat, className }: Risk
       style={{
         background: meta.bg,
         border: `${isHigh ? 2.5 : 1.5}px solid ${meta.border}`,
-        boxShadow: isHigh ? '0 12px 40px rgba(220,38,38,0.16)' : '0 4px 24px rgba(15,23,42,0.06)',
+        boxShadow: isHigh ? '0 12px 40px rgb(var(--rgb-red-600) / 0.16)' : '0 4px 24px rgb(var(--rgb-gray-900) / 0.06)',
       }}
     >
       <div className={isHigh ? 'p-7 sm:p-10' : 'p-5 sm:p-7'}>
@@ -87,7 +87,7 @@ export function RiskLevelBanner({ level, title, message, stat, className }: Risk
               background: meta.iconBg,
               width: isHigh ? 56 : 44,
               height: isHigh ? 56 : 44,
-              boxShadow: `0 6px 20px ${meta.iconBg}55`,
+              boxShadow: `0 6px 20px color-mix(in srgb, ${meta.iconBg} 33.33%, transparent)`,
             }}
           >
             <Icon size={isHigh ? 28 : 20} color="#fff" />
@@ -95,13 +95,13 @@ export function RiskLevelBanner({ level, title, message, stat, className }: Risk
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span
-                className="rounded-full px-2.5 py-0.5 text-[10.5px] font-[800] tracking-wider"
+                className="rounded-full px-2.5 py-0.5 text-[12px] font-[800] tracking-wider"
                 style={{ background: meta.iconBg, color: '#fff' }}
               >
                 {meta.label} RISK
               </span>
               {stat && (
-                <span className="text-[11.5px] font-[650]" style={{ color: meta.color }}>{stat}</span>
+                <span className="text-[12px] font-[650]" style={{ color: meta.color }}>{stat}</span>
               )}
             </div>
             <h2

@@ -285,7 +285,7 @@ export function NewProgrammeForm({ presetClientId }: NewProgrammeFormProps) {
               />
             )}
           </form.Field>
-          <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
             Sessions per week come from the days you programme in the builder.
           </p>
 
@@ -293,7 +293,7 @@ export function NewProgrammeForm({ presetClientId }: NewProgrammeFormProps) {
         </form>
       </div>
 
-      <div className="page-action-bar" style={{ background: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
+      <div className="page-action-bar" style={{ background: 'rgb(var(--rgb-white) / 0.95)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
         <div className="mx-auto flex max-w-2xl items-center justify-end gap-2 px-5 py-3.5 sm:px-6">
           <button
             type="button"
@@ -309,7 +309,7 @@ export function NewProgrammeForm({ presetClientId }: NewProgrammeFormProps) {
             disabled={isSubmitting}
             aria-busy={isSubmitting}
             className="inline-flex h-[44px] items-center justify-center gap-2 rounded-[12px] px-5 text-[13px] font-[700] text-white transition-transform active:scale-[0.98] disabled:opacity-60"
-            style={{ background: 'var(--brand)', boxShadow: '0 8px 24px rgba(163,55,87,0.24)' }}
+            style={{ background: 'var(--brand)', boxShadow: '0 8px 24px rgb(var(--rgb-brand) / 0.24)' }}
           >
             {isSubmitting && <Loader2 size={16} className="animate-spin" />}
             {isSubmitting ? 'Creating…' : 'Create and add exercises'}

@@ -117,7 +117,7 @@ export default function NextBestActionCard({ d, ops, birthdays, studioName, revi
             </h3>
           </div>
           {/* Urgency in words as well as colour. */}
-          <span className="shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-[800]"
+          <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-[800]"
             style={{ background: t.bg, color: t.fg, border: `1px solid ${t.border}` }}>
             {t.label}
           </span>
@@ -133,14 +133,14 @@ export default function NextBestActionCard({ d, ops, birthdays, studioName, revi
         <div className="mt-4">
           {next ? (
             <>
-              <p role="status" className="mb-2.5 truncate text-[11.5px] font-[600]" style={{ color: obsidianInk.soft }}>
+              <p role="status" className="mb-2.5 truncate text-[12px] font-[600]" style={{ color: obsidianInk.soft }}>
                 {remaining > 0
                   ? <>Next: <span style={{ color: obsidianInk.highlight }}>{next.name}</span> · {remaining} of {targets.length} left</>
                   : 'Everyone on this list has been contacted.'}
               </p>
               {confirming ? (
                 <div role="group" aria-label="Confirm contact" className="rounded-[12px] p-2.5" style={obsidianPanel}>
-                  <p className="text-[11.5px] font-[650]" style={{ color: obsidianInk.primary }}>
+                  <p className="text-[12px] font-[650]" style={{ color: obsidianInk.primary }}>
                     Did you contact {next.name}?
                   </p>
                   <div className="mt-2 flex gap-2">
@@ -171,7 +171,7 @@ export default function NextBestActionCard({ d, ops, birthdays, studioName, revi
               )}
             </>
           ) : (
-            <p className="mb-2.5 text-[11.5px] leading-snug" style={{ color: obsidianInk.soft }}>
+            <p className="mb-2.5 text-[12px] leading-snug" style={{ color: obsidianInk.soft }}>
               {top.openHint ?? (top.contacts.length === 0
                 ? 'No individual contacts for this one — open the list to see who is behind it.'
                 : 'No reachable mobile on file for these clients — open the list to see who they are.')}

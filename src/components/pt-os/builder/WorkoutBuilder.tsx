@@ -567,7 +567,7 @@ export default function WorkoutBuilder({ planId }: WorkoutBuilderProps) {
                 Week {week}
                 <span className="font-[600]" style={{ color: 'var(--text-muted)' }}> of {weeks}</span>
               </p>
-              <p className="text-[10.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+              <p className="text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
                 {weekError ? 'Could not load — try again below'
                   : weekLoading ? 'Loading…'
                     : weekNote}
@@ -677,15 +677,15 @@ export default function WorkoutBuilder({ planId }: WorkoutBuilderProps) {
                       background: active ? 'var(--gradient-brand)' : 'transparent',
                       color: active ? '#fff' : 'var(--text-muted)',
                       border: '1px solid transparent',
-                      boxShadow: active ? '0 4px 14px -4px rgba(163,55,87,0.5)' : 'none',
+                      boxShadow: active ? '0 4px 14px -4px rgb(var(--rgb-brand) / 0.5)' : 'none',
                     }}
                   >
                     {d.short}
                     {count > 0 && (
                       <span
-                        className="min-w-[15px] rounded-full px-1 text-center text-[9.5px] font-[800] sm:px-1.5 sm:text-[10px]"
+                        className="min-w-[15px] rounded-full px-1 text-center text-[12px] font-[800] sm:px-1.5 sm:text-[12px]"
                         style={{
-                          background: active ? 'rgba(0,0,0,0.18)' : 'var(--bg-subtle)',
+                          background: active ? 'rgb(var(--rgb-black) / 0.18)' : 'var(--bg-subtle)',
                           color: active ? '#fff' : 'var(--text-muted)',
                         }}
                       >
@@ -735,7 +735,7 @@ export default function WorkoutBuilder({ planId }: WorkoutBuilderProps) {
                       className="inline-flex h-[44px] items-center gap-2 rounded-[14px] px-4 text-[13.5px] font-[700] text-white"
                       style={{
                         background: 'var(--gradient-brand)',
-                        boxShadow: '0 4px 14px -4px rgba(163,55,87,0.5)',
+                        boxShadow: '0 4px 14px -4px rgb(var(--rgb-brand) / 0.5)',
                       }}
                     >
                       <Plus size={16} /> Add exercise
@@ -808,7 +808,7 @@ export default function WorkoutBuilder({ planId }: WorkoutBuilderProps) {
             style={{
               bottom: 'calc(var(--bottom-nav-h, 52px) + env(safe-area-inset-bottom, 0px) + 16px)',
               background: 'var(--gradient-brand)',
-              boxShadow: '0 8px 24px -4px rgba(163,55,87,0.55)',
+              boxShadow: '0 8px 24px -4px rgb(var(--rgb-brand) / 0.55)',
             }}
           >
             <Plus size={24} />
@@ -903,7 +903,7 @@ function SaveIndicator({
       <button
         type="button"
         onClick={onRetry}
-        className="flex h-[44px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[11.5px] font-[700]"
+        className="flex h-[44px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-[700]"
         style={{
           background: 'var(--danger-bg)',
           color: tone,
@@ -922,7 +922,7 @@ function SaveIndicator({
       // screen-reader user mid-sentence.
       role="status"
       aria-live="polite"
-      className="flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11.5px] font-[700]"
+      className="flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[12px] font-[700]"
       style={{ background: 'var(--bg-subtle)', color: tone }}
     >
       {status === 'saving' && <Loader2 size={12} className="animate-spin" aria-hidden />}

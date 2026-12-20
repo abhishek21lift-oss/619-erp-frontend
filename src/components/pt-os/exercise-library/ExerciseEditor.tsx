@@ -303,7 +303,7 @@ export function ExerciseEditor({
           className="relative overflow-hidden rounded-[26px] p-4 text-white shadow-[0_18px_40px_-20px_var(--rg-glow)] transition-[background] duration-500 sm:p-5"
           style={{ background: toneGradient(tone, 150) }}
         >
-          <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_0%,rgba(255,255,255,0.26),transparent_55%)]" />
+          <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_0%,rgb(var(--rgb-white) / 0.26),transparent_55%)]" />
           <span aria-hidden className="pointer-events-none absolute -bottom-10 -right-6 opacity-[0.16]">
             <ToneIcon size={150} strokeWidth={1.4} />
           </span>
@@ -333,7 +333,7 @@ export function ExerciseEditor({
               <ToneIcon size={26} strokeWidth={2.1} />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-[700] uppercase tracking-[0.08em] text-white/75">
+              <p className="text-[12px] font-[700] uppercase tracking-[0.08em] text-white/75">
                 {preview ? 'Preview' : isEdit ? 'Edit exercise' : 'New exercise'}
                 {primaryRegion ? ` · ${primaryRegion}` : ''}
               </p>
@@ -341,7 +341,7 @@ export function ExerciseEditor({
                 {values.name.trim() || (isEdit ? exercise?.name : 'Untitled exercise')}
               </h2>
               {!preview && slug && (
-                <p className="mt-0.5 truncate font-mono text-[11px] text-white/70">/{slug}</p>
+                <p className="mt-0.5 truncate font-mono text-[12px] text-white/70">/{slug}</p>
               )}
             </div>
           </div>
@@ -577,7 +577,7 @@ export function ExerciseEditor({
                               ? field.state.value.filter((x) => x !== m.id)
                               : [...field.state.value, m.id!])}
                             className={cn(
-                              'rounded-full border px-2.5 py-1 text-[11.5px] font-[600] transition-all active:scale-[0.96]',
+                              'rounded-full border px-2.5 py-1 text-[12px] font-[600] transition-all active:scale-[0.96]',
                               on
                                 ? 'border-transparent bg-[var(--rg-wash-hi)] text-[var(--rg-ink)] dark:text-[var(--rg-ink-d)]'
                                 : 'border-slate-200 bg-white text-[var(--text-muted)] hover:border-slate-300 dark:border-white/10 dark:bg-white/[0.03]',
@@ -718,7 +718,7 @@ export function ExerciseEditor({
         </div>
 
         <footer className="flex items-center justify-between gap-3 rounded-[22px] border border-slate-200/60 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_12px_32px_-18px_rgba(15,23,42,0.18)] dark:border-white/[0.07] dark:bg-white/[0.04] sm:px-5">
-          <p className="hidden text-[11px] text-[var(--text-muted)] sm:block">
+          <p className="hidden text-[12px] text-[var(--text-muted)] sm:block">
             {saved ? '' : isDirty && !isEdit ? 'Draft saved automatically' : ''}
             {!isDirty && !saved && 'No changes yet'}
           </p>
@@ -835,8 +835,8 @@ function inputCls(hasError: boolean) {
     'w-full rounded-xl border bg-white px-3 py-2 text-[13px] text-[var(--text-primary)] outline-none transition-colors',
     'placeholder:text-slate-400 dark:bg-white/[0.04] dark:placeholder:text-white/25',
     hasError
-      ? 'border-[rgba(239,68,68,0.5)] focus:border-[var(--danger)]'
-      : 'border-slate-200 focus:border-[rgba(163,55,87,0.5)] focus:ring-2 focus:ring-[rgba(163,55,87,0.15)] dark:border-white/10',
+      ? 'border-[rgb(var(--rgb-red-500) / 0.5)] focus:border-[var(--danger)]'
+      : 'border-slate-200 focus:border-[rgb(var(--rgb-brand) / 0.5)] focus:ring-2 focus:ring-[rgb(var(--rgb-brand) / 0.15)] dark:border-white/10',
   );
 }
 
@@ -937,7 +937,7 @@ function ListField({
           onClick={add}
           disabled={!draft.trim()}
           aria-label={`Add to ${label}`}
-          className="shrink-0 rounded-xl border border-slate-200 px-2.5 text-[var(--text-muted)] transition-colors hover:border-[rgba(163,55,87,0.4)] hover:text-[var(--brand)] disabled:opacity-40 dark:border-white/10"
+          className="shrink-0 rounded-xl border border-slate-200 px-2.5 text-[var(--text-muted)] transition-colors hover:border-[rgb(var(--rgb-brand) / 0.4)] hover:text-[var(--brand)] disabled:opacity-40 dark:border-white/10"
         >
           <Plus size={14} />
         </button>
@@ -960,7 +960,7 @@ function TagField({ value, onChange }: { value: string[]; onChange: (v: string[]
       <label htmlFor={inputId} className="mb-1 block text-[12px] font-medium text-[var(--text-primary)]">Tags</label>
       <div className="flex flex-wrap gap-1.5">
         {value.map((t) => (
-          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-[var(--rg-wash)] px-2.5 py-1 text-[11.5px] font-[650] text-[var(--rg-ink)] dark:text-[var(--rg-ink-d)]">
+          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-[var(--rg-wash)] px-2.5 py-1 text-[12px] font-[650] text-[var(--rg-ink)] dark:text-[var(--rg-ink-d)]">
             {t}
             <button type="button" onClick={() => onChange(value.filter((x) => x !== t))} aria-label={`Remove ${t}`}>
               <X size={10} />

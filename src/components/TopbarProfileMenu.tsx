@@ -99,7 +99,7 @@ export default function TopbarProfileMenu({
           size={30}
           fallback={
             <span
-              className="flex h-[30px] w-[30px] items-center justify-center rounded-full text-[10px] font-bold text-white select-none"
+              className="flex h-[30px] w-[30px] items-center justify-center rounded-full text-[12px] font-bold text-white select-none"
               style={{ background: 'var(--brand)' }}
             >
               {initials}
@@ -124,7 +124,7 @@ export default function TopbarProfileMenu({
                 {user?.name || 'Your account'}
               </p>
               {user?.email && (
-                <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">{user.email}</p>
+                <p className="mt-0.5 truncate text-[12px] text-[var(--text-muted)]">{user.email}</p>
               )}
             </div>
 

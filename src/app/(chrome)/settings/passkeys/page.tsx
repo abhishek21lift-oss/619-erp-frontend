@@ -242,15 +242,15 @@ function PasskeysContent() {
       {credentials.length > 0 && (
         <div style={{ display: 'flex', gap: 10, marginBottom: 18, flexWrap: 'wrap' }}>
           {[
-            { label: 'Total', val: credentials.length, color: '#A33757' },
-            { label: 'Active', val: activeCount, color: '#10b981' },
-            ...(disabledCount > 0 ? [{ label: 'Disabled', val: disabledCount, color: '#f59e0b' }] : []),
+            { label: 'Total', val: credentials.length, color: 'var(--brand)' },
+            { label: 'Active', val: activeCount, color: 'var(--emerald-500)' },
+            ...(disabledCount > 0 ? [{ label: 'Disabled', val: disabledCount, color: 'var(--amber-500)' }] : []),
           ].map(s => (
             <div key={s.label} style={{
               display: 'flex', alignItems: 'center', gap: 6,
               padding: '5px 12px', borderRadius: 20,
-              background: `${s.color}12`,
-              border: `1px solid ${s.color}22`,
+              background: `color-mix(in srgb, ${s.color} 7.06%, transparent)`,
+              border: `1px solid color-mix(in srgb, ${s.color} 13.33%, transparent)`,
               fontSize: 12, fontWeight: 660, color: s.color,
             }}>
               <span style={{ fontWeight: 800, fontSize: 15 }}>{s.val}</span>
@@ -265,8 +265,8 @@ function PasskeysContent() {
         <div style={{
           display: 'flex', alignItems: 'center', gap: 10,
           padding: '11px 16px', borderRadius: 12, marginBottom: 16,
-          background: 'rgba(16,185,129,0.09)', border: '1px solid rgba(16,185,129,0.28)',
-          color: '#10b981', fontSize: 13, fontWeight: 600,
+          background: 'rgb(var(--rgb-emerald-500) / 0.09)', border: '1px solid rgb(var(--rgb-emerald-500) / 0.28)',
+          color: 'var(--emerald-500)', fontSize: 13, fontWeight: 600,
         }}>
           <ShieldCheck size={16} /> {success}
         </div>
@@ -275,8 +275,8 @@ function PasskeysContent() {
         <div style={{
           display: 'flex', alignItems: 'center', gap: 10,
           padding: '11px 16px', borderRadius: 12, marginBottom: 16,
-          background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.24)',
-          color: '#f87171', fontSize: 13, fontWeight: 600,
+          background: 'rgb(var(--rgb-red-500) / 0.08)', border: '1px solid rgb(var(--rgb-red-500) / 0.24)',
+          color: 'var(--red-400)', fontSize: 13, fontWeight: 600,
         }}>
           <AlertCircle size={16} /> {error || hookError}
         </div>
@@ -286,12 +286,12 @@ function PasskeysContent() {
       {!supported && (
         <div style={{
           padding: '20px 24px', borderRadius: 16, marginBottom: 20,
-          background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.2)',
+          background: 'rgb(var(--rgb-amber-500) / 0.06)', border: '1px solid rgb(var(--rgb-amber-500) / 0.2)',
         }}>
-          <p style={{ fontSize: 14, fontWeight: 700, color: '#fbbf24', marginBottom: 6 }}>
+          <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--amber-400)', marginBottom: 6 }}>
             Passkeys not supported
           </p>
-          <p style={{ fontSize: 13, color: 'rgba(251,191,36,0.75)', lineHeight: 1.6 }}>
+          <p style={{ fontSize: 13, color: 'rgb(var(--rgb-amber-400) / 0.75)', lineHeight: 1.6 }}>
             Your browser or device does not support WebAuthn / Passkeys.
             Use Chrome 108+, Safari 16+, Firefox 119+, or Edge 108+ on a device with a biometric sensor.
           </p>
@@ -302,12 +302,12 @@ function PasskeysContent() {
       {supported && !available && (
         <div style={{
           padding: '20px 24px', borderRadius: 16, marginBottom: 20,
-          background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.2)',
+          background: 'rgb(var(--rgb-amber-500) / 0.06)', border: '1px solid rgb(var(--rgb-amber-500) / 0.2)',
         }}>
-          <p style={{ fontSize: 14, fontWeight: 700, color: '#fbbf24', marginBottom: 6 }}>
+          <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--amber-400)', marginBottom: 6 }}>
             No biometric sensor detected
           </p>
-          <p style={{ fontSize: 13, color: 'rgba(251,191,36,0.75)', lineHeight: 1.6 }}>
+          <p style={{ fontSize: 13, color: 'rgb(var(--rgb-amber-400) / 0.75)', lineHeight: 1.6 }}>
             A fingerprint sensor, Face ID, or Windows Hello is required to register a passkey.
             Security keys (USB / NFC) are also supported.
           </p>
@@ -318,8 +318,8 @@ function PasskeysContent() {
       {showForm && supported && available && (
         <div style={{
           padding: '22px 24px', borderRadius: 18, marginBottom: 20,
-          background: 'var(--bg-card)', border: '1px solid rgba(163,55,87,0.28)',
-          boxShadow: '0 4px 24px rgba(163,55,87,0.10)',
+          background: 'var(--bg-card)', border: '1px solid rgb(var(--rgb-brand) / 0.28)',
+          boxShadow: '0 4px 24px rgb(var(--rgb-brand) / 0.10)',
         }}>
           <p style={{ fontSize: 15, fontWeight: 720, color: 'var(--text-primary)', marginBottom: 16 }}>
             Register a new passkey
@@ -343,7 +343,7 @@ function PasskeysContent() {
               style={{
                 display: 'flex', alignItems: 'center', gap: 7,
                 padding: '10px 18px', borderRadius: 10, fontSize: 13, fontWeight: 660,
-                background: 'linear-gradient(135deg,#A33757,#852E4E)',
+                background: 'linear-gradient(135deg,var(--brand),var(--brand-lo))',
                 color: '#fff', border: 'none',
                 cursor: registering ? 'not-allowed' : 'pointer',
                 opacity: registering ? 0.7 : 1,
@@ -365,7 +365,7 @@ function PasskeysContent() {
               Cancel
             </button>
           </div>
-          <p style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+          <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
             Your biometric data stays on your device — we only store a cryptographic public key.
           </p>
         </div>
@@ -375,20 +375,20 @@ function PasskeysContent() {
       <div style={{
         borderRadius: 18, border: '1px solid var(--border)',
         background: 'var(--bg-card)', overflow: 'hidden',
-        boxShadow: '0 2px 12px rgba(0,0,0,0.05)',
+        boxShadow: '0 2px 12px rgb(var(--rgb-black) / 0.05)',
         marginBottom: 24,
       }}>
         <div style={{
           padding: '14px 20px', borderBottom: '1px solid var(--border)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          background: 'rgba(0,0,0,0.015)',
+          background: 'rgb(var(--rgb-black) / 0.015)',
         }}>
           <span style={{ fontSize: 13, fontWeight: 660, color: 'var(--text-secondary)' }}>
             Registered passkeys
           </span>
           <span style={{
-            fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 20,
-            background: 'rgba(163,55,87,0.10)', color: '#A33757',
+            fontSize: 12, fontWeight: 700, padding: '3px 9px', borderRadius: 20,
+            background: 'rgb(var(--rgb-brand) / 0.10)', color: 'var(--brand)',
           }}>
             {credentials.length}
           </span>
@@ -403,9 +403,9 @@ function PasskeysContent() {
           <div style={{ padding: '44px 24px', textAlign: 'center' }}>
             <div style={{
               width: 52, height: 52, borderRadius: 14, margin: '0 auto 16px',
-              background: 'rgba(163,55,87,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: 'rgb(var(--rgb-brand) / 0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              <Fingerprint size={24} style={{ color: '#A33757', opacity: 0.5 }} />
+              <Fingerprint size={24} style={{ color: 'var(--brand)', opacity: 0.5 }} />
             </div>
             <p style={{ fontSize: 15, fontWeight: 680, color: 'var(--text-secondary)', marginBottom: 6 }}>
               No passkeys registered
@@ -419,9 +419,9 @@ function PasskeysContent() {
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 7,
                   padding: '10px 20px', borderRadius: 11, fontSize: 13, fontWeight: 660,
-                  background: 'linear-gradient(135deg,#A33757,#852E4E)',
+                  background: 'linear-gradient(135deg,var(--brand),var(--brand-lo))',
                   color: '#fff', border: 'none', cursor: 'pointer',
-                  boxShadow: '0 4px 14px rgba(163,55,87,0.3)',
+                  boxShadow: '0 4px 14px rgb(var(--rgb-brand) / 0.3)',
                 }}
               >
                 <Plus size={15} /> Add Your First Passkey
@@ -445,9 +445,9 @@ function PasskeysContent() {
                   <div style={{
                     width: 42, height: 42, borderRadius: 11, flexShrink: 0,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: cred.is_active ? 'rgba(163,55,87,0.10)' : 'rgba(0,0,0,0.05)',
-                    border: `1px solid ${cred.is_active ? 'rgba(163,55,87,0.2)' : 'rgba(0,0,0,0.08)'}`,
-                    color: cred.is_active ? '#A33757' : '#94a3b8',
+                    background: cred.is_active ? 'rgb(var(--rgb-brand) / 0.10)' : 'rgb(var(--rgb-black) / 0.05)',
+                    border: `1px solid ${cred.is_active ? 'rgb(var(--rgb-brand) / 0.2)' : 'rgb(var(--rgb-black) / 0.08)'}`,
+                    color: cred.is_active ? 'var(--brand)' : 'var(--gray-400)',
                   }}>
                     <DeviceIcon type={cred.device_type} />
                   </div>
@@ -465,14 +465,14 @@ function PasskeysContent() {
                             style={{
                               padding: '5px 10px', borderRadius: 8, fontSize: 13,
                               minHeight: 32, maxWidth: 200,
-                              border: '1.5px solid rgba(163,55,87,0.4)',
+                              border: '1.5px solid rgb(var(--rgb-brand) / 0.4)',
                             }}
                           />
                         </FormField>
                         <button
                           onClick={commitRename}
                           disabled={renaming}
-                          style={{ width: 28, height: 28, borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.25)', color: '#10b981', cursor: 'pointer' }}
+                          style={{ width: 28, height: 28, borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgb(var(--rgb-emerald-500) / 0.12)', border: '1px solid rgb(var(--rgb-emerald-500) / 0.25)', color: 'var(--emerald-500)', cursor: 'pointer' }}
                         >
                           {renaming ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
                         </button>
@@ -489,18 +489,18 @@ function PasskeysContent() {
                           {cred.device_name}
                         </span>
                         {!cred.is_active && (
-                          <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 20, background: 'rgba(245,158,11,0.12)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.25)', flexShrink: 0 }}>
+                          <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 7px', borderRadius: 20, background: 'rgb(var(--rgb-amber-500) / 0.12)', color: 'var(--amber-500)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)', flexShrink: 0 }}>
                             Disabled
                           </span>
                         )}
                         {cred.backed_up && (
-                          <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 20, background: 'rgba(16,185,129,0.10)', color: '#34d399', border: '1px solid rgba(16,185,129,0.25)', flexShrink: 0 }}>
+                          <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 7px', borderRadius: 20, background: 'rgb(var(--rgb-emerald-500) / 0.10)', color: 'var(--emerald-400)', border: '1px solid rgb(var(--rgb-emerald-500) / 0.25)', flexShrink: 0 }}>
                             Synced
                           </span>
                         )}
                       </div>
                     )}
-                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       <span>Added {new Date(cred.created_at).toLocaleDateString()}</span>
                       <span>·</span>
                       <span>Last used {timeAgo(cred.last_used_at)}</span>
@@ -524,9 +524,9 @@ function PasskeysContent() {
                           color: 'var(--text-muted)', cursor: 'pointer', transition: 'all 0.15s',
                         }}
                         onMouseEnter={e => {
-                          e.currentTarget.style.background = 'rgba(163,55,87,0.08)';
-                          e.currentTarget.style.borderColor = 'rgba(163,55,87,0.2)';
-                          e.currentTarget.style.color = '#A33757';
+                          e.currentTarget.style.background = 'rgb(var(--rgb-brand) / 0.08)';
+                          e.currentTarget.style.borderColor = 'rgb(var(--rgb-brand) / 0.2)';
+                          e.currentTarget.style.color = 'var(--brand)';
                         }}
                         onMouseLeave={e => {
                           e.currentTarget.style.background = 'transparent';
@@ -546,9 +546,9 @@ function PasskeysContent() {
                       style={{
                         width: 32, height: 32, borderRadius: 8,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        background: cred.is_active ? 'rgba(16,185,129,0.10)' : 'rgba(245,158,11,0.10)',
-                        border: `1px solid ${cred.is_active ? 'rgba(16,185,129,0.25)' : 'rgba(245,158,11,0.25)'}`,
-                        color: cred.is_active ? '#10b981' : '#f59e0b',
+                        background: cred.is_active ? 'rgb(var(--rgb-emerald-500) / 0.10)' : 'rgb(var(--rgb-amber-500) / 0.10)',
+                        border: `1px solid ${cred.is_active ? 'rgb(var(--rgb-emerald-500) / 0.25)' : 'rgb(var(--rgb-amber-500) / 0.25)'}`,
+                        color: cred.is_active ? 'var(--emerald-500)' : 'var(--amber-500)',
                         cursor: togglingId === cred.id ? 'not-allowed' : 'pointer',
                         transition: 'all 0.15s',
                       }}
@@ -571,9 +571,9 @@ function PasskeysContent() {
                         transition: 'all 0.15s',
                       }}
                       onMouseEnter={e => {
-                        e.currentTarget.style.background = 'rgba(239,68,68,0.08)';
-                        e.currentTarget.style.borderColor = 'rgba(239,68,68,0.25)';
-                        e.currentTarget.style.color = '#f87171';
+                        e.currentTarget.style.background = 'rgb(var(--rgb-red-500) / 0.08)';
+                        e.currentTarget.style.borderColor = 'rgb(var(--rgb-red-500) / 0.25)';
+                        e.currentTarget.style.color = 'var(--red-400)';
                       }}
                       onMouseLeave={e => {
                         e.currentTarget.style.background = 'transparent';
@@ -596,8 +596,8 @@ function PasskeysContent() {
       {/* Security info */}
       <div style={{
         padding: '18px 22px', borderRadius: 16,
-        background: 'rgba(163,55,87,0.04)',
-        border: '1px solid rgba(163,55,87,0.14)',
+        background: 'rgb(var(--rgb-brand) / 0.04)',
+        border: '1px solid rgb(var(--rgb-brand) / 0.14)',
       }}>
         <p style={{ fontSize: 13, fontWeight: 680, color: 'var(--text-secondary)', marginBottom: 8 }}>
           How passkeys work

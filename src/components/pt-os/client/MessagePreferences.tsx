@@ -82,7 +82,7 @@ export default function MessagePreferences({ clientId, whatsappOptOut, emailOptO
           </button>
         );
       })}
-      <p className="px-1 pt-1 text-[11.5px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+      <p className="px-1 pt-1 text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>
         Turn a channel off when the client asks you to stop. Payment receipts are always sent.
         {updatedAt ? ` Last changed ${fmtDateMedium(updatedAt)}.` : ''}
       </p>

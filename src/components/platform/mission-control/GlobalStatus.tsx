@@ -84,12 +84,12 @@ export const GlobalStatus: React.FC<{ snap: CommandCenterSnapshot }> = ({ snap }
             style={{ color: 'var(--text-primary)' }}>
             {tone.label}
           </b>
-          <span className="mt-1.5 text-[9px] font-[800] uppercase tracking-[.14em] tabular-nums"
+          <span className="mt-1.5 text-[12px] font-[800] uppercase tracking-[.14em] tabular-nums"
             style={{ color: 'var(--text-tertiary)' }}>
             {healthy}/{measured.length} ok
           </span>
           {partiallyBlind && (
-            <span className="mt-0.5 text-[9px] font-[800] tabular-nums"
+            <span className="mt-0.5 text-[12px] font-[800] tabular-nums"
               style={{ color: toneFor('degraded').color }}>
               {Math.round(coverage * 100)}% coverage
             </span>
@@ -98,7 +98,7 @@ export const GlobalStatus: React.FC<{ snap: CommandCenterSnapshot }> = ({ snap }
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 text-[9.5px] font-[900] uppercase tracking-[.18em]"
+        <div className="flex items-center gap-2 text-[12px] font-[900] uppercase tracking-[.18em]"
           style={{ color: 'var(--text-tertiary)' }}>
           Platform status
         </div>
@@ -113,13 +113,13 @@ export const GlobalStatus: React.FC<{ snap: CommandCenterSnapshot }> = ({ snap }
             {snap.degraded_reasons.slice(0, 4).map((r) => {
               const t = toneFor(r.status);
               return (
-                <li key={r.card} className="flex items-start gap-2 text-[11px] leading-snug">
+                <li key={r.card} className="flex items-start gap-2 text-[12px] leading-snug">
                   <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full"
                     style={{ background: t.color }} aria-hidden />
                   <span style={{ color: 'var(--text-secondary)' }}>
                     <b style={{ color: 'var(--text-primary)' }}>{r.card}</b>
                     {r.scope === 'process' && (
-                      <span className="ml-1 rounded px-1 py-px text-[9px] font-[800] uppercase"
+                      <span className="ml-1 rounded px-1 py-px text-[12px] font-[800] uppercase"
                         style={{ background: 'var(--bg-subtle)', color: 'var(--text-tertiary)' }}>
                         this process
                       </span>
@@ -130,13 +130,13 @@ export const GlobalStatus: React.FC<{ snap: CommandCenterSnapshot }> = ({ snap }
               );
             })}
             {snap.degraded_reasons.length > 4 && (
-              <li className="text-[10.5px]" style={{ color: 'var(--text-tertiary)' }}>
+              <li className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
                 and {snap.degraded_reasons.length - 4} more
               </li>
             )}
           </ul>
         ) : (
-          <p className="mt-2 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+          <p className="mt-2 text-[12px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Every probe answered and every reading is within its thresholds.
           </p>
         )}

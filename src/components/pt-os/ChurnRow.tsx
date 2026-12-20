@@ -60,7 +60,7 @@ export default function ChurnRow({ row, onMark, busy }: {
           aria-label={`Risk score ${row.score} of 100`}
         >
           <span className="text-[16px] font-[800] leading-none tabular-nums">{row.score}</span>
-          <span className="mt-0.5 text-[9px] font-[750] uppercase tracking-[0.06em]">score</span>
+          <span className="mt-0.5 text-[12px] font-[750] uppercase tracking-[0.06em]">score</span>
         </span>
 
         <div className="min-w-0 flex-1">
@@ -73,14 +73,14 @@ export default function ChurnRow({ row, onMark, busy }: {
               {row.client_name}
             </Link>
             <span
-              className="rounded-full px-2 py-[3px] text-[10.5px] font-[700]"
+              className="rounded-full px-2 py-[3px] text-[12px] font-[700]"
               style={{ background: tone.fill, color: tone.color }}
             >
               {tone.label}
             </span>
             {row.risk_increased && (
               <span
-                className="rounded-full px-2 py-[3px] text-[10.5px] font-[700]"
+                className="rounded-full px-2 py-[3px] text-[12px] font-[700]"
                 style={{ background: rgba(palette.red[500], 0.10), color: 'var(--danger-text)' }}
               >
                 Risk rose since you acted
@@ -88,7 +88,7 @@ export default function ChurnRow({ row, onMark, busy }: {
             )}
             {row.outcome && row.hide_until && (
               <span
-                className="rounded-full px-2 py-[3px] text-[10.5px] font-[700]"
+                className="rounded-full px-2 py-[3px] text-[12px] font-[700]"
                 style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
               >
                 {row.outcome} until {row.hide_until}
@@ -110,7 +110,7 @@ export default function ChurnRow({ row, onMark, busy }: {
             </p>
           )}
 
-          <p className="mt-1 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-1 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
             {lastTrained}
             {term ? ` \u00b7 ${term}` : ''}
             {row.balance_amount > 0 ? ` \u00b7 \u20b9${row.balance_amount.toLocaleString('en-IN')} due` : ''}
@@ -135,7 +135,7 @@ export default function ChurnRow({ row, onMark, busy }: {
 
       {snoozeOpen && (
         <div className="mt-2.5 flex flex-wrap items-end gap-2 sm:pl-[56px]">
-          <label className="text-[11px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+          <label className="text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
             Hide until
             <input
               type="date"

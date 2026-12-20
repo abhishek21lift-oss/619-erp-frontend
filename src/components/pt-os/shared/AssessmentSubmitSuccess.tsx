@@ -30,8 +30,8 @@ export function AssessmentSubmitSuccess({
 
   return (
     <div className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center py-10 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: 'rgba(16,185,129,0.12)' }}>
-        <CheckCircle2 size={32} style={{ color: '#10b981' }} />
+      <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: 'rgb(var(--rgb-emerald-500) / 0.12)' }}>
+        <CheckCircle2 size={32} style={{ color: 'var(--emerald-500)' }} />
       </div>
       <h1 className="mt-5 text-[24px] font-[860] tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>{heading}</h1>
       <p className="mt-2 text-[13.5px]" style={{ color: 'var(--text-muted)' }}>{message}</p>
@@ -57,7 +57,7 @@ export function AssessmentSubmitSuccess({
         </Button>
       </div>
       {!pdfUrl && (
-        <p className="mt-3 text-[11.5px]" style={{ color: 'var(--text-disabled)' }}>{pendingNote}</p>
+        <p className="mt-3 text-[12px]" style={{ color: 'var(--text-disabled)' }}>{pendingNote}</p>
       )}
 
       <JourneyNextButton className="mt-8" clientId={clientId} current={current} />

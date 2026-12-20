@@ -453,8 +453,8 @@ function GoalsHub({ clientId, toast }: GoalsHubProps) {
               {(['active', 'paused', 'completed', 'archived'] as const).map((st) => (
                 <button key={st} type="button"
                   onClick={() => { if (g.status !== st) setStatus(String(g.id), st); }}
-                  className="rounded-full px-3 py-1.5 text-[11px] font-[700]"
-                  style={{ border: '1px solid var(--border)', color: g.status === st ? '#852E4E' : 'var(--text-secondary)', background: g.status === st ? 'rgba(163,55,87,0.08)' : 'transparent' }}>
+                  className="rounded-full px-3 py-1.5 text-[12px] font-[700]"
+                  style={{ border: '1px solid var(--border)', color: g.status === st ? 'var(--brand-lo)' : 'var(--text-secondary)', background: g.status === st ? 'rgb(var(--rgb-brand) / 0.08)' : 'transparent' }}>
                   {st}
                 </button>
               ))}

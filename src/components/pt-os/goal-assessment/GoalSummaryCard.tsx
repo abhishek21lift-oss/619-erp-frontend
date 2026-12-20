@@ -84,7 +84,7 @@ export function GoalSummaryCard({
 
       {(statement || successMetric) && (
         <div className="mt-6 rounded-[16px] p-5" style={{ background: tint(indigo[500], 0.06), border: `1px solid ${tint(indigo[500], 0.18)}` }}>
-          <p className="text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: indigo[700] }}>SMART Statement</p>
+          <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: indigo[700] }}>SMART Statement</p>
           <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: gray[800] }}>{statement || '—'}</p>
           {successMetric && (
             <p className="mt-2 text-[12px]" style={{ color: gray[600] }}>
@@ -96,14 +96,14 @@ export function GoalSummaryCard({
 
       {clientExpectation && (
         <div className="mt-4 rounded-[14px] px-4 py-3" style={{ background: gray[50] }}>
-          <p className="text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: gray[500] }}>Client Expectation</p>
+          <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: gray[500] }}>Client Expectation</p>
           <p className="mt-1 text-[12.5px]" style={{ color: gray[700] }}>{clientExpectation}</p>
         </div>
       )}
 
       {barriers.length > 0 && (
         <div className="mt-6">
-          <p className="mb-2 text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: gray[500] }}>Barriers & Mitigation Plans</p>
+          <p className="mb-2 text-[12px] font-[700] uppercase tracking-wider" style={{ color: gray[500] }}>Barriers & Mitigation Plans</p>
           <ul className="space-y-2">
             {barriers.map((b) => (
               <li key={b.challenge} className="rounded-[12px] px-4 py-2.5" style={{ background: gray[50] }}>
@@ -124,7 +124,7 @@ export function GoalSummaryCard({
 
       {milestones.length > 0 && (
         <div className="mt-6">
-          <p className="mb-2 text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: gray[500] }}>Time Horizons</p>
+          <p className="mb-2 text-[12px] font-[700] uppercase tracking-wider" style={{ color: gray[500] }}>Time Horizons</p>
           <ul className="space-y-1.5">
             {milestones.map((mst) => (
               <li key={`${mst.type}-${mst.date}-${mst.label}`} className="flex flex-wrap items-baseline justify-between gap-2 text-[12px]">

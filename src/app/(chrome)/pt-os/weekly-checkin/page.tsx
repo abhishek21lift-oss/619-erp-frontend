@@ -125,7 +125,7 @@ export default function WeeklyCheckinPage() {
               padding: '40px 32px',
               textAlign: 'center',
               maxWidth: 400,
-              boxShadow: '0 4px 24px rgba(15,23,42,0.06)',
+              boxShadow: '0 4px 24px rgb(var(--rgb-gray-900) / 0.06)',
             }}>
               <div style={{ fontSize: 40, marginBottom: 16 }}>⚠️</div>
               <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 8px' }}>
@@ -139,9 +139,9 @@ export default function WeeklyCheckinPage() {
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 6,
                   padding: '10px 24px', borderRadius: 12, border: 'none', cursor: 'pointer',
-                  background: 'linear-gradient(135deg, #852E4E, #A33757)',
+                  background: 'linear-gradient(135deg, var(--brand-lo), var(--brand))',
                   color: '#fff', fontSize: 13, fontWeight: 700,
-                  boxShadow: '0 4px 12px rgba(133,46,78,0.25)',
+                  boxShadow: '0 4px 12px rgb(var(--rgb-indigo-600) / 0.25)',
                 }}
               >
                 Retry
@@ -268,7 +268,7 @@ export default function WeeklyCheckinPage() {
                   wearing a different name. Each is optional, and the score
                   is computed only from the ones answered. */}
               <div>
-                <p className="mb-2 text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                <p className="mb-2 text-[12px] font-semibold" style={{ color: 'var(--text-muted)' }}>
                   Readiness (optional)
                 </p>
                 <div className="grid grid-cols-3 gap-3">
@@ -338,7 +338,7 @@ export default function WeeklyCheckinPage() {
 
               <Button type="submit" disabled={!clientId || isSubmitting}
                 className="!w-full !rounded-[14px] !py-3 !font-[700]"
-                style={{ background: !clientId || isSubmitting ? 'rgba(0,0,0,0.1)' : 'linear-gradient(135deg, #852E4E, #A33757)', color: '#fff' }}>
+                style={{ background: !clientId || isSubmitting ? 'rgb(var(--rgb-black) / 0.1)' : 'linear-gradient(135deg, var(--brand-lo), var(--brand))', color: '#fff' }}>
                 {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : saved ? <Check size={16} /> : <Plus size={16} />}
                 {isSubmitting ? 'Saving...' : saved ? 'Saved!' : 'Log Check-In'}
               </Button>
@@ -410,12 +410,12 @@ export default function WeeklyCheckinPage() {
                   <div className="flex justify-between mb-2">
                     <span className="text-[12px] font-semibold" style={{ color: 'var(--text-muted)' }}>Week of {String(c.week_start_date)}</span>
                     {c.adherence_pct != null && (
-                      <span className="text-[11px] font-bold" style={{ color: c.adherence_pct >= 80 ? '#10b981' : c.adherence_pct >= 60 ? '#f59e0b' : '#ef4444' }}>
+                      <span className="text-[12px] font-bold" style={{ color: c.adherence_pct >= 80 ? 'var(--emerald-500)' : c.adherence_pct >= 60 ? 'var(--amber-500)' : 'var(--red-500)' }}>
                         {c.adherence_pct}%
                       </span>
                     )}
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-[11px]">
+                  <div className="grid grid-cols-3 gap-2 text-[12px]">
                     {!!c.weight && <div><span style={{ color: 'var(--text-muted)' }}>Wt: </span><span className="font-semibold">{c.weight}kg</span></div>}
                     {!!c.workout_count && c.workout_count > 0 && <div><span style={{ color: 'var(--text-muted)' }}>WOs: </span><span className="font-semibold">{c.workout_count}</span></div>}
                     {!!c.mood && <div><span style={{ color: 'var(--text-muted)' }}>Mood: </span><span className="font-semibold capitalize">{c.mood}</span></div>}

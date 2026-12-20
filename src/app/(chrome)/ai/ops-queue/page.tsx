@@ -317,7 +317,7 @@ export default function AiOpsQueuePage() {
           >
             Refresh
           </Button>
-          <span className="text-[11.5px] text-[var(--text-muted)]">
+          <span className="text-[12px] text-[var(--text-muted)]">
             Refresh asks the AI for a new brief and drafts.
           </span>
         </PageActions>
@@ -343,7 +343,7 @@ export default function AiOpsQueuePage() {
 
         {queue?.brief && (
           <section aria-label="Brief" className="rounded-[18px] border border-[var(--border)] bg-[var(--bg-card)] p-4">
-            <div className="flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
+            <div className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden />
               {queue.brief.source === 'template' ? 'Summary' : 'AI brief'}
             </div>

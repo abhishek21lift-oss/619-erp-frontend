@@ -106,7 +106,7 @@ function Row({ time, level, msg, context, source }: {
   const [showCtx, setShowCtx] = useState(false);
 
   return (
-    <div className="flex gap-2 px-2.5 py-[3px] font-mono text-[11px] leading-relaxed">
+    <div className="flex gap-2 px-2.5 py-[3px] font-mono text-[12px] leading-relaxed">
       <span className="flex-shrink-0 tabular-nums" style={{ color: 'var(--text-tertiary)' }}>
         {clockOf(time)}
       </span>
@@ -326,7 +326,7 @@ export default function LiveLogs() {
           </span>
           <div>
             <p className="text-[14px] font-[800]" style={{ color: 'var(--text-primary)' }}>Logs</p>
-            <p className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
               {tab === 'live'
                 ? ring
                   ? `${ring.held} of ${ring.capacity} lines held · ${ring.total_recorded.toLocaleString('en-IN')} seen since restart`
@@ -348,7 +348,7 @@ export default function LiveLogs() {
             <button
               key={t}
               onClick={() => { setTab(t); setLevel(''); }}
-              className="rounded-[9px] px-2.5 py-1.5 text-[11.5px] font-[650] capitalize"
+              className="rounded-[9px] px-2.5 py-1.5 text-[12px] font-[650] capitalize"
               style={tab === t
                 ? { background: rgba(semantic.primary, 0.12), color: semantic.primary }
                 : { background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
@@ -361,7 +361,7 @@ export default function LiveLogs() {
           {/* Offered on both tabs, because it now works on both. */}
           <button
             onClick={() => setPaused((p) => !p)}
-            className="flex items-center gap-1 rounded-[9px] px-2.5 py-1.5 text-[11.5px] font-[650]"
+            className="flex items-center gap-1 rounded-[9px] px-2.5 py-1.5 text-[12px] font-[650]"
             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
           >
             {paused ? <><Play size={11} /> Resume</> : <><Pause size={11} /> Pause</>}
@@ -372,7 +372,7 @@ export default function LiveLogs() {
       {/* Scope, stated where it is read rather than in a tooltip. Without this
           an operator sees no worker lines in the tail and concludes the worker
           has stopped logging. */}
-      <p className="flex items-start gap-1.5 px-1 text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+      <p className="flex items-start gap-1.5 px-1 text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
         <Info size={11} className="mt-[2px] flex-shrink-0" />
         {tab === 'live'
           ? tail?.scope_note ?? 'In-memory ring for this process only; cleared on restart.'
@@ -384,7 +384,7 @@ export default function LiveLogs() {
           <button
             key={f.key}
             onClick={() => setLevel(f.key)}
-            className="rounded-[8px] px-2 py-1 text-[11px] font-[650]"
+            className="rounded-[8px] px-2 py-1 text-[12px] font-[650]"
             style={level === f.key
               ? { background: rgba(semantic.primary, 0.12), color: semantic.primary }
               : { background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-tertiary)' }}
@@ -403,7 +403,7 @@ export default function LiveLogs() {
           <input aria-label="Filter by message"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-transparent text-[11.5px] outline-none"
+            className="w-full bg-transparent text-[12px] outline-none"
             style={{ color: 'var(--text-primary)' }}
           />
         </div>
@@ -416,7 +416,7 @@ export default function LiveLogs() {
               aria-label="Export window"
               value={exportHours}
               onChange={(e) => setExportHours(e.target.value)}
-              className="h-10 rounded-[8px] px-2 pr-8 text-[11px] font-[650]"
+              className="h-10 rounded-[8px] px-2 pr-8 text-[12px] font-[650]"
               style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-tertiary)' }}
             >
               <option value="24">Last 24h</option>
@@ -427,7 +427,7 @@ export default function LiveLogs() {
               type="button"
               onClick={exportHistory}
               disabled={exporting}
-              className="flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-[11px] font-[650] disabled:opacity-50"
+              className="flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-[12px] font-[650] disabled:opacity-50"
               style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
             >
               <Download size={11} />
@@ -438,7 +438,7 @@ export default function LiveLogs() {
       </div>
 
       {error && (
-        <p className="rounded-[10px] px-3 py-2 text-[11.5px]"
+        <p className="rounded-[10px] px-3 py-2 text-[12px]"
           style={{ background: rgba(semantic.danger, 0.08), color: semantic.danger }}>
           {error}
         </p>
@@ -447,7 +447,7 @@ export default function LiveLogs() {
       {/* Dropped lines are surfaced, not hidden. A gap in the record that the
           operator does not know about is worse than one they do. */}
       {capture && (capture.dropped_pending > 0 || (ring?.dropped ?? 0) > 0) && (
-        <p className="flex items-start gap-1.5 rounded-[10px] px-3 py-2 text-[11px]"
+        <p className="flex items-start gap-1.5 rounded-[10px] px-3 py-2 text-[12px]"
           style={{ background: rgba(semantic.warning, 0.08), color: 'var(--text-primary)' }}>
           <AlertTriangle size={12} className="mt-[1px] flex-shrink-0" color={semantic.warning} />
           {capture.dropped_pending} error line{capture.dropped_pending === 1 ? '' : 's'} could not be
@@ -467,7 +467,7 @@ export default function LiveLogs() {
         }}
       >
         {tab === 'live' && liveLines.length === 0 && (
-          <p className="px-3 py-6 text-center text-[11.5px]" style={{ color: 'var(--text-tertiary)' }}>
+          <p className="px-3 py-6 text-center text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
             {tail ? 'Nothing matching in the buffer.' : 'Loading…'}
           </p>
         )}
@@ -476,7 +476,7 @@ export default function LiveLogs() {
         ))}
 
         {tab === 'history' && histLines.length === 0 && (
-          <p className="flex flex-col items-center gap-1 px-3 py-6 text-center text-[11.5px]"
+          <p className="flex flex-col items-center gap-1 px-3 py-6 text-center text-[12px]"
             style={{ color: 'var(--text-tertiary)' }}>
             <XCircle size={16} />
             {/* An empty error log is good news and should read as such. */}
@@ -493,7 +493,7 @@ export default function LiveLogs() {
           <button
             onClick={loadOlder}
             disabled={loadingOlder}
-            className="mx-auto my-2 block rounded-[9px] px-3 py-1.5 text-[11.5px] font-[650] disabled:opacity-50"
+            className="mx-auto my-2 block rounded-[9px] px-3 py-1.5 text-[12px] font-[650] disabled:opacity-50"
             style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
           >
             {loadingOlder ? 'Loading…' : 'Load older'}
@@ -504,7 +504,7 @@ export default function LiveLogs() {
       {tab === 'live' && !following.current && (
         <button
           onClick={() => { const el = scroller.current; if (el) { el.scrollTop = 0; following.current = true; } }}
-          className="flex items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 text-[11px] font-[650]"
+          className="flex items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 text-[12px] font-[650]"
           style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
         >
           <ArrowDownToLine size={11} /> Jump to newest

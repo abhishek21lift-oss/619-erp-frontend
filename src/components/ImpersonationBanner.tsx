@@ -68,8 +68,8 @@ export default function ImpersonationBanner() {
   const full = !imp.readonly;
   const left = minutesLeft(imp.expiresAt);
   const theme = full
-    ? { bg: 'linear-gradient(135deg,#991b1b,#dc2626)', glow: '0 12px 40px rgba(220,38,38,0.45)', icon: '#fecaca', sub: '#fecaca', subText: 'Full access · changes are live' }
-    : { bg: 'linear-gradient(135deg,#7f1d1d,#b45309)', glow: '0 12px 40px rgba(180,83,9,0.45)', icon: '#fde68a', sub: '#fef3c7', subText: 'Read-only · changes are disabled' };
+    ? { bg: 'linear-gradient(135deg,var(--red-800),var(--red-600))', glow: '0 12px 40px rgb(var(--rgb-red-600) / 0.45)', icon: 'var(--red-200)', sub: 'var(--red-200)', subText: 'Full access · changes are live' }
+    : { bg: 'linear-gradient(135deg,var(--red-900),var(--amber-700))', glow: '0 12px 40px rgb(var(--rgb-amber-700) / 0.45)', icon: 'var(--amber-200)', sub: 'var(--amber-100)', subText: 'Read-only · changes are disabled' };
 
   return (
     <div
@@ -77,7 +77,7 @@ export default function ImpersonationBanner() {
       style={{
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)',
         background: theme.bg,
-        border: '1px solid rgba(255,255,255,0.18)',
+        border: '1px solid rgb(var(--rgb-white) / 0.18)',
         boxShadow: theme.glow,
         maxWidth: 'calc(100vw - 24px)',
       }}
@@ -87,7 +87,7 @@ export default function ImpersonationBanner() {
         <p className="truncate text-[12.5px] font-[750] text-white">
           {full ? 'Acting as' : 'Viewing'} {imp.orgName} · {imp.accountName}
         </p>
-        <p className="truncate text-[10.5px] font-[600]" style={{ color: theme.sub }} title={imp.reason}>
+        <p className="truncate text-[12px] font-[600]" style={{ color: theme.sub }} title={imp.reason}>
           {theme.subText}
           {left != null ? ` · ${left}m left` : ''}
           {imp.reason ? ` · ${imp.reason}` : ''}
@@ -96,7 +96,7 @@ export default function ImpersonationBanner() {
       <button
         onClick={exit}
         className="flex flex-shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-[750] transition hover:opacity-90"
-        style={{ background: 'rgba(255,255,255,0.16)', color: '#fff' }}
+        style={{ background: 'rgb(var(--rgb-white) / 0.16)', color: '#fff' }}
       >
         <LogOut size={12} /> Exit
       </button>

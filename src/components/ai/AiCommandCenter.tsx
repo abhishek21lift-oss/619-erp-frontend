@@ -238,7 +238,7 @@ export default function AiCommandCenter({
             key="ai-scrim"
             data-no-pull-refresh
             className="fixed inset-0 z-[130]"
-            style={{ background: 'rgba(2,6,23,0.44)', backdropFilter: 'blur(3px)' }}
+            style={{ background: 'rgb(var(--rgb-gray-950) / 0.44)', backdropFilter: 'blur(3px)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -259,11 +259,11 @@ export default function AiCommandCenter({
             exit={reducedMotion ? { opacity: 0 } : { y: '100%', opacity: 0.4 }}
             transition={{ duration: reducedMotion ? 0 : 0.34, ease: EASE }}
             style={{
-              background: 'rgba(255,255,255,0.86)',
+              background: 'rgb(var(--rgb-white) / 0.86)',
               backdropFilter: 'blur(30px) saturate(180%)',
               WebkitBackdropFilter: 'blur(30px) saturate(180%)',
-              border: '1px solid rgba(255,255,255,0.55)',
-              boxShadow: '0 -24px 60px rgba(2,6,23,0.24), 0 20px 60px rgba(2,6,23,0.24)',
+              border: '1px solid rgb(var(--rgb-white) / 0.55)',
+              boxShadow: '0 -24px 60px rgb(var(--rgb-gray-950) / 0.24), 0 20px 60px rgb(var(--rgb-gray-950) / 0.24)',
               paddingBottom: 'env(safe-area-inset-bottom, 0px)',
             }}
           >
@@ -275,7 +275,7 @@ export default function AiCommandCenter({
                 aria-hidden
                 className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
                 style={{
-                  background: 'linear-gradient(90deg, transparent, #A33757, #FFBB94, transparent)',
+                  background: 'linear-gradient(90deg, transparent, var(--brand), var(--indigo-300), transparent)',
                   backgroundSize: '50% 100%',
                 }}
                 animate={{ backgroundPosition: ['-50% 0%', '150% 0%'] }}
@@ -286,35 +286,35 @@ export default function AiCommandCenter({
             {/* ── Header ── */}
             <div className="flex shrink-0 items-center gap-2.5 px-4 pb-2 pt-3.5">
               <span className="sm:hidden absolute left-1/2 top-1.5 h-1 w-9 -translate-x-1/2 rounded-full"
-                style={{ background: 'rgba(15,23,42,0.18)' }} aria-hidden />
+                style={{ background: 'rgb(var(--rgb-gray-900) / 0.18)' }} aria-hidden />
               {(showAnswer || showAction) ? (
                 <button type="button" onClick={back} aria-label="Back to actions"
                   className="flex h-8 w-8 items-center justify-center rounded-full"
-                  style={{ background: 'rgba(15,23,42,0.06)' }}>
-                  <ChevronLeft size={16} style={{ color: '#0f172a' }} />
+                  style={{ background: 'rgb(var(--rgb-gray-900) / 0.06)' }}>
+                  <ChevronLeft size={16} style={{ color: 'var(--gray-900)' }} />
                 </button>
               ) : (
                 <span className="flex h-8 w-8 items-center justify-center rounded-[11px]"
-                  style={{ background: 'linear-gradient(135deg,#A33757,#4C1D3D)' }}>
+                  style={{ background: 'linear-gradient(135deg,var(--brand),var(--indigo-800))' }}>
                   <Sparkles size={15} className="text-white" />
                 </span>
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13.5px] font-[800] tracking-[-0.01em]" style={{ color: '#0f172a' }}>
+                <p className="truncate text-[13.5px] font-[800] tracking-[-0.01em]" style={{ color: 'var(--gray-900)' }}>
                   {plan ? plan.title : result ? 'Done' : showAnswer ? asked : 'AI Assistant'}
                 </p>
               </div>
               <button type="button" onClick={onClose} aria-label="Close AI assistant"
                 className="flex h-8 w-8 items-center justify-center rounded-full"
-                style={{ background: 'rgba(15,23,42,0.06)' }}>
-                <X size={15} style={{ color: '#0f172a' }} />
+                style={{ background: 'rgb(var(--rgb-gray-900) / 0.06)' }}>
+                <X size={15} style={{ color: 'var(--gray-900)' }} />
               </button>
             </div>
 
             {/* ── Smart input ── */}
             <div className="shrink-0 px-4 pb-2.5">
               <div className="flex items-end gap-2 rounded-[16px] px-3 py-2"
-                style={{ background: 'rgba(255,255,255,0.92)', border: '1.5px solid rgba(15,23,42,0.10)' }}>
+                style={{ background: 'rgb(var(--rgb-white) / 0.92)', border: '1.5px solid rgb(var(--rgb-gray-900) / 0.10)' }}>
                 <textarea
                   ref={inputRef}
                   rows={1}
@@ -324,16 +324,16 @@ export default function AiCommandCenter({
                     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input); }
                   }}
                   aria-label="Ask AI anything"
-                  className="max-h-24 flex-1 resize-none bg-transparent py-1 text-[13px] font-[560] outline-none placeholder:text-[#94a3b8]"
-                  style={{ color: '#0f172a' }}
+                  className="max-h-24 flex-1 resize-none bg-transparent py-1 text-[13px] font-[560] outline-none placeholder:text-[var(--gray-400)]"
+                  style={{ color: 'var(--gray-900)' }}
                 />
                 {voice.supported && (
                   <button type="button" onClick={voice.toggle}
                     aria-label={voice.listening ? 'Stop dictation' : 'Dictate a question'}
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors"
                     style={{
-                      background: voice.listening ? 'rgba(239,68,68,0.14)' : 'rgba(15,23,42,0.06)',
-                      color: voice.listening ? '#dc2626' : '#475569',
+                      background: voice.listening ? 'rgb(var(--rgb-red-500) / 0.14)' : 'rgb(var(--rgb-gray-900) / 0.06)',
+                      color: voice.listening ? 'var(--red-600)' : 'var(--gray-600)',
                     }}>
                     {voice.listening ? <MicOff size={14} /> : <Mic size={14} />}
                   </button>
@@ -343,12 +343,12 @@ export default function AiCommandCenter({
                   disabled={!streaming && !input.trim()}
                   aria-label={streaming ? 'Stop' : 'Send'}
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white transition-opacity disabled:opacity-35"
-                  style={{ background: 'linear-gradient(135deg,#A33757,#4C1D3D)' }}>
+                  style={{ background: 'linear-gradient(135deg,var(--brand),var(--indigo-800))' }}>
                   {streaming ? <Square size={12} fill="currentColor" /> : <ArrowUp size={15} />}
                 </button>
               </div>
               {voice.error && (
-                <p className="mt-1 px-1 text-[10.5px] font-[600]" style={{ color: '#dc2626' }}>{voice.error}</p>
+                <p className="mt-1 px-1 text-[12px] font-[600]" style={{ color: 'var(--red-600)' }}>{voice.error}</p>
               )}
             </div>
 
@@ -366,32 +366,32 @@ export default function AiCommandCenter({
               ) : showAnswer ? (
                 <>
                   {answer === '' && streaming && (
-                    <div className="flex items-center gap-2 py-6" style={{ color: '#64748b' }}>
+                    <div className="flex items-center gap-2 py-6" style={{ color: 'var(--gray-500)' }}>
                       <Loader2 size={14} className="animate-spin" />
                       <span className="text-[12px] font-[620]">Thinking…</span>
                     </div>
                   )}
                   {answer !== '' && (
-                    <p className="whitespace-pre-wrap text-[13px] font-[520] leading-[1.62]" style={{ color: '#1e293b' }}>
+                    <p className="whitespace-pre-wrap text-[13px] font-[520] leading-[1.62]" style={{ color: 'var(--gray-800)' }}>
                       {answer}
                     </p>
                   )}
                   {errorMsg && (
                     <p className="mt-3 rounded-[12px] px-3 py-2 text-[12px] font-[620]"
-                      style={{ background: 'rgba(239,68,68,0.10)', color: '#b91c1c' }}>
+                      style={{ background: 'rgb(var(--rgb-red-500) / 0.10)', color: 'var(--red-700)' }}>
                       {errorMsg}
                     </p>
                   )}
                   {!streaming && answer && (
                     <div className="mt-4">
-                      <p className="mb-1.5 text-[9.5px] font-[800] uppercase tracking-[0.12em]" style={{ color: '#94a3b8' }}>
+                      <p className="mb-1.5 text-[12px] font-[800] uppercase tracking-[0.12em]" style={{ color: 'var(--gray-400)' }}>
                         Next
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {FOLLOW_UPS.map((f) => (
                           <button key={f} type="button" onClick={() => ask(f)}
-                            className="rounded-full px-2.5 py-1.5 text-[11.5px] font-[650] transition-colors"
-                            style={{ background: 'rgba(163,55,87,0.09)', color: '#A33757' }}>
+                            className="rounded-full px-2.5 py-1.5 text-[12px] font-[650] transition-colors"
+                            style={{ background: 'rgb(var(--rgb-brand) / 0.09)', color: 'var(--brand)' }}>
                             {f}
                           </button>
                         ))}
@@ -406,11 +406,11 @@ export default function AiCommandCenter({
                       <button key={a.id} type="button" onClick={() => runAction(a)}
                         disabled={planning !== null}
                         className="flex items-center gap-2 rounded-[13px] px-2.5 py-2.5 text-left transition-transform active:scale-[0.98] disabled:opacity-60"
-                        style={{ background: 'rgba(255,255,255,0.78)', border: '1px solid rgba(15,23,42,0.07)' }}>
+                        style={{ background: 'rgb(var(--rgb-white) / 0.78)', border: '1px solid rgb(var(--rgb-gray-900) / 0.07)' }}>
                         {planning === a.id
-                          ? <Loader2 size={14} className="animate-spin" style={{ color: '#A33757' }} />
+                          ? <Loader2 size={14} className="animate-spin" style={{ color: 'var(--brand)' }} />
                           : <span className="text-[15px] leading-none" aria-hidden>{a.emoji}</span>}
-                        <span className="min-w-0 flex-1 text-[11.5px] font-[680] leading-[1.25]" style={{ color: '#0f172a' }}>
+                        <span className="min-w-0 flex-1 text-[12px] font-[680] leading-[1.25]" style={{ color: 'var(--gray-900)' }}>
                           {a.label}
                         </span>
                       </button>
@@ -419,21 +419,21 @@ export default function AiCommandCenter({
 
                   {actionError && !showAction && (
                     <p className="mt-3 rounded-[12px] px-3 py-2 text-[12px] font-[620]"
-                      style={{ background: 'rgba(239,68,68,0.10)', color: '#b91c1c' }}>
+                      style={{ background: 'rgb(var(--rgb-red-500) / 0.10)', color: 'var(--red-700)' }}>
                       {actionError}
                     </p>
                   )}
 
                   {recent.length > 0 && (
                     <div className="mt-4">
-                      <p className="mb-1.5 text-[9.5px] font-[800] uppercase tracking-[0.12em]" style={{ color: '#94a3b8' }}>
+                      <p className="mb-1.5 text-[12px] font-[800] uppercase tracking-[0.12em]" style={{ color: 'var(--gray-400)' }}>
                         Recent
                       </p>
                       <div className="flex flex-col gap-1">
                         {recent.map((c) => (
                           <button key={c.id} type="button" onClick={() => openConversation(c.id)}
-                            className="truncate rounded-[11px] px-2.5 py-2 text-left text-[11.5px] font-[620] transition-colors"
-                            style={{ background: 'rgba(15,23,42,0.035)', color: '#475569' }}>
+                            className="truncate rounded-[11px] px-2.5 py-2 text-left text-[12px] font-[620] transition-colors"
+                            style={{ background: 'rgb(var(--rgb-gray-900) / 0.035)', color: 'var(--gray-600)' }}>
                             {c.title || 'Untitled conversation'}
                           </button>
                         ))}

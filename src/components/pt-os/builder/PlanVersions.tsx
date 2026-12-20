@@ -162,7 +162,7 @@ export default function PlanVersions({ planId, version, onSaved, beforeSave, onR
           <History size={15} style={{ color: 'var(--brand)' }} aria-hidden />
           <span className="min-w-0 flex-1">
             <span
-              className="block text-[10px] font-[700] uppercase tracking-wide"
+              className="block text-[12px] font-[700] uppercase tracking-wide"
               style={{ color: 'var(--text-muted)' }}
             >
               History
@@ -249,7 +249,7 @@ export default function PlanVersions({ planId, version, onSaved, beforeSave, onR
                       <span className="text-[12.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>
                         {formatDate(v.created_at)}
                       </span>
-                      <span className="flex items-center gap-1.5 text-[11px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+                      <span className="flex items-center gap-1.5 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
                         {v.exercise_count} exercise{v.exercise_count === 1 ? '' : 's'}
                         {v.created_by_name ? ` · ${v.created_by_name}` : ''}
                         <ChevronDown
@@ -270,17 +270,17 @@ export default function PlanVersions({ planId, version, onSaved, beforeSave, onR
                         ) : detail ? (
                           <>
                             {detail.exercises.length === 0 ? (
-                              <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                              <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                                 This version has no exercises.
                               </p>
                             ) : (
                               <ul className="flex flex-col gap-1">
                                 {detail.exercises.map((ex) => (
                                   <li key={ex.id} className="flex items-baseline justify-between gap-3">
-                                    <span className="min-w-0 truncate text-[11.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>
+                                    <span className="min-w-0 truncate text-[12px] font-[650]" style={{ color: 'var(--text-primary)' }}>
                                       {ex.name}
                                     </span>
-                                    <span className="shrink-0 text-[11px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                                    <span className="shrink-0 text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                                       Day {ex.day_of_week} · {ex.sets}×{ex.reps}
                                     </span>
                                   </li>

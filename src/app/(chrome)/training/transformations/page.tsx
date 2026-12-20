@@ -28,7 +28,7 @@ function WeightChange({ current, change }: { current: number | null; change: num
     return (
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
         <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{current.toFixed(1)} kg</span>
-        <span style={{ fontSize: 11, color: 'var(--text-disabled)' }}>first measurement</span>
+        <span style={{ fontSize: 12, color: 'var(--text-disabled)' }}>first measurement</span>
       </span>
     );
   }
@@ -40,7 +40,7 @@ function WeightChange({ current, change }: { current: number | null; change: num
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: tone.color, fontWeight: 700, fontSize: 13 }}>
       {current.toFixed(1)} kg
       <Icon size={15} />
-      <span style={{ fontSize: 11, fontWeight: 600 }}>
+      <span style={{ fontSize: 12, fontWeight: 600 }}>
         {change > 0 ? '+' : ''}{change.toFixed(1)}
       </span>
     </span>
@@ -50,7 +50,7 @@ function WeightChange({ current, change }: { current: number | null; change: num
 function Metric({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="text-[10px] font-[700] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
+      <p className="text-[12px] font-[700] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
         {label}
       </p>
       <div className="mt-0.5 whitespace-nowrap text-[13px]" style={{ color: 'var(--text-primary)' }}>
@@ -177,7 +177,7 @@ function Inner() {
           <div className="flex items-center gap-2">
             <CardTitle>Active Members</CardTitle>
             <span
-              className="rounded-full px-2.5 py-0.5 text-[11px] font-[700]"
+              className="rounded-full px-2.5 py-0.5 text-[12px] font-[700]"
               style={{ background: 'var(--action-soft)', color: 'var(--action-text)' }}
             >
               {filtered.length}
@@ -243,7 +243,7 @@ function Inner() {
                           height: 40,
                           flexShrink: 0,
                           borderRadius: 12,
-                          background: 'linear-gradient(135deg, #A33757, #852E4E)',
+                          background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -256,7 +256,7 @@ function Inner() {
                         <p className="truncate text-[14px] font-[600]" style={{ color: 'var(--text-primary)' }}>
                           {c.name ?? '—'}
                         </p>
-                        <p className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        <p className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                           {c.client_id || '—'}{c.trainer_name ? ` · ${c.trainer_name}` : ''}
                         </p>
                       </div>

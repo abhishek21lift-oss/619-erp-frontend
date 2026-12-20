@@ -71,7 +71,7 @@ export function StepFlexibility({ form, set, age, gender, clientName, previous, 
         badge="Step 7 of 7"
       >
         <div className="rounded-[18px] p-5" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-          <p className="text-[11.5px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Recorded (read-only)</p>
+          <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Recorded (read-only)</p>
           {legacy.length ? (
             <ul className="mt-3 space-y-2">
               {legacy.map((t, i) => (
@@ -84,7 +84,7 @@ export function StepFlexibility({ form, set, age, gender, clientName, previous, 
                     t.rom ? `ROM ${String(t.rom)}°` : '',
                     t.score ? `score ${String(t.score)}/10` : '',
                   ].filter(Boolean).join(' · ') || 'no measurements'}
-                  {t.limitationNotes ? <span className="block text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{String(t.limitationNotes)}</span> : null}
+                  {t.limitationNotes ? <span className="block text-[12px]" style={{ color: 'var(--text-muted)' }}>{String(t.limitationNotes)}</span> : null}
                 </li>
               ))}
             </ul>
@@ -99,7 +99,7 @@ export function StepFlexibility({ form, set, age, gender, clientName, previous, 
             Re-record with the current protocol
           </Button>
         </div>
-        {error && <p className="mt-3 text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+        {error && <p className="mt-3 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
       </StepCard>
     );
   }
@@ -172,7 +172,7 @@ export function StepFlexibility({ form, set, age, gender, clientName, previous, 
               {clientName ? `${clientName} · ` : ''}{form.assessmentDate}
             </span>
             <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{recordedCount}/{totalTests} recorded</span>
-            <span className="rounded-full px-2.5 py-0.5 text-[11px] font-[700]" style={{ background: statusPill.bg, color: statusPill.color }}>{statusPill.text}</span>
+            <span className="rounded-full px-2.5 py-0.5 text-[12px] font-[700]" style={{ background: statusPill.bg, color: statusPill.color }}>{statusPill.text}</span>
             <Button variant="ghost" size="sm" className="ml-auto" iconLeft={<FileText size={13} />} onClick={() => setView('summary')}>Summary</Button>
           </div>
 
@@ -199,9 +199,9 @@ export function StepFlexibility({ form, set, age, gender, clientName, previous, 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-2">
                       <p className="text-[13.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{content.name}</p>
-                      <span className="text-[11px] font-[700]" style={{ color: status.color }}>{status.text}</span>
+                      <span className="text-[12px] font-[700]" style={{ color: status.color }}>{status.text}</span>
                     </div>
-                    <p className="mt-1 text-[11.5px] font-[640]" style={{ color: 'var(--text-muted)' }}>
+                    <p className="mt-1 text-[12px] font-[640]" style={{ color: 'var(--text-muted)' }}>
                       {state.unable
                         ? `Not performed: ${state.unableReason.trim() || 'reason missing'}`
                         : state.completed || derived.tests[key]?.completed
@@ -223,7 +223,7 @@ export function StepFlexibility({ form, set, age, gender, clientName, previous, 
             <p className="text-[13px] font-[750]" style={{ color: derived.overall_status === 'follow_up_recommended' ? 'var(--warning-text)' : 'var(--text-secondary)' }}>
               {overallText}
             </p>
-            <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
               {recordedCount}/{totalTests} recorded{anyUnable ? ` · ${FLEXIBILITY_TEST_ORDER.filter((k) => formTest(flex, k).unable).length} not performed` : ''}
             </p>
           </div>
@@ -254,7 +254,7 @@ export function StepFlexibility({ form, set, age, gender, clientName, previous, 
         </div>
       )}
 
-      {error && <p className="mt-3 text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="mt-3 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </StepCard>
   );
 }

@@ -18,7 +18,7 @@
 //     the leaky one was the one that actually rendered (error.tsx is nested
 //     inside ErrorBoundary, so it catches page throws first).
 //
-//  2. It hardcoded light-mode colours (bg-[#FEF2F2], text-[#64748B]) in an app
+//  2. It hardcoded light-mode colours (bg-[var(--red-50)], text-[var(--gray-500)]) in an app
 //     that is theme-adaptive everywhere else, so the error card was a white
 //     card in dark mode.
 //
@@ -177,14 +177,14 @@ export default function RouteError({ error, reset, shell = true, segment }: Rout
         to a stack trace without exposing anything about the failure.
       */}
       {error.digest && (
-        <p className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="font-mono text-[12px]" style={{ color: 'var(--text-muted)' }}>
           Reference: {error.digest}
         </p>
       )}
 
       {process.env.NODE_ENV !== 'production' && error.message && (
         <pre
-          className="mt-1 max-h-32 w-full overflow-auto rounded-lg p-3 text-left text-[11px]"
+          className="mt-1 max-h-32 w-full overflow-auto rounded-lg p-3 text-left text-[12px]"
           style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
         >
           {error.message}

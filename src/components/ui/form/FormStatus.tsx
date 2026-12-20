@@ -93,7 +93,7 @@ export function FormErrorBanner({ errors, onRetry, className }: FormErrorBannerP
             border: '1px solid var(--danger-border)',
             background: 'transparent',
             color: 'var(--danger-text)',
-            fontSize: 11.5,
+            fontSize: 12,
             fontWeight: 650,
             cursor: 'pointer',
           }}

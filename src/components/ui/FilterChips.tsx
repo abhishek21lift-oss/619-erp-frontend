@@ -23,7 +23,7 @@ export function FilterChips({ chips, value, onChange, className }: FilterChipsPr
             key={chip.id}
             onClick={() => onChange(chip.id)}
             className={cn(
-              'rounded-[10px] px-2.5 py-1.5 text-[11px] font-semibold transition-all',
+              'rounded-[10px] px-2.5 py-1.5 text-[12px] font-semibold transition-all',
               active
                 ? 'bg-brand-500/10 text-brand-600 dark:bg-brand-500/20 dark:text-brand-400 border border-brand-500/20'
                 : 'text-slate-500 dark:text-white/40 border border-transparent hover:text-slate-700 dark:hover:text-white/60',

@@ -139,14 +139,14 @@ export default function WeightChart({ points }: { points: WeightPoint[] }) {
 
       {shown !== null && (
         <div role="status" aria-live="polite"
-          className="pointer-events-none absolute top-0 w-[140px] rounded-[10px] px-2.5 py-1.5 text-[11.5px] shadow-lg"
+          className="pointer-events-none absolute top-0 w-[140px] rounded-[10px] px-2.5 py-1.5 text-[12px] shadow-lg"
           style={{ left: tipLeft, background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
           <p className="font-[650]" style={{ color: MC.muted }}>{shortDate(points[shown].date)}</p>
           <p className="flex items-center gap-1.5 font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>
             <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: MC.primary }} />
             {points[shown].kg} kg
           </p>
-          <p className="text-[10.5px]" style={{ color: MC.muted }}>
+          <p className="text-[12px]" style={{ color: MC.muted }}>
             {points[shown].source === 'checkin' ? 'Your check-in'
               : points[shown].source === 'workout' ? 'From your workout log'
               : 'Measured at the studio'}

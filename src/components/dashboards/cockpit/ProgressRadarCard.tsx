@@ -134,10 +134,10 @@ function Radar({ row, name, photo }: { row: Row; name: string; photo: string | n
           <p className="truncate text-[13.5px] font-[760]" style={{ color: 'var(--text-primary)' }}>
             {name || 'Latest assessment'}
           </p>
-          {meta && <p className="text-[11px] font-[600]" style={{ color: 'var(--text-muted)' }}>{meta}</p>}
+          {meta && <p className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>{meta}</p>}
         </div>
         {scores.overallScore != null && (
-          <span className="shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-[800]"
+          <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-[800]"
             style={{ background: rgba(palette.blue[500], 0.10), color: palette.blue[600] }}>
             Overall {scores.overallScore}/100
           </span>
@@ -158,11 +158,11 @@ function Radar({ row, name, photo }: { row: Row; name: string; photo: string | n
                 key={d.category}
                 className="flex items-baseline justify-between gap-2 border-b border-[var(--border)] pb-1 last:col-span-2"
               >
-                <dt className="min-w-0 truncate text-[10.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+                <dt className="min-w-0 truncate text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
                   {d.category}
                 </dt>
                 <dd
-                  className="shrink-0 text-[11px] font-[750] tabular-nums"
+                  className="shrink-0 text-[12px] font-[750] tabular-nums"
                   style={{ color: d.score == null ? 'var(--text-muted)' : 'var(--text-primary)' }}
                 >
                   {d.score == null ? 'Not measured' : `${d.score}/100`}
@@ -172,7 +172,7 @@ function Radar({ row, name, photo }: { row: Row; name: string; photo: string | n
           </dl>
         </>
       ) : (
-        <p className="mt-3 rounded-[12px] px-3 py-2.5 text-[11.5px] leading-snug"
+        <p className="mt-3 rounded-[12px] px-3 py-2.5 text-[12px] leading-snug"
           style={{ background: rgba(palette.blue[500], 0.06), color: 'var(--text-muted)' }}>
           {measured > 0
             ? `Only ${measured} of the 7 steps were measured on this test, so there is no radar to draw — the assessment itself has the detail.`

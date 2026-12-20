@@ -52,7 +52,7 @@ const when = (iso: string | null | undefined) => fmtDateTimeMedium(iso);
 function Row({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-1.5">
-      <span className="text-[11px] font-[650] uppercase tracking-[0.07em]" style={{ color: 'var(--text-muted)' }}>
+      <span className="text-[12px] font-[650] uppercase tracking-[0.07em]" style={{ color: 'var(--text-muted)' }}>
         {label}
       </span>
       <span className="text-right text-[12.5px] font-[650]" style={{ color: tone || 'var(--text-primary)' }}>
@@ -182,7 +182,7 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
         <Info size={14} className="mt-0.5 shrink-0" style={{ color: 'var(--text-muted)' }} />
         <div className="min-w-0">
           <p className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>Client login</p>
-          <p className="mt-0.5 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-0.5 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
             {status.blocked_message || 'Not available for this client yet.'}
           </p>
         </div>
@@ -201,7 +201,7 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
       style={{
         background: 'var(--bg-card)',
         border: `1px solid ${head.border}`,
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.4)',
+        boxShadow: 'inset 0 1px 0 rgb(var(--rgb-white) / 0.4)',
       }}
     >
       <div className="flex items-center gap-2.5 px-4 py-3"
@@ -212,14 +212,14 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-[13px] font-[790]" style={{ color: 'var(--text-primary)' }}>Client login</h2>
-          <p className="text-[11px] font-[600]" style={{ color: head.fg }}>
+          <p className="text-[12px] font-[600]" style={{ color: head.fg }}>
             {active ? 'Active' : invitePending ? 'Invitation sent — waiting for them to set a password'
               : resetPending ? (resetExpired ? 'Password reset link expired' : 'Password reset pending')
                 : 'Not set up'}
           </p>
         </div>
         {locked && (
-          <span className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-[750] uppercase tracking-[0.07em]"
+          <span className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-[750] uppercase tracking-[0.07em]"
             style={{ background: stateTone.danger.bg, color: stateTone.danger.fg }}>
             <Lock size={10} /> Locked
           </span>
@@ -268,7 +268,7 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
         )}
 
         {resetPending && (
-          <p className="mb-3 flex items-start gap-1.5 rounded-[10px] px-2.5 py-2 text-[11.5px] leading-relaxed"
+          <p className="mb-3 flex items-start gap-1.5 rounded-[10px] px-2.5 py-2 text-[12px] leading-relaxed"
             style={{ background: stateTone.warning.bg, color: stateTone.warning.fg }}>
             <Info size={12} className="mt-0.5 shrink-0" />
             This login is paused until the client sets a new password. Sending a reset starts a fresh
@@ -277,7 +277,7 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
         )}
 
         {status.invitation?.last_error && !active && (
-          <p className="mb-3 flex items-start gap-1.5 rounded-[10px] px-2.5 py-2 text-[11.5px] leading-relaxed"
+          <p className="mb-3 flex items-start gap-1.5 rounded-[10px] px-2.5 py-2 text-[12px] leading-relaxed"
             style={{ background: stateTone.danger.bg, color: stateTone.danger.fg }}>
             <AlertTriangle size={12} className="mt-0.5 shrink-0" />
             Last send failed: {status.invitation.last_error}
@@ -291,7 +291,7 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
               animate={{ opacity: 1, height: 'auto' }}
               exit={reduce ? undefined : { opacity: 0, height: 0 }}
               role="status"
-              className="mb-3 flex items-start gap-1.5 overflow-hidden rounded-[10px] px-2.5 py-2 text-[11.5px] leading-relaxed"
+              className="mb-3 flex items-start gap-1.5 overflow-hidden rounded-[10px] px-2.5 py-2 text-[12px] leading-relaxed"
               style={{ background: stateTone[note.tone].bg, color: stateTone[note.tone].fg }}
             >
               <CheckCircle2 size={12} className="mt-0.5 shrink-0" />
@@ -342,7 +342,7 @@ export default function ClientLoginCard({ clientId }: { clientId: string }) {
         </div>
 
         {invitePending && (
-          <p className="mt-2.5 flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-2.5 flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
             <Clock size={10} /> They have not opened the link yet. Resending cancels the old one.
           </p>
         )}

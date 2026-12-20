@@ -104,7 +104,7 @@ export default function WeeklyReport({ clientId, clientName, stats }: WeeklyRepo
     <div className="rounded-[20px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
       <div className="mb-1 flex items-center gap-2">
         <div className="flex h-7 w-7 items-center justify-center rounded-[8px]"
-          style={{ background: 'rgba(163,55,87,0.14)', color: '#852E4E' }}>
+          style={{ background: 'rgb(var(--rgb-brand) / 0.14)', color: 'var(--brand-lo)' }}>
           <FileText size={14} />
         </div>
         <span className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
@@ -119,8 +119,8 @@ export default function WeeklyReport({ clientId, clientName, stats }: WeeklyRepo
             type="button"
             onClick={() => void draftWithAi()}
             disabled={drafting}
-            className="flex items-center gap-1 text-[10.5px] font-[700] transition-opacity hover:opacity-75 disabled:opacity-50"
-            style={{ color: '#852E4E' }}
+            className="flex items-center gap-1 text-[12px] font-[700] transition-opacity hover:opacity-75 disabled:opacity-50"
+            style={{ color: 'var(--brand-lo)' }}
           >
             {drafting ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />}
             {drafting ? 'Drafting…' : 'Draft with AI'}
@@ -150,13 +150,13 @@ export default function WeeklyReport({ clientId, clientName, stats }: WeeklyRepo
           type="button"
           onClick={share}
           className="flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[14px] px-4 text-[13px] font-[700]"
-          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: '#059669' }}
+          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--emerald-600)' }}
         >
           <MessageCircle size={15} /> Share summary
         </button>
       </div>
 
-      <p className="mt-2 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+      <p className="mt-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
         Share sends the week as a message. To send the PDF itself, open it and attach it in WhatsApp —
         the file is behind your studio login, so a link would not open for your client.
       </p>

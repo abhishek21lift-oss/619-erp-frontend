@@ -58,19 +58,19 @@ function ChartFrame({ title, hint, children, footer }: {
       style={{
         background: 'var(--bg-elevated)',
         border: '1px solid var(--border)',
-        boxShadow: 'var(--shadow-card), inset 0 1px 0 rgba(255,255,255,0.06)',
+        boxShadow: 'var(--shadow-card), inset 0 1px 0 rgb(var(--rgb-white) / 0.06)',
       }}
     >
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h3
-          className="text-[10px] font-[750] uppercase"
+          className="text-[12px] font-[750] uppercase"
           style={{ color: 'var(--text-muted)', letterSpacing: '0.13em' }}
         >
           {title}
         </h3>
         {/* Fixed min-height so swapping between the resting hint and a hover
             readout never nudges the chart below it. */}
-        <span className="min-h-[15px] text-right text-[11px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+        <span className="min-h-[15px] text-right text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
           {hint}
         </span>
       </div>
@@ -112,7 +112,6 @@ export function BarChart({ title, points, format = nf, hint, height = 96, accent
       <div
         className="flex items-end gap-[3px]"
         style={{ height }}
-        onMouseLeave={() => setHover(null)}
       >
         {points.map((p, i) => (
           <button
@@ -134,6 +133,7 @@ export function BarChart({ title, points, format = nf, hint, height = 96, accent
             style={{ minWidth: 4, maxWidth: 40 }}
             aria-label={`${p.label}: ${format(p.value)}`}
             onMouseEnter={() => setHover(i)}
+            onMouseLeave={() => setHover(null)}
             onFocus={() => setHover(i)}
             onBlur={() => setHover(null)}
             // Touch has no hover. Without this the tooltip is desktop-only,
@@ -160,7 +160,7 @@ export function BarChart({ title, points, format = nf, hint, height = 96, accent
       {/* Only the ends are labelled. A tick under every bar is unreadable at
           twelve months on a 390pt screen, and the hover readout names the
           exact bucket anyway. */}
-      <div className="mt-1.5 flex justify-between text-[9.5px]" style={{ color: 'var(--text-disabled)' }}>
+      <div className="mt-1.5 flex justify-between text-[12px]" style={{ color: 'var(--text-disabled)' }}>
         <span>{points[0]?.label}</span>
         <span>{points[points.length - 1]?.label}</span>
       </div>
@@ -200,7 +200,7 @@ export function HBarChart({ title, rows, format = nf, hint, empty }: {
                 <span className="min-w-0 truncate text-[12px] font-[650]" style={{ color: 'var(--text-primary)' }}>
                   {r.label}
                 </span>
-                <span className="shrink-0 text-[11px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                <span className="shrink-0 text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                   {r.sub ? `${r.sub} · ` : ''}{format(r.value)}
                 </span>
               </div>
@@ -269,10 +269,10 @@ export function StackedBar({ title, segments, hint, total: totalOverride }: {
                   className="h-2 w-2 shrink-0 rounded-[3px]"
                   style={{ background: SERIES[i % SERIES.length], opacity: s.value > 0 ? 1 : 0.35 }}
                 />
-                <span className="min-w-0 flex-1 truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <span className="min-w-0 flex-1 truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {s.label}
                 </span>
-                <span className="shrink-0 text-[11.5px] font-[700] tabular-nums" style={{ color: 'var(--text-primary)' }}>
+                <span className="shrink-0 text-[12px] font-[700] tabular-nums" style={{ color: 'var(--text-primary)' }}>
                   {nf(s.value)}
                 </span>
               </div>
@@ -325,7 +325,7 @@ export function Ring({ title, value, max, label, sub, hint, tone = 'var(--brand)
         </svg>
         <div className="min-w-0">
           <p className="text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>{label}</p>
-          {sub && <p className="mt-0.5 text-[11.5px] leading-snug" style={{ color: 'var(--text-muted)' }}>{sub}</p>}
+          {sub && <p className="mt-0.5 text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>{sub}</p>}
         </div>
       </div>
     </ChartFrame>

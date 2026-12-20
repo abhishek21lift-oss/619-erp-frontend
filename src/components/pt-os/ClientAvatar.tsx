@@ -60,10 +60,11 @@ export default function ClientAvatar({
     // overflow goes first so a caller that wants something else still wins.
     <div className={className} style={{ overflow: 'hidden', ...style }}>
       {showPhoto ? (
-        // eslint-disable-next-line @next/next/no-img-element
+        // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/no-noninteractive-element-interactions
         <img
           src={photoUrl as string}
           alt={alt ?? name ?? ''}
+          decoding="async"
           onError={() => setBroken(true)}
           style={{ height: '100%', width: '100%', objectFit: 'cover' }}
         />

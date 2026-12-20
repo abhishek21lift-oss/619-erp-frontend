@@ -133,7 +133,7 @@ export default function TrainerFormChecksPage() {
               type="button"
               onClick={() => setStatus(f.value)}
               aria-pressed={status === f.value}
-              className="rounded-full px-3 py-1.5 text-[11.5px] font-[700]"
+              className="rounded-full px-3 py-1.5 text-[12px] font-[700]"
               style={status === f.value
                 ? { background: 'var(--gradient-brand)', color: 'white' }
                 : { background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
@@ -195,24 +195,24 @@ export default function TrainerFormChecksPage() {
                         <p className="truncate text-[13.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>
                           {row.exercise}
                         </p>
-                        <p className="mt-0.5 truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                        <p className="mt-0.5 truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                           {row.client_name} · {day(row.created_at)}
                         </p>
                       </div>
                       {row.status === 'reviewed' ? (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[750]"
-                          style={{ background: 'rgba(16,185,129,0.14)', color: 'var(--success-text)' }}>
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[750]"
+                          style={{ background: 'rgb(var(--rgb-emerald-500) / 0.14)', color: 'var(--success-text)' }}>
                           <CheckCircle2 size={10} /> Reviewed
                         </span>
                       ) : (
-                        <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-[750]"
-                          style={{ background: 'rgba(245,158,11,0.14)', color: 'var(--warning-text)' }}>
+                        <span className="shrink-0 rounded-full px-2 py-0.5 text-[12px] font-[750]"
+                          style={{ background: 'rgb(var(--rgb-amber-500) / 0.14)', color: 'var(--warning-text)' }}>
                           Pending
                         </span>
                       )}
                     </div>
                     {(row.comment_count ?? 0) > 0 && (
-                      <p className="mt-1.5 text-[10.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+                      <p className="mt-1.5 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
                         {row.comment_count} comment{row.comment_count === 1 ? '' : 's'}
                       </p>
                     )}
@@ -263,8 +263,8 @@ export default function TrainerFormChecksPage() {
                     </p>
                   </div>
                   {check.status === 'reviewed' ? (
-                    <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-[750]"
-                      style={{ background: 'rgba(16,185,129,0.14)', color: 'var(--success-text)' }}>
+                    <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-[750]"
+                      style={{ background: 'rgb(var(--rgb-emerald-500) / 0.14)', color: 'var(--success-text)' }}>
                       <CheckCircle2 size={11} /> Reviewed
                     </span>
                   ) : (
@@ -286,7 +286,7 @@ export default function TrainerFormChecksPage() {
                   className="mt-3 w-full rounded-[14px] bg-black" />
 
                 <div className="mt-4 border-t border-[var(--border)] pt-3">
-                  <p className="text-[10px] font-[780] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-[12px] font-[780] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
                     Comments
                   </p>
                   {comments.length === 0 ? (
@@ -300,7 +300,7 @@ export default function TrainerFormChecksPage() {
                           <button type="button" onClick={() => seek(c)}
                             className="flex w-full items-start gap-2 rounded-[11px] px-2.5 py-2 text-left"
                             style={{ background: 'var(--bg-subtle)' }}>
-                            <span className="mt-[1px] inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-[800] tabular-nums"
+                            <span className="mt-[1px] inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[12px] font-[800] tabular-nums"
                               style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
                               <Play size={9} /> {clock(c.at_seconds)}
                             </span>
@@ -321,7 +321,7 @@ export default function TrainerFormChecksPage() {
                       <Button type="button" size="sm" variant="ghost" onClick={useCurrentTime}>
                         Use current time
                       </Button>
-                      <span className="pb-2 text-[11px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                      <span className="pb-2 text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                         {clock(seconds)}
                       </span>
                     </div>

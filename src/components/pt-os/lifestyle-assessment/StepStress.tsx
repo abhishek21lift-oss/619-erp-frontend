@@ -48,8 +48,8 @@ export function StepStress({ form, set }: StepStressProps) {
   return (
     <div>
       <div className="flex items-start gap-4 mb-7">
-        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-          <Brain size={20} color="#FFBB94" />
+        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+          <Brain size={20} color="var(--indigo-300)" />
         </div>
         <div>
           <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Stress Level</h2>
@@ -58,14 +58,14 @@ export function StepStress({ form, set }: StepStressProps) {
       </div>
 
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Stress Level</p>
+        <p className="text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Stress Level</p>
         <span className="text-[26px]">{stressEmoji(level)}</span>
       </div>
       <Slider label="" ariaLabel="Stress Level" value={level} min={1} max={10} unset={answered == null} onChange={(v) => set('stressLevel', String(v))}
         scaleLabels={['😌 Very Low', '😐 Moderate', '😫 Very High']} />
 
       <div className="mt-6 flex items-center gap-3 rounded-[16px] p-4" style={{ background: 'var(--bg-subtle)' }}>
-        <span className="rounded-full px-3 py-1 text-[12px] font-[700]" style={{ background: 'rgba(245,158,11,0.12)', color: '#d97706' }}>
+        <span className="rounded-full px-3 py-1 text-[12px] font-[700]" style={{ background: 'rgb(var(--rgb-amber-500) / 0.12)', color: 'var(--amber-600)' }}>
           {stressLabel(level)}
         </span>
         {score != null && <span className="text-[12.5px] font-[600] text-[color:var(--text-muted)]">Stress score {score}</span>}
@@ -84,7 +84,7 @@ export function StepStress({ form, set }: StepStressProps) {
       </div>
 
       <div className="mt-6">
-        <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Stress Management Techniques</p>
+        <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Stress Management Techniques</p>
         <div role="group" aria-label="Stress management techniques" className="flex flex-wrap gap-2">
           {STRESS_MANAGEMENT_OPTIONS.map((o) => {
             const selected = form.stressManagementTechniques.includes(o.value);

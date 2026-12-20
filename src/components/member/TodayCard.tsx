@@ -106,8 +106,8 @@ export default function TodayCard() {
       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }}
       className="mb-4">
       <div className="mb-2 flex items-baseline justify-between">
-        <h2 className="text-[10px] font-[780] uppercase tracking-[0.13em]" style={{ color: MC.muted }}>Today</h2>
-        <span className="text-[11px] font-[650]" style={{ color: MC.muted }}>{today}</span>
+        <h2 className="text-[12px] font-[780] uppercase tracking-[0.13em]" style={{ color: MC.muted }}>Today</h2>
+        <span className="text-[12px] font-[650]" style={{ color: MC.muted }}>{today}</span>
       </div>
       <ul className="overflow-hidden rounded-[18px]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
         {rows.map(({ key, href, icon: Icon, tone, title, sub }, i) => (

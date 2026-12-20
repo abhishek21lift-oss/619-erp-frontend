@@ -134,11 +134,11 @@ export default function RecoveryPanel({
               </p>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 {band && (
-                  <span className="rounded-full px-2 py-0.5 text-[11px] font-[800] uppercase tracking-wider"
+                  <span className="rounded-full px-2 py-0.5 text-[12px] font-[800] uppercase tracking-wider"
                     style={{ background: band.bg, color: band.fg }}>{band.label}</span>
                 )}
                 {trend && (
-                  <span className="flex items-center gap-1 text-[11px] font-[720]" style={{ color: trend.fg }}>
+                  <span className="flex items-center gap-1 text-[12px] font-[720]" style={{ color: trend.fg }}>
                     {trend.icon}{trend.label}
                   </span>
                 )}
@@ -147,11 +147,11 @@ export default function RecoveryPanel({
 
             <div className="min-w-0 flex-1">
               {/* Never the score alone. Both of these qualify it. */}
-              <p className="text-[11px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+              <p className="text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
                 {answered} of {total} questions answered
                 {recovery.as_of ? ` · week of ${recovery.as_of}` : ''}
               </p>
-              <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 Self-reported by the client. Not a physiological measurement.
               </p>
             </div>
@@ -164,7 +164,7 @@ export default function RecoveryPanel({
               return (
                 <div key={key} className="rounded-[14px] px-3 py-2.5"
                   style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-                  <p className="text-[11px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                     {label}
                   </p>
                   {v == null ? (
@@ -190,7 +190,7 @@ export default function RecoveryPanel({
 
           {recovery.weeks.length >= 2 && (
             <div className="mt-4">
-              <p className="mb-2 text-[11px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+              <p className="mb-2 text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                 Last {recovery.weeks.length} scored weeks
               </p>
               {/* A sparkline of bars rather than a chart library: four to twelve
@@ -209,7 +209,7 @@ export default function RecoveryPanel({
                   </div>
                 ))}
               </div>
-              <div className="mt-1.5 flex justify-between text-[11px] font-[620]" style={{ color: 'var(--text-muted)' }}>
+              <div className="mt-1.5 flex justify-between text-[12px] font-[620]" style={{ color: 'var(--text-muted)' }}>
                 <span>{recovery.weeks[0]?.week}</span>
                 <span>{recovery.weeks[recovery.weeks.length - 1]?.week}</span>
               </div>
@@ -255,7 +255,7 @@ function Empty({ title, body, href }: { title: string; body: string; href: strin
   return (
     <div className="flex flex-col items-center gap-2.5 py-6 text-center">
       <p className="text-[13px] font-[780]" style={{ color: 'var(--text-primary)' }}>{title}</p>
-      <p className="max-w-[52ch] text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>{body}</p>
+      <p className="max-w-[52ch] text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>{body}</p>
       <Link href={href}
         className="mt-1 flex h-[44px] items-center gap-1.5 rounded-[12px] px-4 text-[12px] font-[750] text-white"
         style={{ background: 'var(--brand)', boxShadow: `0 4px 14px ${rgba(indigo[500], 0.35)}` }}>

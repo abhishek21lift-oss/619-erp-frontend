@@ -81,8 +81,8 @@ export function StepStrength({ form, set, gender, age, error, isBeginner }: Step
       badge="Step 5 of 7"
     >
       {isBeginner && (
-        <div className="mb-6 flex items-start gap-2.5 rounded-[14px] p-4" style={{ background: 'rgba(163,55,87,0.06)', border: '1px solid rgba(163,55,87,0.18)' }}>
-          <Info size={15} style={{ color: '#852E4E', flexShrink: 0, marginTop: 1 }} />
+        <div className="mb-6 flex items-start gap-2.5 rounded-[14px] p-4" style={{ background: 'rgb(var(--rgb-brand) / 0.06)', border: '1px solid rgb(var(--rgb-brand) / 0.18)' }}>
+          <Info size={15} style={{ color: 'var(--brand-lo)', flexShrink: 0, marginTop: 1 }} />
           <p className="text-[12.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             This client&apos;s workout experience is set to <strong>Beginner</strong>. K11 guidance is that beginners should not undergo an initial maximal 1RM test — the priority is learning movement patterns and technique. Skip this step with Next and use the technique-focused alternative: log a comfortable submaximal set (8–12 reps) in <strong>Strength Tracking</strong> instead.
           </p>
@@ -114,12 +114,12 @@ export function StepStrength({ form, set, gender, age, error, isBeginner }: Step
         />
       </div>
 
-      {error && <p className="mt-3 text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="mt-3 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
 
       {combinedScore != null && (
         <div className="mt-6 flex flex-wrap items-center gap-4 rounded-[18px] p-5" style={{ background: TONE.wash, border: '1px solid var(--border)' }}>
           <div>
-            <p className="text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Combined Strength Score</p>
+            <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Combined Strength Score</p>
             <p className="mt-1 text-[24px] font-[820] leading-none tabular-nums tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>{combinedScore}</p>
           </div>
           {t1.category && p1 && (
@@ -133,10 +133,10 @@ export function StepStrength({ form, set, gender, age, error, isBeginner }: Step
             </span>
           )}
           {!t1.category && !t2.category && !bodyWeight && (
-            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Enter weight in the Anthropometric step to classify strength level.</p>
+            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Enter weight in the Anthropometric step to classify strength level.</p>
           )}
           {categoryGaps.map((gap) => (
-            <p key={gap} className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{gap}</p>
+            <p key={gap} className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{gap}</p>
           ))}
         </div>
       )}
@@ -171,7 +171,7 @@ function StrengthTestBlock({
     <div>
       <div className="mb-3 flex items-center gap-2">
         <span className="h-2.5 w-2.5 rounded-[4px]" style={{ background: gradient(TONE) }} aria-hidden />
-        <p className="text-[11.5px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
+        <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
       </div>
 
       <div className="mb-4">
@@ -207,7 +207,7 @@ function StrengthTestBlock({
             <FloatInput label="Repetitions" numeric="integer" value={reps} onChange={onReps} />
           </div>
           <div className="mt-4">
-            <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Formula</p>
+            <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Formula</p>
             <div className="flex gap-2">
               {(['epley', 'brzycki'] as const).map((f) => (
                 <button
@@ -215,9 +215,9 @@ function StrengthTestBlock({
                   onClick={() => onFormula(f)}
                   className="rounded-[10px] px-3.5 py-2 text-[12px] font-[640] capitalize transition-all"
                   style={{
-                    background: formula === f ? '#A33757' : 'var(--bg-card)',
+                    background: formula === f ? 'var(--brand)' : 'var(--bg-card)',
                     color: formula === f ? 'var(--bg-card)' : 'var(--text-muted)',
-                    border: formula === f ? '1.5px solid #A33757' : '1.5px solid var(--border)',
+                    border: formula === f ? '1.5px solid var(--brand)' : '1.5px solid var(--border)',
                   }}
                 >
                   {f}
@@ -236,7 +236,7 @@ function StrengthTestBlock({
             {mode === 'direct' ? 'Direct 1RM' : 'Estimated 1RM'}: {result.oneRM} kg
           </span>
           {result.category && pill && (
-            <span className="rounded-full px-2.5 py-0.5 text-[11px] font-[700]" style={{ background: pill.bg, color: pill.color }}>
+            <span className="rounded-full px-2.5 py-0.5 text-[12px] font-[700]" style={{ background: pill.bg, color: pill.color }}>
               {result.category}{result.percentile != null ? ` · ${percentileLabel(result.percentile)}` : ''}
             </span>
           )}

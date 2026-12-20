@@ -49,7 +49,7 @@ export default function FeedbackPrompt() {
           <span className="block text-[13.5px] font-[800]" style={{ color: MC.ink }}>
             How was your session?
           </span>
-          <span className="mt-0.5 block truncate text-[11.5px]" style={{ color: MC.muted }}>
+          <span className="mt-0.5 block truncate text-[12px]" style={{ color: MC.muted }}>
             {first.session_title ? `${first.session_title} · ` : ''}
             {pending.length === 1 ? 'Four taps, and it is done.' : `${pending.length} sessions are waiting for a rating.`}
           </span>

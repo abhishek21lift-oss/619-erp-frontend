@@ -143,7 +143,7 @@ function MessagesContent() {
                 <h1 className="text-[19px] font-[820] leading-tight tracking-[-0.02em]" style={{ color: INK }}>
                   Messages
                 </h1>
-                <p className="mt-0.5 text-[11.5px] font-[600]" style={{ color: totalUnread ? ACCENT : MUTED }}>
+                <p className="mt-0.5 text-[12px] font-[600]" style={{ color: totalUnread ? ACCENT : MUTED }}>
                   {totalUnread > 0 ? `${totalUnread} unread` : 'All caught up'}
                 </p>
               </div>
@@ -214,7 +214,7 @@ function MessagesContent() {
                             <span className="truncate text-[13.5px]" style={{ color: INK, fontWeight: c.unread ? 800 : 650 }}>
                               {c.client_name}
                             </span>
-                            <span className="shrink-0 text-[11px] font-[650]" style={{ color: c.unread ? ACCENT : MUTED }}>
+                            <span className="shrink-0 text-[12px] font-[650]" style={{ color: c.unread ? ACCENT : MUTED }}>
                               {when(c.last_at)}
                             </span>
                           </span>
@@ -226,7 +226,7 @@ function MessagesContent() {
                               {c.last_sender === 'studio' ? 'You: ' : ''}{c.last_body}
                             </span>
                             {c.unread > 0 && (
-                              <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1.5 text-[10.5px] font-[800] text-white"
+                              <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1.5 text-[12px] font-[800] text-white"
                                 style={{ background: 'var(--gradient-brand)' }}>
                                 {c.unread}<span className="sr-only"> unread</span>
                               </span>
@@ -340,9 +340,9 @@ function ThreadPane({ clientId, onChanged }: { clientId: string; onChanged: () =
         <ClientAvatar name={thread.client.name} photoUrl={thread.client.photo_url} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-[800]" style={{ color: INK }}>{thread.client.name}</p>
-          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[11.5px] font-[600]" style={{ color: MUTED }}>
+          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[12px] font-[600]" style={{ color: MUTED }}>
             {thread.client.member_code && (
-              <span className="shrink-0 rounded-full px-1.5 py-[1px] text-[10.5px] font-[750]"
+              <span className="shrink-0 rounded-full px-1.5 py-[1px] text-[12px] font-[750]"
                 style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: MUTED }}>
                 #{thread.client.member_code}
               </span>
@@ -381,7 +381,7 @@ function ThreadPane({ clientId, onChanged }: { clientId: string; onChanged: () =
                 {drafting ? 'Drafting…' : 'Draft reply'}
               </Button>
               {draftError && (
-                <span className="text-[11px] font-[600]" style={{ color: palette.red[600] }} aria-live="polite">
+                <span className="text-[12px] font-[600]" style={{ color: palette.red[600] }} aria-live="polite">
                   {draftError}
                 </span>
               )}

@@ -54,12 +54,12 @@ export function StepChallenges({ form, set, step, error }: StepChallengesProps) 
     <GoalStepCard icon={HelpCircle} title="Challenges & Barriers" step={step}>
       <div className="space-y-7">
         <div>
-          <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Biggest Challenge</p>
+          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Biggest Challenge</p>
           <MultiSelectChips value={form.biggestChallenges} onChange={(v) => set('biggestChallenges', v)} options={CHALLENGE_OPTIONS} />
           <div className="mt-3 max-w-sm">
             <FloatInput label="Other" maxLength={200} value={form.challengeOther} onChange={(v) => set('challengeOther', v)} />
           </div>
-          {error && <p className="mt-2 text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+          {error && <p className="mt-2 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
         </div>
 
         {/* A named barrier with no plan is the same plan as last time. One

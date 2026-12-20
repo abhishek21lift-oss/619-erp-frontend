@@ -189,7 +189,7 @@ function FeedbackBody() {
                       <span className="block truncate text-[13.5px] font-[800]" style={{ color: MC.ink }}>
                         {row.session_title || 'PT session'}
                       </span>
-                      <span className="mt-0.5 block text-[11.5px]" style={{ color: MC.muted }}>
+                      <span className="mt-0.5 block text-[12px]" style={{ color: MC.muted }}>
                         {longDate(row.completed_at) || row.completed_at}
                       </span>
                     </span>
@@ -244,8 +244,8 @@ function FeedbackBody() {
                               <Star
                                 size={22}
                                 style={{
-                                  color: n <= stars ? '#f59e0b' : MC.muted,
-                                  fill: n <= stars ? '#f59e0b' : 'transparent',
+                                  color: n <= stars ? 'var(--amber-500)' : MC.muted,
+                                  fill: n <= stars ? 'var(--amber-500)' : 'transparent',
                                 }}
                               />
                             </button>
@@ -283,14 +283,14 @@ function FeedbackBody() {
                 <Card key={row.id} className="px-4 py-3">
                   <div className="flex items-start gap-3">
                     <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full"
-                      style={{ background: low ? 'rgba(239,68,68,0.12)' : 'rgba(16,185,129,0.12)', color: low ? MC.danger : MC.success }}>
+                      style={{ background: low ? 'rgb(var(--rgb-red-500) / 0.12)' : 'rgb(var(--rgb-emerald-500) / 0.12)', color: low ? MC.danger : MC.success }}>
                       <CheckCircle2 size={15} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13px] font-[750]" style={{ color: MC.ink }}>
                         {row.session_title || 'PT session'}
                       </p>
-                      <p className="mt-0.5 text-[11px]" style={{ color: MC.muted }}>
+                      <p className="mt-0.5 text-[12px]" style={{ color: MC.muted }}>
                         {longDate(row.completed_at) || row.completed_at}
                       </p>
                       {row.additional_feedback && (
@@ -301,9 +301,9 @@ function FeedbackBody() {
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-[13px] font-[850]" style={{ color: low ? MC.dangerText : MC.ink }}>
-                        {scoreText(row)}<span className="text-[10px] font-[650]" style={{ color: MC.muted }}>/5</span>
+                        {scoreText(row)}<span className="text-[12px] font-[650]" style={{ color: MC.muted }}>/5</span>
                       </p>
-                      <p className="mt-0.5 text-[10.5px]" style={{ color: MC.muted }}>
+                      <p className="mt-0.5 text-[12px]" style={{ color: MC.muted }}>
                         {row.overall_stars}★
                       </p>
                     </div>

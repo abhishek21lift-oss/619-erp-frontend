@@ -138,7 +138,7 @@ function ProgramDesign({ clientId }: { clientId: string }) {
   if (loadError) {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
-        <AlertCircle size={32} style={{ color: '#ef4444', margin: '0 auto 12px' }} />
+        <AlertCircle size={32} style={{ color: 'var(--red-500)', margin: '0 auto 12px' }} />
         <p className="text-[14px] font-[600]" style={{ color: 'var(--text-secondary)' }}>{loadError}</p>
         <button type="button" onClick={load} className="mt-4 rounded-[12px] px-4 py-2 text-[13px] font-[700]"
           style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>Retry</button>
@@ -273,7 +273,7 @@ function ProgramDesign({ clientId }: { clientId: string }) {
                   {` · Week ${programme.week ?? 1}`}
                   {programme.duration_weeks ? ` of ${programme.duration_weeks}` : ''}
                 </p>
-                <Link className="shrink-0 text-[11.5px] font-[700]" style={{ color: semantic.primary }}
+                <Link className="shrink-0 text-[12px] font-[700]" style={{ color: semantic.primary }}
                   href={`/pt-os/workout-plans/${programme.id}/builder`}>
                   Edit
                 </Link>
@@ -289,7 +289,7 @@ function ProgramDesign({ clientId }: { clientId: string }) {
                     if (!exercises.length) return null;
                     return (
                       <div key={day}>
-                        <p className="text-[10.5px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{day}</p>
+                        <p className="text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{day}</p>
                         <ul className="mt-0.5 space-y-0.5">
                           {exercises.map((ex) => (
                             <li key={ex.id} className="text-[12.5px]" style={{ color: 'var(--text-secondary)' }}>
@@ -378,7 +378,7 @@ function ProgramDesign({ clientId }: { clientId: string }) {
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[11px] font-[650] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{label}</dt>
+      <dt className="text-[12px] font-[650] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{label}</dt>
       <dd className="font-[700]" style={{ color: 'var(--text-primary)' }}>{value}</dd>
     </div>
   );

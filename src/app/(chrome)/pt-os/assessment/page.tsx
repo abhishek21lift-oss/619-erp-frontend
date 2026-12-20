@@ -642,7 +642,7 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
   if (loadError) {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
-        <AlertCircle size={32} style={{ color: '#ef4444', margin: '0 auto 12px' }} />
+        <AlertCircle size={32} style={{ color: 'var(--red-500)', margin: '0 auto 12px' }} />
         <p className="text-[14px] font-[600] text-[color:var(--text-secondary)]">{loadError}</p>
         <Button variant="outline" className="mt-4" onClick={loadData}>Retry</Button>
       </div>
@@ -740,8 +740,8 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
       <div className="space-y-5">
         {lastSaved ? (
           <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="space-y-5">
-            <div className="flex items-center gap-4 rounded-[20px] p-5" style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.10), rgba(16,185,129,0.04))', border: '1px solid rgba(16,185,129,0.25)' }}>
-              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[13px] text-white" style={{ background: `linear-gradient(135deg, ${emerald[400]}, ${emerald[600]})`, boxShadow: '0 10px 24px -12px rgba(16,185,129,0.6)' }}>
+            <div className="flex items-center gap-4 rounded-[20px] p-5" style={{ background: 'linear-gradient(135deg, rgb(var(--rgb-emerald-500) / 0.10), rgb(var(--rgb-emerald-500) / 0.04))', border: '1px solid rgb(var(--rgb-emerald-500) / 0.25)' }}>
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[13px] text-white" style={{ background: `linear-gradient(135deg, ${emerald[400]}, ${emerald[600]})`, boxShadow: '0 10px 24px -12px rgb(var(--rgb-emerald-500) / 0.6)' }}>
                 <CheckCircle2 size={19} />
               </span>
               <div>
@@ -817,11 +817,11 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
                 <div key={String(a.id)} className="flex items-center justify-between gap-3 rounded-[14px] px-4 py-3" style={{ background: 'var(--bg-subtle)' }}>
                   <div>
                     <p className="text-[13px] font-[700] text-[color:var(--text-secondary)]">{fmtDate(a.assessment_date as string)}</p>
-                    <p className="text-[11px] text-[color:var(--text-muted)] capitalize">{String(a.assessment_type ?? '').replace(/_/g, ' ')}</p>
+                    <p className="text-[12px] text-[color:var(--text-muted)] capitalize">{String(a.assessment_type ?? '').replace(/_/g, ' ')}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     {overall != null && (
-                      <span className="rounded-full px-2.5 py-1 text-[11.5px] font-[700]" style={{ background: bandBg(overall), color: bandInk(overall) }}>
+                      <span className="rounded-full px-2.5 py-1 text-[12px] font-[700]" style={{ background: bandBg(overall), color: bandInk(overall) }}>
                         {complete ? `${bandLabel(overall)} · ${String(a.overall_fitness_score)}` : `Partial · ${String(a.overall_fitness_score)}`}
                       </span>
                     )}

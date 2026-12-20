@@ -132,7 +132,7 @@ export default function AiSection() {
                   <span aria-hidden style={{ color: C.goldHi }}>{p.icon}</span>
                   <div>
                     <p className="text-[12px] font-[500]" style={{ color: C.ink }}>{p.t}</p>
-                    <p className="text-[11px]" style={{ color: C.faint }}>{p.d}</p>
+                    <p className="text-[12px]" style={{ color: C.faint }}>{p.d}</p>
                   </div>
                 </div>
               ))}

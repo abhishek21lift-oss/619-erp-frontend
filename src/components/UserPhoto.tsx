@@ -37,16 +37,17 @@ export default function UserPhoto({
         width: size, height: size, borderRadius: r,
         padding: ring ? 2 : 0,
         background: ring,
-        boxShadow: '0 2px 8px rgba(0,0,0,0.18)',
+        boxShadow: '0 2px 8px rgb(var(--rgb-black) / 0.18)',
       }}
     >
       {/* Plain <img>: /uploads/* is proxied to the backend by next.config rewrites. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/no-noninteractive-element-interactions */}
       <img
         src={url}
         alt={name ?? ''}
         width={size}
         height={size}
+        decoding="async"
         onError={() => setBroken(true)}
         style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: ring ? r - 2 : r }}
       />

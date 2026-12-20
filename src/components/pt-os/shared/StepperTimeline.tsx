@@ -11,7 +11,7 @@ function activeInk(hex: string): string {
   const [r, g, b] = [1, 3, 5]
     .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
     .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? gray[900] : '#FFFFFF';
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? gray[900] : 'var(--gray-0)';
 }
 
 export interface StepperTimelineStep<Id extends number = number> {
@@ -60,7 +60,7 @@ export function StepperTimeline<Id extends number>({
     return (
       <div className="mt-1">
         <div className="mb-2.5 flex items-baseline justify-between gap-3 sm:hidden">
-          <span className="text-[10.5px] font-[700] uppercase tracking-[0.13em]" style={{ color: 'var(--text-muted)' }}>
+          <span className="text-[12px] font-[700] uppercase tracking-[0.13em]" style={{ color: 'var(--text-muted)' }}>
             Step {currentIndex + 1} of {steps.length}
           </span>
           <strong className="truncate text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{activeLabel}</strong>
@@ -70,7 +70,7 @@ export function StepperTimeline<Id extends number>({
             const done = currentIndex > -1 && i < currentIndex;
             const active = current === s.id;
             const reachable = currentIndex === -1 || i <= currentIndex + 1;
-            const accent = accents?.[i] ?? '#A33757';
+            const accent = accents?.[i] ?? 'var(--brand)';
             return (
               <div key={s.id} className="flex min-w-0 flex-1 items-start last:flex-none">
                 <button
@@ -83,26 +83,26 @@ export function StepperTimeline<Id extends number>({
                   className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:w-[84px] sm:flex-none"
                 >
                   <span
-                    className={`relative grid shrink-0 place-items-center rounded-full text-[11px] font-[750] transition-all duration-200 ${
+                    className={`relative grid shrink-0 place-items-center rounded-full text-[12px] font-[750] transition-all duration-200 ${
                       active
                         ? '-mt-0.5 h-[30px] w-[30px] sm:h-[34px] sm:w-[34px]'
                         : 'h-[26px] w-[26px] sm:h-[30px] sm:w-[30px]'
                     }`}
                     style={{
                       background: done
-                        ? 'color-mix(in srgb, #A33757 9%, var(--bg-card))'
+                        ? 'color-mix(in srgb, var(--brand) 9%, var(--bg-card))'
                         : active ? accent : 'var(--bg-card)',
                       border: `1.5px solid ${done
-                        ? 'color-mix(in srgb, #A33757 28%, transparent)'
+                        ? 'color-mix(in srgb, var(--brand) 28%, transparent)'
                         : active ? accent : 'var(--border)'}`,
-                      color: done ? 'color-mix(in srgb, #A33757 65%, var(--text-primary))' : active ? activeInk(accent) : 'var(--text-muted)',
-                      boxShadow: active ? `0 0 0 5px ${accent}24` : 'none',
+                      color: done ? 'color-mix(in srgb, var(--brand) 65%, var(--text-primary))' : active ? activeInk(accent) : 'var(--text-muted)',
+                      boxShadow: active ? `0 0 0 5px color-mix(in srgb, ${accent} 14.12%, transparent)` : 'none',
                     }}
                   >
                     {done ? <Check size={14} strokeWidth={3} /> : i + 1}
                   </span>
                   <span
-                    className="hidden max-w-[84px] text-center text-[10.5px] font-[680] leading-tight tracking-tight sm:block"
+                    className="hidden max-w-[84px] text-center text-[12px] font-[680] leading-tight tracking-tight sm:block"
                     style={{
                       color: active ? 'var(--text-primary)' : 'var(--text-muted)',
                     }}
@@ -115,7 +115,7 @@ export function StepperTimeline<Id extends number>({
                     className="mt-[13px] h-[2px] min-w-1 flex-1 rounded-full sm:mt-[15px]"
                     style={{
                       background: done
-                        ? 'color-mix(in srgb, #A33757 30%, var(--bg-card))'
+                        ? 'color-mix(in srgb, var(--brand) 30%, var(--bg-card))'
                         : 'var(--bg-subtle)',
                     }}
                   />
@@ -148,12 +148,12 @@ export function StepperTimeline<Id extends number>({
                 <div
                   className={`relative flex flex-shrink-0 items-center justify-center rounded-full text-[13px] font-[800] transition-all duration-300 ${light ? 'h-8 w-8 sm:h-10 sm:w-10' : 'h-10 w-10'}`}
                   style={{
-                    background: done ? '#A33757' : active ? '#fff' : light ? semantic.surface : 'rgba(255,255,255,0.14)',
-                    color: done ? '#fff' : active ? semantic.ink : light ? semantic.muted : 'rgba(255,255,255,0.7)',
+                    background: done ? 'var(--brand)' : active ? '#fff' : light ? semantic.surface : 'rgba(255,255,255,0.14)',
+                    color: done ? '#fff' : active ? semantic.ink : light ? semantic.muted : 'rgb(var(--rgb-white) / 0.7)',
                     boxShadow: active
                       ? light
-                        ? '0 0 0 3px rgba(163,55,87,0.16), 0 2px 8px rgba(0,0,0,0.08)'
-                        : '0 0 0 4px rgba(255,255,255,0.18), 0 2px 8px rgba(0,0,0,0.2)'
+                        ? '0 0 0 3px rgb(var(--rgb-brand) / 0.16), 0 2px 8px rgb(var(--rgb-black) / 0.08)'
+                        : '0 0 0 4px rgb(var(--rgb-white) / 0.18), 0 2px 8px rgb(var(--rgb-black) / 0.2)'
                       : 'none',
                     transform: active ? 'scale(1.08)' : 'scale(1)',
                   }}
@@ -175,13 +175,13 @@ export function StepperTimeline<Id extends number>({
                     min-h keeps one- and two-line labels the same height so
                     the connector sits level with every circle. */}
                 <span
-                  className={`min-h-[26px] max-w-[90px] text-center text-[10.5px] font-[680] leading-tight tracking-tight ${light ? 'hidden sm:block' : ''}`}
+                  className={`min-h-[26px] max-w-[90px] text-center text-[12px] font-[680] leading-tight tracking-tight ${light ? 'hidden sm:block' : ''}`}
                   style={{
                     color: active
                       ? light ? semantic.ink : '#fff'
                       : done
-                        ? light ? '#A33757' : '#FFBB94'
-                        : light ? semantic.muted : 'rgba(255,255,255,0.55)',
+                        ? light ? 'var(--brand)' : 'var(--indigo-300)'
+                        : light ? semantic.muted : 'rgb(var(--rgb-white) / 0.55)',
                   }}
                 >
                   {s.label}
@@ -190,11 +190,11 @@ export function StepperTimeline<Id extends number>({
               {i < steps.length - 1 && (
                 <div
                   className={`relative h-[2px] rounded-full overflow-hidden ${light ? 'w-3 sm:w-12 mx-1 sm:mx-1.5 mb-0 sm:mb-5' : 'w-8 sm:w-12 mx-1.5 mb-5'}`}
-                  style={{ background: light ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.18)' }}
+                  style={{ background: light ? 'rgb(var(--rgb-black) / 0.08)' : 'rgb(var(--rgb-white) / 0.18)' }}
                 >
                   <m.div
                     className="absolute inset-y-0 left-0 rounded-full"
-                    style={{ background: 'linear-gradient(90deg, #A33757, #852E4E)' }}
+                    style={{ background: 'linear-gradient(90deg, var(--brand), var(--brand-lo))' }}
                     animate={{ width: done ? '100%' : '0%' }}
                     transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                   />

@@ -38,9 +38,9 @@ interface Client {
 
 function ReadOnly({ label, value, highlight }: { label: string; value: string; highlight?: string }) {
   return (
-    <div className="rounded-[13px] px-4 py-3.5" style={{ background: 'var(--bg-subtle)', border: '1.5px solid rgba(0,0,0,0.07)' }}>
-      <p className="text-[10px] font-[700] uppercase tracking-wider mb-1" style={{ color: 'var(--text-muted)' }}>{label}</p>
-      <p className="text-[15px] font-[700]" style={{ color: highlight || '#0F172A' }}>{value}</p>
+    <div className="rounded-[13px] px-4 py-3.5" style={{ background: 'var(--bg-subtle)', border: '1.5px solid rgb(var(--rgb-black) / 0.07)' }}>
+      <p className="text-[12px] font-[700] uppercase tracking-wider mb-1" style={{ color: 'var(--text-muted)' }}>{label}</p>
+      <p className="text-[15px] font-[700]" style={{ color: highlight || 'var(--gray-900)' }}>{value}</p>
     </div>
   );
 }
@@ -137,8 +137,8 @@ export default function RenewPtPage({ params }: { params: Promise<{ id: string }
         {/* Current subscription summary */}
         {client && (
           <div className="rounded-[18px] p-5 mb-6"
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}>
-            <p className="text-[10px] font-[700] uppercase tracking-wider mb-3" style={{ color: 'var(--text-muted)' }}>Current Subscription</p>
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 4px rgb(var(--rgb-black) / 0.05)' }}>
+            <p className="text-[12px] font-[700] uppercase tracking-wider mb-3" style={{ color: 'var(--text-muted)' }}>Current Subscription</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
                 { label: 'Plan', value: client.package_type || '—' },
@@ -147,8 +147,8 @@ export default function RenewPtPage({ params }: { params: Promise<{ id: string }
                 { label: 'Balance Due', value: fmtINR(client.balance_amount), red: client.balance_amount > 0 },
               ].map(item => (
                 <div key={item.label}>
-                  <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{item.label}</p>
-                  <p className="text-[14px] font-[700]" style={{ color: item.red ? '#ef4444' : '#0F172A' }}>{item.value}</p>
+                  <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{item.label}</p>
+                  <p className="text-[14px] font-[700]" style={{ color: item.red ? 'var(--red-500)' : 'var(--gray-900)' }}>{item.value}</p>
                 </div>
               ))}
             </div>
@@ -201,9 +201,9 @@ export default function RenewPtPage({ params }: { params: Promise<{ id: string }
               </div>
               {endDate && (
                 <div className="rounded-[10px] px-4 py-2.5 flex items-center gap-2"
-                  style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)' }}>
-                  <Calendar size={13} style={{ color: '#10b981' }} />
-                  <span className="text-[12px] font-[600]" style={{ color: '#10b981' }}>
+                  style={{ background: 'rgb(var(--rgb-emerald-500) / 0.08)', border: '1px solid rgb(var(--rgb-emerald-500) / 0.2)' }}>
+                  <Calendar size={13} style={{ color: 'var(--emerald-500)' }} />
+                  <span className="text-[12px] font-[600]" style={{ color: 'var(--emerald-500)' }}>
                     New end date: <strong>{fmtDate(endDate)}</strong>
                   </span>
                 </div>
@@ -233,9 +233,9 @@ export default function RenewPtPage({ params }: { params: Promise<{ id: string }
                   normalizer the schema uses, so "1,500" previews as ₹1,500 and
                   "15k" previews as nothing rather than as ₹15. */}
               <div className="grid grid-cols-3 gap-3 pt-1">
-                <ReadOnly label="Final Amount" value={fmtINR(final)} highlight="#0F172A" />
-                <ReadOnly label="Paid Now" value={fmtINR(paidNow)} highlight="#10b981" />
-                <ReadOnly label="Balance Due" value={fmtINR(balance)} highlight={balance > 0 ? '#dc2626' : '#10b981'} />
+                <ReadOnly label="Final Amount" value={fmtINR(final)} highlight="var(--gray-900)" />
+                <ReadOnly label="Paid Now" value={fmtINR(paidNow)} highlight="var(--emerald-500)" />
+                <ReadOnly label="Balance Due" value={fmtINR(balance)} highlight={balance > 0 ? 'var(--red-600)' : 'var(--emerald-500)'} />
               </div>
             </div>
           </FormSection>

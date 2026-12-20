@@ -69,28 +69,28 @@ const CATEGORIES: { label: string; exercises: string[] }[] = [
   { label: 'Core', exercises: ['Plank', 'Side Plank', 'Curl Up'] },
 ];
 
-const CATEGORY_COLOR: Record<string, string> = { 'Upper Body': '#f59e0b', 'Lower Body': '#A33757', Core: '#059669' };
+const CATEGORY_COLOR: Record<string, string> = { 'Upper Body': 'var(--amber-500)', 'Lower Body': 'var(--brand)', Core: 'var(--emerald-600)' };
 
 const LEVEL_STYLE: Record<FitnessCategory, { bg: string; color: string }> = {
-  Superior: { bg: 'rgba(16,185,129,0.18)', color: '#047857' },
-  Excellent: { bg: 'rgba(16,185,129,0.14)', color: '#059669' },
-  'Very Good': { bg: 'rgba(16,185,129,0.12)', color: '#059669' },
-  Good: { bg: 'rgba(245,158,11,0.14)', color: '#d97706' },
-  Fair: { bg: 'rgba(245,158,11,0.12)', color: '#d97706' },
-  'Well Above Average': { bg: 'rgba(16,185,129,0.16)', color: '#059669' },
-  'Above Average': { bg: 'rgba(245,158,11,0.14)', color: '#d97706' },
-  Average: { bg: 'rgba(245,158,11,0.14)', color: '#f59e0b' },
-  'Below Average': { bg: 'rgba(239,68,68,0.12)', color: '#dc2626' },
-  'Well Below Average': { bg: 'rgba(220,38,38,0.16)', color: '#b91c1c' },
-  'Below Supported Range': { bg: 'rgba(220,38,38,0.16)', color: '#b91c1c' },
-  Poor: { bg: 'rgba(220,38,38,0.16)', color: '#b91c1c' },
-  'Very Poor': { bg: 'rgba(220,38,38,0.16)', color: '#b91c1c' },
+  Superior: { bg: 'rgb(var(--rgb-emerald-500) / 0.18)', color: 'var(--emerald-700)' },
+  Excellent: { bg: 'rgb(var(--rgb-emerald-500) / 0.14)', color: 'var(--emerald-600)' },
+  'Very Good': { bg: 'rgb(var(--rgb-emerald-500) / 0.12)', color: 'var(--emerald-600)' },
+  Good: { bg: 'rgb(var(--rgb-amber-500) / 0.14)', color: 'var(--amber-600)' },
+  Fair: { bg: 'rgb(var(--rgb-amber-500) / 0.12)', color: 'var(--amber-600)' },
+  'Well Above Average': { bg: 'rgb(var(--rgb-emerald-500) / 0.16)', color: 'var(--emerald-600)' },
+  'Above Average': { bg: 'rgb(var(--rgb-amber-500) / 0.14)', color: 'var(--amber-600)' },
+  Average: { bg: 'rgb(var(--rgb-amber-500) / 0.14)', color: 'var(--amber-500)' },
+  'Below Average': { bg: 'rgb(var(--rgb-red-500) / 0.12)', color: 'var(--red-600)' },
+  'Well Below Average': { bg: 'rgb(var(--rgb-red-600) / 0.16)', color: 'var(--red-700)' },
+  'Below Supported Range': { bg: 'rgb(var(--rgb-red-600) / 0.16)', color: 'var(--red-700)' },
+  Poor: { bg: 'rgb(var(--rgb-red-600) / 0.16)', color: 'var(--red-700)' },
+  'Very Poor': { bg: 'rgb(var(--rgb-red-600) / 0.16)', color: 'var(--red-700)' },
 };
 
 export default function StrengthTrackingPage() {
   return (
     <Guard>
-      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} /></div>}>
+      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: 'var(--brand-lo)' }} /></div>}>
         <StrengthTrackingContent />
       </Suspense>
     </Guard>
@@ -209,12 +209,12 @@ function StrengthHub({ clientId }: StrengthHubProps) {
   };
 
   if (loading) {
-    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: '#852E4E' }} /></div>;
+    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 size={28} className="animate-spin" style={{ color: 'var(--brand-lo)' }} /></div>;
   }
   if (loadError) {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
-        <AlertCircle size={32} style={{ color: '#ef4444', margin: '0 auto 12px' }} />
+        <AlertCircle size={32} style={{ color: 'var(--red-500)', margin: '0 auto 12px' }} />
         <p className="text-[14px] font-[600] text-[color:var(--text-secondary)]">{loadError}</p>
         <Button variant="outline" className="mt-4" onClick={loadData}>Retry</Button>
       </div>
@@ -350,15 +350,15 @@ function ExerciseCard({ exercise, accent, latest, trend, gender, bodyWeightKg, a
           {latest ? (
             <div className="mt-1 flex items-center gap-2 flex-wrap">
               <span className="text-[12px] font-[600]" style={{ color: accent }}>{latest.weight_kg} kg × {latest.reps_done}</span>
-              {latest.one_rm_estimate != null && <span className="text-[11px] text-[color:var(--text-muted)]">1RM ~{latest.one_rm_estimate} kg</span>}
+              {latest.one_rm_estimate != null && <span className="text-[12px] text-[color:var(--text-muted)]">1RM ~{latest.one_rm_estimate} kg</span>}
               {level && (
-                <span className="rounded-full px-2 py-0.5 text-[10px] font-[700]" style={{ background: LEVEL_STYLE[level].bg, color: LEVEL_STYLE[level].color }}>
+                <span className="rounded-full px-2 py-0.5 text-[12px] font-[700]" style={{ background: LEVEL_STYLE[level].bg, color: LEVEL_STYLE[level].color }}>
                   {level}{classification?.percentile != null ? ` · ${classification.percentile}th pct` : ''}
                 </span>
               )}
             </div>
           ) : (
-            <p className="mt-1 text-[11.5px] text-[color:var(--text-muted)]">No baseline logged yet</p>
+            <p className="mt-1 text-[12px] text-[color:var(--text-muted)]">No baseline logged yet</p>
           )}
         </div>
         <ChevronDown size={15} style={{ color: 'var(--text-muted)', transform: expanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s', flexShrink: 0 }} />
@@ -407,7 +407,7 @@ function ExerciseCard({ exercise, accent, latest, trend, gender, bodyWeightKg, a
             </div>
 
             {!direct && previewOneRm != null && (
-              <p className="mb-2 text-[11.5px] font-[600]" style={{ color: accent }}>Est. 1RM: {previewOneRm} kg</p>
+              <p className="mb-2 text-[12px] font-[600]" style={{ color: accent }}>Est. 1RM: {previewOneRm} kg</p>
             )}
 
             {/* No longer gated on the weight box being non-empty. The old
@@ -511,13 +511,13 @@ function HistoryRow({ log, onChanged }: { log: StrengthLog; onChanged: () => voi
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] px-4 py-3" style={{ background: 'var(--bg-subtle)' }}>
       <div className="min-w-0">
         <span className="text-[13px] font-[700] text-[color:var(--text-secondary)]">{log.exercise_name}</span>
-        <span className="ml-2 whitespace-nowrap text-[11px] text-[color:var(--text-muted)]">{log.log_date}</span>
+        <span className="ml-2 whitespace-nowrap text-[12px] text-[color:var(--text-muted)]">{log.log_date}</span>
       </div>
       <div className="flex flex-wrap items-center gap-3 text-[12px]">
-        <span className="whitespace-nowrap font-bold" style={{ color: '#f59e0b' }}>{log.weight_kg} kg</span>
+        <span className="whitespace-nowrap font-bold" style={{ color: 'var(--amber-500)' }}>{log.weight_kg} kg</span>
         <span className="whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>{log.sets_done} × {log.reps_done}</span>
         {log.one_rm_estimate != null && (
-          <span className="flex items-center gap-1 whitespace-nowrap" style={{ color: '#852E4E' }}>
+          <span className="flex items-center gap-1 whitespace-nowrap" style={{ color: 'var(--brand-lo)' }}>
             <TrendingUp size={11} /> 1RM: {log.one_rm_estimate} kg
           </span>
         )}

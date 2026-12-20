@@ -155,7 +155,7 @@ function AttentionStrip({ alerts }: { alerts: ClientAlert[] }) {
               <span className="min-w-0">
                 <span className="block text-[12px] font-[750] leading-tight">{a.label}</span>
                 {a.detail && (
-                  <span className="mt-0.5 block text-[11px] font-[600]">{a.detail}</span>
+                  <span className="mt-0.5 block text-[12px] font-[600]">{a.detail}</span>
                 )}
               </span>
               {a.href && <ChevronRight size={13} className="ml-auto shrink-0 opacity-60" />}
@@ -248,7 +248,7 @@ function GoalCard({ goal, clientId }: { goal: ClientGoalProgress; clientId: stri
       )}
 
       {goal.target_date && (
-        <p className="mt-2.5 text-[11px] font-[620]" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-2.5 text-[12px] font-[620]" style={{ color: 'var(--text-muted)' }}>
           Target date {fmtDateMedium(goal.target_date)}
         </p>
       )}
@@ -297,7 +297,7 @@ function CoachCard({ insights, clientId }: { insights: CoachInsight[]; clientId:
     <Card title="AI Coach" icon={<Sparkles size={16} />} from={indigo[500]} to={indigo[500]}
       right={source === 'ai'
         ? (
-          <span className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-[800] uppercase tracking-wider"
+          <span className="shrink-0 rounded-full px-2 py-0.5 text-[12px] font-[800] uppercase tracking-wider"
             style={{ background: stateTone.info.bg, color: stateTone.info.fg }}>AI</span>
         )
         : null}>
@@ -316,7 +316,7 @@ function CoachCard({ insights, clientId }: { insights: CoachInsight[]; clientId:
               </p>
               {/* Traceable on purpose: a prompt a trainer cannot check is one
                   they cannot overrule, and these are suggestions, not orders. */}
-              <p className="mt-1 text-[11px] font-[620]" style={{ color: 'var(--text-muted)' }}>{c.because}</p>
+              <p className="mt-1 text-[12px] font-[620]" style={{ color: 'var(--text-muted)' }}>{c.because}</p>
             </div>
           ))}
         </div>
@@ -327,14 +327,14 @@ function CoachCard({ insights, clientId }: { insights: CoachInsight[]; clientId:
           type="button"
           onClick={ask}
           disabled={busy}
-          className="flex h-[44px] items-center gap-1.5 rounded-[12px] px-3.5 text-[11.5px] font-[750] disabled:opacity-60"
+          className="flex h-[44px] items-center gap-1.5 rounded-[12px] px-3.5 text-[12px] font-[750] disabled:opacity-60"
           style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--info-lo)' }}
         >
           <Sparkles size={13} className={busy ? 'animate-pulse' : undefined} />
           {busy ? 'Reading their file…' : source === 'ai' ? 'Ask again' : 'Ask the AI coach'}
         </button>
         {failed && (
-          <span className="text-[11px] font-[620]" style={{ color: 'var(--text-muted)' }}>
+          <span className="text-[12px] font-[620]" style={{ color: 'var(--text-muted)' }}>
             Could not reach the coach — the notes above still stand.
           </span>
         )}
@@ -357,7 +357,7 @@ function PrCard({ prs, clientId }: { prs: ClientPr[]; clientId: string }) {
           {prs.map((p) => (
             <div key={p.exercise} className="rounded-[14px] px-3 py-2.5"
               style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-              <p className="text-[11px] font-[700] uppercase leading-tight tracking-wide"
+              <p className="text-[12px] font-[700] uppercase leading-tight tracking-wide"
                 style={{
                   color: 'var(--text-muted)',
                   display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
@@ -365,9 +365,9 @@ function PrCard({ prs, clientId }: { prs: ClientPr[]; clientId: string }) {
                 title={p.exercise}>{p.exercise}</p>
               <p className="mt-1 text-[18px] font-[860] tabular-nums leading-none"
                 style={{ color: 'var(--text-primary)' }}>
-                {p.weight_kg}<span className="text-[11px] font-[700]"> kg</span>
+                {p.weight_kg}<span className="text-[12px] font-[700]"> kg</span>
               </p>
-              <p className="mt-1 text-[11px] font-[620]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-1 text-[12px] font-[620]" style={{ color: 'var(--text-muted)' }}>
                 {[p.reps != null ? `× ${p.reps}` : null, p.achieved_on ? fmtDateMedium(p.achieved_on) : null].filter(Boolean).join(' · ')}
               </p>
             </div>
@@ -398,7 +398,7 @@ function Bar({ pct, colour }: { pct: number; colour: string }) {
         animate={{ width: `${pct}%` }}
         transition={{ duration: 0.6, ease: EASE }}
         className="h-full rounded-full"
-        style={{ background: `linear-gradient(90deg, ${colour}, ${colour}bb)` }}
+        style={{ background: `linear-gradient(90deg, ${colour}, color-mix(in srgb, ${colour} 73.33%, transparent))` }}
       />
     </div>
   );
@@ -409,9 +409,9 @@ function Stat({ label, value, accent, accentColor = 'var(--success-text)' }: {
 }) {
   return (
     <div>
-      <p className="text-[11px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
+      <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
       <p className="mt-0.5 text-[13px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>{value}</p>
-      {accent && <p className="text-[11px] font-[700]" style={{ color: accentColor }}>{accent}</p>}
+      {accent && <p className="text-[12px] font-[700]" style={{ color: accentColor }}>{accent}</p>}
     </div>
   );
 }
@@ -431,7 +431,7 @@ function Card({
           smaller radius, which read as a different product bolted onto this one. */}
       <div className="mb-3.5 flex items-center gap-2.5 pb-3.5" style={{ borderBottom: '1px solid var(--border)' }}>
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]"
-          style={{ background: `linear-gradient(135deg, ${from}, ${to})`, boxShadow: `0 3px 12px ${from}45` }}>
+          style={{ background: `linear-gradient(135deg, ${from}, ${to})`, boxShadow: `0 3px 12px color-mix(in srgb, ${from} 27.06%, transparent)` }}>
           <span className="text-white">{icon}</span>
         </div>
         <h2 className="min-w-0 flex-1 truncate text-[13.5px] font-[740]" style={{ color: 'var(--text-primary)' }}>{title}</h2>
@@ -458,10 +458,10 @@ function SectionHeading({
 function Empty({ text, action }: { text: string; action?: { label: string; href: string } }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="max-w-[42ch] text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{text}</p>
+      <p className="max-w-[42ch] text-[12px]" style={{ color: 'var(--text-muted)' }}>{text}</p>
       {action && (
         <Link href={action.href}
-          className="flex h-[44px] items-center gap-1 rounded-[10px] px-3 text-[11px] font-[720]"
+          className="flex h-[44px] items-center gap-1 rounded-[10px] px-3 text-[12px] font-[720]"
           style={{ color: 'var(--brand)' }}>
           {action.label} <ChevronRight size={12} />
         </Link>

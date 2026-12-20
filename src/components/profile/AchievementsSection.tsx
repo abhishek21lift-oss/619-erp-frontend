@@ -151,7 +151,7 @@ function AchievementRow({ entry, index, issues, onChange, onRemove, last }: {
           {entry.year == null && entry.title.trim() !== '' && (
             // Undated entries sort to the bottom, which looks like a bug unless
             // the reason is stated where the decision is made.
-            <p className="mt-2 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+            <p className="mt-2 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
               No year set — this will sit at the end of the timeline.
             </p>
           )}

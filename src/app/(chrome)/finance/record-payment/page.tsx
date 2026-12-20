@@ -204,7 +204,7 @@ export default function RecordPaymentPage() {
                   }}
                   aria-hidden
                 />
-                <p className="relative text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                <p className="relative text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                   Amount
                 </p>
                 <div
@@ -261,7 +261,7 @@ export default function RecordPaymentPage() {
                     </span>
                     {selectedBalance > 0 && (
                       <button onClick={() => { setAmount(String(selectedBalance)); setAmountError(false); }}
-                        className="shrink-0 rounded-lg bg-rose-500/12 px-2.5 py-1 text-[11.5px] font-bold text-rose-500 transition-colors hover:bg-rose-500/20">
+                        className="shrink-0 rounded-lg bg-rose-500/12 px-2.5 py-1 text-[12px] font-bold text-rose-500 transition-colors hover:bg-rose-500/20">
                         Fill
                       </button>
                     )}
@@ -293,7 +293,7 @@ export default function RecordPaymentPage() {
                         ) : filtered.slice(0, 50).map(c => (
                           <button key={c.id} onClick={() => { setSelected(c); setPickerOpen(false); setQuery(''); }}
                             className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--bg-hover)]">
-                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white"
                               style={{ background: avatarColor(c.name) }}>
                               {initials(c.name)}
                             </div>

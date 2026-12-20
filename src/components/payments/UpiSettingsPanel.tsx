@@ -368,7 +368,7 @@ function SettingsForm({
         <form.Subscribe selector={(s) => [s.values.merchant_name, s.values.upi_id, s.values.instructions] as const}>
           {([merchantName, upiId, instructions]) => (
             <div className="mt-5 rounded-xl p-3.5" style={{ background: 'var(--bg-subtle)' }}>
-              <p className="text-[11px] font-[700] uppercase tracking-[0.1em]"
+              <p className="text-[12px] font-[700] uppercase tracking-[0.1em]"
                 style={{ color: 'var(--text-muted)' }}>
                 How members will see it
               </p>
@@ -390,7 +390,7 @@ function SettingsForm({
                     {instructions.trim()}
                   </p>
                 )}
-                <p className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   Pay by UPI · you verify the reference
                 </p>
               </div>
@@ -410,7 +410,7 @@ function SettingsForm({
             background: 'var(--brand)',
             position: 'sticky',
             zIndex: 10,
-            boxShadow: '0 8px 24px -12px rgba(163,55,87,0.55)',
+            boxShadow: '0 8px 24px -12px rgb(var(--rgb-brand) / 0.55)',
           }}
         >
           {f.isSubmitting ? <><Loader2 size={16} className="animate-spin" /> Saving…</>

@@ -182,14 +182,14 @@ function Highlight({ text, query }: { text: string; query: string }) {
  * so a new backend provider renders sensibly before anyone touches this file.
  */
 const TYPE_ICON: Record<string, { icon: React.ComponentType<{ size?: number; strokeWidth?: number }>; colour: string }> = {
-  exercise: { icon: Dumbbell, colour: '#A33757' },
-  workout_plan: { icon: ClipboardList, colour: '#A33757' },
-  diet_plan: { icon: Salad, colour: '#10B981' },
-  assessment: { icon: Activity, colour: '#A33757' },
-  invoice: { icon: FileText, colour: '#F59E0B' },
-  payment: { icon: IndianRupee, colour: '#10B981' },
-  message: { icon: MessageSquare, colour: '#A33757' },
-  ai_conversation: { icon: Sparkles, colour: '#A33757' },
+  exercise: { icon: Dumbbell, colour: 'var(--brand)' },
+  workout_plan: { icon: ClipboardList, colour: 'var(--brand)' },
+  diet_plan: { icon: Salad, colour: 'var(--emerald-500)' },
+  assessment: { icon: Activity, colour: 'var(--brand)' },
+  invoice: { icon: FileText, colour: 'var(--amber-500)' },
+  payment: { icon: IndianRupee, colour: 'var(--emerald-500)' },
+  message: { icon: MessageSquare, colour: 'var(--brand)' },
+  ai_conversation: { icon: Sparkles, colour: 'var(--brand)' },
 };
 
 function ResultAvatar({ item }: { item: { title: string; avatar_url?: string | null; type: string } }) {
@@ -200,10 +200,13 @@ function ResultAvatar({ item }: { item: { title: string; avatar_url?: string | n
       // Plain <img>: these are user-uploaded photos on a storage host that is
       // not in the next/image allowlist, and an optimiser round trip buys
       // nothing at 36px. onError falls back rather than showing a broken image.
-      // eslint-disable-next-line @next/next/no-img-element
+      // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/no-noninteractive-element-interactions
       <img
         src={item.avatar_url}
         alt=""
+        width={36}
+        height={36}
+        decoding="async"
         onError={() => setFailed(true)}
         className="h-9 w-9 shrink-0 rounded-full object-cover"
         style={{ border: '1px solid var(--border)' }}
@@ -215,7 +218,7 @@ function ResultAvatar({ item }: { item: { title: string; avatar_url?: string | n
     return (
       <span
         aria-hidden
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white"
         style={{ background: avatarGradient(item.title || '?') }}
       >
         {initialsAvatar(item.title)}
@@ -240,8 +243,8 @@ function ResultAvatar({ item }: { item: { title: string; avatar_url?: string | n
 }
 
 const BADGE_TONE: Record<string, { bg: string; fg: string }> = {
-  positive: { bg: 'rgba(16,185,129,0.14)', fg: '#059669' },
-  warning: { bg: 'rgba(245,158,11,0.16)', fg: '#B45309' },
+  positive: { bg: 'rgb(var(--rgb-emerald-500) / 0.14)', fg: 'var(--emerald-600)' },
+  warning: { bg: 'rgb(var(--rgb-amber-500) / 0.16)', fg: 'var(--amber-700)' },
   neutral: { bg: 'var(--bg-subtle)', fg: 'var(--text-secondary)' },
   muted: { bg: 'var(--bg-subtle)', fg: 'var(--text-muted)' },
 };
@@ -250,7 +253,7 @@ function Badge({ label, tone }: { label: string; tone: string }) {
   const c = BADGE_TONE[tone] ?? BADGE_TONE.neutral;
   return (
     <span
-      className="shrink-0 rounded-full px-1.5 py-[1px] text-[9.5px] font-[700] uppercase tracking-[0.04em]"
+      className="shrink-0 rounded-full px-1.5 py-[1px] text-[12px] font-[700] uppercase tracking-[0.04em]"
       style={{ background: c.bg, color: c.fg }}
     >
       {label}
@@ -652,7 +655,7 @@ export default function GlobalSearch({ pages, darkMode }: GlobalSearchProps) {
                     <Badge key={b.label} label={b.label} tone={b.tone} />
                   ))}
                 </span>
-                <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                <span className="mt-0.5 flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {item.subtitle && (
                     <span className="truncate tabular-nums">
                       <Highlight text={item.subtitle} query={trimmed} />
@@ -675,7 +678,7 @@ export default function GlobalSearch({ pages, darkMode }: GlobalSearchProps) {
                   {row.record.title}
                 </span>
                 {row.record.subtitle && (
-                  <span className="block truncate text-[11.5px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                  <span className="block truncate text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                     {row.record.subtitle}
                   </span>
                 )}
@@ -727,7 +730,7 @@ export default function GlobalSearch({ pages, darkMode }: GlobalSearchProps) {
                 <span className="block truncate text-[13px] font-[600]" style={{ color: 'var(--text-primary)' }}>
                   {row.action.label}
                 </span>
-                <span className="block truncate text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                <span className="block truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {row.action.hint}
                 </span>
               </span>
@@ -810,7 +813,7 @@ export default function GlobalSearch({ pages, darkMode }: GlobalSearchProps) {
           <p className="text-[13.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>
             No clients found
           </p>
-          <p className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
             Nothing matches “{trimmed}”.
           </p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
@@ -849,7 +852,7 @@ export default function GlobalSearch({ pages, darkMode }: GlobalSearchProps) {
             {section.label && (
               <div className="flex items-center justify-between gap-2 px-2.5 pb-1 pt-2">
                 <span
-                  className="text-[9.5px] font-[750] uppercase"
+                  className="text-[12px] font-[750] uppercase"
                   style={{ color: 'var(--text-disabled)', letterSpacing: '0.12em' }}
                 >
                   {section.label}
@@ -859,7 +862,7 @@ export default function GlobalSearch({ pages, darkMode }: GlobalSearchProps) {
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={section.action.onClick}
-                    className="text-[10.5px] font-[600] underline-offset-2 hover:underline"
+                    className="text-[12px] font-[600] underline-offset-2 hover:underline"
                     style={{ color: 'var(--text-muted)' }}
                   >
                     {section.action.label}
@@ -879,11 +882,11 @@ export default function GlobalSearch({ pages, darkMode }: GlobalSearchProps) {
           className="hidden items-center gap-2 border-t px-3.5 py-2 sm:flex"
           style={{ borderColor: 'var(--border)' }}
         >
-          <span className="text-[10px]" style={{ color: 'var(--text-disabled)' }}>
+          <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
             ↑↓ navigate · ↵ open · esc close
           </span>
           {data && (
-            <span className="ml-auto text-[10px] tabular-nums" style={{ color: 'var(--text-disabled)' }}>
+            <span className="ml-auto text-[12px] tabular-nums" style={{ color: 'var(--text-disabled)' }}>
               {data.took_ms} ms
             </span>
           )}
@@ -901,7 +904,7 @@ export default function GlobalSearch({ pages, darkMode }: GlobalSearchProps) {
     'relative w-full rounded-full py-[7px] pl-9 pr-8 text-[13px] outline-none backdrop-blur-md transition-all duration-300',
     darkMode
       ? 'border border-white/[0.12] bg-white/[0.06] text-slate-100 placeholder:text-slate-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] focus:border-white/25 focus:bg-white/[0.12] focus:shadow-[0_0_0_3px_rgba(163,55,87,0.22)]'
-      : 'border border-white/70 bg-white/60 text-slate-800 placeholder:text-slate-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(15,23,42,0.04)] focus:border-[rgba(163,55,87,0.35)] focus:bg-white/85 focus:shadow-[0_0_0_3px_rgba(163,55,87,0.12)]',
+      : 'border border-white/70 bg-white/60 text-slate-800 placeholder:text-slate-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(15,23,42,0.04)] focus:border-[rgb(var(--rgb-brand) / 0.35)] focus:bg-white/85 focus:shadow-[0_0_0_3px_rgba(163,55,87,0.12)]',
   );
 
   return (
@@ -991,7 +994,7 @@ export default function GlobalSearch({ pages, darkMode }: GlobalSearchProps) {
                 transformOrigin: 'top center',
                 background: 'var(--bg-elevated)',
                 border: '1px solid var(--border)',
-                boxShadow: '0 24px 60px rgba(15,23,42,0.22), 0 2px 8px rgba(15,23,42,0.06)',
+                boxShadow: '0 24px 60px rgb(var(--rgb-gray-900) / 0.22), 0 2px 8px rgb(var(--rgb-gray-900) / 0.06)',
               }}
             >
               {renderPanel('max-h-[min(70vh,460px)]', 'global-search-panel')}
@@ -1011,9 +1014,12 @@ export default function GlobalSearch({ pages, darkMode }: GlobalSearchProps) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
             >
-              <div
+              <button
+                type="button"
+                aria-label="Close search"
+                tabIndex={-1}
                 className="absolute inset-0"
-                style={{ background: 'rgba(15,23,42,0.45)', backdropFilter: 'blur(6px)' }}
+                style={{ background: 'rgb(var(--rgb-gray-900) / 0.45)', backdropFilter: 'blur(6px)' }}
                 onClick={closeSheet}
               />
               <m.div
@@ -1031,7 +1037,7 @@ export default function GlobalSearch({ pages, darkMode }: GlobalSearchProps) {
                   background: 'var(--bg-elevated)',
                   borderBottom: '1px solid var(--border)',
                   paddingTop: 'env(safe-area-inset-top, 0px)',
-                  boxShadow: '0 20px 50px rgba(15,23,42,0.28)',
+                  boxShadow: '0 20px 50px rgb(var(--rgb-gray-900) / 0.28)',
                 }}
               >
                 <div className="flex items-center gap-2 px-3 py-2.5">

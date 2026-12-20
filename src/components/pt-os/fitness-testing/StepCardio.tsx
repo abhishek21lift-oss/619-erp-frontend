@@ -128,7 +128,7 @@ export function StepCardio({ form, set, age, gender, error }: StepCardioProps) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-[700]" style={{ color: 'var(--text-primary)' }}>{test}</span>
-                  <span className="mt-0.5 block truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>{hint}</span>
+                  <span className="mt-0.5 block truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>{hint}</span>
                 </span>
                 <span
                   aria-hidden
@@ -142,7 +142,7 @@ export function StepCardio({ form, set, age, gender, error }: StepCardioProps) {
           })}
         </div>
 
-        {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+        {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
       </StepCard>
 
       {form.cardioTestType && meta && (
@@ -184,7 +184,7 @@ export function StepCardio({ form, set, age, gender, error }: StepCardioProps) {
                 />
                 {preview.category && pill && <StatusChip pill={pill}>{preview.category}</StatusChip>}
               </ReadingHero>
-              <p className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>No standard VO₂max formula for this test — classified by heart-rate recovery only.</p>
+              <p className="text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>No standard VO₂max formula for this test — classified by heart-rate recovery only.</p>
             </>
           )}
           {form.cardioTestType === 'Custom' && (

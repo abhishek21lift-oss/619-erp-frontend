@@ -54,7 +54,7 @@ export default function HelpPage() {
         {/* ── Search ── */}
         <m.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
           style={{ ...lightCard, borderRadius: 16, padding: '4px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Search size={16} color="#94a3b8" />
+          <Search size={16} color="var(--gray-400)" />
           <input aria-label="Search FAQs"
             type="text" value={search} onChange={(e) => { setOpenIdx(null); setSearch(e.target.value); }}
             style={{
@@ -72,7 +72,7 @@ export default function HelpPage() {
                 borderRadius: 16, overflow: 'hidden',
                 background: openIdx === i ? 'var(--bg-subtle)' : 'var(--bg-card)',
                 border: '1px solid var(--border)',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+                boxShadow: '0 2px 8px rgb(var(--rgb-black) / 0.04)',
                 transition: 'background-color 0.25s',
               }}
             >
@@ -89,7 +89,7 @@ export default function HelpPage() {
                   transition={{ duration: 0.25 }}
                   style={{ display: 'flex', lineHeight: 0, flexShrink: 0, marginLeft: 12 }}
                 >
-                  <ChevronDown size={15} color="#94a3b8" />
+                  <ChevronDown size={15} color="var(--gray-400)" />
                 </m.span>
               </button>
               <AnimatePresence initial={false}>
@@ -105,7 +105,7 @@ export default function HelpPage() {
                     <div style={{
                       padding: '0 20px 16px', fontSize: 13,
                       color: 'var(--text-muted)', lineHeight: 1.7,
-                      borderTop: '1px solid rgba(0,0,0,0.06)',
+                      borderTop: '1px solid rgb(var(--rgb-black) / 0.06)',
                     }}>
                       {faq.a}
                     </div>
@@ -125,8 +125,8 @@ export default function HelpPage() {
         {/* ── Support contacts ── */}
         <m.div {...fadeUp} transition={{ duration: 0.5, delay: 0.25 }}
           style={{ ...lightCard, borderRadius: 20, padding: 28, marginTop: 8 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(163,55,87,0.08)', border: '1px solid rgba(163,55,87,0.12)', marginBottom: 16 }}>
-            <HelpCircle size={22} color="#A33757" />
+          <div style={{ width: 48, height: 48, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgb(var(--rgb-brand) / 0.08)', border: '1px solid rgb(var(--rgb-brand) / 0.12)', marginBottom: 16 }}>
+            <HelpCircle size={22} color="var(--brand)" />
           </div>
           <p style={{ fontSize: 17, fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 20px' }}>Still need help?</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -137,18 +137,18 @@ export default function HelpPage() {
             <Link href="/support"
               style={{
                 display: 'flex', alignItems: 'center', gap: 14, padding: '14px 18px',
-                borderRadius: 16, background: 'rgba(163,55,87,0.06)',
-                border: '1px solid rgba(163,55,87,0.18)', textDecoration: 'none',
+                borderRadius: 16, background: 'rgb(var(--rgb-brand) / 0.06)',
+                border: '1px solid rgb(var(--rgb-brand) / 0.18)', textDecoration: 'none',
               }}>
               <div style={{
                 width: 42, height: 42, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: 'rgba(163,55,87,0.12)',
+                background: 'rgb(var(--rgb-brand) / 0.12)',
               }}>
-                <LifeBuoy size={18} color="#A33757" />
+                <LifeBuoy size={18} color="var(--brand)" />
               </div>
               <div style={{ flex: 1 }}>
                 <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>Raise a support ticket</p>
-                <p style={{ fontSize: 11.5, color: 'var(--text-muted)', margin: '1px 0 0' }}>Track replies here in the app</p>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '1px 0 0' }}>Track replies here in the app</p>
               </div>
               <ChevronRight size={16} color="var(--text-muted)" aria-hidden />
             </Link>
@@ -159,17 +159,17 @@ export default function HelpPage() {
                 border: '1px solid var(--border)', textDecoration: 'none',
                 transition: 'all 0.2s',
               }}
-              onMouseOver={e => { e.currentTarget.style.background = 'rgba(163,55,87,0.05)'; e.currentTarget.style.borderColor = 'rgba(163,55,87,0.2)'; }}
-              onMouseOut={e => { e.currentTarget.style.background = 'var(--bg-subtle)'; e.currentTarget.style.borderColor = 'var(--border)'; }}>
+              onMouseOver={e => { e.currentTarget.style.background = 'rgb(var(--rgb-brand) / 0.05)'; e.currentTarget.style.borderColor = 'rgb(var(--rgb-brand) / 0.2)'; }} onFocus={e => { e.currentTarget.style.background = 'rgb(var(--rgb-brand) / 0.05)'; e.currentTarget.style.borderColor = 'rgb(var(--rgb-brand) / 0.2)'; }}
+              onMouseOut={e => { e.currentTarget.style.background = 'var(--bg-subtle)'; e.currentTarget.style.borderColor = 'var(--border)'; }} onBlur={e => { e.currentTarget.style.background = 'var(--bg-subtle)'; e.currentTarget.style.borderColor = 'var(--border)'; }}>
               <div style={{
                 width: 42, height: 42, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: 'rgba(163,55,87,0.08)',
+                background: 'rgb(var(--rgb-brand) / 0.08)',
               }}>
-                <Mail size={18} color="#A33757" />
+                <Mail size={18} color="var(--brand)" />
               </div>
               <div style={{ flex: 1 }}>
                 <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>Email Support</p>
-                <p style={{ fontSize: 11.5, color: 'var(--text-muted)', margin: '1px 0 0' }}>support@myptstudio.com</p>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '1px 0 0' }}>support@myptstudio.com</p>
               </div>
             </a>
             <a href={`tel:${process.env.NEXT_PUBLIC_SUPPORT_PHONE || '+918756562188'}`}
@@ -179,17 +179,17 @@ export default function HelpPage() {
                 border: '1px solid var(--border)', textDecoration: 'none',
                 transition: 'all 0.2s',
               }}
-              onMouseOver={e => { e.currentTarget.style.background = 'rgba(163,55,87,0.05)'; e.currentTarget.style.borderColor = 'rgba(163,55,87,0.2)'; }}
-              onMouseOut={e => { e.currentTarget.style.background = 'var(--bg-subtle)'; e.currentTarget.style.borderColor = 'var(--border)'; }}>
+              onMouseOver={e => { e.currentTarget.style.background = 'rgb(var(--rgb-brand) / 0.05)'; e.currentTarget.style.borderColor = 'rgb(var(--rgb-brand) / 0.2)'; }} onFocus={e => { e.currentTarget.style.background = 'rgb(var(--rgb-brand) / 0.05)'; e.currentTarget.style.borderColor = 'rgb(var(--rgb-brand) / 0.2)'; }}
+              onMouseOut={e => { e.currentTarget.style.background = 'var(--bg-subtle)'; e.currentTarget.style.borderColor = 'var(--border)'; }} onBlur={e => { e.currentTarget.style.background = 'var(--bg-subtle)'; e.currentTarget.style.borderColor = 'var(--border)'; }}>
               <div style={{
                 width: 42, height: 42, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: 'rgba(163,55,87,0.08)',
+                background: 'rgb(var(--rgb-brand) / 0.08)',
               }}>
-                <Phone size={18} color="#A33757" />
+                <Phone size={18} color="var(--brand)" />
               </div>
               <div style={{ flex: 1 }}>
                 <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>Call Us</p>
-                <p style={{ fontSize: 11.5, color: 'var(--text-muted)', margin: '1px 0 0' }}>{process.env.NEXT_PUBLIC_SUPPORT_PHONE || '+91-8756562188'}</p>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '1px 0 0' }}>{process.env.NEXT_PUBLIC_SUPPORT_PHONE || '+91-8756562188'}</p>
               </div>
             </a>
             <a href={`https://wa.me/${(process.env.NEXT_PUBLIC_SUPPORT_PHONE || '918756562188').replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer"
@@ -199,17 +199,17 @@ export default function HelpPage() {
                 border: '1px solid var(--border)', textDecoration: 'none',
                 transition: 'all 0.2s',
               }}
-              onMouseOver={e => { e.currentTarget.style.background = 'rgba(163,55,87,0.05)'; e.currentTarget.style.borderColor = 'rgba(163,55,87,0.2)'; }}
-              onMouseOut={e => { e.currentTarget.style.background = 'var(--bg-subtle)'; e.currentTarget.style.borderColor = 'var(--border)'; }}>
+              onMouseOver={e => { e.currentTarget.style.background = 'rgb(var(--rgb-brand) / 0.05)'; e.currentTarget.style.borderColor = 'rgb(var(--rgb-brand) / 0.2)'; }} onFocus={e => { e.currentTarget.style.background = 'rgb(var(--rgb-brand) / 0.05)'; e.currentTarget.style.borderColor = 'rgb(var(--rgb-brand) / 0.2)'; }}
+              onMouseOut={e => { e.currentTarget.style.background = 'var(--bg-subtle)'; e.currentTarget.style.borderColor = 'var(--border)'; }} onBlur={e => { e.currentTarget.style.background = 'var(--bg-subtle)'; e.currentTarget.style.borderColor = 'var(--border)'; }}>
               <div style={{
                 width: 42, height: 42, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: 'rgba(163,55,87,0.08)',
+                background: 'rgb(var(--rgb-brand) / 0.08)',
               }}>
-                <MessageCircle size={18} color="#A33757" />
+                <MessageCircle size={18} color="var(--brand)" />
               </div>
               <div style={{ flex: 1 }}>
                 <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>WhatsApp Support</p>
-                <p style={{ fontSize: 11.5, color: 'var(--text-muted)', margin: '1px 0 0' }}>{process.env.NEXT_PUBLIC_SUPPORT_PHONE || '+91-8756562188'}</p>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '1px 0 0' }}>{process.env.NEXT_PUBLIC_SUPPORT_PHONE || '+91-8756562188'}</p>
               </div>
             </a>
           </div>

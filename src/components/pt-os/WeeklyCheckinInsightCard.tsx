@@ -118,14 +118,14 @@ export default function WeeklyCheckinInsightCard({ clientId, checkinsCount }: We
 
           {!insight && (
             <>
-              <p className="mt-0.5 text-[11px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-0.5 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                 What changed across their recent check-ins &mdash; advisory only.
               </p>
               <button
                 type="button"
                 onClick={() => void generate()}
                 disabled={busy}
-                className="mt-2.5 flex h-[32px] items-center gap-1.5 rounded-[9px] px-3 text-[11.5px] font-[700] text-white transition-transform active:scale-[0.98] disabled:opacity-45"
+                className="mt-2.5 flex h-[32px] items-center gap-1.5 rounded-[9px] px-3 text-[12px] font-[700] text-white transition-transform active:scale-[0.98] disabled:opacity-45"
                 style={{ background: `linear-gradient(135deg, ${BLUE}, ${palette.indigo[600]})` }}
               >
                 {busy ? <><Loader2 size={12} className="animate-spin" /> Reading check-ins&hellip;</> : <><Sparkles size={12} /> Get insight</>}
@@ -134,7 +134,7 @@ export default function WeeklyCheckinInsightCard({ clientId, checkinsCount }: We
           )}
 
           {error && (
-            <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed" style={{ color: palette.red[500] }}>
+            <p className="mt-2 flex items-start gap-1.5 text-[12px] leading-relaxed" style={{ color: palette.red[500] }}>
               <AlertCircle size={12} className="mt-0.5 shrink-0" /> {error}
             </p>
           )}
@@ -151,13 +151,13 @@ export default function WeeklyCheckinInsightCard({ clientId, checkinsCount }: We
                   {insight.summary}
                 </p>
                 {insight.notable_change && (
-                  <p className="mt-2 rounded-[10px] px-2.5 py-2 text-[11.5px] font-[600] leading-relaxed"
-                    style={{ background: rgba(AMBER, 0.10), color: '#92400e' }}>
+                  <p className="mt-2 rounded-[10px] px-2.5 py-2 text-[12px] font-[600] leading-relaxed"
+                    style={{ background: rgba(AMBER, 0.10), color: 'var(--amber-800)' }}>
                     {insight.notable_change}
                   </p>
                 )}
                 {insight.suggested_action && (
-                  <p className="mt-2 flex items-start gap-1.5 text-[11.5px] font-[650] leading-relaxed" style={{ color: BLUE }}>
+                  <p className="mt-2 flex items-start gap-1.5 text-[12px] font-[650] leading-relaxed" style={{ color: BLUE }}>
                     <ArrowRight size={12} className="mt-0.5 shrink-0" /> {insight.suggested_action}
                   </p>
                 )}
@@ -167,7 +167,7 @@ export default function WeeklyCheckinInsightCard({ clientId, checkinsCount }: We
 
           {insight && !insight.available && (
             <>
-              <p className="mt-2 text-[11px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-2 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                 {insight.reason === 'ai_unavailable'
                   ? 'AI is unavailable right now.'
                   : 'Nothing notable to report from these check-ins.'}
@@ -177,7 +177,7 @@ export default function WeeklyCheckinInsightCard({ clientId, checkinsCount }: We
                   type="button"
                   onClick={() => void generate()}
                   disabled={busy}
-                  className="mt-2 flex h-[28px] items-center gap-1.5 rounded-[8px] px-2.5 text-[11px] font-[700] transition-opacity hover:opacity-80 disabled:opacity-45"
+                  className="mt-2 flex h-[28px] items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-[700] transition-opacity hover:opacity-80 disabled:opacity-45"
                   style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
                 >
                   {busy ? <Loader2 size={11} className="animate-spin" /> : null} Try again

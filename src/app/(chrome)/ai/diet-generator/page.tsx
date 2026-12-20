@@ -22,9 +22,9 @@ import DietPlanSummary from '@/components/ai/DietPlanSummary';
 import { GroundingLine } from '@/components/pt-os/GenerationEvidence';
 import { applyFacts, hasAnyFact, useAiClientPrefill } from '@/lib/ai-client-prefill';
 
-const ACCENT = '#A33757';
-const ACCENT_SOFT = '#A33757';
-const ACCENT_DIM = 'rgba(163,55,87,0.10)';
+const ACCENT = 'var(--brand)';
+const ACCENT_SOFT = 'var(--brand)';
+const ACCENT_DIM = 'rgb(var(--rgb-brand) / 0.10)';
 const ACCENT_GRADIENT = `linear-gradient(135deg, ${ACCENT_SOFT}, ${ACCENT})`;
 
 /** The form before anyone — trainer or record — has stated anything. */
@@ -88,7 +88,7 @@ function MealCard({ meal, index }: { meal: AiDietMeal; index: number }) {
           </div>
         </div>
         <div className="flex flex-shrink-0 items-center gap-2.5">
-          <span className="rounded-full px-2.5 py-1 text-[11.5px] font-[700]" style={{ background: ACCENT_DIM, color: ACCENT }}>
+          <span className="rounded-full px-2.5 py-1 text-[12px] font-[700]" style={{ background: ACCENT_DIM, color: ACCENT }}>
             {meal.calories} kcal
           </span>
           {open ? <ChevronUp size={16} style={{ color: 'var(--text-disabled)' }} /> : <ChevronDown size={16} style={{ color: 'var(--text-disabled)' }} />}
@@ -99,9 +99,9 @@ function MealCard({ meal, index }: { meal: AiDietMeal; index: number }) {
           <div className="mb-3 grid grid-cols-3 overflow-hidden rounded-[12px]" style={{ background: ACCENT_DIM }}>
             {[{ label: 'Protein', value: `${meal.protein_g}g` }, { label: 'Carbs', value: `${meal.carbs_g}g` }, { label: 'Fat', value: `${meal.fat_g}g` }].map((mac, i) => (
               <div key={mac.label} className="px-2 py-2.5 text-center"
-                style={{ borderRight: i < 2 ? '1px solid rgba(163,55,87,0.15)' : 'none' }}>
+                style={{ borderRight: i < 2 ? '1px solid rgb(var(--rgb-brand) / 0.15)' : 'none' }}>
                 <div className="text-[15px] font-[750]" style={{ color: ACCENT }}>{mac.value}</div>
-                <div className="text-[9.5px] font-[700] uppercase tracking-[0.06em]" style={{ color: 'var(--text-brand)' }}>{mac.label}</div>
+                <div className="text-[12px] font-[700] uppercase tracking-[0.06em]" style={{ color: 'var(--text-brand)' }}>{mac.label}</div>
               </div>
             ))}
           </div>
@@ -113,16 +113,16 @@ function MealCard({ meal, index }: { meal: AiDietMeal; index: number }) {
                   <div className="flex items-center gap-1.5">
                     <span className="truncate text-[13px] font-[650]" style={{ color: 'var(--text-primary)' }}>{food.name}</span>
                     {food.nutrition_source === 'model' && (
-                      <span className="flex-shrink-0 text-[10px] font-[600]" style={{ color: 'var(--text-disabled)' }}>unverified</span>
+                      <span className="flex-shrink-0 text-[12px] font-[600]" style={{ color: 'var(--text-disabled)' }}>unverified</span>
                     )}
                   </div>
-                  <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+                  <div className="mt-0.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                     {food.quantity}{typeof food.quantity === 'number' && food.unit ? ` ${food.unit}` : ''}
                   </div>
                 </div>
                 <div className="flex-shrink-0 text-right">
                   <div className="text-[13px] font-[650]" style={{ color: 'var(--text-secondary)' }}>{food.calories} kcal</div>
-                  <div className="mt-0.5 text-[11px] tabular-nums" style={{ color: 'var(--text-disabled)' }}>
+                  <div className="mt-0.5 text-[12px] tabular-nums" style={{ color: 'var(--text-disabled)' }}>
                     P {food.protein_g} · C {food.carbs_g} · F {food.fat_g}
                   </div>
                 </div>
@@ -454,7 +454,7 @@ export default function DietGeneratorPage() {
 
           {error && (
             <div className="mt-4 rounded-[12px] px-4 py-2.5 text-[13px] font-[600]"
-              style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: '#dc2626' }}>
+              style={{ background: 'rgb(var(--rgb-red-500) / 0.08)', border: '1px solid rgb(var(--rgb-red-500) / 0.2)', color: 'var(--red-600)' }}>
               {error}
             </div>
           )}
@@ -466,7 +466,7 @@ export default function DietGeneratorPage() {
                 background: ACCENT_GRADIENT,
                 opacity: loading ? 0.6 : 1,
                 cursor: loading ? 'not-allowed' : 'pointer',
-                boxShadow: loading ? 'none' : '0 8px 24px rgba(163,55,87,0.3)',
+                boxShadow: loading ? 'none' : '0 8px 24px rgb(var(--rgb-brand) / 0.3)',
               }}>
               {loading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
               {loading ? 'Generating Plan…' : 'Generate Meal Plan'}
@@ -486,7 +486,7 @@ export default function DietGeneratorPage() {
           <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             className="flex flex-col items-center gap-5 py-14">
             <div className="relative flex h-20 w-20 items-center justify-center rounded-[24px]"
-              style={{ background: ACCENT_DIM, border: '1px solid rgba(163,55,87,0.2)' }}>
+              style={{ background: ACCENT_DIM, border: '1px solid rgb(var(--rgb-brand) / 0.2)' }}>
               <span className="absolute inset-0 animate-ping rounded-[24px] opacity-20" style={{ background: ACCENT }} />
               <Apple size={30} color={ACCENT} />
             </div>
@@ -509,10 +509,10 @@ export default function DietGeneratorPage() {
             {meta && (
               <m.div variants={fadeUp} initial="hidden" animate="show" custom={0}
                 className="flex w-fit items-center gap-2 rounded-full px-3.5 py-2"
-                style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)' }}>
-                <Sparkles size={13} color="#B45309" />
-                <span className="text-[12px] font-[650]" style={{ color: '#B45309' }}>Generated by {meta.model}</span>
-                {meta.used_fallback && <span className="text-[11px]" style={{ color: '#B45309', opacity: 0.7 }}>(fallback)</span>}
+                style={{ background: 'rgb(var(--rgb-amber-500) / 0.08)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)' }}>
+                <Sparkles size={13} color="var(--amber-700)" />
+                <span className="text-[12px] font-[650]" style={{ color: 'var(--amber-700)' }}>Generated by {meta.model}</span>
+                {meta.used_fallback && <span className="text-[12px]" style={{ color: 'var(--amber-700)', opacity: 0.7 }}>(fallback)</span>}
               </m.div>
             )}
             {meta?.grounding && <GroundingLine grounding={meta.grounding} />}
@@ -567,7 +567,7 @@ export default function DietGeneratorPage() {
             </m.div>
             {saveError && (
               <div className="rounded-[12px] px-4 py-2.5 text-[13px] font-[600]"
-                style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: '#dc2626' }}>
+                style={{ background: 'rgb(var(--rgb-red-500) / 0.08)', border: '1px solid rgb(var(--rgb-red-500) / 0.2)', color: 'var(--red-600)' }}>
                 {saveError}
               </div>
             )}
@@ -576,7 +576,7 @@ export default function DietGeneratorPage() {
             <m.div variants={fadeUp} initial="hidden" animate="show" custom={1}
               className="overflow-hidden rounded-[22px]"
               style={{ border: '1px solid var(--border)', background: 'var(--bg-card)' }}>
-              <div className="px-6 py-5" style={{ background: 'linear-gradient(135deg, #F1F5F9, #F8FAFC)', borderBottom: '1px solid var(--border)' }}>
+              <div className="px-6 py-5" style={{ background: 'linear-gradient(135deg, var(--gray-100), var(--gray-50))', borderBottom: '1px solid var(--border)' }}>
                 <h2 className="m-0 text-[20px] font-[820] tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>{plan.name}</h2>
                 <p className="mb-0 mt-1.5 text-[13px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>{plan.description}</p>
               </div>
@@ -590,9 +590,9 @@ export default function DietGeneratorPage() {
                   <div key={i} className="px-3 py-4 text-center"
                     style={{ borderRight: i % 2 === 0 || i < 3 ? '1px solid var(--border)' : 'none', borderTop: i >= 2 ? '1px solid var(--border)' : 'none' }}>
                     <div className="text-[19px] font-[800]" style={{ color: ACCENT }}>
-                      {s.value}<span className="ml-0.5 text-[11px] font-[700]" style={{ color: 'var(--text-brand)' }}>{s.unit}</span>
+                      {s.value}<span className="ml-0.5 text-[12px] font-[700]" style={{ color: 'var(--text-brand)' }}>{s.unit}</span>
                     </div>
-                    <div className="mt-0.5 text-[10.5px] font-[600] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{s.label}</div>
+                    <div className="mt-0.5 text-[12px] font-[600] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>{s.label}</div>
                   </div>
                 ))}
               </div>
@@ -600,7 +600,7 @@ export default function DietGeneratorPage() {
 
             {/* Meals */}
             <div>
-              <div className="mb-3 text-[11px] font-[700] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
+              <div className="mb-3 text-[12px] font-[700] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
                 Daily Meal Plan
               </div>
               <div className="flex flex-col gap-2.5">
@@ -612,13 +612,13 @@ export default function DietGeneratorPage() {
             {plan.hydration_ml ? (
               <m.div variants={fadeUp} initial="hidden" animate="show" custom={2}
                 className="flex items-center gap-4 rounded-[18px] px-5 py-4"
-                style={{ background: '#F1F5F9', border: '1px solid #FFD0C6' }}>
+                style={{ background: 'var(--gray-100)', border: '1px solid var(--indigo-200)' }}>
                 <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[13px]"
-                  style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', boxShadow: '0 6px 18px rgba(163,55,87,0.3)' }}>
+                  style={{ background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', boxShadow: '0 6px 18px rgb(var(--rgb-brand) / 0.3)' }}>
                   <Droplets size={20} color="#fff" />
                 </div>
                 <div>
-                  <div className="text-[11px] font-[700] uppercase tracking-[0.08em]" style={{ color: '#A33757' }}>Daily Hydration Target</div>
+                  <div className="text-[12px] font-[700] uppercase tracking-[0.08em]" style={{ color: 'var(--brand)' }}>Daily Hydration Target</div>
                   <div className="mt-0.5 text-[18px] font-[800]" style={{ color: 'var(--text-primary)' }}>
                     {plan.hydration_ml} <span className="text-[12px] font-[600]" style={{ color: 'var(--text-disabled)' }}>ml / day</span>
                   </div>
@@ -664,11 +664,11 @@ export default function DietGeneratorPage() {
                 <div className="flex flex-col gap-4 px-5 py-4">
                   {plan.grocery_list.map((cat, i) => (
                     <div key={i}>
-                      <div className="mb-2 text-[10px] font-[700] uppercase tracking-[0.1em]" style={{ color: 'var(--text-disabled)' }}>{cat.category}</div>
+                      <div className="mb-2 text-[12px] font-[700] uppercase tracking-[0.1em]" style={{ color: 'var(--text-disabled)' }}>{cat.category}</div>
                       <div className="flex flex-wrap gap-1.5">
                         {cat.items.map((item) => (
                           <span key={item} className="rounded-full px-3 py-1 text-[12px] font-[550]"
-                            style={{ background: ACCENT_DIM, color: ACCENT, border: '1px solid rgba(163,55,87,0.18)' }}>
+                            style={{ background: ACCENT_DIM, color: ACCENT, border: '1px solid rgb(var(--rgb-brand) / 0.18)' }}>
                             {item}
                           </span>
                         ))}
@@ -683,7 +683,7 @@ export default function DietGeneratorPage() {
               <m.div variants={fadeUp} initial="hidden" animate="show" custom={5}
                 className="rounded-[18px] px-5 py-4"
                 style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-                <div className="mb-2 text-[11px] font-[700] uppercase tracking-[0.08em]" style={{ color: ACCENT }}>Notes</div>
+                <div className="mb-2 text-[12px] font-[700] uppercase tracking-[0.08em]" style={{ color: ACCENT }}>Notes</div>
                 <p className="m-0 text-[13.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{plan.notes}</p>
               </m.div>
             )}

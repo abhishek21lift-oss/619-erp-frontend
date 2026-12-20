@@ -164,7 +164,7 @@ export default function DailyCheckin() {
       style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
       <div className="mb-3 flex items-baseline justify-between">
         <h2 className="text-[13px] font-[780]" style={{ color: MC.ink }}>Daily check-in</h2>
-        {date && <span className="text-[11px] font-[650]" style={{ color: MC.muted }}>{date}</span>}
+        {date && <span className="text-[12px] font-[650]" style={{ color: MC.muted }}>{date}</span>}
       </div>
 
       {!editing && log ? (
@@ -220,7 +220,7 @@ export default function DailyCheckin() {
                 style={{ background: i < filled ? MC.primary : 'var(--bg-subtle)' }} />
             ))}
           </span>
-          <span className="shrink-0 text-[11px] font-[650]" style={{ color: MC.muted }}>
+          <span className="shrink-0 text-[12px] font-[650]" style={{ color: MC.muted }}>
             Last 7 days · {loggedDays} logged
           </span>
         </div>

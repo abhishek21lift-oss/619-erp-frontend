@@ -33,15 +33,15 @@ import {
 const cardStyle = { background: 'var(--bg-card)', border: '1px solid var(--border)' } as const;
 
 const STATUS: Record<TicketStatus, { label: string; bg: string; fg: string }> = {
-  open:     { label: 'Open',     bg: 'rgba(239,68,68,0.12)',  fg: '#dc2626' },
-  pending:  { label: 'Pending',  bg: 'rgba(163,55,87,0.12)', fg: '#A33757' },
-  resolved: { label: 'Resolved', bg: 'rgba(16,185,129,0.12)', fg: '#059669' },
+  open:     { label: 'Open',     bg: 'rgb(var(--rgb-red-500) / 0.12)',  fg: 'var(--red-600)' },
+  pending:  { label: 'Pending',  bg: 'rgb(var(--rgb-brand) / 0.12)', fg: 'var(--brand)' },
+  resolved: { label: 'Resolved', bg: 'rgb(var(--rgb-emerald-500) / 0.12)', fg: 'var(--emerald-600)' },
   closed:   { label: 'Closed',   bg: 'var(--bg-subtle)',      fg: 'var(--text-muted)' },
 };
 
 const PRIORITY: Record<TicketPriority, { label: string; fg: string }> = {
-  urgent: { label: 'Urgent', fg: '#dc2626' },
-  high:   { label: 'High',   fg: '#b45309' },
+  urgent: { label: 'Urgent', fg: 'var(--red-600)' },
+  high:   { label: 'High',   fg: 'var(--amber-700)' },
   normal: { label: 'Normal', fg: 'var(--text-muted)' },
   low:    { label: 'Low',    fg: 'var(--text-disabled)' },
 };
@@ -128,13 +128,13 @@ function Thread({ id, onBack, onChanged }: { id: string; onBack: () => void; onC
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[14px] font-[750]" style={{ color: 'var(--text-primary)' }}>{ticket.subject}</p>
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
               <span className="flex items-center gap-1"><Building2 size={11} />{ticket.organization_name}</span>
               <span>· {ticket.plan_code || 'no plan'}</span>
               <span>· raised by {ticket.created_by_name || '—'} {fmtWhen(ticket.created_at)}</span>
             </p>
           </div>
-          <span className="shrink-0 rounded-[6px] px-2 py-0.5 text-[10.5px] font-[750]" style={{ background: st.bg, color: st.fg }}>
+          <span className="shrink-0 rounded-[6px] px-2 py-0.5 text-[12px] font-[750]" style={{ background: st.bg, color: st.fg }}>
             {st.label}
           </span>
         </div>
@@ -144,7 +144,7 @@ function Thread({ id, onBack, onChanged }: { id: string; onBack: () => void; onC
             <SelectInput
               value={ticket.status} disabled={busy}
               onChange={(e) => patch({ status: e.target.value as TicketStatus })}
-              className="h-11 rounded-[9px] px-2 pr-8 text-[11.5px]"
+              className="h-11 rounded-[9px] px-2 pr-8 text-[12px]"
               style={{ ...cardStyle, color: 'var(--text-primary)' }}
             >
               {(Object.keys(STATUS) as TicketStatus[]).map((s) => <option key={s} value={s}>{STATUS[s].label}</option>)}
@@ -154,13 +154,13 @@ function Thread({ id, onBack, onChanged }: { id: string; onBack: () => void; onC
             <SelectInput
               value={ticket.priority} disabled={busy}
               onChange={(e) => patch({ priority: e.target.value as TicketPriority })}
-              className="h-11 rounded-[9px] px-2 pr-8 text-[11.5px]"
+              className="h-11 rounded-[9px] px-2 pr-8 text-[12px]"
               style={{ ...cardStyle, color: 'var(--text-primary)' }}
             >
               {(Object.keys(PRIORITY) as TicketPriority[]).map((p) => <option key={p} value={p}>{PRIORITY[p].label}</option>)}
             </SelectInput>
           </FormField>
-          <span className="text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+          <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
             {ticket.assigned_to_name ? `Owned by ${ticket.assigned_to_name}` : 'Unassigned'}
           </span>
         </div>
@@ -178,18 +178,18 @@ function Thread({ id, onBack, onChanged }: { id: string; onBack: () => void; onC
                     // Internal notes are unmistakable in the transcript — an
                     // operator must never scan past one thinking the studio
                     // has read it.
-                    ? { background: 'rgba(245,158,11,0.12)', border: '1px dashed rgba(245,158,11,0.5)' }
+                    ? { background: 'rgb(var(--rgb-amber-500) / 0.12)', border: '1px dashed rgb(var(--rgb-amber-500) / 0.5)' }
                     : mine
                       ? { background: 'var(--brand-soft)', border: '1px solid var(--border)' }
                       : { background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
                 >
-                  <p className="mb-0.5 flex items-center gap-1.5 text-[10px] font-[750] uppercase tracking-wider"
-                    style={{ color: m.is_internal ? '#b45309' : 'var(--text-disabled)' }}>
+                  <p className="mb-0.5 flex items-center gap-1.5 text-[12px] font-[750] uppercase tracking-wider"
+                    style={{ color: m.is_internal ? 'var(--amber-700)' : 'var(--text-disabled)' }}>
                     {m.is_internal && <EyeOff size={9} />}
                     {m.is_internal ? 'Internal note — not visible to the studio' : (m.author_name || (mine ? 'Platform' : 'Studio'))}
                   </p>
                   <p className="whitespace-pre-wrap text-[12.5px]" style={{ color: 'var(--text-primary)' }}>{m.body}</p>
-                  <p className="mt-0.5 text-[10px]" style={{ color: 'var(--text-disabled)' }}>{fmtWhen(m.created_at)}</p>
+                  <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>{fmtWhen(m.created_at)}</p>
                 </div>
               </div>
             );
@@ -197,7 +197,7 @@ function Thread({ id, onBack, onChanged }: { id: string; onBack: () => void; onC
         </div>
 
         {closed ? (
-          <p className="px-3.5 py-3 text-[11.5px] sm:px-5" style={{ color: 'var(--text-muted)', borderTop: '1px solid var(--border)' }}>
+          <p className="px-3.5 py-3 text-[12px] sm:px-5" style={{ color: 'var(--text-muted)', borderTop: '1px solid var(--border)' }}>
             This ticket is closed. Reopen it above to reply.
           </p>
         ) : (
@@ -206,7 +206,7 @@ function Thread({ id, onBack, onChanged }: { id: string; onBack: () => void; onC
                 the mode is never something you have to remember. */}
             <div className="mb-2 flex flex-wrap items-center gap-3">
               <CheckboxField field={internalField} label="Internal note" />
-              <span className="text-[11px] font-[650]" style={{ color: internal ? '#b45309' : 'var(--text-muted)' }}>
+              <span className="text-[12px] font-[650]" style={{ color: internal ? 'var(--amber-700)' : 'var(--text-muted)' }}>
                 {internal ? 'Only platform operators will see this.' : 'The studio will see this.'}
               </span>
             </div>
@@ -217,14 +217,14 @@ function Thread({ id, onBack, onChanged }: { id: string; onBack: () => void; onC
                 value={body} onChange={(e) => setBody(e.target.value)} rows={3}
                 className="rounded-[10px] px-2.5 py-2 text-[12.5px]"
                 style={internal
-                  ? { background: 'rgba(245,158,11,0.06)', border: '1px dashed rgba(245,158,11,0.5)', color: 'var(--text-primary)' }
+                  ? { background: 'rgb(var(--rgb-amber-500) / 0.06)', border: '1px dashed rgb(var(--rgb-amber-500) / 0.5)', color: 'var(--text-primary)' }
                   : { ...cardStyle, color: 'var(--text-primary)' }}
               />
             </FormField>
             <button
               onClick={send} disabled={busy || !body.trim()}
               className="mt-2 flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-[12px] font-[700] text-white disabled:opacity-50"
-              style={{ background: internal ? '#b45309' : 'var(--brand)' }}
+              style={{ background: internal ? 'var(--amber-700)' : 'var(--brand)' }}
             >
               {busy ? <Loader2 size={12} className="animate-spin" /> : internal ? <EyeOff size={12} /> : <Send size={12} />}
               {internal ? 'Add internal note' : 'Send to studio'}
@@ -296,8 +296,8 @@ export default function SupportCentre() {
       {o.awaiting_first_reply > 0 && (
         // The worst state a support function can be in, so it gets a banner
         // rather than hiding inside the "open" count.
-        <div className="rounded-[14px] p-3.5" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)' }}>
-          <p className="flex items-start gap-2 text-[12.5px] font-[700]" style={{ color: '#dc2626' }}>
+        <div className="rounded-[14px] p-3.5" style={{ background: 'rgb(var(--rgb-red-500) / 0.08)', border: '1px solid rgb(var(--rgb-red-500) / 0.25)' }}>
+          <p className="flex items-start gap-2 text-[12.5px] font-[700]" style={{ color: 'var(--red-600)' }}>
             <Clock size={15} className="mt-0.5 shrink-0" />
             {o.awaiting_first_reply} ticket{o.awaiting_first_reply === 1 ? ' has' : 's have'} never had a reply.
           </p>
@@ -325,9 +325,9 @@ export default function SupportCentre() {
           {FILTERS.map((f) => (
             <button
               key={f.id} onClick={() => setStatus(f.id)}
-              className="min-h-[44px] rounded-[8px] px-2.5 text-[11px] font-[700] transition-colors"
+              className="min-h-[44px] rounded-[8px] px-2.5 text-[12px] font-[700] transition-colors"
               style={status === f.id
-                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgba(15,23,42,0.10)' }
+                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgb(var(--rgb-gray-900) / 0.10)' }
                 : { color: 'var(--text-muted)' }}
             >
               {f.label}
@@ -338,7 +338,7 @@ export default function SupportCentre() {
           onClick={() => setUnassignedOnly((v) => !v)} aria-pressed={unassignedOnly}
           className="flex h-11 items-center gap-1.5 rounded-[11px] px-3 text-[12px] font-[700]"
           style={unassignedOnly
-            ? { background: 'rgba(245,158,11,0.12)', color: '#b45309', border: '1px solid rgba(245,158,11,0.28)' }
+            ? { background: 'rgb(var(--rgb-amber-500) / 0.12)', color: 'var(--amber-700)', border: '1px solid rgb(var(--rgb-amber-500) / 0.28)' }
             : { ...cardStyle, color: 'var(--text-secondary)' }}
         >
           Unassigned only
@@ -351,7 +351,7 @@ export default function SupportCentre() {
             <div className="flex flex-col items-center gap-2 py-14 text-center">
               <CheckCircle2 size={22} style={{ color: 'var(--success-text)' }} />
               <p className="text-[13px] font-[650]" style={{ color: 'var(--text-secondary)' }}>Nothing waiting</p>
-              <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>No ticket matches this filter.</p>
+              <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>No ticket matches this filter.</p>
             </div>
           ) : tickets.map((t) => {
             const st = STATUS[t.status]; const pr = PRIORITY[t.priority];
@@ -363,21 +363,21 @@ export default function SupportCentre() {
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="rounded-[6px] px-1.5 py-0.5 text-[10px] font-[750]" style={{ background: st.bg, color: st.fg }}>
+                    <span className="rounded-[6px] px-1.5 py-0.5 text-[12px] font-[750]" style={{ background: st.bg, color: st.fg }}>
                       {st.label}
                     </span>
                     {(t.priority === 'urgent' || t.priority === 'high') && (
-                      <span className="text-[10px] font-[750] uppercase" style={{ color: pr.fg }}>{pr.label}</span>
+                      <span className="text-[12px] font-[750] uppercase" style={{ color: pr.fg }}>{pr.label}</span>
                     )}
                     <span className="truncate text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{t.subject}</span>
                   </div>
-                  <p className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="mt-0.5 truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                     {t.organization_name} · {t.message_count} message{t.message_count === 1 ? '' : 's'}
                     {!t.assigned_to_name && ' · unassigned'}
                     {t.first_response_at === null && ' · never answered'}
                   </p>
                 </div>
-                <span className="shrink-0 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>{fmtWhen(t.updated_at)}</span>
+                <span className="shrink-0 text-[12px]" style={{ color: 'var(--text-disabled)' }}>{fmtWhen(t.updated_at)}</span>
               </button>
             );
           })}

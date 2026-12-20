@@ -237,7 +237,7 @@ function Inner() {
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
                   {['Member', 'Mobile', 'Balance Due', 'Expiry', 'Risk', 'Status', ''].map((h, i) => (
-                    <th key={i} style={{ padding: '14px 16px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.8px', background: 'var(--bg-subtle)', whiteSpace: 'nowrap' }}>{h}</th>
+                    <th key={i} style={{ padding: '14px 16px', textAlign: 'left', fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.8px', background: 'var(--bg-subtle)', whiteSpace: 'nowrap' }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -253,7 +253,7 @@ function Inner() {
                             style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--gradient-brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, color: 'white', flexShrink: 0 }} />
                           <div>
                             <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: 14 }}>{d.name}</div>
-                            <div style={{ fontSize: 11, fontFamily: 'monospace', color: 'var(--text-disabled)' }}>{d.client_id || '—'}</div>
+                            <div style={{ fontSize: 12, fontFamily: 'monospace', color: 'var(--text-disabled)' }}>{d.client_id || '—'}</div>
                           </div>
                         </div>
                       </td>
@@ -263,11 +263,11 @@ function Inner() {
                       </td>
                       <td style={{ padding: '14px 16px', fontSize: 13, color: 'var(--text-muted)' }}>{fmtDate(d.pt_end_date)}</td>
                       <td style={{ padding: '14px 16px' }}>
-                        <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 20, padding: '3px 10px', background: risk.bg, color: risk.color, border: `1px solid ${risk.color}25` }}>{risk.label}</span>
+                        <span style={{ fontSize: 12, fontWeight: 700, borderRadius: 20, padding: '3px 10px', background: risk.bg, color: risk.color, border: `1px solid color-mix(in srgb, ${risk.color} 14.51%, transparent)` }}>{risk.label}</span>
                       </td>
                       <td style={{ padding: '14px 16px' }}>
                         <span style={{
-                          fontSize: 11, fontWeight: 600, borderRadius: 20, padding: '3px 10px',
+                          fontSize: 12, fontWeight: 600, borderRadius: 20, padding: '3px 10px',
                           background: d.status === 'active' ? 'var(--success-bg)' : 'var(--danger-bg)',
                           color: d.status === 'active' ? 'var(--success-text)' : 'var(--danger-text)',
                           border: `1px solid ${d.status === 'active' ? 'var(--success-border)' : 'var(--danger-border)'}`,

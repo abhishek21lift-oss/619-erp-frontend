@@ -44,8 +44,8 @@ export function StepOccupationActivity({ form, set, error }: StepOccupationActiv
   return (
     <div className="space-y-7">
       <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-            <Briefcase size={20} color="#FFBB94" />
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+            <Briefcase size={20} color="var(--indigo-300)" />
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Occupation &amp; Activity</h2>
@@ -54,7 +54,7 @@ export function StepOccupationActivity({ form, set, error }: StepOccupationActiv
         </div>
 
         <div>
-          <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Occupation Type</p>
+          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Occupation Type</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {OCCUPATIONS.map((o) => {
               const selected = form.occupationType === o.value;
@@ -64,13 +64,13 @@ export function StepOccupationActivity({ form, set, error }: StepOccupationActiv
                   onClick={() => set('occupationType', o.value)}
                   className="flex flex-col items-center gap-2 rounded-[16px] px-3 py-4 text-center transition-all duration-200"
                   style={{
-                    background: selected ? 'rgba(163,55,87,0.06)' : 'var(--bg-subtle)',
-                    border: selected ? '2px solid #A33757' : '2px solid var(--border)',
-                    boxShadow: selected ? '0 4px 16px rgba(163,55,87,0.18)' : 'none',
+                    background: selected ? 'rgb(var(--rgb-brand) / 0.06)' : 'var(--bg-subtle)',
+                    border: selected ? '2px solid var(--brand)' : '2px solid var(--border)',
+                    boxShadow: selected ? '0 4px 16px rgb(var(--rgb-brand) / 0.18)' : 'none',
                   }}
                 >
                   <span className="text-[20px]">{o.icon}</span>
-                  <span className="text-[11.5px] font-[700]" style={{ color: selected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{o.label}</span>
+                  <span className="text-[12px] font-[700]" style={{ color: selected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{o.label}</span>
                 </button>
               );
             })}
@@ -78,7 +78,7 @@ export function StepOccupationActivity({ form, set, error }: StepOccupationActiv
         </div>
 
         <div>
-          <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Daily Steps</p>
+          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Daily Steps</p>
           <div className="flex flex-wrap gap-2">
             {STEPS_BRACKETS.map((s) => {
               const selected = form.dailyStepsBracket === s.value;
@@ -100,11 +100,11 @@ export function StepOccupationActivity({ form, set, error }: StepOccupationActiv
           </div>
         </div>
 
-        {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+        {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
 
         {level && (
           <div className="flex items-center gap-3 rounded-[16px] p-4" style={{ background: 'var(--bg-subtle)' }}>
-            <span className="rounded-full px-3 py-1 text-[12px] font-[700]" style={{ background: 'rgba(245,158,11,0.12)', color: '#d97706' }}>
+            <span className="rounded-full px-3 py-1 text-[12px] font-[700]" style={{ background: 'rgb(var(--rgb-amber-500) / 0.12)', color: 'var(--amber-600)' }}>
               {level}
             </span>
             {score != null && <span className="text-[12.5px] font-[600] text-[color:var(--text-muted)]">Activity score {score}</span>}

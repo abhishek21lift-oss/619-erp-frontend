@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import { PortalAuthProvider } from '@/lib/auth-context';
+import { gray } from '@/lib/palette';
 import { ToastProvider } from '@/lib/toast';
 import { FeaturesProvider } from '@/lib/features-context';
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -35,23 +36,15 @@ const bricolage = Bricolage_Grotesque({
   display: 'swap',
 });
 
-// Required by the nonce-based CSP, and measured rather than assumed.
+// Public routes prerender; authenticated trees stay dynamic through their own
+// server reads (e.g. `cookies()` in (chrome)/layout.tsx).
 //
-// A per-request nonce cannot reach a statically prerendered page: its HTML —
-// including the inline hydration scripts Next.js emits — is written to disk at
-// build time, long before any request exists. With /login prerendered, the
-// Report-Only policy in proxy.ts reported 8 inline-script violations per page
-// load; with this line, zero. That is the whole cost of removing
-// 'unsafe-inline' from script-src, stated plainly:
-//
-//   every page is now server-rendered per request instead of served from a
-//   prebuilt HTML file — more serverless invocations and a slower TTFB.
-//
-// It is cheap here because nearly every route is an auth-gated client
-// component whose real content arrives from the API anyway; the prerendered
-// HTML was an empty shell. Delete this line to get static rendering back, and
-// expect the inline-script violations to return with it.
-export const dynamic = 'force-dynamic';
+// There used to be `export const dynamic = 'force-dynamic'` here to let the
+// Report-Only CSP nonce reach every page. A per-request nonce cannot reach a
+// statically prerendered page, so public pages now produce Report-Only
+// inline-script reports (the enforced policy still allows 'unsafe-inline').
+// That noise is the accepted cost of static public pages; the enforced policy
+// is unchanged and remains the security boundary.
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://myptstudio.com'),
@@ -154,8 +147,8 @@ export const viewport: Viewport = {
   // themeColor per scheme so the mobile browser chrome matches the app instead
   // of staying white behind a dark UI.
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0F172A' },
+    { media: '(prefers-color-scheme: light)', color: gray[0] },
+    { media: '(prefers-color-scheme: dark)', color: gray[900] },
   ],
   // The app genuinely supports both. Declaring 'light' told the browser to
   // render form controls, scrollbars and autofill in light styling even while
@@ -176,7 +169,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Theme must be resolved BEFORE first paint. ThemeProvider applies the
           class in a useEffect, which runs after the browser has already painted
           — so a dark-mode user saw a full-page white flash on every load
-          (measured: body painted #F8FAFC, then flipped to #0F172A).
+          (measured: body painted the light canvas, then flipped to the dark one).
 
           This blocking script is the standard fix: it runs synchronously in
           <head>, before any body content is painted, so the very first frame is

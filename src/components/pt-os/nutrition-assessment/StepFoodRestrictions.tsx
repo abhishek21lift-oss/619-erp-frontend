@@ -33,8 +33,8 @@ export function StepFoodRestrictions({ form, set, error }: StepFoodRestrictionsP
   return (
     <div className="space-y-8">
       <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-            <ShieldAlert size={20} color="#FFBB94" />
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+            <ShieldAlert size={20} color="var(--indigo-300)" />
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Food Restrictions</h2>
@@ -43,7 +43,7 @@ export function StepFoodRestrictions({ form, set, error }: StepFoodRestrictionsP
         </div>
 
         <div>
-          <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Food Allergies</p>
+          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Food Allergies</p>
           <MultiSelectChips value={form.foodAllergies} onChange={(v) => set('foodAllergies', v)} options={FOOD_ALLERGY_OPTIONS} />
           <div className="mt-3 max-w-sm">
             <FloatInput label="Other allergies (comma-separated)" maxLength={500} value={form.foodAllergyOther} onChange={(v) => set('foodAllergyOther', v)} />
@@ -51,7 +51,7 @@ export function StepFoodRestrictions({ form, set, error }: StepFoodRestrictionsP
         </div>
 
         <div>
-          <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Foods to Avoid</p>
+          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Foods to Avoid</p>
           <MultiSelectChips value={form.foodsToAvoid} onChange={(v) => set('foodsToAvoid', v)} options={FOODS_TO_AVOID_OPTIONS} />
           <div className="mt-3 max-w-sm">
             <FloatInput label="Other foods to avoid (comma-separated)" maxLength={500} value={form.foodsToAvoidOther} onChange={(v) => set('foodsToAvoidOther', v)} />
@@ -69,7 +69,7 @@ export function StepFoodRestrictions({ form, set, error }: StepFoodRestrictionsP
           </div>
         )}
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </div>
   );
 }

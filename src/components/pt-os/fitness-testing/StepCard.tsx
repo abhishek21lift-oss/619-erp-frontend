@@ -45,7 +45,7 @@ export function StepCard({ icon: Icon, accent, title, description, badge, childr
         </div>
         {badge && (
           <span
-            className="ml-auto shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-[700]"
+            className="ml-auto shrink-0 rounded-full px-2.5 py-1 text-[12px] font-[700]"
             style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
           >
             {badge}

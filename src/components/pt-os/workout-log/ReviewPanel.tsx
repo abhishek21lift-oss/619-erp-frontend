@@ -74,11 +74,11 @@ export default function ReviewPanel({ detail, onReviewed, api = defaultApi.progr
             Submitted for your review. Approve it, or ask for changes — the member sees your note.
           </p>
         </div>
-        <span className="rounded-full px-2.5 py-1 text-[10px] font-[800] uppercase tracking-[0.08em]"
-          style={{ background: 'rgba(245,158,11,0.14)', color: '#b45309' }}>Pending</span>
+        <span className="rounded-full px-2.5 py-1 text-[12px] font-[800] uppercase tracking-[0.08em]"
+          style={{ background: 'rgb(var(--rgb-amber-500) / 0.14)', color: 'var(--amber-700)' }}>Pending</span>
       </div>
 
-      <p className="mt-2 text-[11.5px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+      <p className="mt-2 text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
         {fmtDate(detail.session_date)}
         {detail.duration_minutes ? ` · ${detail.duration_minutes} min` : ''}
         {` · ${detail.summary.total_sets} sets`}
@@ -87,7 +87,7 @@ export default function ReviewPanel({ detail, onReviewed, api = defaultApi.progr
 
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <div>
-          <h3 className="text-[10.5px] font-[800] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>Planned</h3>
+          <h3 className="text-[12px] font-[800] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>Planned</h3>
           {planned.length === 0 ? (
             <p className="mt-1.5 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>No prescription on this session.</p>
           ) : (
@@ -102,7 +102,7 @@ export default function ReviewPanel({ detail, onReviewed, api = defaultApi.progr
         </div>
 
         <div>
-          <h3 className="text-[10.5px] font-[800] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>Actual</h3>
+          <h3 className="text-[12px] font-[800] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>Actual</h3>
           {actual.length === 0 ? (
             <p className="mt-1.5 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>Nothing logged.</p>
           ) : (
@@ -110,7 +110,7 @@ export default function ReviewPanel({ detail, onReviewed, api = defaultApi.progr
               {actual.map((e, i) => (
                 <li key={`${e.exercise_name}-${i}`} className="text-[12.5px]" style={{ color: 'var(--text-primary)' }}>
                   <span className="font-[700]">{e.exercise_name}</span>
-                  <span className="mt-0.5 block text-[11.5px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                  <span className="mt-0.5 block text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                     {e.sets.filter((s) => s.completed).map(setLabel).join(' · ') || 'No sets completed'}
                   </span>
                 </li>
@@ -120,16 +120,16 @@ export default function ReviewPanel({ detail, onReviewed, api = defaultApi.progr
         </div>
 
         <div>
-          <h3 className="text-[10.5px] font-[800] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>Missed</h3>
+          <h3 className="text-[12px] font-[800] uppercase tracking-[0.1em]" style={{ color: 'var(--text-muted)' }}>Missed</h3>
           {missed.length === 0 && short.length === 0 ? (
             <p className="mt-1.5 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>Nothing missed.</p>
           ) : (
             <ul className="mt-1.5 space-y-1">
               {missed.map((p, i) => (
-                <li key={`${p.name}-${i}`} className="text-[12.5px]" style={{ color: '#b45309' }}>{p.name} — not done</li>
+                <li key={`${p.name}-${i}`} className="text-[12.5px]" style={{ color: 'var(--amber-700)' }}>{p.name} — not done</li>
               ))}
               {short.map((line) => (
-                <li key={line} className="text-[12.5px]" style={{ color: '#b45309' }}>{line}</li>
+                <li key={line} className="text-[12.5px]" style={{ color: 'var(--amber-700)' }}>{line}</li>
               ))}
             </ul>
           )}
@@ -155,12 +155,12 @@ export default function ReviewPanel({ detail, onReviewed, api = defaultApi.progr
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <button type="button" onClick={() => void submit('approved')} disabled={saving !== null}
           className="flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[12px] text-[13.5px] font-[750] text-white disabled:opacity-60"
-          style={{ background: '#047857' }}>
+          style={{ background: 'var(--emerald-700)' }}>
           <Check size={16} aria-hidden /> {saving === 'approved' ? 'Approving…' : 'Approve'}
         </button>
         <button type="button" onClick={() => void submit('changes_requested')} disabled={saving !== null}
           className="flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[12px] text-[13.5px] font-[750] disabled:opacity-60"
-          style={{ background: 'rgba(245,158,11,0.14)', color: '#b45309' }}>
+          style={{ background: 'rgb(var(--rgb-amber-500) / 0.14)', color: 'var(--amber-700)' }}>
           <MessageSquareWarning size={16} aria-hidden /> {saving === 'changes_requested' ? 'Sending…' : 'Request changes'}
         </button>
       </div>

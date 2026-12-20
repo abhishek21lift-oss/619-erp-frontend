@@ -99,7 +99,7 @@ function AiBody() {
           <h1 className="truncate text-[15px] font-[820] leading-tight tracking-[-0.02em]" style={{ color: MC.ink }}>
             AI coach
           </h1>
-          <p className="mt-0.5 truncate text-[11.5px] font-[600]" style={{ color: MC.muted }}>
+          <p className="mt-0.5 truncate text-[12px] font-[600]" style={{ color: MC.muted }}>
             Your plan, progress and payments
           </p>
         </div>

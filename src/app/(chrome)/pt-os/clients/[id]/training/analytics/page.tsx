@@ -36,8 +36,8 @@ import type {
 import { errorMessage } from '@/lib/forms/errors';
 
 /** One hue for volume, one for strength. Fixed, so a measure keeps its colour. */
-const VOLUME = '#A33757';
-const STRENGTH = '#A33757';
+const VOLUME = 'var(--brand)';
+const STRENGTH = 'var(--brand)';
 
 const shortDate = (d: string) => {
   const dt = new Date(d);
@@ -316,7 +316,7 @@ export default function TrainingAnalyticsPage({ params }: { params: Promise<{ id
                     × {best.best_reps} reps
                   </span>
                 </div>
-                <p className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {selected} · {shortDate(best.session_date)}
                 </p>
               </Panel>
@@ -346,7 +346,7 @@ function Stat({ label, value, tone }: { label: string; value: string; tone: stri
       style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}
     >
       <p className="text-[19px] font-[860]" style={{ color: 'var(--text-primary)' }}>{value}</p>
-      <p className="mt-0.5 text-[11px] font-[650]" style={{ color: 'var(--text-muted)' }}>{label}</p>
+      <p className="mt-0.5 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>{label}</p>
     </m.div>
   );
 }

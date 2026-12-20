@@ -86,10 +86,10 @@ function Tile({ label, value, sub, tone, subTone }: {
   const colour = tone === 'positive' ? 'var(--success-text)' : tone === 'critical' ? 'var(--danger-text)' : 'var(--text-primary)';
   return (
     <div className="rounded-[14px] p-3.5" style={cardStyle}>
-      <p className="text-[10px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>{label}</p>
+      <p className="text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>{label}</p>
       <p className="mt-1 text-[19px] font-[800] tabular-nums leading-tight" style={{ color: colour }}>{value}</p>
       {sub && (
-        <p className="mt-0.5 text-[11px]" style={{ color: subTone === 'caution' ? '#b45309' : 'var(--text-muted)', fontWeight: subTone ? 650 : 400 }}>
+        <p className="mt-0.5 text-[12px]" style={{ color: subTone === 'caution' ? 'var(--amber-700)' : 'var(--text-muted)', fontWeight: subTone ? 650 : 400 }}>
           {sub}
         </p>
       )}
@@ -110,8 +110,8 @@ function Row({ inv }: { inv: SubscriptionInvoice }) {
             {inv.invoice_number}
           </span>
           {refunded && (
-            <span className="rounded-[6px] px-1.5 py-0.5 text-[10px] font-[750]"
-              style={{ background: 'rgba(239,68,68,0.12)', color: '#dc2626' }}>
+            <span className="rounded-[6px] px-1.5 py-0.5 text-[12px] font-[750]"
+              style={{ background: 'rgb(var(--rgb-red-500) / 0.12)', color: 'var(--red-600)' }}>
               Refunded
             </span>
           )}
@@ -119,7 +119,7 @@ function Row({ inv }: { inv: SubscriptionInvoice }) {
             /* Stated plainly rather than shown as ₹0 — these are pre-migration
                rows whose tax was never itemised, and a zero would read as a
                zero-rated sale. */
-            <span className="rounded-[6px] px-1.5 py-0.5 text-[10px] font-[700]"
+            <span className="rounded-[6px] px-1.5 py-0.5 text-[12px] font-[700]"
               style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
               Tax not itemised
             </span>
@@ -127,7 +127,7 @@ function Row({ inv }: { inv: SubscriptionInvoice }) {
         </div>
         {/* One truncating line, not a wrapping one: on a phone the wrap put a
             lone "· 27BBBBB…" on its own row, which reads as a stray bullet. */}
-        <p className="mt-1 truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-1 truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
           <span className="font-[650]" style={{ color: 'var(--text-secondary)' }}>
             {inv.organization_name || '—'}
           </span>
@@ -141,7 +141,7 @@ function Row({ inv }: { inv: SubscriptionInvoice }) {
         <p className="text-[13.5px] font-[800] tabular-nums" style={{ color: refunded ? 'var(--text-muted)' : 'var(--text-primary)' }}>
           {fmtINR(inv.amount_inr)}
         </p>
-        <p className="text-[10.5px] tabular-nums" style={{ color: 'var(--text-disabled)' }}>
+        <p className="text-[12px] tabular-nums" style={{ color: 'var(--text-disabled)' }}>
           {tax === null ? '—' : `incl. ${fmtINR(tax)} GST`}
         </p>
       </div>
@@ -276,7 +276,7 @@ function SettingsForm({
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <p className="text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>Seller identity</p>
-          <p className="mt-0.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
             Printed on every invoice issued from now on.
           </p>
         </div>
@@ -331,7 +331,7 @@ function SettingsForm({
         </div>
         {/* The single most important thing an operator needs to know before
             touching the rate, so it sits next to the input, not in a doc. */}
-        <p className="mt-2 flex items-start gap-1.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-2 flex items-start gap-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
           <Info size={12} className="mt-0.5 shrink-0" />
           Changing these affects invoices issued from now on. Invoices already issued keep the
           rate and split recorded on them.
@@ -348,7 +348,7 @@ function SettingsForm({
           {f.isSubmitting ? 'Saving…' : saved ? 'Saved' : 'Save'}
         </button>
         {updatedBy && (
-          <span className="text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+          <span className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
             Last changed by {updatedBy}
           </span>
         )}
@@ -450,9 +450,9 @@ export default function InvoicesPanel() {
             <button
               key={p.label}
               onClick={() => applyRange(p.from, p.to)}
-              className="min-h-[44px] rounded-[8px] px-2.5 text-[11px] font-[700] transition-colors"
+              className="min-h-[44px] rounded-[8px] px-2.5 text-[12px] font-[700] transition-colors"
               style={from === p.from && to === p.to
-                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgba(15,23,42,0.10)' }
+                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgb(var(--rgb-gray-900) / 0.10)' }
                 : { color: 'var(--text-muted)' }}
             >
               {p.label}
@@ -466,7 +466,7 @@ export default function InvoicesPanel() {
         >
           <Filter size={13} /> Filters
           {activeFilters > 0 && (
-            <span className="rounded-full px-1.5 text-[10px] font-[800]" style={{ background: 'var(--brand)', color: '#fff' }}>
+            <span className="rounded-full px-1.5 text-[12px] font-[800]" style={{ background: 'var(--brand)', color: '#fff' }}>
               {activeFilters}
             </span>
           )}
@@ -495,7 +495,7 @@ export default function InvoicesPanel() {
             transition={{ duration: 0.18 }} className="overflow-hidden">
             <div className="grid grid-cols-1 gap-3 rounded-[14px] p-3.5 sm:grid-cols-2 lg:grid-cols-4" style={cardStyle}>
               <label className="flex flex-col gap-1">
-                <span className="text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Status</span>
+                <span className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Status</span>
                 <select value={status} onChange={(e) => { setStatus(e.target.value); setOffset(0); }}
                   className="h-10 rounded-[10px] px-2.5 text-[12.5px] outline-none" style={inputStyle}>
                   <option value="">All</option>
@@ -504,12 +504,12 @@ export default function InvoicesPanel() {
                 </select>
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>From</span>
+                <span className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>From</span>
                 <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setOffset(0); }}
                   className="h-10 rounded-[10px] px-2.5 text-[12.5px] outline-none" style={inputStyle} />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-[10px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>To</span>
+                <span className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>To</span>
                 <input type="date" value={to} onChange={(e) => { setTo(e.target.value); setOffset(0); }}
                   className="h-10 rounded-[10px] px-2.5 text-[12.5px] outline-none" style={inputStyle} />
               </label>
@@ -535,7 +535,7 @@ export default function InvoicesPanel() {
       {/* Results */}
       <div className="overflow-hidden rounded-[16px]" style={cardStyle}>
         <div className="flex items-center justify-between gap-3 px-3 py-2.5 sm:px-4" style={{ borderBottom: '1px solid var(--border)' }}>
-          <p className="text-[11.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
             {loading ? 'Loading…' : `${total.toLocaleString('en-IN')} invoice${total === 1 ? '' : 's'}`}
           </p>
           {total > PAGE_SIZE && (
@@ -545,7 +545,7 @@ export default function InvoicesPanel() {
                 style={{ border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
                 <ChevronLeft size={14} />
               </button>
-              <span className="px-1.5 text-[11.5px] font-[650] tabular-nums" style={{ color: 'var(--text-muted)' }}>{page} / {pages}</span>
+              <span className="px-1.5 text-[12px] font-[650] tabular-nums" style={{ color: 'var(--text-muted)' }}>{page} / {pages}</span>
               <button onClick={() => setOffset(offset + PAGE_SIZE)} disabled={offset + PAGE_SIZE >= total}
                 aria-label="Next page" className="flex h-11 w-11 items-center justify-center rounded-[8px] disabled:opacity-40"
                 style={{ border: '1px solid var(--border)', color: 'var(--text-muted)' }}>
@@ -574,7 +574,7 @@ export default function InvoicesPanel() {
           <div className="flex flex-col items-center gap-2 py-14 text-center">
             <Receipt size={22} style={{ color: 'var(--text-disabled)' }} />
             <p className="text-[13px] font-[650]" style={{ color: 'var(--text-secondary)' }}>No invoices in this range</p>
-            <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>Widen the dates or clear a filter.</p>
+            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Widen the dates or clear a filter.</p>
           </div>
         )}
 

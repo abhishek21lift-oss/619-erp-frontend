@@ -22,7 +22,7 @@ const METHOD_ICONS: Record<string, React.ReactNode> = {
 };
 
 const METHOD_COLORS: Record<string, string> = {
-  face: '#A33757', qr: '#A33757', manual: '#f59e0b', biometric: '#10b981',
+  face: 'var(--brand)', qr: 'var(--brand)', manual: 'var(--amber-500)', biometric: 'var(--emerald-500)',
 };
 
 const glass = {
@@ -42,12 +42,12 @@ function StatCard({ label, value, icon: Icon, color }: {
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>
             {label}
           </div>
           <div style={{ fontSize: 'clamp(24px, 5vw, 36px)', fontWeight: 900, color, lineHeight: 1 }}>{value}</div>
         </div>
-        <div style={{ width: 40, height: 40, borderRadius: 12, background: `${color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', color }}>
+        <div style={{ width: 40, height: 40, borderRadius: 12, background: `color-mix(in srgb, ${color} 8.24%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color }}>
           <Icon size={20} />
         </div>
       </div>
@@ -122,14 +122,14 @@ export default function DashboardPage() {
         <>
           {/* KPI row */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14, marginBottom: 20 }}>
-            <StatCard label="Currently Inside" value={data?.currently_inside.total ?? 0} icon={Users} color="#10b981" />
-            <StatCard label="Today's Check-ins" value={data?.today.total ?? 0} icon={CheckCircle2} color="#852E4E" />
-            <StatCard label="Members Inside" value={(data?.currently_inside.breakdown as Record<string, number> | undefined)?.client ?? 0} icon={User} color="#852E4E" />
+            <StatCard label="Currently Inside" value={data?.currently_inside.total ?? 0} icon={Users} color="var(--emerald-500)" />
+            <StatCard label="Today's Check-ins" value={data?.today.total ?? 0} icon={CheckCircle2} color="var(--brand-lo)" />
+            <StatCard label="Members Inside" value={(data?.currently_inside.breakdown as Record<string, number> | undefined)?.client ?? 0} icon={User} color="var(--brand-lo)" />
             <StatCard
               label="Peak Hour"
               value={peakHour !== null ? HOUR_LABELS[peakHour] : '—'}
               icon={TrendingUp}
-              color="#f59e0b"
+              color="var(--amber-500)"
             />
           </div>
 
@@ -137,7 +137,7 @@ export default function DashboardPage() {
             {/* Hourly bar chart */}
             <div style={{ ...glass, borderRadius: 16, padding: 20 }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Clock size={14} color="#852E4E" /> Hourly Check-in Distribution — Today
+                <Clock size={14} color="var(--brand-lo)" /> Hourly Check-in Distribution — Today
               </div>
               <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
                 <div style={{ minWidth: 420 }}>
@@ -148,13 +148,13 @@ export default function DashboardPage() {
                       const isNow = new Date().getHours() === h;
                       return (
                         <div key={h} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }} title={`${HOUR_LABELS[h]}: ${count} check-ins`}>
-                          <div style={{ fontSize: 9, color: count > 0 ? '#852E4E' : 'var(--text-disabled)', fontWeight: count > 0 ? 700 : 400 }}>{count || ''}</div>
+                          <div style={{ fontSize: 12, color: count > 0 ? 'var(--brand-lo)' : 'var(--text-disabled)', fontWeight: count > 0 ? 700 : 400 }}>{count || ''}</div>
                           <div style={{
                             width: '100%',
-                            background: count > 0 ? `rgba(163,55,87,${0.15 + pct * 0.85})` : 'var(--bg-subtle)',
+                            background: count > 0 ? `rgb(var(--rgb-brand) / ${0.15 + pct * 0.85})` : 'var(--bg-subtle)',
                             borderRadius: 3,
                             height: Math.max(4, pct * 60),
-                            border: isNow ? '1px solid #A33757' : 'none',
+                            border: isNow ? '1px solid var(--brand)' : 'none',
                             transition: 'height 0.4s ease',
                           }} />
                         </div>
@@ -163,7 +163,7 @@ export default function DashboardPage() {
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}>
                     {[0, 6, 12, 18, 23].map((h) => (
-                      <span key={h} style={{ fontSize: 9, color: 'var(--text-disabled)' }}>{HOUR_LABELS[h]}</span>
+                      <span key={h} style={{ fontSize: 12, color: 'var(--text-disabled)' }}>{HOUR_LABELS[h]}</span>
                     ))}
                   </div>
                 </div>
@@ -173,13 +173,13 @@ export default function DashboardPage() {
             {/* Method breakdown */}
             <div style={{ ...glass, borderRadius: 16, padding: 20 }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Zap size={14} color="#f59e0b" /> Check-in Methods — Today
+                <Zap size={14} color="var(--amber-500)" /> Check-in Methods — Today
               </div>
               {methods.length === 0 ? (
                 <div style={{ color: 'var(--text-muted)', fontSize: 12, textAlign: 'center', padding: '20px 0' }}>No data yet</div>
               ) : methods.map((method) => {
                 const pct   = Math.round((method.count / totalMethods) * 100);
-                const color = METHOD_COLORS[method.method] || '#94a3b8';
+                const color = METHOD_COLORS[method.method] || 'var(--gray-400)';
                 return (
                   <div key={method.method} style={{ marginBottom: 14 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
@@ -208,7 +208,7 @@ export default function DashboardPage() {
             {/* 7-day trend */}
             <div style={{ ...glass, borderRadius: 16, padding: 20 }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <TrendingUp size={14} color="#10b981" /> 7-Day Attendance Trend
+                <TrendingUp size={14} color="var(--emerald-500)" /> 7-Day Attendance Trend
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 80 }}>
                 {weekly.map((w) => {
@@ -217,15 +217,15 @@ export default function DashboardPage() {
                   const isToday = w.date === new Date().toISOString().slice(0, 10);
                   return (
                     <div key={w.date} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                      <div style={{ fontSize: 10, fontWeight: 700, color: isToday ? '#10b981' : 'var(--text-muted)' }}>{w.present}</div>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: isToday ? 'var(--emerald-500)' : 'var(--text-muted)' }}>{w.present}</div>
                       <div style={{
                         width: '100%',
-                        background: isToday ? '#10b981' : `rgba(16,185,129,${0.2 + pct * 0.6})`,
+                        background: isToday ? 'var(--emerald-500)' : `rgb(var(--rgb-emerald-500) / ${0.2 + pct * 0.6})`,
                         borderRadius: 4,
                         height: Math.max(6, pct * 60),
                         transition: 'height 0.4s ease',
                       }} />
-                      <div style={{ fontSize: 9, color: isToday ? '#10b981' : 'var(--text-disabled)', fontWeight: isToday ? 700 : 400 }}>{label}</div>
+                      <div style={{ fontSize: 12, color: isToday ? 'var(--emerald-500)' : 'var(--text-disabled)', fontWeight: isToday ? 700 : 400 }}>{label}</div>
                     </div>
                   );
                 })}
@@ -235,7 +235,7 @@ export default function DashboardPage() {
             {/* Live feed */}
             <div style={{ ...glass, borderRadius: 16, overflow: 'hidden' }}>
               <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981', display: 'inline-block', boxShadow: '0 0 8px rgba(16,185,129,0.6)', animation: 'pulse 2s ease-in-out infinite' }} />
+                <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--emerald-500)', display: 'inline-block', boxShadow: '0 0 8px rgb(var(--rgb-emerald-500) / 0.6)', animation: 'pulse 2s ease-in-out infinite' }} />
                 Live Check-in Feed
               </div>
               <div style={{ maxHeight: 260, overflowY: 'auto' }}>
@@ -243,24 +243,24 @@ export default function DashboardPage() {
                   <div style={{ padding: '24px 16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>No check-ins today yet</div>
                 ) : recentFeed.map((r, i) => {
                   const timeStr = r.check_in_time ? new Date(r.check_in_time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '—';
-                  const color   = METHOD_COLORS[r.method] || '#94a3b8';
+                  const color   = METHOD_COLORS[r.method] || 'var(--gray-400)';
                   return (
                     <m.div
                       key={i}
                       initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.03 }}
                       style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 14px', borderBottom: '1px solid var(--border)' }}
                     >
-                      <div style={{ width: 32, height: 32, borderRadius: '50%', background: `${color}15`, color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, flexShrink: 0 }}>
+                      <div style={{ width: 32, height: 32, borderRadius: '50%', background: `color-mix(in srgb, ${color} 8.24%, transparent)`, color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, flexShrink: 0 }}>
                         {r.ref_name?.slice(0, 2).toUpperCase() || '?'}
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.ref_name}</div>
-                        <div style={{ fontSize: 10, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
                           <span style={{ color }}>{METHOD_ICONS[r.method] || <User size={10} />}</span>
                           {r.method} · {timeStr}
                         </div>
                       </div>
-                      <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', padding: '2px 8px', borderRadius: 20, background: `${color}15`, color, border: `1px solid ${color}25` }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', padding: '2px 8px', borderRadius: 20, background: `color-mix(in srgb, ${color} 8.24%, transparent)`, color, border: `1px solid color-mix(in srgb, ${color} 14.51%, transparent)` }}>
                         {r.ref_type}
                       </span>
                     </m.div>

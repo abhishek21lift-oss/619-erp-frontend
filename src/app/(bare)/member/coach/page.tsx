@@ -290,12 +290,12 @@ function Hero({ coach }: { coach: MeCoach }) {
       }}>
         {coach.cover_url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={coach.cover_url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={coach.cover_url} alt="" width={800} height={320} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
         )}
         {coach.studio_name && (
-          <span className="absolute right-3 top-3 inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[11.5px] font-[750] text-white"
-            style={{ background: 'rgba(15,23,42,0.45)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.25)' }}>
-            <StudioMark name={coach.studio_name} logoUrl={coach.studio_logo} size={22} radius={11} background="#FFFFFF" />
+          <span className="absolute right-3 top-3 inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[12px] font-[750] text-white"
+            style={{ background: 'rgb(var(--rgb-gray-900) / 0.45)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid rgb(var(--rgb-white) / 0.25)' }}>
+            <StudioMark name={coach.studio_name} logoUrl={coach.studio_logo} size={22} radius={11} background="var(--gray-0)" />
             {coach.studio_name}
           </span>
         )}
@@ -331,7 +331,7 @@ function StatTile({ icon: Icon, accent, label, value }: { icon: LucideIcon; acce
         <Icon size={15} aria-hidden />
       </span>
       <p className="text-[20px] font-[840] leading-none tabular-nums tracking-[-0.02em]" style={{ color: MC.ink }}>{value}</p>
-      <p className="mt-1 text-[11px] font-[650]" style={{ color: MC.muted }}>{label}</p>
+      <p className="mt-1 text-[12px] font-[650]" style={{ color: MC.muted }}>{label}</p>
     </div>
   );
 }

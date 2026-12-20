@@ -80,9 +80,9 @@ function generateCode(): string {
 
 const card: React.CSSProperties = {
   borderRadius: 20,
-  background: '#ffffff',
-  border: '1px solid #e2e8f0',
-  boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+  background: 'var(--gray-0)',
+  border: '1px solid var(--gray-200)',
+  boxShadow: '0 4px 20px rgb(var(--rgb-black) / 0.08)',
   padding: 24,
 };
 
@@ -108,13 +108,13 @@ export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
           margin: '0 0 20px',
           fontSize: 15,
           fontWeight: 700,
-          color: '#0F172A',
+          color: 'var(--gray-900)',
           display: 'flex',
           gap: 8,
           alignItems: 'center',
         }}
       >
-        <Gift size={16} color="#A33757" /> {editing ? 'Edit Offer' : 'Create New Offer'}
+        <Gift size={16} color="var(--brand)" /> {editing ? 'Edit Offer' : 'Create New Offer'}
       </h3>
 
       <form
@@ -212,9 +212,9 @@ export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
                     height: 44,
                     padding: '0 14px',
                     borderRadius: 10,
-                    border: '1px solid #A33757',
-                    background: 'rgba(163,55,87,0.08)',
-                    color: '#A33757',
+                    border: '1px solid var(--brand)',
+                    background: 'rgb(var(--rgb-brand) / 0.08)',
+                    color: 'var(--brand)',
                     cursor: 'pointer',
                   }}
                 >
@@ -266,9 +266,9 @@ export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
               fontWeight: 700,
               padding: '8px 18px',
               borderRadius: 10,
-              border: '1px solid #cbd5e1',
+              border: '1px solid var(--gray-300)',
               background: 'transparent',
-              color: '#64748b',
+              color: 'var(--gray-500)',
               cursor: f.isSubmitting ? 'not-allowed' : 'pointer',
               opacity: f.isSubmitting ? 0.6 : 1,
             }}
@@ -289,12 +289,12 @@ export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
               fontWeight: 700,
               padding: '8px 20px',
               borderRadius: 12,
-              background: 'linear-gradient(135deg, #A33757, #852E4E)',
+              background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))',
               color: '#fff',
               border: 'none',
               cursor: f.isSubmitting ? 'not-allowed' : 'pointer',
               opacity: f.isSubmitting ? 0.7 : 1,
-              boxShadow: '0 4px 16px rgba(163,55,87,0.35)',
+              boxShadow: '0 4px 16px rgb(var(--rgb-brand) / 0.35)',
             }}
           >
             {f.isSubmitting ? (

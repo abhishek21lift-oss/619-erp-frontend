@@ -43,8 +43,8 @@ export default function RetentionCard() {
   const founders = data?.founders;
   const churnTone = churn?.rate_30d_pct == null ? 'var(--text-muted)'
     : churn.rate_30d_pct >= 10 ? 'var(--danger-text)'
-    : churn.rate_30d_pct >= 5 ? 'var(--warning-text, #b45309)'
-    : 'var(--success-text, #047857)';
+    : churn.rate_30d_pct >= 5 ? 'var(--warning-text, var(--amber-700))'
+    : 'var(--success-text, var(--emerald-700))';
 
   return (
     <CcCard
@@ -58,59 +58,59 @@ export default function RetentionCard() {
           <Loader2 size={15} className="animate-spin" /> Reading the last 30 days…
         </div>
       ) : error ? (
-        <div className="flex items-start gap-2 rounded-[12px] p-3" style={{ background: 'var(--danger-bg, rgba(220,38,38,0.08))' }}>
+        <div className="flex items-start gap-2 rounded-[12px] p-3" style={{ background: 'var(--danger-bg, rgb(var(--rgb-red-600) / 0.08))' }}>
           <AlertTriangle size={15} className="mt-0.5 shrink-0" style={{ color: 'var(--danger-text)' }} />
           <div className="min-w-0 flex-1">
             <p className="text-[12px]" style={{ color: 'var(--danger-text)' }}>{error}</p>
-            <button onClick={load} className="mt-1 text-[11.5px] font-[750] underline" style={{ color: 'var(--danger-text)' }}>Retry</button>
+            <button onClick={load} className="mt-1 text-[12px] font-[750] underline" style={{ color: 'var(--danger-text)' }}>Retry</button>
           </div>
         </div>
       ) : !data ? null : (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-2">
             <div className="min-w-0 rounded-[14px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
-              <p className="truncate text-[9.5px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Churn · 30d</p>
+              <p className="truncate text-[12px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Churn · 30d</p>
               <p className="mt-0.5 truncate text-[22px] font-[850] tabular-nums" style={{ color: churnTone }}>
                 {churn?.rate_30d_pct == null ? '—' : `${churn.rate_30d_pct}%`}
               </p>
-              <p className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 {churn?.rate_30d_pct == null
                   ? 'no paying base to measure'
                   : `${churn?.cancelled_30d ?? 0} cancelled · 90d: ${churn?.cancelled_90d ?? 0}`}
               </p>
             </div>
             <div className="min-w-0 rounded-[14px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
-              <p className="truncate text-[9.5px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Trial → paid</p>
+              <p className="truncate text-[12px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Trial → paid</p>
               <p className="mt-0.5 truncate text-[22px] font-[850] tabular-nums" style={{ color: 'var(--text-primary)' }}>
                 {trial?.rate_pct == null ? '—' : `${trial.rate_pct}%`}
               </p>
-              <p className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 {trial?.started ? `${trial.converted} of ${trial.started} trials` : 'no trials yet'}
               </p>
             </div>
             <div className="min-w-0 rounded-[14px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
-              <p className="truncate text-[9.5px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Cancelled · now</p>
+              <p className="truncate text-[12px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Cancelled · now</p>
               <p className="mt-0.5 truncate text-[22px] font-[850] tabular-nums" style={{ color: 'var(--text-primary)' }}>
                 {churn?.currently_cancelled ?? 0}
               </p>
-              <p className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>stock, not a rate</p>
+              <p className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>stock, not a rate</p>
             </div>
             <div className="min-w-0 rounded-[14px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
-              <p className="truncate text-[9.5px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Founder slots</p>
+              <p className="truncate text-[12px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>Founder slots</p>
               <p className="mt-0.5 truncate text-[22px] font-[850] tabular-nums" style={{ color: 'var(--text-primary)' }}>
                 {founders ? `${founders.slots_remaining}` : '—'}
               </p>
-              <p className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 {founders ? `${founders.granted} of ${founders.limit} granted` : 'unavailable'}
               </p>
             </div>
           </div>
 
           <div className="rounded-[12px] p-3" style={{ background: 'var(--bg-subtle)' }}>
-            <p className="flex items-center gap-1.5 text-[10.5px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
+            <p className="flex items-center gap-1.5 text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
               <Users size={11} /> What the rate means
             </p>
-            <p className="mt-1 text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            <p className="mt-1 text-[12px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
               Cancellations in the last 30 days over studios paying now plus those that cancelled in the window.
               This approximates the paying base at the start of the window; nothing stores that count as of a past date.
             </p>

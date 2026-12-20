@@ -255,7 +255,7 @@ function InterviewForm({ clientId }: { clientId: string }) {
         <div className="mt-1 flex items-center gap-3">
           <div role="progressbar" aria-valuemin={0} aria-valuenow={progress.answered} aria-valuemax={progress.total}
             aria-label="Interview progress" className="h-[6px] flex-1 overflow-hidden rounded-full"
-            style={{ background: 'rgba(255,255,255,0.22)' }}>
+            style={{ background: 'rgb(var(--rgb-white) / 0.22)' }}>
             <div className="h-full rounded-full transition-all duration-500"
               style={{ width: `${percent}%`, background: '#fff' }} />
           </div>
@@ -312,7 +312,7 @@ function InterviewForm({ clientId }: { clientId: string }) {
                       Cancel
                     </Button>
                     <Button type="submit" form="interview-form" disabled={saving !== null} loading={saving === 'changes'}
-                      style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}>
+                      style={{ background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', color: '#fff' }}>
                       Save changes
                     </Button>
                   </>
@@ -322,7 +322,7 @@ function InterviewForm({ clientId }: { clientId: string }) {
                       Save draft
                     </Button>
                     <Button type="submit" form="interview-form" disabled={saving !== null || progress.answered === 0} loading={saving === 'completed'}
-                      style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}>
+                      style={{ background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', color: '#fff' }}>
                       Complete interview
                     </Button>
                   </>
@@ -382,7 +382,7 @@ function InterviewSummary({
   return (
     <div className="mx-auto w-full max-w-3xl space-y-3">
       <div role="status" className="flex items-center gap-3 rounded-[18px] p-4"
-        style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.10), rgba(16,185,129,0.04))', border: `1px solid ${rgba(semantic.success, 0.22)}` }}>
+        style={{ background: 'linear-gradient(135deg, rgb(var(--rgb-emerald-500) / 0.10), rgb(var(--rgb-emerald-500) / 0.04))', border: `1px solid ${rgba(semantic.success, 0.22)}` }}>
         <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
           style={{ background: rgba(semantic.success, 0.14) }}>
           <CheckCircle2 size={20} style={{ color: semantic.success }} />
@@ -416,7 +416,7 @@ function InterviewSummary({
                 <Icon size={17} style={{ color: 'var(--text-muted)' }} />
               </span>
               <div className="min-w-0">
-                <p className="text-[10.5px] font-[800] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-[12px] font-[800] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
                   {String(i + 1).padStart(2, '0')} · {section.label}
                 </p>
                 <h2 id={`summary-${section.id}`} className="mt-0.5 text-[16px] font-[780] tracking-[-0.015em]"
@@ -431,7 +431,7 @@ function InterviewSummary({
                 const value = answerText(control, answers[control.key]);
                 return (
                   <div key={control.key} className="py-2.5 first:pt-0 last:pb-0">
-                    <dt className="text-[10.5px] font-[760] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
+                    <dt className="text-[12px] font-[760] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
                       {control.label}
                     </dt>
                     <dd className={`mt-0.5 text-[13.5px] leading-relaxed ${value ? 'whitespace-pre-line' : ''}`}
@@ -448,7 +448,7 @@ function InterviewSummary({
 
       <div className="flex flex-wrap items-center gap-2.5 pt-1">
         <Button type="button" onClick={onEdit} iconLeft={<Pencil size={14} aria-hidden />}
-          style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}>
+          style={{ background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', color: '#fff' }}>
           Edit answers
         </Button>
         <Button type="button" variant="outline" onClick={onStartNew} loading={starting} disabled={starting}

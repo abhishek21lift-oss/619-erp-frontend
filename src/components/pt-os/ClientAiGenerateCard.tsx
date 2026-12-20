@@ -481,7 +481,7 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
         // read, and it should look like it.
         background: `linear-gradient(150deg, ${rgba(BLUE, 0.09)} 0%, var(--bg-elevated) 46%, ${rgba(GREEN, 0.07)} 100%)`,
         border: '1px solid var(--border)',
-        boxShadow: `0 8px 26px ${rgba(BLUE, 0.10)}, inset 0 1px 0 rgba(255,255,255,0.55)`,
+        boxShadow: `0 8px 26px ${rgba(BLUE, 0.10)}, inset 0 1px 0 rgb(var(--rgb-white) / 0.55)`,
       }}
     >
       <div className="px-4 pt-4">
@@ -495,7 +495,7 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[13.5px] font-[800] tracking-[-0.01em]" style={{ color: 'var(--text-primary)' }}>Generate with AI</p>
-            <p className="text-[11px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
               Uses this client&rsquo;s profile &mdash; review before saving
             </p>
           </div>
@@ -517,7 +517,7 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
         {contextFailed && (
           <div
             role="status"
-            className="mt-3 flex items-start gap-1.5 rounded-[12px] px-3 py-2.5 text-[11.5px] leading-relaxed"
+            className="mt-3 flex items-start gap-1.5 rounded-[12px] px-3 py-2.5 text-[12px] leading-relaxed"
             style={{ background: rgba(palette.amber[500], 0.1), color: palette.amber[600], border: '1px solid var(--border)' }}
           >
             <AlertTriangle size={12} className="mt-0.5 shrink-0" />
@@ -536,7 +536,7 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
             className="mt-2 rounded-[12px] px-3 py-2.5"
             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
           >
-            <p className="mb-1.5 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            <p className="mb-1.5 text-[12px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
               <strong className="font-[750]">{program.plan_name ?? 'A programme'}</strong> is running
               {program.current_week ? ` — week ${program.current_week}${program.duration_weeks ? ` of ${program.duration_weeks}` : ''}` : ''}.
             </p>
@@ -551,7 +551,7 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
                   onClick={() => setMode(value)}
                   aria-pressed={mode === value}
                   title={hint}
-                  className="flex-1 rounded-[10px] px-2 py-1.5 text-[11.5px] font-[700] transition-colors"
+                  className="flex-1 rounded-[10px] px-2 py-1.5 text-[12px] font-[700] transition-colors"
                   style={mode === value
                     ? { background: rgba(BLUE, 0.12), color: BLUE, border: `1px solid ${rgba(BLUE, 0.35)}` }
                     : { background: 'transparent', color: 'var(--text-muted)', border: '1px solid var(--border)' }}
@@ -566,7 +566,7 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
         {journeyBlocked && (
           <div
             role="status"
-            className="mt-3 flex items-start gap-1.5 rounded-[12px] px-3 py-2.5 text-[11.5px] leading-relaxed"
+            className="mt-3 flex items-start gap-1.5 rounded-[12px] px-3 py-2.5 text-[12px] leading-relaxed"
             style={{ background: rgba(palette.amber[500], 0.1), color: palette.amber[600], border: '1px solid var(--border)' }}
           >
             <AlertTriangle size={12} className="mt-0.5 shrink-0" />
@@ -628,7 +628,7 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
               this names exactly what is missing and where it is recorded,
               before the press rather than after a refusal. */}
           {dietMissing.length > 0 ? (
-            <p className="text-center text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
               The diet also needs {dietMissingWords} on file
               {DIET_RECORD_AT
                 .filter((step) => step.fields.some((field) => dietMissing.includes(field)))
@@ -645,7 +645,7 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
           ) : context?.facts.height_cm?.origin === 'missing' && (
             // Older server without the diet block: keep the old warning rather
             // than losing it until the backend deploys.
-            <p className="text-center text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
               The diet also needs height and activity level on file.
             </p>
           )}
@@ -659,7 +659,7 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
               exit={reduce ? undefined : { opacity: 0, height: 0 }}
               transition={reduce ? { duration: 0 } : undefined}
               role="alert"
-              className="mt-3 flex items-start gap-1.5 overflow-hidden rounded-[10px] px-2.5 py-2 text-[11.5px] leading-relaxed"
+              className="mt-3 flex items-start gap-1.5 overflow-hidden rounded-[10px] px-2.5 py-2 text-[12px] leading-relaxed"
               style={{ background: rgba(palette.red[500], 0.08), color: palette.red[500] }}
             >
               <AlertTriangle size={12} className="mt-0.5 shrink-0" />
@@ -679,14 +679,14 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
               style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
             >
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <span className="text-[10.5px] font-[750] uppercase tracking-[0.07em]"
+                <span className="text-[12px] font-[750] uppercase tracking-[0.07em]"
                   style={{ color: result.kind === 'workout' ? BLUE : GREEN }}>
                   {label} &mdash; review before saving
                 </span>
                 <button
                   type="button"
                   onClick={() => setResult(null)}
-                  className="flex items-center gap-1 text-[11px] font-[650] transition-opacity hover:opacity-70"
+                  className="flex items-center gap-1 text-[12px] font-[650] transition-opacity hover:opacity-70"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   <RotateCcw size={10} /> New
@@ -708,14 +708,14 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
               {canSave ? (
                 <div className="mt-2.5 flex items-center justify-between gap-2 border-t pt-2.5"
                   style={{ borderColor: 'var(--border)' }}>
-                  <p className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                     {savedDiet ? `Saved to ${client.name}'s diet.` : 'Not saved yet.'}
                   </p>
                   <button
                     type="button"
                     onClick={save}
                     disabled={saving || savedDiet}
-                    className="flex items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 text-[11.5px] font-[720] text-white transition-opacity disabled:opacity-60"
+                    className="flex items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 text-[12px] font-[720] text-white transition-opacity disabled:opacity-60"
                     style={{ background: result.kind === 'diet' ? GREEN : BLUE, boxShadow: `0 4px 12px ${rgba(result.kind === 'diet' ? GREEN : BLUE, 0.32)}` }}
                   >
                     {saving ? <Loader2 size={12} className="animate-spin" /> : <ArrowRight size={12} />}
@@ -723,7 +723,7 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
                   </button>
                 </div>
               ) : (
-                <p className="mt-2 border-t pt-1.5 text-[10.5px]" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
+                <p className="mt-2 border-t pt-1.5 text-[12px]" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
                   {/* A workout whose ledger row was not written has nothing
                       to save against, and a critical audit finding must not
                       be saved at all, so it says which rather than offering
@@ -749,19 +749,19 @@ function WorkoutPreview({ plan }: { plan: AiWorkoutPlan }) {
   return (
     <div className="space-y-1">
       <p className="text-[12.5px] font-[740]" style={{ color: 'var(--text-primary)' }}>{plan.name}</p>
-      <p className="text-[11px] font-[620]" style={{ color: 'var(--text-muted)' }}>
+      <p className="text-[12px] font-[620]" style={{ color: 'var(--text-muted)' }}>
         Goal {plan.goal} &middot; {plan.level} &middot; {plan.weeks} weeks &middot; {plan.days_per_week}&times;/week
       </p>
       <ul className="space-y-0.5 pt-1">
         {days.map(([day, d]) => (
-          <li key={day} className="text-[11px] leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+          <li key={day} className="text-[12px] leading-relaxed" style={{ color: 'var(--text-primary)' }}>
             <span className="font-[720]" style={{ color: BLUE }}>{day}</span>: {d.name}
             {d.exercises?.length ? ` — ${d.exercises.slice(0, 3).map((e) => e.name).join(', ')}` : ''}
           </li>
         ))}
       </ul>
       {plan.progression_notes && (
-        <p className="pt-1 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+        <p className="pt-1 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           {plan.progression_notes}
         </p>
       )}
@@ -778,24 +778,24 @@ function DietPreview({ plan, calculation, schedule }: {
   return (
     <div className="space-y-1">
       <p className="text-[12.5px] font-[740]" style={{ color: 'var(--text-primary)' }}>{plan.name}</p>
-      <p className="text-[11px] font-[620]" style={{ color: 'var(--text-muted)' }}>
+      <p className="text-[12px] font-[620]" style={{ color: 'var(--text-muted)' }}>
         {plan.total_calories} kcal &middot; P {m?.protein_g ?? '—'}g / C {m?.carbs_g ?? '—'}g / F {m?.fat_g ?? '—'}g
         {' '}&middot; {plan.hydration_ml ? `${plan.hydration_ml} ml water` : ''}
       </p>
       {calculation && (
-        <p className="text-[11px] font-[620]" style={{ color: 'var(--text-muted)' }}>
+        <p className="text-[12px] font-[620]" style={{ color: 'var(--text-muted)' }}>
           Engine target {calculation.calorie_target} kcal &middot; P {calculation.macros.protein_g}g
           {' '}&middot; TDEE {calculation.tdee_kcal} kcal
         </p>
       )}
       {schedule && schedule.length > 0 && (
-        <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+        <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           {schedule.map((s) => `${s.label} ${s.time}${s.day_offset === 1 ? ' (next day)' : ''}`).join(' · ')}
         </p>
       )}
       <ul className="space-y-1.5 pt-1">
         {(plan.meals ?? []).map((meal, i) => (
-          <li key={`${meal.name}-${i}`} className="text-[11px] leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+          <li key={`${meal.name}-${i}`} className="text-[12px] leading-relaxed" style={{ color: 'var(--text-primary)' }}>
             <div>
               <span className="font-[720]" style={{ color: GREEN }}>{meal.name}</span>
               {' '}({meal.time}) &mdash; {meal.calories} kcal
@@ -812,7 +812,7 @@ function DietPreview({ plan, calculation, schedule }: {
                   const kcal = food.calories != null ? `${Math.round(Number(food.calories))} kcal` : null;
                   return (
                     <li key={`${food.name}-${j}`}
-                      className="flex items-baseline justify-between gap-3 text-[10.5px]"
+                      className="flex items-baseline justify-between gap-3 text-[12px]"
                       style={{ color: 'var(--text-muted)' }}>
                       <span>{[quantity, food.name].filter(Boolean).join(' ')}</span>
                       <span className="shrink-0 tabular-nums">{[kcal, macros].filter(Boolean).join(' · ')}</span>
@@ -825,7 +825,7 @@ function DietPreview({ plan, calculation, schedule }: {
         ))}
       </ul>
       {plan.notes && (
-        <p className="pt-1 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+        <p className="pt-1 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           {plan.notes}
         </p>
       )}

@@ -105,7 +105,7 @@ function NotificationsBody() {
       <Section title="Recent"
         aside={unread > 0 ? (
           <button type="button" onClick={() => void markAll()}
-            className="inline-flex items-center gap-1 text-[11.5px] font-[720]" style={{ color: MC.primary }}>
+            className="inline-flex items-center gap-1 text-[12px] font-[720]" style={{ color: MC.primary }}>
             <CheckCheck size={13} aria-hidden /> Mark all read
           </button>
         ) : null}>
@@ -126,7 +126,7 @@ function NotificationsBody() {
                         <span className="truncate text-[13.5px]" style={{ color: MC.ink, fontWeight: isUnread ? 780 : 650 }}>
                           {n.title}
                         </span>
-                        <span className="shrink-0 text-[11px] font-[600]" style={{ color: MC.muted }}>{when(n.created_at)}</span>
+                        <span className="shrink-0 text-[12px] font-[600]" style={{ color: MC.muted }}>{when(n.created_at)}</span>
                       </span>
                       {n.body && (
                         <span className="mt-0.5 block text-[12.5px] leading-relaxed" style={{ color: MC.muted }}>{n.body}</span>

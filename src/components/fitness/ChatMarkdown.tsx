@@ -30,15 +30,15 @@ interface ChatMarkdownProps {
 
 const PALETTES = {
   dark: {
-    text: 'rgba(255,255,255,0.86)',
-    heading: 'rgba(255,255,255,0.95)',
-    muted: 'rgba(255,255,255,0.55)',
-    border: 'rgba(255,255,255,0.12)',
-    codeBg: 'rgba(255,255,255,0.08)',
-    codeText: '#FFD0C6',
-    blockBg: 'rgba(0,0,0,0.28)',
-    link: '#FFBB94',
-    thBg: 'rgba(255,255,255,0.06)',
+    text: 'rgb(var(--rgb-white) / 0.86)',
+    heading: 'rgb(var(--rgb-white) / 0.95)',
+    muted: 'rgb(var(--rgb-white) / 0.55)',
+    border: 'rgb(var(--rgb-white) / 0.12)',
+    codeBg: 'rgb(var(--rgb-white) / 0.08)',
+    codeText: 'var(--indigo-200)',
+    blockBg: 'rgb(var(--rgb-black) / 0.28)',
+    link: 'var(--indigo-300)',
+    thBg: 'rgb(var(--rgb-white) / 0.06)',
   },
   themed: {
     text: 'var(--text-secondary)',
@@ -46,9 +46,9 @@ const PALETTES = {
     muted: 'var(--text-muted)',
     border: 'var(--border)',
     codeBg: 'var(--bg-subtle)',
-    codeText: '#A33757',
+    codeText: 'var(--brand)',
     blockBg: 'var(--bg-subtle)',
-    link: '#A33757',
+    link: 'var(--brand)',
     thBg: 'var(--bg-subtle)',
   },
 } as const;

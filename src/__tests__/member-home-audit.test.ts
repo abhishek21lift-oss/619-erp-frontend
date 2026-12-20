@@ -117,7 +117,7 @@ describe('the member shell and nav', () => {
     expect(account.items.map((i) => i.label)).toEqual([
       'Home', 'Workout', 'Diet', 'Check-in', 'Profile',
     ]);
-    expect(nav).toContain('text-[11px]');
+    expect(nav).toContain('text-[12px]');
     expect(nav).not.toContain('text-[10px]');
   });
 

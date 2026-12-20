@@ -70,9 +70,9 @@ function parseAgent(ua?: string | null): { browser: string; os: string } {
    read the same as a page of deletions. Colour is a secondary cue only — the
    action name is always spelled out. */
 function actionTone(action: string): { bg: string; fg: string } {
-  if (/delete|revoke|suspend|cancel|refund|reject/i.test(action)) return { bg: 'rgba(239,68,68,0.12)', fg: '#dc2626' };
-  if (/create|activate|approve|grant/i.test(action)) return { bg: 'rgba(16,185,129,0.12)', fg: '#059669' };
-  if (/impersonat|password|mfa|export/i.test(action)) return { bg: 'rgba(245,158,11,0.14)', fg: '#b45309' };
+  if (/delete|revoke|suspend|cancel|refund|reject/i.test(action)) return { bg: 'rgb(var(--rgb-red-500) / 0.12)', fg: 'var(--red-600)' };
+  if (/create|activate|approve|grant/i.test(action)) return { bg: 'rgb(var(--rgb-emerald-500) / 0.12)', fg: 'var(--emerald-600)' };
+  if (/impersonat|password|mfa|export/i.test(action)) return { bg: 'rgb(var(--rgb-amber-500) / 0.14)', fg: 'var(--amber-700)' };
   return { bg: 'var(--bg-subtle)', fg: 'var(--text-secondary)' };
 }
 
@@ -82,11 +82,11 @@ function Payload({ label, value }: { label: string; value: unknown }) {
   if (!text || text === '{}' || text === 'null') return null;
   return (
     <div className="min-w-0 flex-1">
-      <p className="mb-1 text-[9.5px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
+      <p className="mb-1 text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-disabled)' }}>
         {label}
       </p>
       <pre
-        className="overflow-x-auto rounded-[9px] p-2.5 text-[11px] leading-relaxed"
+        className="overflow-x-auto rounded-[9px] p-2.5 text-[12px] leading-relaxed"
         style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
       >
         {text}
@@ -111,19 +111,19 @@ function Row({ entry }: { entry: AuditEntry }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span
-              className="rounded-[7px] px-2 py-0.5 text-[10.5px] font-[750]"
+              className="rounded-[7px] px-2 py-0.5 text-[12px] font-[750]"
               style={{ background: tone.bg, color: tone.fg }}
             >
               {entry.action}
             </span>
             {entry.entity_type && (
-              <span className="text-[11px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                 {entry.entity_type}
                 {entry.entity_id ? ` · ${String(entry.entity_id).slice(0, 12)}` : ''}
               </span>
             )}
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
             <span className="font-[650]" style={{ color: 'var(--text-secondary)' }}>{entry.user_name || 'System'}</span>
             {entry.organization_name && <span>· {entry.organization_name}</span>}
             <span>· {fmtWhen(entry.created_at)}</span>
@@ -152,7 +152,7 @@ function Row({ entry }: { entry: AuditEntry }) {
                 <Payload label="Previous value" value={entry.old_data} />
                 <Payload label="New value" value={entry.new_data} />
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 {entry.ip_address && (
                   <span className="flex items-center gap-1.5"><Globe size={11} />{entry.ip_address}</span>
                 )}
@@ -256,9 +256,9 @@ export default function AuditCentre() {
             <button
               key={r.id}
               onClick={() => { setRange(r.id); setFrom(''); setTo(''); setOffset(0); }}
-              className="min-h-[44px] rounded-[8px] px-2.5 text-[11px] font-[700] transition-colors"
+              className="min-h-[44px] rounded-[8px] px-2.5 text-[12px] font-[700] transition-colors"
               style={range === r.id && !from && !to
-                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgba(15,23,42,0.10)' }
+                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgb(var(--rgb-gray-900) / 0.10)' }
                 : { color: 'var(--text-muted)' }}
             >
               {r.label}
@@ -275,7 +275,7 @@ export default function AuditCentre() {
           <Filter size={13} />
           Filters
           {activeFilters > 0 && (
-            <span className="rounded-full px-1.5 text-[10px] font-[800]" style={{ background: 'var(--brand)', color: '#fff' }}>
+            <span className="rounded-full px-1.5 text-[12px] font-[800]" style={{ background: 'var(--brand)', color: '#fff' }}>
               {activeFilters}
             </span>
           )}
@@ -336,7 +336,7 @@ export default function AuditCentre() {
       {/* Results */}
       <div className="overflow-hidden rounded-[16px]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
         <div className="flex items-center justify-between gap-3 px-3 py-2.5 sm:px-4" style={{ borderBottom: '1px solid var(--border)' }}>
-          <p className="text-[11.5px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
             {loading
               ? 'Loading…'
               : `${total.toLocaleString('en-IN')}${totalCapped ? '+' : ''} event${total === 1 ? '' : 's'}`}
@@ -352,7 +352,7 @@ export default function AuditCentre() {
               >
                 <ChevronLeft size={14} />
               </button>
-              <span className="px-1.5 text-[11.5px] font-[650] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+              <span className="px-1.5 text-[12px] font-[650] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                 {page} / {pages}
               </span>
               <button
@@ -387,7 +387,7 @@ export default function AuditCentre() {
           <div className="flex flex-col items-center gap-2 py-14 text-center">
             <ScrollText size={22} style={{ color: 'var(--text-disabled)' }} />
             <p className="text-[13px] font-[650]" style={{ color: 'var(--text-secondary)' }}>No events match these filters</p>
-            <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>Widen the date range or clear a filter.</p>
+            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Widen the date range or clear a filter.</p>
           </div>
         )}
 

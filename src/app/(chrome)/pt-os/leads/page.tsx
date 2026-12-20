@@ -78,12 +78,12 @@ function LeadCard({
             <p className="truncate text-[14px] font-[760]" style={{ color: 'var(--text-primary)' }}>{lead.name}</p>
             <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
               {lead.mobile && (
-                <span className="flex items-center gap-1 text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+                <span className="flex items-center gap-1 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                   <Phone size={11} />{lead.mobile}
                 </span>
               )}
               {lead.email && (
-                <span className="flex items-center gap-1 text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+                <span className="flex items-center gap-1 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                   <Mail size={11} />{lead.email}
                 </span>
               )}
@@ -91,7 +91,7 @@ function LeadCard({
           </div>
         </div>
         <span
-          className="shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-[750] uppercase tracking-wide"
+          className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-[750] uppercase tracking-wide"
           style={{ background: meta.bg, color: meta.color }}
         >
           {meta.label}
@@ -100,23 +100,23 @@ function LeadCard({
 
       <div className="mt-3.5 flex flex-wrap items-center gap-2">
         <span
-          className="rounded-full px-2.5 py-1 text-[11px] font-[650] capitalize"
+          className="rounded-full px-2.5 py-1 text-[12px] font-[650] capitalize"
           style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
         >
           {SOURCE_OPTIONS.find((s) => s.value === lead.source)?.label || lead.source}
         </span>
         {lead.interested_package && (
-          <span className="rounded-full px-2.5 py-1 text-[11px] font-[650]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
+          <span className="rounded-full px-2.5 py-1 text-[12px] font-[650]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
             {lead.interested_package}
           </span>
         )}
         {lead.trainer_name && (
-          <span className="rounded-full px-2.5 py-1 text-[11px] font-[650]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
+          <span className="rounded-full px-2.5 py-1 text-[12px] font-[650]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
             {lead.trainer_name}
           </span>
         )}
         {followUp && (
-          <span className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-[650]"
+          <span className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-[650]"
             style={{ background: 'var(--warning-soft)', color: 'var(--warning-text)' }}>
             <Calendar size={11} />Follow up {followUp}
           </span>
@@ -360,7 +360,7 @@ export default function LeadsPage() {
                 {STATUS_FILTERS.map((f) => (
                   <button key={f.value} type="button" onClick={() => setStatusFilter(f.value)}
                     aria-pressed={statusFilter === f.value}
-                    className="rounded-full px-2.5 py-2 text-[11.5px] font-[700] transition-all active:scale-[0.97] sm:px-3.5 sm:text-[13px]"
+                    className="rounded-full px-2.5 py-2 text-[12px] font-[700] transition-all active:scale-[0.97] sm:px-3.5 sm:text-[13px]"
                     style={statusFilter === f.value
                       ? { background: 'var(--gradient-brand)', color: '#fff', boxShadow: 'var(--shadow-sm)' }
                       : { color: 'var(--text-secondary)' }}>
@@ -368,7 +368,7 @@ export default function LeadsPage() {
                   </button>
                 ))}
               </div>
-              <span className="ml-auto text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+              <span className="ml-auto text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
                 {filteredView
                   ? <><span className="font-[800] text-[var(--text-primary)]">{filtered.length}</span> of {counts.total}</>
                   : <><span className="font-[800] text-[var(--text-primary)]">{counts.total}</span> {counts.total === 1 ? 'lead' : 'leads'}</>}

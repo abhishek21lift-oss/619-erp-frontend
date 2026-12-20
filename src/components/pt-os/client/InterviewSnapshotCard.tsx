@@ -65,12 +65,12 @@ export default function InterviewSnapshotCard({ clientId }: { clientId: string }
     <div className="rounded-[24px] p-4 sm:p-5" style={{ ...cardSurface }}>
       <div className="mb-3.5 flex items-center gap-2.5 pb-3.5" style={{ borderBottom: '1px solid var(--border)' }}>
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-white"
-          style={{ background: `linear-gradient(135deg, ${indigo[500]}, ${indigo[500]}cc)`, boxShadow: `0 3px 10px ${rgba(indigo[500], 0.25)}` }}>
+          style={{ background: `linear-gradient(135deg, ${indigo[500]}, color-mix(in srgb, ${indigo[500]} 80%, transparent))`, boxShadow: `0 3px 10px ${rgba(indigo[500], 0.25)}` }}>
           <MessagesSquare size={16} />
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="text-[13.5px] font-[740]" style={{ color: 'var(--text-primary)' }}>Client interview</h2>
-          <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
             {!loaded
               ? 'Loading…'
               : !interview
@@ -81,13 +81,13 @@ export default function InterviewSnapshotCard({ clientId }: { clientId: string }
           </p>
         </div>
         {completed && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-[700]"
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[700]"
             style={{ background: rgba(semantic.success, 0.12), color: semantic.successLo }}>
             <CheckCircle2 size={11} aria-hidden /> Completed
           </span>
         )}
         {interview?.status === 'draft' && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-[700]"
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[700]"
             style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
             <Clock3 size={11} aria-hidden /> Draft
           </span>
@@ -119,7 +119,7 @@ export default function InterviewSnapshotCard({ clientId }: { clientId: string }
 function Fact({ label, value, clamp }: { label: string; value: string | null | undefined; clamp?: boolean }) {
   return (
     <div>
-      <dt className="text-[10.5px] font-[760] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{label}</dt>
+      <dt className="text-[12px] font-[760] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{label}</dt>
       <dd className={`mt-0.5 text-[13px] leading-snug ${clamp && value ? 'line-clamp-2' : ''}`}
         style={{ color: value ? 'var(--text-primary)' : 'var(--text-muted)' }}>
         {value || 'Not recorded'}

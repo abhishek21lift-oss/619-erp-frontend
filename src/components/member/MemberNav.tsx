@@ -136,7 +136,7 @@ export default function MemberNav() {
                     style={{ background: palette.red[500], boxShadow: '0 0 0 2px var(--bg-card)' }} />
                 )}
               </span>
-              <span className="text-[11px] font-[700]">{label}</span>
+              <span className="text-[12px] font-[700]">{label}</span>
             </Link>
           );
         })}

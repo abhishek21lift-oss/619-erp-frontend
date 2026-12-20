@@ -36,7 +36,7 @@ function Stat({ value, label }: { value: number; label: string }) {
       <span className="text-[22px] font-[800] leading-none tabular-nums" style={{ color: 'var(--text-primary)' }}>
         {value}
       </span>
-      <span className="mt-1 text-[9.5px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
+      <span className="mt-1 text-[12px] font-[750] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>
         {label}
       </span>
     </div>
@@ -120,7 +120,7 @@ export default function AtRiskClientsPage() {
             <span
               aria-hidden
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-              style={{ background: 'rgba(217,119,6,0.14)', color: 'var(--warning-text)' }}
+              style={{ background: 'rgb(var(--rgb-amber-600) / 0.14)', color: 'var(--warning-text)' }}
             >
               <AlertTriangle size={16} />
             </span>
@@ -145,7 +145,7 @@ export default function AtRiskClientsPage() {
                 <Stat value={result.flagged} label="flagged" />
                 <Stat value={result.bands.critical ?? 0} label="critical" />
                 <Stat value={result.bands.high ?? 0} label="high" />
-                <span className="ml-auto text-[11px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+                <span className="ml-auto text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
                   as of {fmtDay(result.as_of)}
                 </span>
               </div>
@@ -179,7 +179,7 @@ export default function AtRiskClientsPage() {
                           {insight.themes.map((t) => (
                             <li
                               key={t}
-                              className="rounded-full px-2.5 py-[3px] text-[11px] font-[650]"
+                              className="rounded-full px-2.5 py-[3px] text-[12px] font-[650]"
                               style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
                             >
                               {t}
@@ -243,7 +243,7 @@ export default function AtRiskClientsPage() {
                 <span
                   aria-hidden
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-                  style={{ background: 'rgba(16,185,129,0.14)', color: 'var(--success-text)' }}
+                  style={{ background: 'rgb(var(--rgb-emerald-500) / 0.14)', color: 'var(--success-text)' }}
                 >
                   <Sparkles size={16} />
                 </span>
@@ -278,8 +278,8 @@ export default function AtRiskClientsPage() {
                           {row.outcome} until {row.hide_until}
                         </span>
                         {row.risk_increased && (
-                          <span className="rounded-full px-2 py-[2px] text-[10.5px] font-[700]"
-                            style={{ background: 'rgba(217,119,6,0.14)', color: 'var(--warning-text)' }}>
+                          <span className="rounded-full px-2 py-[2px] text-[12px] font-[700]"
+                            style={{ background: 'rgb(var(--rgb-amber-600) / 0.14)', color: 'var(--warning-text)' }}>
                             risk rose after you acted
                           </span>
                         )}

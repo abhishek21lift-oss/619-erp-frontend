@@ -3,6 +3,7 @@
 import { m } from 'framer-motion';
 import { cn } from '@/components/ui/cn';
 import { activatable } from '@/lib/a11y';
+import { palette, rgba } from '@/lib/palette';
 
 interface MealFood {
   name: string;
@@ -30,25 +31,18 @@ interface MealCardProps {
 }
 
 const MEAL_TYPE_COLORS: Record<string, string> = {
-  'Breakfast': '#f59e0b',
-  'Lunch': '#A33757',
-  'Dinner': '#A33757',
-  'Snack': '#A33757',
-  'Pre Workout': '#f59e0b',
-  'Post Workout': '#10b981',
-  'Before Bed': '#A33757',
+  'Breakfast': palette.amber[500],
+  'Lunch': palette.blue[500],
+  'Dinner': palette.blue[500],
+  'Snack': palette.blue[500],
+  'Pre Workout': palette.amber[500],
+  'Post Workout': palette.emerald[500],
+  'Before Bed': palette.blue[500],
 };
 
 function getMealColor(mealType?: string): string {
-  if (!mealType) return '#A33757';
-  return MEAL_TYPE_COLORS[mealType] ?? '#A33757';
-}
-
-function hexToRgba(hex: string, alpha: number): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r},${g},${b},${alpha})`;
+  if (!mealType) return palette.blue[500];
+  return MEAL_TYPE_COLORS[mealType] ?? palette.blue[500];
 }
 
 export function MealCard({
@@ -81,7 +75,7 @@ export function MealCard({
   return (
     <m.div
       {...(onClick ? activatable(onClick, { label: `Open ${name}` }) : {})}
-      whileHover={{ y: -2, boxShadow: `0 8px 32px ${hexToRgba(mealColor, 0.22)}` }}
+      whileHover={{ y: -2, boxShadow: `0 8px 32px ${rgba(mealColor, 0.22)}` }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
       className={cn('relative overflow-hidden cursor-pointer select-none', className)}
       style={{
@@ -91,7 +85,7 @@ export function MealCard({
         transition: 'border-color 0.18s',
       }}
       onMouseEnter={e => {
-        (e.currentTarget as HTMLDivElement).style.borderColor = hexToRgba(mealColor, 0.55);
+        (e.currentTarget as HTMLDivElement).style.borderColor = rgba(mealColor, 0.55);
       }}
       onMouseLeave={e => {
         (e.currentTarget as HTMLDivElement).style.borderColor = 'var(--border)';
@@ -116,11 +110,11 @@ export function MealCard({
           {mealType && (
             <span
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
                 padding: '2px 8px',
                 borderRadius: 20,
-                background: hexToRgba(mealColor, 0.18),
+                background: rgba(mealColor, 0.18),
                 color: mealColor,
                 letterSpacing: '0.02em',
                 flexShrink: 0,
@@ -137,12 +131,12 @@ export function MealCard({
           {time && (
             <span
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 500,
                 padding: '2px 8px',
                 borderRadius: 20,
-                background: 'var(--bg-muted, rgba(255,255,255,0.06))',
-                color: 'var(--text-muted, rgba(255,255,255,0.50))',
+                background: 'var(--bg-muted, rgb(var(--rgb-white) / 0.06))',
+                color: 'var(--text-muted, rgb(var(--rgb-white) / 0.50))',
                 flexShrink: 0,
               }}
             >
@@ -156,7 +150,7 @@ export function MealCard({
           style={{
             fontSize: 14,
             fontWeight: 700,
-            color: 'var(--text-primary, rgba(255,255,255,0.88))',
+            color: 'var(--text-primary, rgb(var(--rgb-white) / 0.88))',
             margin: '0 0 10px 0',
             lineHeight: 1.3,
           }}
@@ -168,16 +162,16 @@ export function MealCard({
         {(calories !== undefined || protein > 0 || carbs > 0 || fat > 0) && (
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
             {calories !== undefined && (
-              <MacroChip icon="🔥" value={`${calories}`} unit="kcal" color="#f59e0b" />
+              <MacroChip icon="🔥" value={`${calories}`} unit="kcal" color={palette.amber[500]} />
             )}
             {protein > 0 && (
-              <MacroChip icon="💪" value={`${protein}g`} label="protein" color="#A33757" />
+              <MacroChip icon="💪" value={`${protein}g`} label="protein" color={palette.blue[500]} />
             )}
             {carbs > 0 && (
-              <MacroChip icon="🍚" value={`${carbs}g`} label="carbs" color="#f59e0b" />
+              <MacroChip icon="🍚" value={`${carbs}g`} label="carbs" color={palette.amber[500]} />
             )}
             {fat > 0 && (
-              <MacroChip icon="🧈" value={`${fat}g`} label="fat" color="#A33757" />
+              <MacroChip icon="🧈" value={`${fat}g`} label="fat" color={palette.blue[500]} />
             )}
           </div>
         )}
@@ -188,7 +182,7 @@ export function MealCard({
             <div
               style={{
                 width: `${proteinPct}%`,
-                background: '#A33757',
+                background: palette.blue[500],
                 borderRadius: '4px 0 0 4px',
                 transition: 'width 0.4s ease',
               }}
@@ -196,14 +190,14 @@ export function MealCard({
             <div
               style={{
                 width: `${carbsPct}%`,
-                background: '#f59e0b',
+                background: palette.amber[500],
                 transition: 'width 0.4s ease',
               }}
             />
             <div
               style={{
                 width: `${fatPct}%`,
-                background: '#A33757',
+                background: palette.blue[500],
                 borderRadius: '0 4px 4px 0',
                 transition: 'width 0.4s ease',
               }}
@@ -216,9 +210,9 @@ export function MealCard({
           <div style={{ marginTop: 10 }}>
             <p
               style={{
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
-                color: 'var(--text-muted, rgba(255,255,255,0.50))',
+                color: 'var(--text-muted, rgb(var(--rgb-white) / 0.50))',
                 marginBottom: 6,
                 textTransform: 'uppercase',
                 letterSpacing: '0.06em',
@@ -231,11 +225,11 @@ export function MealCard({
                 <span
                   key={i}
                   style={{
-                    fontSize: 11,
+                    fontSize: 12,
                     padding: '2px 8px',
                     borderRadius: 20,
-                    background: 'var(--bg-muted, rgba(255,255,255,0.06))',
-                    color: 'var(--text-secondary, rgba(255,255,255,0.70))',
+                    background: 'var(--bg-muted, rgb(var(--rgb-white) / 0.06))',
+                    color: 'var(--text-secondary, rgb(var(--rgb-white) / 0.70))',
                     border: '1px solid var(--border)',
                   }}
                 >
@@ -246,11 +240,11 @@ export function MealCard({
               {(foods?.length ?? 0) > 3 && (
                 <span
                   style={{
-                    fontSize: 11,
+                    fontSize: 12,
                     padding: '2px 8px',
                     borderRadius: 20,
-                    background: 'var(--bg-muted, rgba(255,255,255,0.06))',
-                    color: 'var(--text-muted, rgba(255,255,255,0.50))',
+                    background: 'var(--bg-muted, rgb(var(--rgb-white) / 0.06))',
+                    color: 'var(--text-muted, rgb(var(--rgb-white) / 0.50))',
                   }}
                 >
                   +{(foods?.length ?? 0) - 3} more
@@ -281,7 +275,7 @@ function MacroChip({ icon, value, unit, label, color }: MacroChipProps) {
         display: 'inline-flex',
         alignItems: 'center',
         gap: 3,
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: 600,
         padding: '3px 8px',
         borderRadius: 20,

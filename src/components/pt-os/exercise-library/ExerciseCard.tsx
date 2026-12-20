@@ -113,8 +113,8 @@ export const ExerciseCard = React.memo(function ExerciseCard({
         'sm:transition-all sm:duration-300 sm:ease-[cubic-bezier(0.16,1,0.3,1)]',
         'sm:hover:-translate-y-1 sm:hover:shadow-[0_2px_4px_rgba(15,23,42,0.04),0_22px_44px_-18px_rgba(15,23,42,0.22)]',
         'sm:dark:hover:shadow-[0_22px_44px_-18px_rgba(0,0,0,0.6)]',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(163,55,87,0.4)]',
-        selected && 'ring-2 ring-[rgba(163,55,87,0.5)] sm:border-[rgba(163,55,87,0.4)]',
+        'focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--rgb-brand) / 0.4)]',
+        selected && 'ring-2 ring-[rgb(var(--rgb-brand) / 0.5)] sm:border-[rgb(var(--rgb-brand) / 0.4)]',
         archived && 'opacity-60',
         dense ? 'p-3 gap-2' : 'gap-2.5 px-1 py-3.5 sm:gap-3 sm:p-4',
         // The row menu hangs below this row and over the next one, and a
@@ -210,7 +210,7 @@ export const ExerciseCard = React.memo(function ExerciseCard({
                     if (e.key === 'Escape') { e.stopPropagation(); setMenuOpen(false); }
                   }}
                   onClick={(e) => e.stopPropagation()}
-                  data-no-pull-refresh className="absolute right-0 top-full z-30 mt-1.5 w-48 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-1 shadow-[0_18px_48px_-12px_rgba(15,23,42,0.28)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0F172A]/95"
+                  data-no-pull-refresh className="absolute right-0 top-full z-30 mt-1.5 w-48 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-1 shadow-[0_18px_48px_-12px_rgba(15,23,42,0.28)] backdrop-blur-xl dark:border-white/10 dark:bg-[var(--gray-900)]/95"
                 >
                   <MenuItem icon={Eye} label="View details" onClick={() => { setMenuOpen(false); onOpen(ex); }} />
                   {onEdit && (
@@ -271,7 +271,7 @@ export const ExerciseCard = React.memo(function ExerciseCard({
       </div>
 
       {!dense && (
-        <div className="relative mt-auto flex items-center justify-between gap-2 pl-[52px] text-[11px] text-[var(--text-muted)] sm:border-t sm:border-slate-100 sm:pl-0 sm:pt-2.5 sm:dark:border-white/[0.06]">
+        <div className="relative mt-auto flex items-center justify-between gap-2 pl-[52px] text-[12px] text-[var(--text-muted)] sm:border-t sm:border-slate-100 sm:pl-0 sm:pt-2.5 sm:dark:border-white/[0.06]">
           <span className="truncate font-medium">
             {ex.movement_pattern && ex.movement_pattern !== 'General'
               ? ex.movement_pattern

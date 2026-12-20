@@ -22,7 +22,7 @@ export function StatusPill({ status, pulse, className }: StatusPillProps) {
   return (
     <span
       className={clsx(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-[700] uppercase tracking-[0.04em]',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-[700] uppercase tracking-[0.04em]',
         colorClass,
         className,
       )}

@@ -7,7 +7,7 @@ export type { ChartLegendItem } from './ChartLegend';
 export { ChartLoading, ChartEmpty, ChartError } from './ChartStates';
 export { useChartMotion } from './useChartMotion';
 export { LineChartCore } from './LineChartCore';
-export type { LineChartCoreProps } from './LineChartCore';
+export type { ChartMarker, LineChartCoreProps } from './LineChartCore';
 export { toNivoSeries } from './seriesData';
 export type { PremiumSeriesSpec } from './seriesData';
 export { PieBase } from './PieBase';

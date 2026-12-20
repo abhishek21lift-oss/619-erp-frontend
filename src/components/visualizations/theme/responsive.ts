@@ -32,6 +32,9 @@ export function useIsCompactChart(): boolean {
   const [compact, setCompact] = useState(false);
 
   useEffect(() => {
+    // Some embedded/test environments omit matchMedia; the desktop layout is
+    // the safe default there.
+    if (typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia(`(max-width: ${breakpoint.compact}px)`);
     const update = () => setCompact(mq.matches);
     update();

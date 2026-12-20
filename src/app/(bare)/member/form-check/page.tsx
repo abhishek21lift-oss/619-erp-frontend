@@ -109,7 +109,7 @@ function FormCheckBody() {
                 not on the pose model — so the guidance sits where the file is
                 chosen, not in a help page. */}
             <div className="rounded-[13px] px-3.5 py-3" style={{ background: 'var(--bg-subtle)' }}>
-              <p className="text-[10px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
+              <p className="text-[12px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
                 Before you record
               </p>
               <ul className="mt-1.5 space-y-1 text-[12px] leading-relaxed" style={{ color: MC.ink }}>
@@ -121,7 +121,7 @@ function FormCheckBody() {
             </div>
 
             <div>
-              <label htmlFor="fc-video" className="mb-1.5 block text-[11px] font-[750]" style={{ color: MC.muted }}>
+              <label htmlFor="fc-video" className="mb-1.5 block text-[12px] font-[750]" style={{ color: MC.muted }}>
                 Video (MP4 or MOV, 60 MB max)
               </label>
               <input
@@ -167,7 +167,7 @@ function FormCheckBody() {
         </Card>
       </Section>
 
-      <Section title="Your videos" aside={<span className="text-[11px]" style={{ color: MC.muted }}>{checks.length}</span>}>
+      <Section title="Your videos" aside={<span className="text-[12px]" style={{ color: MC.muted }}>{checks.length}</span>}>
         {checks.length === 0 ? (
           <Card>
             <EmptyState icon={<Video size={20} />} title="No form checks yet"
@@ -200,11 +200,11 @@ function CheckCard({ check }: { check: MeFormCheck }) {
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h3 className="truncate text-[14px] font-[800]" style={{ color: MC.ink }}>{check.exercise}</h3>
-            <p className="mt-0.5 text-[11px]" style={{ color: MC.muted }}>{longDate(check.created_at)}</p>
+            <p className="mt-0.5 text-[12px]" style={{ color: MC.muted }}>{longDate(check.created_at)}</p>
           </div>
-          <span className="shrink-0 rounded-full px-2 py-1 text-[10px] font-[750]"
+          <span className="shrink-0 rounded-full px-2 py-1 text-[12px] font-[750]"
             style={{
-              background: reviewed ? 'rgba(16,185,129,0.14)' : 'rgba(245,158,11,0.14)',
+              background: reviewed ? 'rgb(var(--rgb-emerald-500) / 0.14)' : 'rgb(var(--rgb-amber-500) / 0.14)',
               color: reviewed ? MC.successText : MC.warningText,
             }}>
             {reviewed ? 'Reviewed' : 'Waiting'}
@@ -223,7 +223,7 @@ function CheckCard({ check }: { check: MeFormCheck }) {
 
         {check.comments.length > 0 && (
           <div className="mt-3">
-            <p className="text-[10px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
+            <p className="text-[12px] font-[780] uppercase tracking-[0.12em]" style={{ color: MC.muted }}>
               Trainer notes
             </p>
             <ul className="mt-1.5 space-y-1.5">
@@ -232,8 +232,8 @@ function CheckCard({ check }: { check: MeFormCheck }) {
                   <button type="button" onClick={() => seek(comment)}
                     className="flex w-full items-start gap-2 rounded-[11px] px-2.5 py-2 text-left"
                     style={{ background: 'var(--bg-subtle)' }}>
-                    <span className="mt-[1px] inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-[800] tabular-nums"
-                      style={{ background: 'rgba(59,130,246,0.14)', color: MC.primaryText }}>
+                    <span className="mt-[1px] inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[12px] font-[800] tabular-nums"
+                      style={{ background: 'rgb(var(--rgb-brand) / 0.14)', color: MC.primaryText }}>
                       <Play size={9} /> {clock(comment.at_seconds)}
                     </span>
                     <span className="text-[12.5px] leading-relaxed" style={{ color: MC.ink }}>{comment.body}</span>
@@ -245,7 +245,7 @@ function CheckCard({ check }: { check: MeFormCheck }) {
         )}
 
         {reviewed && check.reviewed_at && (
-          <p className="mt-2 text-[11px]" style={{ color: MC.muted }}>Reviewed {longDate(check.reviewed_at)}</p>
+          <p className="mt-2 text-[12px]" style={{ color: MC.muted }}>Reviewed {longDate(check.reviewed_at)}</p>
         )}
       </div>
     </Card>

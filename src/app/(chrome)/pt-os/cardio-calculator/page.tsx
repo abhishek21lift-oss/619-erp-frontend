@@ -105,8 +105,8 @@ function Notice({
   tone, children,
 }: { tone: 'error' | 'warning' | 'info'; children: ReactNode }) {
   const palette = {
-    error: { bg: 'rgba(220,38,38,0.08)', border: 'rgba(220,38,38,0.28)', text: 'var(--danger-text, #b91c1c)' },
-    warning: { bg: 'rgba(245,158,11,0.10)', border: 'rgba(245,158,11,0.35)', text: '#92400e' },
+    error: { bg: 'rgb(var(--rgb-red-600) / 0.08)', border: 'rgb(var(--rgb-red-600) / 0.28)', text: 'var(--danger-text, var(--red-700))' },
+    warning: { bg: 'rgb(var(--rgb-amber-500) / 0.10)', border: 'rgb(var(--rgb-amber-500) / 0.35)', text: 'var(--amber-800)' },
     info: { bg: 'var(--bg-subtle)', border: 'var(--border)', text: 'var(--text-muted)' },
   }[tone];
   return (
@@ -137,11 +137,11 @@ function Metric({
 }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
     <div className="rounded-[10px] px-3 py-2.5" style={{ background: 'var(--bg-subtle)' }}>
-      <dt className="text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+      <dt className="text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
         {label}
       </dt>
       <dd className="mt-0.5 text-[15px] font-[800]" style={{ color: 'var(--text-primary)' }}>{value}</dd>
-      {hint && <p className="mt-0.5 text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>{hint}</p>}
+      {hint && <p className="mt-0.5 text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>{hint}</p>}
     </div>
   );
 }
@@ -154,8 +154,8 @@ function SectionHeading({
     <div className="mb-3">
       <div className="flex items-center gap-2">
         <span
-          className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-[800]"
-          style={{ background: 'rgba(163,55,87,0.10)', color: 'var(--brand)' }}
+          className="flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-[800]"
+          style={{ background: 'rgb(var(--rgb-brand) / 0.10)', color: 'var(--brand)' }}
         >
           {step}
         </span>
@@ -556,7 +556,7 @@ export default function CardioCalculatorPage() {
             </dl>
 
             {estimated != null && hr?.maxHeartRateSource === 'measured' && (
-              <p className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 Age estimate would be {estimated} BPM, but the measured value wins.
               </p>
             )}
@@ -671,7 +671,7 @@ export default function CardioCalculatorPage() {
                   />
                 </dl>
                 {hr && band && (
-                  <p className="mt-2 font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="mt-2 font-mono text-[12px]" style={{ color: 'var(--text-muted)' }}>
                     {method === 'mhr'
                       ? `THR = ${hr.maxHeartRate} × ${formatPercent(band.minFraction)}–${formatPercent(band.maxFraction)} = ${k11Target?.minBpm}–${k11Target?.maxBpm}`
                       : `THR = ((${hr.maxHeartRate} − ${hr.restingHeartRate}) × ${formatPercent(band.minFraction)}–${formatPercent(band.maxFraction)}) + ${hr.restingHeartRate} = ${k11Target?.minBpm}–${k11Target?.maxBpm}`}
@@ -765,7 +765,7 @@ export default function CardioCalculatorPage() {
                 </div>
               )}
 
-              <p className="mt-2 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-2 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                 These phase checks only compare against the phase reference. The saved prescription uses
                 the FITT frequency and main-work time above.
               </p>
@@ -810,7 +810,7 @@ export default function CardioCalculatorPage() {
                 <button
                   type="button"
                   onClick={resetTemplate}
-                  className="inline-flex h-[44px] shrink-0 items-center rounded-[10px] border px-3 text-[11px] font-[700]"
+                  className="inline-flex h-[44px] shrink-0 items-center rounded-[10px] border px-3 text-[12px] font-[700]"
                   style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
                 >
                   Reset
@@ -840,7 +840,7 @@ export default function CardioCalculatorPage() {
                         <div className="hidden min-w-0 text-[12px] sm:block">{row.name}</div>
                         <div>
                           <span
-                            className="mb-0.5 block text-[10px] font-[700] uppercase tracking-wide sm:hidden"
+                            className="mb-0.5 block text-[12px] font-[700] uppercase tracking-wide sm:hidden"
                             style={{ color: 'var(--text-muted)' }}
                           >
                             Min
@@ -857,14 +857,14 @@ export default function CardioCalculatorPage() {
                             className="h-[44px] w-full text-center sm:w-[64px]"
                           />
                           {row.minutesError && (
-                            <span className="mt-0.5 block text-[10px]" style={{ color: 'var(--danger-text, #b91c1c)' }}>
+                            <span className="mt-0.5 block text-[12px]" style={{ color: 'var(--danger-text, var(--red-700))' }}>
                               {row.minutesError}
                             </span>
                           )}
                         </div>
                         <div>
                           <span
-                            className="mb-0.5 block text-[10px] font-[700] uppercase tracking-wide sm:hidden"
+                            className="mb-0.5 block text-[12px] font-[700] uppercase tracking-wide sm:hidden"
                             style={{ color: 'var(--text-muted)' }}
                           >
                             %HRR
@@ -881,7 +881,7 @@ export default function CardioCalculatorPage() {
                             className="h-[44px] w-full text-center sm:w-[64px]"
                           />
                           {row.percentError && (
-                            <span className="mt-0.5 block text-[10px]" style={{ color: 'var(--danger-text, #b91c1c)' }}>
+                            <span className="mt-0.5 block text-[12px]" style={{ color: 'var(--danger-text, var(--red-700))' }}>
                               {row.percentError}
                             </span>
                           )}
@@ -899,7 +899,7 @@ export default function CardioCalculatorPage() {
                   <strong>{plannedMinutes != null ? `${plannedMinutes} min` : '—'}</strong>
                 </p>
                 {plannedMinutes != null && (
-                  <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                     Sum of all five phases. Main work is {phaseRows.find((row) => row.key === 'work')?.minutes ?? 0} min.
                   </p>
                 )}
@@ -939,17 +939,17 @@ export default function CardioCalculatorPage() {
                   <strong>{band.label}</strong> is {formatPercent(band.minFraction)}–{formatPercent(band.maxFraction)} of max HR ·
                   {' '}{band.rpe} · {band.talkTest}
                 </p>
-                <p className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   RPE and talk-test text is application guidance, not part of the K11 percentage reference.
                 </p>
               </div>
             )}
 
-            <p className="mt-3 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-3 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
               The five-phase template is a single session shape. It does not advance a client through
               Initial Conditioning, Improvement or Maintenance by itself.
             </p>
-            <p className="mt-2 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-2 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
               Max HR estimates are not measurements. This page does not provide medical clearance, diagnosis
               or a universal safe ceiling; use clinical judgement and the client’s recorded restrictions.
             </p>

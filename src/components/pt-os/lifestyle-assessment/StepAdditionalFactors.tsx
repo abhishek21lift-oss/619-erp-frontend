@@ -38,8 +38,8 @@ export function StepAdditionalFactors({ form, set }: StepAdditionalFactorsProps)
   return (
     <div className="space-y-7">
       <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-            <Sparkles size={20} color="#FFBB94" />
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+            <Sparkles size={20} color="var(--indigo-300)" />
           </div>
           <div>
             <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Additional Lifestyle Factors</h2>
@@ -59,7 +59,7 @@ export function StepAdditionalFactors({ form, set }: StepAdditionalFactorsProps)
             too gave the client two motivation scores. */}
 
         <div>
-          <p className="mb-3 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Recovery Quality</p>
+          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Recovery Quality</p>
           <div className="flex gap-2 flex-wrap">
             {RECOVERY_OPTIONS.map((r) => {
               const selected = form.recoveryQuality === r.value;

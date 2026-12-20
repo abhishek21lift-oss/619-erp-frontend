@@ -66,11 +66,11 @@ export default function PullIndicator({ phase, progress, pullDistance, reducedMo
           borderRadius: '50%',
           display: 'grid',
           placeItems: 'center',
-          background: 'rgba(255,255,255,0.72)',
+          background: 'rgb(var(--rgb-white) / 0.72)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
-          border: '1px solid rgba(255,255,255,0.7)',
-          boxShadow: '0 10px 30px rgba(107,36,64,0.18), 0 2px 8px rgba(107,36,64,0.08)',
+          border: '1px solid rgb(var(--rgb-white) / 0.7)',
+          boxShadow: '0 10px 30px rgb(var(--rgb-indigo-700) / 0.18), 0 2px 8px rgb(var(--rgb-indigo-700) / 0.08)',
           transform: `scale(${scale})`,
           transition: dragging ? 'none' : `transform 0.5s ${BOUNCE_EASE}`,
         }}
@@ -88,7 +88,7 @@ export default function PullIndicator({ phase, progress, pullDistance, reducedMo
             animation: refreshing && !reducedMotion ? 'spin 0.9s linear infinite' : undefined,
           }}
         >
-          <circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="rgba(15,23,42,0.08)" strokeWidth={STROKE} />
+          <circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="rgb(var(--rgb-gray-900) / 0.08)" strokeWidth={STROKE} />
           <circle
             cx={SIZE / 2}
             cy={SIZE / 2}

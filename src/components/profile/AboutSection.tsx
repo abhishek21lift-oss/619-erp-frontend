@@ -43,8 +43,8 @@ function LongText({
       density="compact"
       labelAside={minimum !== undefined ? (
         <span
-          className="tabular-nums text-[10.5px] font-[600]"
-          style={{ color: short ? '#b45309' : 'var(--text-disabled)' }}
+          className="tabular-nums text-[12px] font-[600]"
+          style={{ color: short ? 'var(--amber-700)' : 'var(--text-disabled)' }}
         >
           {len}/{minimum} min
         </span>
@@ -167,7 +167,7 @@ export function AboutSection({
         value={trainingStyle} onChange={(v) => set({ trainingStyle: v })}
       />
       <div>
-        <span className="mb-1.5 block text-[10px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+        <span className="mb-1.5 block text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
           Languages you coach in
         </span>
         <ChipInput

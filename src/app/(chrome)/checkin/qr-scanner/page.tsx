@@ -170,13 +170,13 @@ function HeaderStat({ icon, value, label, loading }: {
 }) {
   return (
     <div className="flex items-center gap-2.5 rounded-[18px] px-3.5 py-2.5"
-      style={{ background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.22)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px]" style={{ background: 'rgba(255,255,255,0.2)' }}>
+      style={{ background: 'rgb(var(--rgb-white) / 0.14)', border: '1px solid rgb(var(--rgb-white) / 0.22)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px]" style={{ background: 'rgb(var(--rgb-white) / 0.2)' }}>
         {icon}
       </span>
       <div className="min-w-0">
         <p className="text-[22px] font-[850] leading-none tabular-nums tracking-[-0.03em]">{loading ? '—' : value}</p>
-        <p className="mt-1 text-[10px] font-[750] uppercase tracking-[0.1em] text-white/75">{label}</p>
+        <p className="mt-1 text-[12px] font-[750] uppercase tracking-[0.1em] text-white/75">{label}</p>
       </div>
     </div>
   );
@@ -186,7 +186,7 @@ function RoundButton({ label, onClick, href, pressed, children }: {
   label: string; onClick?: () => void; href?: string; pressed?: boolean; children: React.ReactNode;
 }) {
   const cls = 'grid h-11 w-11 shrink-0 place-items-center rounded-full text-white transition-transform active:scale-95';
-  const style = { background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.24)' };
+  const style = { background: 'rgb(var(--rgb-white) / 0.16)', border: '1px solid rgb(var(--rgb-white) / 0.24)' };
   return href
     ? <Link href={href} aria-label={label} className={cls} style={style}>{children}</Link>
     : <button type="button" onClick={onClick} aria-label={label} aria-pressed={pressed} className={cls} style={style}>{children}</button>;
@@ -203,7 +203,7 @@ function Reticle({ live, reduce }: { live: boolean; reduce: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 grid place-items-center">
       <div className="relative aspect-square w-[64%] max-w-[300px] rounded-[30px]"
-        style={{ boxShadow: '0 0 0 9999px rgba(2,6,23,0.5)' }}>
+        style={{ boxShadow: '0 0 0 9999px rgb(var(--rgb-gray-950) / 0.5)' }}>
         <svg className="absolute -inset-[2px] h-[calc(100%+4px)] w-[calc(100%+4px)]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
           <defs>
             <linearGradient id="scan-glow" x1="0" y1="0" x2="1" y2="1">
@@ -257,7 +257,7 @@ function ResultCard({ result, outcome, reduce }: {
       className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 px-6 text-center"
       style={{
         background: [
-          `radial-gradient(circle 260px at 50% 30%, rgba(255,255,255,0.18), transparent 70%)`,
+          `radial-gradient(circle 260px at 50% 30%, rgb(var(--rgb-white) / 0.18), transparent 70%)`,
           `linear-gradient(165deg, ${rgba(cfg.color, 0.97)} 0%, ${rgba(cfg.color, 0.86)} 100%)`,
         ].join(', '),
         backdropFilter: 'blur(6px)',
@@ -276,14 +276,14 @@ function ResultCard({ result, outcome, reduce }: {
           photoUrl={result.user?.photo_url}
           className="grid h-[112px] w-[112px] place-items-center rounded-full text-[32px] font-[850]"
           style={{
-            background: 'rgba(255,255,255,0.22)',
+            background: 'rgb(var(--rgb-white) / 0.22)',
             color: '#fff',
-            border: '3px solid rgba(255,255,255,0.92)',
-            boxShadow: '0 14px 44px rgba(2,6,23,0.32)',
+            border: '3px solid rgb(var(--rgb-white) / 0.92)',
+            boxShadow: '0 14px 44px rgb(var(--rgb-gray-950) / 0.32)',
           }}
         />
         <span className="absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-full"
-          style={{ background: '#fff', color: cfg.color, boxShadow: '0 4px 14px rgba(2,6,23,0.28)' }}>
+          style={{ background: '#fff', color: cfg.color, boxShadow: '0 4px 14px rgb(var(--rgb-gray-950) / 0.28)' }}>
           <cfg.Icon size={20} strokeWidth={2.6} />
         </span>
       </m.div>
@@ -292,8 +292,8 @@ function ResultCard({ result, outcome, reduce }: {
         <p className="text-[25px] font-[850] leading-tight tracking-[-0.025em] text-white">{cfg.title(name)}</p>
         <p className="mt-1 text-[13.5px] font-[600] text-white/90">{result.message}</p>
         {result.user?.member_code && (
-          <p className="mt-2 inline-block rounded-full px-3 py-1 text-[11px] font-[750] uppercase tracking-[0.1em] text-white"
-            style={{ background: 'rgba(255,255,255,0.2)' }}>
+          <p className="mt-2 inline-block rounded-full px-3 py-1 text-[12px] font-[750] uppercase tracking-[0.1em] text-white"
+            style={{ background: 'rgb(var(--rgb-white) / 0.2)' }}>
             #{result.user.member_code}
           </p>
         )}
@@ -609,17 +609,17 @@ function CheckinScanner() {
         aria-label="Check-In"
       >
         <span aria-hidden className="pointer-events-none absolute inset-0"
-          style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.10), transparent 40%)' }} />
+          style={{ background: 'linear-gradient(180deg, rgb(var(--rgb-white) / 0.10), transparent 40%)' }} />
 
         <div className="relative flex items-start gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px]"
-            style={{ background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.28)' }}>
+            style={{ background: 'rgb(var(--rgb-white) / 0.18)', border: '1px solid rgb(var(--rgb-white) / 0.28)' }}>
             <QrCode size={20} aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="text-[24px] font-[850] leading-none tracking-[-0.03em] sm:text-[28px]">Check-In</h2>
             <p className="mt-2 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-[12px] font-[750]"
-              style={{ background: 'rgba(2,6,23,0.22)' }}>
+              style={{ background: 'rgb(var(--rgb-gray-950) / 0.22)' }}>
               <span className="relative flex h-2 w-2">
                 {(live || scanState === 'loading') && !reduce && (
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-70" style={{ background: sc.color }} />
@@ -690,9 +690,9 @@ function CheckinScanner() {
 
               {scanState === 'processing' && (
                 <div className="absolute inset-0 grid place-items-center"
-                  style={{ background: 'rgba(2,6,23,0.5)', backdropFilter: 'blur(3px)' }}>
+                  style={{ background: 'rgb(var(--rgb-gray-950) / 0.5)', backdropFilter: 'blur(3px)' }}>
                   <div className="flex items-center gap-2 rounded-full px-4 py-2 text-[12.5px] font-[750] text-white"
-                    style={{ background: 'rgba(2,6,23,0.72)' }}>
+                    style={{ background: 'rgb(var(--rgb-gray-950) / 0.72)' }}>
                     <Loader2 size={14} className="animate-spin" />
                     Verifying…
                   </div>
@@ -701,7 +701,7 @@ function CheckinScanner() {
 
               {cameraErr && (
                 <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center"
-                  style={{ background: 'rgba(2,6,23,0.95)' }}>
+                  style={{ background: 'rgb(var(--rgb-gray-950) / 0.95)' }}>
                   <span className="grid h-14 w-14 place-items-center rounded-[18px]" style={{ background: rgba(C.danger, 0.16) }}>
                     <Camera size={26} color={palette.red[400]} />
                   </span>
@@ -717,7 +717,7 @@ function CheckinScanner() {
               {/* Status pill. Hidden behind a result — the result says it louder. */}
               {live && (
                 <div className="absolute bottom-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[12px] font-[750] text-white"
-                  style={{ background: 'rgba(2,6,23,0.6)', border: '1px solid rgba(255,255,255,0.14)', backdropFilter: 'blur(10px)' }}>
+                  style={{ background: 'rgb(var(--rgb-gray-950) / 0.6)', border: '1px solid rgb(var(--rgb-white) / 0.14)', backdropFilter: 'blur(10px)' }}>
                   <ScanLine size={13} color={scanGlow[0]} />
                   Hold the member’s QR in the frame
                 </div>
@@ -732,7 +732,7 @@ function CheckinScanner() {
           <div className="overflow-hidden rounded-[24px]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
             <CardTitle icon={<Users size={15} aria-hidden />} tone="aqua" title="Just arrived"
               aside={
-                <span className="rounded-full px-2.5 py-1 text-[10.5px] font-[750] uppercase tracking-[0.08em]"
+                <span className="rounded-full px-2.5 py-1 text-[12px] font-[750] uppercase tracking-[0.08em]"
                   style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                   {feed.length ? `Last ${feed.length}` : 'Today'}
                 </span>
@@ -756,13 +756,13 @@ function CheckinScanner() {
                           <ClientAvatar
                             name={e.name}
                             photoUrl={e.photoUrl}
-                            className="grid h-9 w-9 place-items-center rounded-full text-[11px] font-[800] text-white"
+                            className="grid h-9 w-9 place-items-center rounded-full text-[12px] font-[800] text-white"
                             style={{ background: gradient(tones.aqua), border: '2px solid var(--bg-card)' }}
                           />
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-[13.5px] font-[720]" style={{ color: 'var(--text-primary)' }}>{e.name}</p>
-                          <p className="text-[11.5px] font-[550]" style={{ color: 'var(--text-muted)' }}>
+                          <p className="text-[12px] font-[550]" style={{ color: 'var(--text-muted)' }}>
                             {feedTime(e.at)}{e.memberCode ? ` · #${e.memberCode}` : ''}
                           </p>
                         </div>
@@ -806,7 +806,7 @@ function CheckinScanner() {
                       'The result is announced out loud',
                     ].map((tip, i) => (
                       <div key={i} className="flex gap-3 pt-3 text-[12.5px] leading-[1.45]" style={{ color: 'var(--text-secondary)' }}>
-                        <span className="grid h-[20px] w-[20px] shrink-0 place-items-center rounded-full text-[10.5px] font-[850] text-white"
+                        <span className="grid h-[20px] w-[20px] shrink-0 place-items-center rounded-full text-[12px] font-[850] text-white"
                           style={{ background: gradient(tones.indigo) }}>
                           {i + 1}
                         </span>

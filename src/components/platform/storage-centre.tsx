@@ -169,7 +169,7 @@ export function StorageLimitCell({ row, onSaved }: { row: StorageStudio; onSaved
             <X size={12} />
           </button>
         </div>
-        {error && <p role="alert" className="mt-1 text-right text-[10.5px]" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+        {error && <p role="alert" className="mt-1 text-right text-[12px]" style={{ color: 'var(--danger-text)' }}>{error}</p>}
       </div>
     );
   }
@@ -188,7 +188,7 @@ export function StorageLimitCell({ row, onSaved }: { row: StorageStudio; onSaved
               style={{ width: `${Math.max(3, pct)}%`, background: row.at_limit ? 'var(--danger)' : 'var(--brand)' }} />
           </div>
         )}
-        <p className="mt-0.5 text-[9.5px]" style={{ color: row.at_limit ? 'var(--danger-text)' : 'var(--text-disabled)' }}>
+        <p className="mt-0.5 text-[12px]" style={{ color: row.at_limit ? 'var(--danger-text)' : 'var(--text-disabled)' }}>
           {row.at_limit ? 'at limit' : row.limit_source === 'studio' ? 'override' : row.limit_source === 'plan' ? 'plan' : 'no cap'}
         </p>
       </div>
@@ -216,7 +216,7 @@ function StudioTable({ rows, onSaved }: { rows: StorageStudio[]; onSaved: () => 
   }
   return (
     <Panel padded={false} className="overflow-hidden">
-      <p className="px-4 pt-3 text-[10.5px] sm:hidden" style={{ color: 'var(--text-disabled)' }}>
+      <p className="px-4 pt-3 text-[12px] sm:hidden" style={{ color: 'var(--text-disabled)' }}>
         Swipe the table sideways for all columns.
       </p>
       <div className="overflow-x-auto">
@@ -226,7 +226,7 @@ function StudioTable({ rows, onSaved }: { rows: StorageStudio[]; onSaved: () => 
               {['Studio', 'Used / limit', 'Objects', 'Deleted', 'Last upload'].map((h, i) => (
                 <th
                   key={h}
-                  className={`px-4 py-2.5 text-[10px] font-[750] uppercase ${i === 0 ? '' : 'text-right'}`}
+                  className={`px-4 py-2.5 text-[12px] font-[750] uppercase ${i === 0 ? '' : 'text-right'}`}
                   style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}
                 >
                   {h}
@@ -241,7 +241,7 @@ function StudioTable({ rows, onSaved }: { rows: StorageStudio[]; onSaved: () => 
                   <p className="truncate text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
                     {r.organization_name}
                   </p>
-                  <p className="mt-0.5 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+                  <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                     {r.plan_code || 'no plan'} · {r.categories} categor{r.categories === 1 ? 'y' : 'ies'}
                   </p>
                 </td>
@@ -280,7 +280,7 @@ function LargestTable({ rows }: { rows: StorageObject[] }) {
   }
   return (
     <Panel padded={false} className="overflow-hidden">
-      <p className="px-4 pt-3 text-[10.5px] sm:hidden" style={{ color: 'var(--text-disabled)' }}>
+      <p className="px-4 pt-3 text-[12px] sm:hidden" style={{ color: 'var(--text-disabled)' }}>
         Swipe the table sideways for all columns.
       </p>
       <div className="overflow-x-auto">
@@ -290,7 +290,7 @@ function LargestTable({ rows }: { rows: StorageObject[] }) {
               {['Object', 'Studio', 'Size', 'Uploaded'].map((h, i) => (
                 <th
                   key={h}
-                  className={`px-4 py-2.5 text-[10px] font-[750] uppercase ${i >= 2 ? 'text-right' : ''}`}
+                  className={`px-4 py-2.5 text-[12px] font-[750] uppercase ${i >= 2 ? 'text-right' : ''}`}
                   style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}
                 >
                   {h}
@@ -305,10 +305,10 @@ function LargestTable({ rows }: { rows: StorageObject[] }) {
                   {/* The key, not a link. Nothing on this screen can serve a
                       file, and a link that looked like one would invite the
                       operator to open a client's signed consent form. */}
-                  <p className="truncate font-mono text-[11.5px]" style={{ color: 'var(--text-primary)' }} title={r.key}>
+                  <p className="truncate font-mono text-[12px]" style={{ color: 'var(--text-primary)' }} title={r.key}>
                     {r.key}
                   </p>
-                  <p className="mt-0.5 text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+                  <p className="mt-0.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                     {prettyCategory(r.category)}{r.content_type ? ` · ${r.content_type}` : ''}
                   </p>
                 </td>
@@ -392,9 +392,9 @@ export default function StorageCentre() {
           {RANGES.map((d) => (
             <button
               key={d} onClick={() => setDays(d)}
-              className="min-h-[44px] rounded-[8px] px-2.5 text-[11px] font-[700] transition-colors"
+              className="min-h-[44px] rounded-[8px] px-2.5 text-[12px] font-[700] transition-colors"
               style={days === d
-                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgba(15,23,42,0.10)' }
+                ? { background: 'var(--bg-card)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgb(var(--rgb-gray-900) / 0.10)' }
                 : { color: 'var(--text-muted)' }}
             >
               {d} days
@@ -466,7 +466,7 @@ export default function StorageCentre() {
         </SectionLabel>
         <Reveal delay={0.04}><StudioTable rows={studios} onSaved={load} /></Reveal>
         {overview.unattributed_bytes > 0 && (
-          <p className="mt-2 flex items-start gap-1.5 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+          <p className="mt-2 flex items-start gap-1.5 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
             <Layers size={12} className="mt-0.5 shrink-0" />
             <span>
               These rows sum to {fmtBytes(overview.bytes - overview.unattributed_bytes)} — the
@@ -482,7 +482,7 @@ export default function StorageCentre() {
         <Reveal delay={0.04}><LargestTable rows={largest} /></Reveal>
       </div>
 
-      <p className="flex items-start gap-1.5 pb-2 text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+      <p className="flex items-start gap-1.5 pb-2 text-[12px]" style={{ color: 'var(--text-disabled)' }}>
         <Building2 size={12} className="mt-0.5 shrink-0" />
         <span>
           Read-only. Nothing on this screen deletes an object or opens a file —

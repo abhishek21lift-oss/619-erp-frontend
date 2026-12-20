@@ -18,9 +18,9 @@ import { ringStops, tones } from './profileTheme';
 
 /** Where the ring stops feeling like a warning and starts feeling like progress. */
 const TONE = (percent: number) =>
-  (percent >= 90 ? { ring: '#10b981', soft: 'rgba(16,185,129,0.12)', text: '#047857' }
-    : percent >= 60 ? { ring: '#A33757', soft: 'rgba(163,55,87,0.12)', text: '#A33757' }
-      : { ring: '#f59e0b', soft: 'rgba(245,158,11,0.14)', text: '#b45309' });
+  (percent >= 90 ? { ring: 'var(--emerald-500)', soft: 'rgb(var(--rgb-emerald-500) / 0.12)', text: 'var(--emerald-700)' }
+    : percent >= 60 ? { ring: 'var(--brand)', soft: 'rgb(var(--rgb-brand) / 0.12)', text: 'var(--brand)' }
+      : { ring: 'var(--amber-500)', soft: 'rgb(var(--rgb-amber-500) / 0.14)', text: 'var(--amber-700)' });
 
 /**
  * The ring. An SVG circle with a dash offset — no chart library for one arc.
@@ -47,7 +47,7 @@ export function CompletionRing({ percent, size = 84, onDark = false }: { percent
         </defs>
         <circle
           cx={size / 2} cy={size / 2} r={r} fill="none"
-          stroke={onDark ? 'rgba(255,255,255,0.22)' : 'rgba(163,55,87,0.14)'} strokeWidth={stroke}
+          stroke={onDark ? 'rgb(var(--rgb-white) / 0.22)' : 'rgb(var(--rgb-brand) / 0.14)'} strokeWidth={stroke}
         />
         <circle
           cx={size / 2} cy={size / 2} r={r} fill="none"
@@ -113,7 +113,7 @@ export function CompletionPanel({ completion, onGoToTab }: {
               {/* The weight is shown because it is the reason this step is
                   above the others — hiding it makes the order look arbitrary. */}
               <span
-                className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-[750] tabular-nums"
+                className="shrink-0 rounded-full px-2 py-0.5 text-[12px] font-[750] tabular-nums"
                 style={{ background: tone.soft, color: tone.text }}
               >
                 +{s.weight}%
@@ -124,9 +124,9 @@ export function CompletionPanel({ completion, onGoToTab }: {
         </div>
       ) : (
         <div className="flex items-center gap-2.5 rounded-xl px-3.5 py-3"
-          style={{ background: 'rgba(16,185,129,0.10)', border: '1px solid rgba(16,185,129,0.24)' }}>
-          <PartyPopper size={15} className="shrink-0" style={{ color: '#047857' }} />
-          <span className="text-[12.5px] font-[650]" style={{ color: '#047857' }}>
+          style={{ background: 'rgb(var(--rgb-emerald-500) / 0.10)', border: '1px solid rgb(var(--rgb-emerald-500) / 0.24)' }}>
+          <PartyPopper size={15} className="shrink-0" style={{ color: 'var(--emerald-700)' }} />
+          <span className="text-[12.5px] font-[650]" style={{ color: 'var(--emerald-700)' }}>
             Nothing left to fill in.
           </span>
         </div>
@@ -135,19 +135,19 @@ export function CompletionPanel({ completion, onGoToTab }: {
       {/* The full checklist, so the percentage is auditable rather than a
           number the page asserts. */}
       <details>
-        <summary className="cursor-pointer list-none text-[11.5px] font-[700]" style={{ color: 'var(--brand)' }}>
+        <summary className="cursor-pointer list-none text-[12px] font-[700]" style={{ color: 'var(--brand)' }}>
           Show everything counted
         </summary>
         <ul className="mt-3 flex flex-col gap-1.5">
           {items.map((i) => (
             <li key={i.key} className="flex items-center gap-2.5 text-[12px]">
               {i.done
-                ? <CheckCircle2 size={13} className="shrink-0" style={{ color: '#10b981' }} />
+                ? <CheckCircle2 size={13} className="shrink-0" style={{ color: 'var(--emerald-500)' }} />
                 : <Circle size={13} className="shrink-0" style={{ color: 'var(--text-disabled)' }} />}
               <span className="min-w-0 flex-1" style={{ color: i.done ? 'var(--text-muted)' : 'var(--text-secondary)' }}>
                 {i.label}
               </span>
-              <span className="shrink-0 tabular-nums text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+              <span className="shrink-0 tabular-nums text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                 {i.weight}%
               </span>
             </li>

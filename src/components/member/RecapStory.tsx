@@ -86,7 +86,7 @@ export default function RecapStory({ recap, onClose }: { recap: MeRecap; onClose
       {/* Progress segments */}
       <div className="flex gap-1 px-3 pt-[max(10px,env(safe-area-inset-top))]" aria-hidden>
         {slides.map((s, n) => (
-          <div key={s} className="h-[3px] flex-1 overflow-hidden rounded-full" style={{ background: 'rgba(255,255,255,0.25)' }}>
+          <div key={s} className="h-[3px] flex-1 overflow-hidden rounded-full" style={{ background: 'rgb(var(--rgb-white) / 0.25)' }}>
             <div className="h-full rounded-full bg-white"
               style={{ width: n < i ? '100%' : n > i ? '0%' : last ? '100%' : `${Math.min(100, (elapsed / SLIDE_MS) * 100)}%` }} />
           </div>
@@ -98,7 +98,7 @@ export default function RecapStory({ recap, onClose }: { recap: MeRecap; onClose
           {monthName(recap.month)}{recap.in_progress ? ' so far' : ''}
         </span>
         <button type="button" onClick={onClose} aria-label="Close recap"
-          className="grid h-10 w-10 place-items-center rounded-full" style={{ background: 'rgba(255,255,255,0.14)' }}>
+          className="grid h-10 w-10 place-items-center rounded-full" style={{ background: 'rgb(var(--rgb-white) / 0.14)' }}>
           <X size={18} aria-hidden />
         </button>
       </div>
@@ -160,7 +160,7 @@ function Sub({ children }: { children: ReactNode }) {
 function Pill({ children }: { children: ReactNode }) {
   return (
     <span className="mt-5 inline-flex w-fit items-center rounded-full px-3.5 py-1.5 text-[14px] font-[750]"
-      style={{ background: 'rgba(255,255,255,0.16)' }}>{children}</span>
+      style={{ background: 'rgb(var(--rgb-white) / 0.16)' }}>{children}</span>
   );
 }
 
@@ -215,7 +215,7 @@ function Slide({ kind, r }: { kind: SlideKind; r: MeRecap }) {
               <div key={d} className="flex flex-1 flex-col items-center gap-2">
                 <span className="text-[13px] font-[800] tabular-nums opacity-90">{n || ''}</span>
                 <m.div className="w-full rounded-[8px]"
-                  style={{ background: WEEKDAYS[d] === fav ? palette.emerald[400] : 'rgba(255,255,255,0.3)' }}
+                  style={{ background: WEEKDAYS[d] === fav ? palette.emerald[400] : 'rgb(var(--rgb-white) / 0.3)' }}
                   initial={{ height: 4 }} animate={{ height: Math.max(4, (n / max) * 130) }}
                   transition={{ duration: 0.8, delay: 0.15 + d * 0.05, ease: [0.16, 1, 0.3, 1] }} />
                 <span className="text-[12px] font-[700] opacity-75">{WEEKDAYS[d].slice(0, 3)}</span>
@@ -261,7 +261,7 @@ function Slide({ kind, r }: { kind: SlideKind; r: MeRecap }) {
           <ul className="mt-6 space-y-2.5">
             {r.records.slice(0, 4).map((x, n) => (
               <m.li key={`${x.exercise}-${n}`} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + n * 0.1 }}
-                className="flex items-center justify-between gap-4 rounded-[14px] px-4 py-3" style={{ background: 'rgba(255,255,255,0.12)' }}>
+                className="flex items-center justify-between gap-4 rounded-[14px] px-4 py-3" style={{ background: 'rgb(var(--rgb-white) / 0.12)' }}>
                 <span className="truncate text-[16px] font-[750]">{x.exercise}</span>
                 <span className="shrink-0 text-[16px] font-[800] tabular-nums">{kg(x.weight_kg)}{x.reps ? ` × ${x.reps}` : ''}</span>
               </m.li>
@@ -316,9 +316,9 @@ function Summary({ r }: { r: MeRecap }) {
       <div className="grid grid-cols-2 gap-3">
         {stats.map((s, n) => (
           <m.div key={s.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + n * 0.08 }}
-            className="rounded-[20px] p-4" style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.14)' }}>
+            className="rounded-[20px] p-4" style={{ background: 'rgb(var(--rgb-white) / 0.1)', border: '1px solid rgb(var(--rgb-white) / 0.14)' }}>
             <p className="text-[40px] font-[850] leading-none tracking-[-0.03em] tabular-nums">{s.value}</p>
-            <p className="mt-2 text-[11px] font-[750] uppercase tracking-[0.12em] opacity-75">{s.label}</p>
+            <p className="mt-2 text-[12px] font-[750] uppercase tracking-[0.12em] opacity-75">{s.label}</p>
           </m.div>
         ))}
       </div>

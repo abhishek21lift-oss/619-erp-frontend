@@ -76,9 +76,9 @@ function SiteHeader() {
       <div className="mx-auto flex h-12 w-full max-w-[1024px] items-center justify-between gap-3 px-6">
         <Wordmark size={24} priority />
         <span
-          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-[500]"
+          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[500]"
           style={{
-            background: 'rgba(255,255,255,0.72)',
+            background: 'rgb(var(--rgb-white) / 0.72)',
             border: `1px solid ${C.lineSoft}`,
             color: C.muted,
           }}
@@ -484,7 +484,7 @@ function SigningForm() {
               type="button"
               onClick={back}
               disabled={step === 1 || busy}
-              className={`${SECONDARY_BUTTON} h-11 px-5 text-[14px]`}
+              className={`${SECONDARY_BUTTON} h-[44px] px-5 text-[14px]`}
             >
               <ArrowLeft size={15} /> Back
             </button>
@@ -492,14 +492,14 @@ function SigningForm() {
               type="button"
               onClick={next}
               disabled={busy}
-              className={`${PRIMARY_BUTTON} h-11 px-6 text-[14px]`}
+              className={`${PRIMARY_BUTTON} h-[44px] px-6 text-[14px]`}
             >
               {busy ? <Loader2 size={15} className="animate-spin" /> : step === LAST_STEP ? <Check size={15} /> : <ArrowRight size={15} />}
               {busy ? 'Submitting…' : step === LAST_STEP ? 'Submit & sign' : 'Next'}
             </button>
           </div>
 
-          <p className="mt-4 text-center text-[11.5px] leading-[1.5]" style={{ color: C.faint }}>
+          <p className="mt-4 text-center text-[12px] leading-[1.5]" style={{ color: C.faint }}>
             This link works once and expires{' '}
             {new Date(preview.expires_at).toLocaleString('en-IN', {
               day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',

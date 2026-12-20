@@ -232,12 +232,12 @@ function MemberDashboard() {
         <div className="relative flex items-center gap-4">
           <PlanRing left={left} remaining={spanPct == null ? null : 1 - spanPct / 100} />
           <div className="min-w-0 flex-1">
-            <h2 className="text-[11px] font-[750] uppercase tracking-[0.14em]" style={{ color: C.muted }}>Current plan</h2>
+            <h2 className="text-[12px] font-[750] uppercase tracking-[0.14em]" style={{ color: C.muted }}>Current plan</h2>
             <p className="mt-0.5 truncate text-[18px] font-[820] leading-tight" style={{ color: C.ink }}>
               {facts.title ?? '—'}
             </p>
             {facts.status && (
-              <span className="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-[750] capitalize"
+              <span className="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[750] capitalize"
                 style={{ background: 'var(--bg-subtle)', color: C.ink }}>
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full"
                   style={{ background: facts.status === 'active' ? C.success : C.danger }} />
@@ -313,7 +313,7 @@ function MemberDashboard() {
             {/* The name opens the coach's full profile. */}
             <Link href="/member/coach" className="flex min-h-[44px] min-w-0 flex-1 flex-col justify-center">
               <p className="truncate text-[14px] font-[750]" style={{ color: C.ink }}>{profile.trainer_name}</p>
-              <p className="truncate text-[11.5px] font-[550]" style={{ color: C.muted }}>
+              <p className="truncate text-[12px] font-[550]" style={{ color: C.muted }}>
                 {profile.trainer_specialization || 'Personal trainer'} · View profile
               </p>
             </Link>
@@ -349,7 +349,7 @@ function MemberDashboard() {
         </Section>
       )}
 
-      <p className="mt-5 flex items-center justify-center gap-1.5 text-[11px] font-[600]" style={{ color: C.muted }}>
+      <p className="mt-5 flex items-center justify-center gap-1.5 text-[12px] font-[600]" style={{ color: C.muted }}>
         <ShieldCheck size={12} aria-hidden /> Only you and your studio can see this
       </p>
     </Shell>
@@ -370,7 +370,7 @@ function Section({ title, action, children }: {
   return (
     <section className="mb-5">
       <div className="mb-2 flex items-center justify-between px-1">
-        <h2 className="text-[11px] font-[780] uppercase tracking-[0.12em]" style={{ color: C.muted }}>{title}</h2>
+        <h2 className="text-[12px] font-[780] uppercase tracking-[0.12em]" style={{ color: C.muted }}>{title}</h2>
         {action && (
           <Link href={action.href} className="-my-2 flex min-h-[44px] items-center gap-0.5 text-[12px] font-[750]" style={{ color: C.primaryText }}>
             {action.label} <ChevronRight size={12} aria-hidden />
@@ -385,7 +385,7 @@ function Section({ title, action, children }: {
 function PlanCell({ label, value, tone, divider = false }: { label: string; value: string; tone?: string; divider?: boolean }) {
   return (
     <div className="px-3.5 py-3" style={divider ? { borderLeft: '1px solid var(--border)' } : undefined}>
-      <p className="text-[11px] font-[650]" style={{ color: C.muted }}>{label}</p>
+      <p className="text-[12px] font-[650]" style={{ color: C.muted }}>{label}</p>
       <p className="mt-1 truncate text-[15px] font-[800] tabular-nums" style={{ color: tone ?? C.ink }}>{value}</p>
     </div>
   );
@@ -418,7 +418,7 @@ function PlanRing({ left, remaining }: { left: number | null; remaining: number 
       {left != null ? (
         <p className="text-center leading-none">
           <span className="block text-[24px] font-[850] tabular-nums tracking-[-0.02em]" style={{ color: C.ink }}>{left}</span>
-          <span className="mt-1 block text-[11px] font-[650]" style={{ color: C.muted }}>day{left === 1 ? '' : 's'} left</span>
+          <span className="mt-1 block text-[12px] font-[650]" style={{ color: C.muted }}>day{left === 1 ? '' : 's'} left</span>
         </p>
       ) : (
         <CalendarDays size={22} aria-hidden style={{ color: C.muted }} />
@@ -440,8 +440,8 @@ function Metric({ icon, label, value, sub, tone, accent }: {
         style={{ color: tone ?? C.ink }}>
         {value}
       </p>
-      <p className="mt-1.5 text-[11px] font-[700]" style={{ color: C.ink }}>{label}</p>
-      <p className="text-[11px] font-[550]" style={{ color: C.muted }}>{sub}</p>
+      <p className="mt-1.5 text-[12px] font-[700]" style={{ color: C.ink }}>{label}</p>
+      <p className="text-[12px] font-[550]" style={{ color: C.muted }}>{sub}</p>
     </div>
   );
 }

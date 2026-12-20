@@ -9,11 +9,8 @@ import {
   Sparkles, Activity, GlassWater, X, Pill,
   Target, Loader2, Users, Info, TrendingUp,
 } from 'lucide-react';
-import {
-  ResponsiveContainer, XAxis, YAxis, CartesianGrid,
-  Tooltip as ChartTooltip, LineChart, Line, ReferenceLine,
-} from 'recharts';
 import Guard from '@/components/Guard';
+import { PremiumLineChart } from '@/components/visualizations';
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DonutChart, PageActions, PageContainer, PageHero, FormField, TextInput } from '@/components/ui';
 import { clampNumericText } from '@/components/ui/FloatInput';
 import { api } from '@/lib/api';
@@ -378,7 +375,7 @@ function Inner() {
           <TextInput
             type="date" value={date} onChange={(e) => setDate(e.target.value)}
             className="h-[44px] font-[600] text-white"
-            style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.18)', colorScheme: 'dark' }}
+            style={{ background: 'rgb(var(--rgb-white) / 0.12)', border: '1px solid rgb(var(--rgb-white) / 0.18)', colorScheme: 'dark' }}
           />
         </FormField>
       </PageHero>
@@ -415,7 +412,7 @@ function Inner() {
       <div>
         {/* Client-scoping banner */}
         {clientId ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 14px', borderRadius: 10, background: 'rgba(163,55,87,0.08)', border: '1px solid rgba(163,55,87,0.2)', marginBottom: 20, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 14px', borderRadius: 10, background: 'rgb(var(--rgb-brand) / 0.08)', border: '1px solid rgb(var(--rgb-brand) / 0.2)', marginBottom: 20, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 12.5, fontWeight: 650, color: 'var(--brand-lo)', display: 'flex', alignItems: 'center', gap: 6 }}>
               <Users size={13} /> Tracking for {clientName || 'this client'}
               {activeAssignment && <span style={{ color: 'var(--text-muted)', fontWeight: 500 }}>&middot; on &quot;{activeAssignment.template_name}&quot;</span>}
@@ -438,7 +435,7 @@ function Inner() {
               <Target size={15} color="var(--brand-lo)" />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{activeAssignment.template_name}</div>
-                <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                   {activeAssignment.daily_calories} kcal
                   {activeAssignment.daily_protein_g != null && ` · ${activeAssignment.daily_protein_g}g P`}
                   {activeAssignment.daily_carbs_g != null && ` · ${activeAssignment.daily_carbs_g}g C`}
@@ -448,7 +445,7 @@ function Inner() {
               <button
                 onClick={endActivePlan}
                 disabled={endingPlan}
-                style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-subtle)', color: 'var(--text-muted)', fontSize: 11.5, fontWeight: 700, fontFamily: 'inherit', cursor: endingPlan ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}>
+                style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-subtle)', color: 'var(--text-muted)', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: endingPlan ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}>
                 {endingPlan ? <Loader2 size={12} className="animate-spin" /> : <X size={12} />} End plan
               </button>
             </div>
@@ -478,7 +475,7 @@ function Inner() {
                 value={macro.raw != null ? String(Math.round(macro.value * 10) / 10) : '—'}
                 label={macro.unit}
               />
-              <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center' }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', textAlign: 'center' }}>
                 {macro.label}<br />
                 <span style={{ color: 'var(--text-disabled)', fontWeight: 500 }}>
                   /{macro.goal ?? '—'}{macro.goal ? macro.unit : ''}
@@ -490,12 +487,12 @@ function Inner() {
           {/* Water intake */}
           <div style={{ flex: 1, minWidth: 200, marginLeft: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', borderRadius: 14, background: 'var(--bg-card)', border: '1px solid var(--border)', opacity: clientId ? 1 : 0.6 }}>
-              <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(163,55,87,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgb(var(--rgb-brand) / 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <GlassWater size={16} color="var(--brand-lo)" />
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--text-disabled)' }}>Hydration</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--text-disabled)' }}>Hydration</span>
                   <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--brand-lo)' }}>{water}/8 glasses</span>
                 </div>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -504,7 +501,7 @@ function Inner() {
                       style={{ height: '100%', borderRadius: 3, background: 'linear-gradient(90deg, var(--brand), var(--brand-hi))' }} />
                   </div>
                   <button onClick={() => updateWater(water + 1)} disabled={!clientId || savingWater}
-                    style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(163,55,87,0.3)', background: 'rgba(163,55,87,0.1)', color: 'var(--brand-lo)', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', cursor: clientId ? 'pointer' : 'not-allowed', whiteSpace: 'nowrap' }}>
+                    style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgb(var(--rgb-brand) / 0.3)', background: 'rgb(var(--rgb-brand) / 0.1)', color: 'var(--brand-lo)', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', cursor: clientId ? 'pointer' : 'not-allowed', whiteSpace: 'nowrap' }}>
                     + Glass
                   </button>
                 </div>
@@ -518,7 +515,7 @@ function Inner() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
             <Apple size={14} color="var(--brand-lo)" />
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>Log intake</span>
-            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>What {clientName || 'the client'} actually ate on this date. Leave a field blank to clear it.</span>
+            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>What {clientName || 'the client'} actually ate on this date. Leave a field blank to clear it.</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 8, alignItems: 'end' }}>
             {[
@@ -583,7 +580,7 @@ function Inner() {
                 }}>
                 <span className="truncate">{tab.label}</span>
                 {tab.count !== undefined && (
-                  <span className="shrink-0 text-[11px] font-[700] tabular-nums"
+                  <span className="shrink-0 text-[12px] font-[700] tabular-nums"
                     style={{ color: active ? 'var(--text-brand)' : 'var(--text-disabled)', opacity: active ? 0.75 : 1 }}>
                     {tab.count}
                   </span>
@@ -599,13 +596,13 @@ function Inner() {
             <m.div key="meals" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
               <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
                 <button onClick={() => setActiveMealType(null)}
-                  style={{ padding: '6px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', transition: 'all 0.18s', background: !activeMealType ? 'rgba(163,55,87,0.1)' : 'transparent', color: !activeMealType ? 'var(--brand-lo)' : 'var(--text-muted)', borderColor: !activeMealType ? 'rgba(163,55,87,0.3)' : 'var(--border)' }}>
+                  style={{ padding: '6px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', transition: 'all 0.18s', background: !activeMealType ? 'rgb(var(--rgb-brand) / 0.1)' : 'transparent', color: !activeMealType ? 'var(--brand-lo)' : 'var(--text-muted)', borderColor: !activeMealType ? 'rgb(var(--rgb-brand) / 0.3)' : 'var(--border)' }}>
                   All Meals
                 </button>
                 {MEAL_TYPES.map((mt) => (
                   <button key={mt.id} onClick={() => setActiveMealType(activeMealType === mt.id ? null : mt.id)}
-                    style={{ padding: '6px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', transition: 'all 0.18s', display: 'flex', alignItems: 'center', gap: 5, background: activeMealType === mt.id ? `color-mix(in srgb, ${mt.color} 8%, transparent)` : 'transparent', color: activeMealType === mt.id ? mt.color : 'var(--text-muted)', borderColor: activeMealType === mt.id ? `color-mix(in srgb, ${mt.color} 25%, transparent)` : 'var(--border)' }}>
-                    {mt.icon}{mt.label} <span style={{ fontSize: 10, color: 'var(--text-disabled)' }}>{mt.time}</span>
+                    style={{ padding: '6px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', transition: 'all 0.18s', display: 'flex', alignItems: 'center', gap: 5, background: activeMealType === mt.id ? `color-mix(in srgb, ${mt.color} 8%, transparent)` : 'transparent', color: activeMealType === mt.id ? mt.color : 'var(--text-muted)', borderColor: activeMealType === mt.id ? `color-mix(in srgb, ${mt.color} 25%, transparent)` : 'var(--border)' }}>
+                    {mt.icon}{mt.label} <span style={{ fontSize: 12, color: 'var(--text-disabled)' }}>{mt.time}</span>
                   </button>
                 ))}
               </div>
@@ -651,7 +648,7 @@ function Inner() {
               <div style={{ display: 'flex', gap: 8, marginBottom: 16, alignItems: 'center', flexWrap: 'wrap' }}>
                 {[null, ...Object.values(GOAL_LABELS)].map((g) => (
                   <button key={g ?? 'all'} onClick={() => setGoalFilter(g)}
-                    style={{ padding: '5px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', transition: 'all 0.18s', background: goalFilter === g ? 'rgba(163,55,87,0.1)' : 'transparent', color: goalFilter === g ? 'var(--brand-lo)' : 'var(--text-muted)', borderColor: goalFilter === g ? 'rgba(163,55,87,0.3)' : 'var(--border)' }}>
+                    style={{ padding: '5px 14px', borderRadius: 20, border: '1px solid', cursor: 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', transition: 'all 0.18s', background: goalFilter === g ? 'rgb(var(--rgb-brand) / 0.1)' : 'transparent', color: goalFilter === g ? 'var(--brand-lo)' : 'var(--text-muted)', borderColor: goalFilter === g ? 'rgb(var(--rgb-brand) / 0.3)' : 'var(--border)' }}>
                     {g ?? 'All Goals'}
                   </button>
                 ))}
@@ -678,34 +675,34 @@ function Inner() {
                   style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
                   {filteredTemplates.map((t) => (
                     <m.div key={t.id} variants={itemVariants}>
-                      <SpotlightCard spotlightColor="rgba(163,55,87,0.1)" style={{ padding: 20 }}>
+                      <SpotlightCard spotlightColor="rgb(var(--rgb-brand) / 0.1)" style={{ padding: 20 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                          <div style={{ width: 38, height: 38, borderRadius: 11, background: 'rgba(163,55,87,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
+                          <div style={{ width: 38, height: 38, borderRadius: 11, background: 'rgb(var(--rgb-brand) / 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
                             <Salad size={18} color="var(--brand-lo)" />
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.name}</h4>
-                            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t.goal}</span>
+                            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t.goal}</span>
                           </div>
                         </div>
                         <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '0 0 12px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t.description}</p>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-                          <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: 10.5, background: 'rgba(239,68,68,0.1)', color: 'var(--danger-text)' }}>
+                          <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: 12, background: 'rgb(var(--rgb-red-500) / 0.1)', color: 'var(--danger-text)' }}>
                             {t.calories} kcal
                           </span>
-                          <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: 10.5, background: 'rgba(163,55,87,0.1)', color: 'var(--brand-lo)' }}>
+                          <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: 12, background: 'rgb(var(--rgb-brand) / 0.1)', color: 'var(--brand-lo)' }}>
                             {t.protein}g P
                           </span>
-                          <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: 10.5, background: 'rgba(245,158,11,0.1)', color: 'var(--warning-text)' }}>
+                          <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: 12, background: 'rgb(var(--rgb-amber-500) / 0.1)', color: 'var(--warning-text)' }}>
                             {t.carbs}g C
                           </span>
-                          <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: 10.5, background: 'rgba(163,55,87,0.1)', color: 'var(--brand-lo)' }}>
+                          <span style={{ padding: '2px 8px', borderRadius: 6, fontSize: 12, background: 'rgb(var(--rgb-brand) / 0.1)', color: 'var(--brand-lo)' }}>
                             {t.fats}g F
                           </span>
                         </div>
                         {t.meals > 0 && (
                           <div title={t.mealList.map((m) => m.name).join(', ')}
-                            style={{ marginBottom: 12, fontSize: 11, lineHeight: 1.5, color: 'var(--text-disabled)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                            style={{ marginBottom: 12, fontSize: 12, lineHeight: 1.5, color: 'var(--text-disabled)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                             {t.mealList.length > 0
                               ? [...new Set(t.mealList.map((m) => m.name))].join(' · ')
                               : `${t.meals} meals per day`}
@@ -727,7 +724,7 @@ function Inner() {
           {activeTab === 'supplements' && (
             <m.div key="supplements" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(163,55,87,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgb(var(--rgb-brand) / 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Pill size={16} color="var(--brand-lo)" />
                 </div>
                 <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>Supplement Stack</h3>
@@ -749,17 +746,17 @@ function Inner() {
                   {supplements.map((s) => (
                     <m.div key={s.id} variants={itemVariants}
                       style={{ borderRadius: 14, padding: 14, background: 'var(--bg-card)', border: '1px solid var(--border)', cursor: 'default', transition: 'all 0.25s' }}
-                      onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(163,55,87,0.08)'; e.currentTarget.style.borderColor = 'rgba(163,55,87,0.2)'; }}
+                      onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgb(var(--rgb-brand) / 0.08)'; e.currentTarget.style.borderColor = 'rgb(var(--rgb-brand) / 0.2)'; }}
                       onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderColor = 'var(--border)'; }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                         <span style={{ fontSize: 24 }}>{s.emoji}</span>
                         <div>
                           <h5 style={{ margin: 0, fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{s.name}</h5>
-                          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{s.dosage}</span>
+                          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{s.dosage}</span>
                         </div>
                       </div>
-                      <p style={{ fontSize: 11.5, color: 'var(--text-muted)', margin: '0 0 6px', lineHeight: 1.4 }}>{s.benefit}</p>
-                      <span style={{ fontSize: 10.5, color: 'var(--text-disabled)' }}>Time: {s.timing}</span>
+                      <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '0 0 6px', lineHeight: 1.4 }}>{s.benefit}</p>
+                      <span style={{ fontSize: 12, color: 'var(--text-disabled)' }}>Time: {s.timing}</span>
                     </m.div>
                   ))}
                 </m.div>
@@ -798,12 +795,12 @@ function Inner() {
                           <m.div initial={{ width: 0 }} animate={{ width: `${Math.min((consumed / GOAL_CAL) * 100, 100)}%` }} transition={{ duration: 1.2, ease: 'easeOut' }}
                             style={{ height: '100%', borderRadius: 3, background: 'linear-gradient(90deg, var(--brand), var(--brand-hi))' }} />
                         </div>
-                        <div style={{ marginTop: 4, fontSize: 11, color: 'var(--text-disabled)', textAlign: 'right' }}>
+                        <div style={{ marginTop: 4, fontSize: 12, color: 'var(--text-disabled)', textAlign: 'right' }}>
                           {Math.max(0, GOAL_CAL - consumed)} kcal remaining
                         </div>
                       </>
                     ) : (
-                      <div style={{ marginTop: 4, fontSize: 11, color: 'var(--text-disabled)', textAlign: 'right' }}>
+                      <div style={{ marginTop: 4, fontSize: 12, color: 'var(--text-disabled)', textAlign: 'right' }}>
                         No active plan target.
                       </div>
                     )}
@@ -811,12 +808,12 @@ function Inner() {
                 </SpotlightCard>
 
                 {/* Hydration — today's interactive tracker + 7-day trend vs the daily target */}
-                <SpotlightCard spotlightColor="rgba(163,55,87,0.08)" style={{ padding: 20 }}>
+                <SpotlightCard spotlightColor="rgb(var(--rgb-brand) / 0.08)" style={{ padding: 20 }}>
                   <h4 style={{ margin: '0 0 14px', fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>Hydration Tracker</h4>
                   <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
                     {Array.from({ length: 8 }).map((_, i) => (
                       <button key={i} onClick={() => updateWater(i + 1)} disabled={!clientId || savingWater}
-                        style={{ width: 36, height: 36, borderRadius: 10, border: '1px solid', cursor: clientId ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.18s', background: i < water ? 'rgba(163,55,87,0.15)' : 'var(--bg-subtle)', borderColor: i < water ? 'rgba(163,55,87,0.4)' : 'var(--border)', color: i < water ? 'var(--brand-lo)' : 'var(--text-disabled)', opacity: clientId ? 1 : 0.5 }}>
+                        style={{ width: 36, height: 36, borderRadius: 10, border: '1px solid', cursor: clientId ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.18s', background: i < water ? 'rgb(var(--rgb-brand) / 0.15)' : 'var(--bg-subtle)', borderColor: i < water ? 'rgb(var(--rgb-brand) / 0.4)' : 'var(--border)', color: i < water ? 'var(--brand-lo)' : 'var(--text-disabled)', opacity: clientId ? 1 : 0.5 }}>
                         <GlassWater size={15} />
                       </button>
                     ))}
@@ -826,49 +823,43 @@ function Inner() {
                   </p>
                   {clientId && waterTrendData.length > 0 && (
                     <>
-                      <p style={{ margin: '0 0 8px', fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-disabled)' }}>Last 7 days</p>
-                      <ResponsiveContainer width="100%" height={140}>
-                        <LineChart data={waterTrendData} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
-                          <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
-                          <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} axisLine={{ stroke: 'var(--border)' }} tickLine={false} />
-                          <YAxis domain={[0, 8]} tick={{ fontSize: 10, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} width={30} />
-                          <ReferenceLine y={8} stroke="var(--text-disabled)" strokeDasharray="4 4" />
-                          <ChartTooltip
-                            contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, fontSize: 12 }}
-                            labelStyle={{ color: 'var(--text-secondary)', fontWeight: 700, marginBottom: 2 }}
-                            formatter={(value) => [`${value} glasses`, 'Water']}
-                          />
-                          <Line type="monotone" dataKey="glasses" stroke="var(--brand)" strokeWidth={2} dot={{ r: 3, fill: 'var(--brand)' }} activeDot={{ r: 5 }} />
-                        </LineChart>
-                      </ResponsiveContainer>
+                      <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-disabled)' }}>Last 7 days</p>
+                      <PremiumLineChart
+                        data={waterTrendData}
+                        xKey="date"
+                        lines={[{ key: 'glasses', label: 'Water', color: 'var(--brand)' }]}
+                        height={140}
+                        bordered={false}
+                        showLegend={false}
+                        minPoints={1}
+                        formatValue={(v) => `${v} glasses`}
+                        markers={[{ axis: 'y', value: 8, color: 'var(--text-disabled)', dash: '4 4' }]}
+                        ariaLabel="Water intake over the last 7 days"
+                      />
                     </>
                   )}
                 </SpotlightCard>
 
                 {/* 7-day calorie trend vs daily target — Δ to target → line vs baseline */}
-                <SpotlightCard spotlightColor="rgba(163,55,87,0.08)" style={{ padding: 20 }}>
+                <SpotlightCard spotlightColor="rgb(var(--rgb-brand) / 0.08)" style={{ padding: 20 }}>
                   <h4 style={{ margin: '0 0 14px', fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>7-Day Calorie Trend</h4>
                   {!clientId ? (
                     <EmptyChartState label="Open this page from a client's profile to see their calorie trend." />
                   ) : calorieTrendData.length === 0 ? (
                     <EmptyChartState label="No logged history yet for this client." />
                   ) : (
-                    <ResponsiveContainer width="100%" height={240}>
-                      <LineChart data={calorieTrendData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                        <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
-                        <XAxis dataKey="date" tick={{ fontSize: 10.5, fill: 'var(--text-muted)' }} axisLine={{ stroke: 'var(--border)' }} tickLine={false} />
-                        <YAxis tick={{ fontSize: 10.5, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} width={44} />
-                        {GOAL_CAL != null && (
-                          <ReferenceLine y={GOAL_CAL} stroke="var(--text-disabled)" strokeDasharray="4 4" label={{ value: 'Goal', position: 'insideTopRight', fontSize: 10, fill: 'var(--text-disabled)' }} />
-                        )}
-                        <ChartTooltip
-                          contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, fontSize: 12 }}
-                          labelStyle={{ color: 'var(--text-secondary)', fontWeight: 700, marginBottom: 2 }}
-                          formatter={(value) => [`${value} kcal`, 'Calories']}
-                        />
-                        <Line type="monotone" dataKey="calories" stroke="var(--brand)" strokeWidth={2} dot={{ r: 3, fill: 'var(--brand)' }} activeDot={{ r: 5 }} />
-                      </LineChart>
-                    </ResponsiveContainer>
+                    <PremiumLineChart
+                      data={calorieTrendData}
+                      xKey="date"
+                      lines={[{ key: 'calories', label: 'Calories', color: 'var(--brand)' }]}
+                      height={240}
+                      bordered={false}
+                      showLegend={false}
+                      minPoints={1}
+                      formatValue={(v) => `${v} kcal`}
+                      markers={GOAL_CAL != null ? [{ axis: 'y', value: GOAL_CAL, label: 'Goal', color: 'var(--text-disabled)', dash: '4 4' }] : undefined}
+                      ariaLabel="Calorie trend over the last 7 days"
+                    />
                   )}
                 </SpotlightCard>
               </div>
@@ -884,7 +875,7 @@ function Inner() {
         {aiPanelOpen && (
           <>
             <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.25)', zIndex: 8999 }}
+              style={{ position: 'fixed', inset: 0, background: 'rgb(var(--rgb-black) / 0.25)', zIndex: 8999 }}
               onClick={() => setAiPanelOpen(false)} />
             <AiCoachPanel type="diet" clientId={clientId ?? undefined} onClose={() => setAiPanelOpen(false)} />
           </>
@@ -910,7 +901,7 @@ function Inner() {
 
 const FOOD_UNITS = ['g', 'ml', 'piece', 'katori', 'slice', 'scoop', 'tbsp', 'tsp', 'medium', 'plate'];
 const miniLabel: React.CSSProperties = {
-  fontSize: 10.5, fontWeight: 700, letterSpacing: '0.05em',
+  fontSize: 12, fontWeight: 700, letterSpacing: '0.05em',
   textTransform: 'uppercase', color: 'var(--text-muted)',
 };
 const miniField: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4 };
@@ -1012,7 +1003,7 @@ function CustomFoodForm({ onCreated, onCancel }: {
         ))}
       </div>
 
-      {error && <p role="alert" style={{ margin: 0, fontSize: 11.5, color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p role="alert" style={{ margin: 0, fontSize: 12, color: 'var(--danger-text)' }}>{error}</p>}
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
         <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>Cancel</Button>
@@ -1091,10 +1082,10 @@ function FoodPicker({ lines, onChange }: {
         autoComplete="off"
       />
 
-      {searching && <p style={{ margin: 0, fontSize: 11.5, color: 'var(--text-muted)' }}>Searching…</p>}
-      {error && <p role="alert" style={{ margin: 0, fontSize: 11.5, color: 'var(--danger-text)' }}>{error}</p>}
+      {searching && <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>Searching…</p>}
+      {error && <p role="alert" style={{ margin: 0, fontSize: 12, color: 'var(--danger-text)' }}>{error}</p>}
       {!searching && results && results.length === 0 && (
-        <p style={{ margin: 0, fontSize: 11.5, color: 'var(--text-muted)' }}>
+        <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
           No food matches that name. Use “New food” to add it.
         </p>
       )}
@@ -1112,7 +1103,7 @@ function FoodPicker({ lines, onChange }: {
               }}
             >
               <span style={{ fontSize: 12.5, fontWeight: 650 }}>{food.name}</span>
-              <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                 {servingLabel(food)} · {numberText(food.calories)} kcal
               </span>
             </button>
@@ -1145,19 +1136,19 @@ function FoodPicker({ lines, onChange }: {
                     aria-label={`Quantity of ${line.food.name} in ${line.food.serving_unit}`}
                     style={{ width: 76, minHeight: 36 }}
                   />
-                  <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{line.food.serving_unit}</span>
+                  <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{line.food.serving_unit}</span>
                   {macros ? (
-                    <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                       {Math.round(macros.calories)} kcal · P {numberText(macros.protein_g)} · C {numberText(macros.carbs_g)} · F {numberText(macros.fats_g)}
                     </span>
                   ) : (
-                    <span style={{ fontSize: 11.5, color: 'var(--danger-text)' }}>Enter a quantity above 0</span>
+                    <span style={{ fontSize: 12, color: 'var(--danger-text)' }}>Enter a quantity above 0</span>
                   )}
                 </div>
               </div>
             );
           })}
-          <p style={{ margin: '2px 0 0', fontSize: 11.5, fontWeight: 650, color: 'var(--text-secondary)' }}>
+          <p style={{ margin: '2px 0 0', fontSize: 12, fontWeight: 650, color: 'var(--text-secondary)' }}>
             Total: {Math.round(totals.calories)} kcal · P {numberText(totals.protein_g)} · C {numberText(totals.carbs_g)} · F {numberText(totals.fats_g)}
           </p>
         </div>
@@ -1325,8 +1316,8 @@ function MealDetailModal({ meal, onClose }: { meal: Meal | null; onClose: () => 
               <DialogTitle>{meal.emoji} {meal.name}</DialogTitle>
             </DialogHeader>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-              <span style={{ padding: '3px 10px', borderRadius: 8, fontSize: 11.5, background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>{meal.type}</span>
-              {meal.serving_size && <span style={{ padding: '3px 10px', borderRadius: 8, fontSize: 11.5, background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>{meal.serving_size}</span>}
+              <span style={{ padding: '3px 10px', borderRadius: 8, fontSize: 12, background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>{meal.type}</span>
+              {meal.serving_size && <span style={{ padding: '3px 10px', borderRadius: 8, fontSize: 12, background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>{meal.serving_size}</span>}
             </div>
             {meal.description && <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>{meal.description}</p>}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
@@ -1338,7 +1329,7 @@ function MealDetailModal({ meal, onClose }: { meal: Meal | null; onClose: () => 
               ].map((m) => (
                 <div key={m.l} style={{ textAlign: 'center', padding: '10px 6px', borderRadius: 10, background: `color-mix(in srgb, ${m.c} 6%, transparent)` }}>
                   <p style={{ margin: 0, fontSize: 16, fontWeight: 800, color: m.c }}>{m.v}</p>
-                  <p style={{ margin: '2px 0 0', fontSize: 10, color: 'var(--text-muted)' }}>{m.l} ({m.u})</p>
+                  <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>{m.l} ({m.u})</p>
                 </div>
               ))}
             </div>
@@ -1358,7 +1349,7 @@ function MealChips({ meals }: { meals: DietTemplateMeal[] }) {
   return (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       {meals.map((meal) => (
-        <span key={meal.id} style={{ padding: '3px 9px', borderRadius: 7, fontSize: 11, background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
+        <span key={meal.id} style={{ padding: '3px 9px', borderRadius: 7, fontSize: 12, background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
           {meal.name} · {meal.calories} kcal
         </span>
       ))}
@@ -1412,7 +1403,7 @@ function AssignTemplateModal({
 
         {template && template.mealList.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
               {template.mealList.length} {template.mealList.length === 1 ? 'meal' : 'meals'} in this plan
             </span>
             <div style={{ maxHeight: 260, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -1422,13 +1413,13 @@ function AssignTemplateModal({
                   <div key={meal.id} style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
                     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
                       <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-primary)' }}>{meal.name}</span>
-                      <span style={{ fontSize: 11, fontWeight: 650, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{meal.calories} kcal</span>
+                      <span style={{ fontSize: 12, fontWeight: 650, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{meal.calories} kcal</span>
                     </div>
                     {detail?.serving_size && (
-                      <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>{detail.serving_size}</p>
+                      <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>{detail.serving_size}</p>
                     )}
                     {detail?.description && (
-                      <p style={{ margin: '4px 0 0', fontSize: 11.5, lineHeight: 1.5, whiteSpace: 'pre-line', color: 'var(--text-secondary)' }}>{detail.description}</p>
+                      <p style={{ margin: '4px 0 0', fontSize: 12, lineHeight: 1.5, whiteSpace: 'pre-line', color: 'var(--text-secondary)' }}>{detail.description}</p>
                     )}
                   </div>
                 );
@@ -1446,7 +1437,7 @@ function AssignTemplateModal({
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-subtle)', borderRadius: 10, padding: '8px 12px', border: '1px solid var(--border)' }}>
               <Search size={14} color="var(--text-disabled)" />
-              <input aria-label="Search clients" autoFocus value={search} onChange={(e) => setSearch(e.target.value)}
+              <input aria-label="Search clients" value={search} onChange={(e) => setSearch(e.target.value)}
                 style={{ flex: 1, background: 'transparent', border: 'none', color: 'var(--text-primary)', fontSize: 13 }} />
             </div>
             <div style={{ maxHeight: 320, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4, marginTop: 10 }}>

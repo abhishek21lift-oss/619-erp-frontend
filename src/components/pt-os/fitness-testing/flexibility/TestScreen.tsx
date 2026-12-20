@@ -25,7 +25,7 @@ function Bullets({ title, items, ordered }: { title: string; items: string[]; or
   const Tag = ordered ? 'ol' : 'ul';
   return (
     <div>
-      <p className="text-[10.5px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{title}</p>
+      <p className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{title}</p>
       <Tag className={`mt-1.5 space-y-1 pl-4 text-[12px] leading-[1.5] ${ordered ? 'list-decimal' : 'list-disc'}`} style={{ color: 'var(--text-secondary)' }}>
         {items.map((i) => <li key={i}>{i}</li>)}
       </Tag>
@@ -104,7 +104,7 @@ export function TestScreen({ test, form, patchFlex, derived, onBack, onSaveDraft
           <h3 className="text-[16px] font-[780] tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>{content.name}</h3>
         </div>
         <span
-          className="rounded-full px-2.5 py-0.5 text-[11px] font-[700]"
+          className="rounded-full px-2.5 py-0.5 text-[12px] font-[700]"
           style={state.completed
             ? { background: 'var(--success-bg)', color: 'var(--success-text)' }
             : state.unable
@@ -122,7 +122,7 @@ export function TestScreen({ test, form, patchFlex, derived, onBack, onSaveDraft
           <ShieldAlert size={14} aria-hidden className="mt-0.5 shrink-0" style={{ color: 'var(--warning-text)' }} />
           <div className="space-y-0.5">
             {content.safety.map((warning) => (
-              <p key={warning} className="text-[11.5px] leading-[1.45]" style={{ color: 'var(--text-secondary)' }}>{warning}</p>
+              <p key={warning} className="text-[12px] leading-[1.45]" style={{ color: 'var(--text-secondary)' }}>{warning}</p>
             ))}
           </div>
         </div>
@@ -140,7 +140,7 @@ export function TestScreen({ test, form, patchFlex, derived, onBack, onSaveDraft
 
           {issues.length > 0 && (
             <div className="rounded-[14px] p-3" style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)' }} role="alert">
-              <p className="text-[11px] font-[750] uppercase tracking-wider" style={{ color: 'var(--danger-text)' }}>Not ready to complete</p>
+              <p className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--danger-text)' }}>Not ready to complete</p>
               <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
                 {issues.map((i) => <li key={i}>{i}</li>)}
               </ul>
@@ -150,7 +150,7 @@ export function TestScreen({ test, form, patchFlex, derived, onBack, onSaveDraft
           <div className="flex flex-wrap items-center gap-2 rounded-[16px] p-3" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
             {state.completed ? (
               <>
-                <span className="rounded-full px-2.5 py-0.5 text-[11.5px] font-[700]" style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>Marked complete</span>
+                <span className="rounded-full px-2.5 py-0.5 text-[12px] font-[700]" style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>Marked complete</span>
                 <Button variant="outline" size="sm" iconLeft={<RotateCcw size={13} />} onClick={() => mark({ completed: false })}>Retake</Button>
               </>
             ) : (

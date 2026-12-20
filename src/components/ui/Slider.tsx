@@ -34,7 +34,7 @@ interface SliderProps {
 }
 
 /** Thin wrapper around the native range input — the app's one existing slider
- *  (PhotoCropModal's zoom control) uses the same `accent-[#F59E0B]` convention.
+ *  (PhotoCropModal's zoom control) uses the same `accent-[var(--amber-500)]` convention.
  *
  *  Not built on FormField: a range reads as caption-then-track with the live
  *  value beside the caption, and forcing it into the text-field shape is the
@@ -53,9 +53,9 @@ export function Slider({
           {/* <label> rather than the <p> this used to be. Both are flex
               children, so both are blockified and nothing moves — but only one
               of them names the control. */}
-          <label htmlFor={id} className="text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'rgb(148,163,184)' }}>{label}</label>
+          <label htmlFor={id} className="text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'rgb(var(--rgb-gray-400))' }}>{label}</label>
           <span className="rounded-full px-2.5 py-1 text-[12px] font-[800]"
-            style={unset ? { background: 'var(--bg-subtle)', color: 'var(--text-muted)' } : { background: 'rgba(245,158,11,0.12)', color: '#d97706' }}>
+            style={unset ? { background: 'var(--bg-subtle)', color: 'var(--text-muted)' } : { background: 'rgb(var(--rgb-amber-500) / 0.12)', color: 'var(--amber-600)' }}>
             {unset ? 'Not set' : formatValue ? formatValue(value) : value}
           </span>
         </div>
@@ -71,11 +71,11 @@ export function Slider({
         onChange={(e) => onChange(Number(e.target.value))}
         onPointerUp={() => { if (unset) onChange(value); }}
         onKeyUp={() => { if (unset) onChange(value); }}
-        className="w-full accent-[#F59E0B]"
-        style={{ background: `linear-gradient(90deg, #F59E0B ${pct}%, var(--border) ${pct}%)`, height: 6, borderRadius: 999, appearance: 'none', opacity: unset ? 0.65 : 1 }}
+        className="w-full accent-[var(--amber-500)]"
+        style={{ background: `linear-gradient(90deg, var(--amber-500) ${pct}%, var(--border) ${pct}%)`, height: 6, borderRadius: 999, appearance: 'none', opacity: unset ? 0.65 : 1 }}
       />
       {scaleLabels && scaleLabels.length > 0 && (
-        <div className="mt-1.5 flex justify-between text-[10.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+        <div className="mt-1.5 flex justify-between text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
           {scaleLabels.map((l, i) => <span key={i}>{l}</span>)}
         </div>
       )}

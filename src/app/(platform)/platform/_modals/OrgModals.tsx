@@ -77,13 +77,13 @@ export function CreateOrgModal({ onClose, onCreated }: { onClose: () => void; on
             <p className="flex items-center gap-1.5 text-[12px] font-[700]" style={{ color: 'var(--text-primary)' }}>
               <Mail size={13} /> The owner will be invited by email
             </p>
-            <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-1 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
               They set their own password through a single-use link that expires in 24 hours. No password is
               created, stored, or sent by you.
             </p>
             <button
               onClick={() => setManual(true)}
-              className="mt-2 text-[11.5px] font-[650] underline"
+              className="mt-2 text-[12px] font-[650] underline"
               style={{ color: 'var(--text-muted)' }}
             >
               Set a password manually instead
@@ -92,7 +92,7 @@ export function CreateOrgModal({ onClose, onCreated }: { onClose: () => void; on
         ) : (
           <FormField label="Temporary password">
             <PasswordField value={form.password} onChange={(v) => setForm((f) => ({ ...f, password: v }))} onGenerate={() => setForm((f) => ({ ...f, password: genPassword() }))} />
-            <p className="mt-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
               You will have to transmit this to the owner yourself. Prefer an invitation unless email is down.{' '}
               <button onClick={() => setManual(false)} className="underline" style={{ color: 'var(--brand)' }}>
                 Send an invitation instead
@@ -103,7 +103,7 @@ export function CreateOrgModal({ onClose, onCreated }: { onClose: () => void; on
 
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button loading={saving} disabled={saving} onClick={submit} style={{ background: 'linear-gradient(135deg,#0f172a,#334155)', color: '#fff' }}>
+          <Button loading={saving} disabled={saving} onClick={submit} style={{ background: 'linear-gradient(135deg,var(--gray-900),var(--gray-700))', color: '#fff' }}>
             {manual ? 'Create' : 'Create & invite'}
           </Button>
         </div>
@@ -146,12 +146,12 @@ export function EditUserModal({ user, onClose, onSaved }: { user: OrgUser; onClo
             because turning a studio's trainer into a member (or back) would
             orphan the studio or give it a second owner. */}
         <div>
-          <p className="text-[11.5px] font-[650]" style={{ color: 'var(--text-secondary)' }}>Role</p>
+          <p className="text-[12px] font-[650]" style={{ color: 'var(--text-secondary)' }}>Role</p>
           <p className="mt-1.5 text-[13px] font-[600]" style={{ color: 'var(--text-primary)' }}>{roleLabel(user.role) || '—'}</p>
         </div>
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button loading={saving} disabled={saving} onClick={submit} style={{ background: 'linear-gradient(135deg,#0f172a,#334155)', color: '#fff' }}>Save</Button>
+          <Button loading={saving} disabled={saving} onClick={submit} style={{ background: 'linear-gradient(135deg,var(--gray-900),var(--gray-700))', color: '#fff' }}>Save</Button>
         </div>
       </div>
     </Modal>
@@ -213,7 +213,7 @@ export function ResetPasswordModal({ user, onClose }: { user: OrgUser; onClose: 
             key={id} onClick={() => setMode(id)} disabled={saving}
             className="min-h-[44px] flex-1 rounded-[8px] px-2 text-[12px] font-[700] transition-colors disabled:opacity-60"
             style={mode === id
-              ? { background: 'var(--bg-elevated)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgba(15,23,42,0.10)' }
+              ? { background: 'var(--bg-elevated)', color: 'var(--text-primary)', boxShadow: '0 1px 3px rgb(var(--rgb-gray-900) / 0.10)' }
               : { color: 'var(--text-muted)' }}
           >
             {label}
@@ -232,7 +232,7 @@ export function ResetPasswordModal({ user, onClose }: { user: OrgUser; onClose: 
             <Button variant="outline" onClick={onClose}>Cancel</Button>
             <Button
               loading={saving} disabled={saving || !user.email} onClick={sendLink}
-              style={{ background: 'linear-gradient(135deg,#0f172a,#334155)', color: '#fff' }}
+              style={{ background: 'linear-gradient(135deg,var(--gray-900),var(--gray-700))', color: '#fff' }}
             >
               Send link
             </Button>
@@ -245,7 +245,7 @@ export function ResetPasswordModal({ user, onClose }: { user: OrgUser; onClose: 
           </FormField>
           <div className="flex justify-end gap-2 pt-5">
             <Button variant="outline" onClick={onClose}>Cancel</Button>
-            <Button loading={saving} disabled={saving} onClick={submit} style={{ background: 'linear-gradient(135deg,#0f172a,#334155)', color: '#fff' }}>Reset</Button>
+            <Button loading={saving} disabled={saving} onClick={submit} style={{ background: 'linear-gradient(135deg,var(--gray-900),var(--gray-700))', color: '#fff' }}>Reset</Button>
           </div>
         </>
       )}

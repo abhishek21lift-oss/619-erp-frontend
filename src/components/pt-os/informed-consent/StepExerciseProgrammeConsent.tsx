@@ -19,7 +19,7 @@ export function StepExerciseProgrammeConsent({ form, set, error, stepLabel }: St
   return (
     <div className="space-y-7">
       <div className="flex items-start gap-4">
-        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#A33757' }}>
+        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--brand)' }}>
           <FileSignature size={20} color="#fff" />
         </div>
         <div>
@@ -53,16 +53,16 @@ export function StepExerciseProgrammeConsent({ form, set, error, stepLabel }: St
         type="button" onClick={() => set('exerciseConsentChecked', !form.exerciseConsentChecked)}
         className="flex w-full items-start gap-3 rounded-[14px] px-4 py-3.5 text-left transition-all"
         style={{
-          background: form.exerciseConsentChecked ? 'rgba(133,46,78,0.06)' : 'var(--bg-subtle)',
-          border: form.exerciseConsentChecked ? '1.5px solid #A33757' : '1.5px solid var(--border)',
+          background: form.exerciseConsentChecked ? 'rgb(var(--rgb-indigo-600) / 0.06)' : 'var(--bg-subtle)',
+          border: form.exerciseConsentChecked ? '1.5px solid var(--brand)' : '1.5px solid var(--border)',
         }}>
         <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[6px]"
-          style={{ background: form.exerciseConsentChecked ? '#A33757' : 'var(--bg-card)', border: form.exerciseConsentChecked ? 'none' : '1.5px solid var(--border-2)' }}>
+          style={{ background: form.exerciseConsentChecked ? 'var(--brand)' : 'var(--bg-card)', border: form.exerciseConsentChecked ? 'none' : '1.5px solid var(--border-2)' }}>
           {form.exerciseConsentChecked && <Check size={13} color="#fff" strokeWidth={3} />}
         </span>
         <span className="text-[13px] font-[600] leading-snug" style={{ color: form.exerciseConsentChecked ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
           {EXERCISE_PROGRAMME_CHECKBOX_LABEL}
-          <span className="ml-0.5 text-[var(--gold,#F59E0B)]" aria-hidden>*</span>
+          <span className="ml-0.5 text-[var(--gold)]" aria-hidden>*</span>
         </span>
       </button>
 
@@ -81,7 +81,7 @@ export function StepExerciseProgrammeConsent({ form, set, error, stepLabel }: St
 
       <PhysicianAdvice form={form} set={set} />
 
-      {error && <p className="text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </div>
   );
 }
@@ -104,9 +104,9 @@ function PhysicianAdvice({ form, set }: Pick<StepExerciseProgrammeConsentProps, 
         onClick={() => set('physicianAdvisedAgainst', value)}
         className="min-h-[44px] flex-1 rounded-[12px] px-4 text-[13px] font-[700] transition-all"
         style={{
-          background: on ? (value ? 'rgba(220,38,38,0.08)' : 'rgba(133,46,78,0.06)') : 'var(--bg-subtle)',
-          border: on ? `1.5px solid ${value ? '#dc2626' : '#A33757'}` : '1.5px solid var(--border)',
-          color: on ? (value ? '#dc2626' : '#0f172a') : 'var(--text-secondary)',
+          background: on ? (value ? 'rgb(var(--rgb-red-600) / 0.08)' : 'rgb(var(--rgb-indigo-600) / 0.06)') : 'var(--bg-subtle)',
+          border: on ? `1.5px solid ${value ? 'var(--red-600)' : 'var(--brand)'}` : '1.5px solid var(--border)',
+          color: on ? (value ? 'var(--red-600)' : 'var(--gray-900)') : 'var(--text-secondary)',
         }}
       >
         {label}
@@ -126,7 +126,7 @@ function PhysicianAdvice({ form, set }: Pick<StepExerciseProgrammeConsentProps, 
     <div className="rounded-[16px] p-4 sm:p-5 space-y-3.5" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
       <p id="physician-advice-q" className="text-[13px] font-[700] text-[color:var(--text-primary)]">
         Has a doctor ever advised this client against physical activity?
-        <span className="ml-0.5 text-[var(--gold,#F59E0B)]" aria-hidden>*</span>
+        <span className="ml-0.5 text-[var(--gold)]" aria-hidden>*</span>
       </p>
       <div role="radiogroup" aria-labelledby="physician-advice-q" className="flex gap-2.5">
         {option(false, 'No')}
@@ -134,9 +134,9 @@ function PhysicianAdvice({ form, set }: Pick<StepExerciseProgrammeConsentProps, 
       </div>
       {answer === true && (
         <div className="space-y-3">
-          <div className="flex items-start gap-2.5 rounded-[12px] px-3 py-2.5" style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.2)' }}>
-            <AlertTriangle size={15} style={{ color: '#dc2626', flexShrink: 0, marginTop: 1 }} />
-            <p className="text-[12.5px] font-[600] leading-snug" style={{ color: '#dc2626' }}>
+          <div className="flex items-start gap-2.5 rounded-[12px] px-3 py-2.5" style={{ background: 'rgb(var(--rgb-red-600) / 0.08)', border: '1px solid rgb(var(--rgb-red-600) / 0.2)' }}>
+            <AlertTriangle size={15} style={{ color: 'var(--red-600)', flexShrink: 0, marginTop: 1 }} />
+            <p className="text-[12.5px] font-[600] leading-snug" style={{ color: 'var(--red-600)' }}>
               Training stays blocked until a medical clearance from the doctor is uploaded to this consent.
             </p>
           </div>

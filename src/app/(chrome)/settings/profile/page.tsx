@@ -178,8 +178,8 @@ function GlassCard({ children, className = '', style = {}, glow = false, tone }:
           : 'var(--bg-card)',
         border: '1px solid var(--border)',
         boxShadow: glow && t
-          ? `0 18px 40px -24px ${t.glow}, 0 2px 12px rgba(15,23,42,0.05)`
-          : '0 2px 20px rgba(15,23,42,0.06)',
+          ? `0 18px 40px -24px ${t.glow}, 0 2px 12px rgb(var(--rgb-gray-900) / 0.05)`
+          : '0 2px 20px rgb(var(--rgb-gray-900) / 0.06)',
         ...style,
       }}
     >
@@ -307,12 +307,12 @@ function CertificateRow({ cert, index, issues, saved, onChange, onRemove }: {
             {meta && (
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span
-                  className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-[760] whitespace-nowrap"
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-[760] whitespace-nowrap"
                   style={{ background: meta.bg, color: meta.color }}
                 >
                   {meta.icon} {meta.label}
                 </span>
-                <span className="text-[11px] font-[560]" style={{ color: 'var(--text-muted)' }}>
+                <span className="text-[12px] font-[560]" style={{ color: 'var(--text-muted)' }}>
                   {certExpiryLine(saved!.status, saved!.daysLeft, saved!.expires_on)}
                 </span>
               </div>
@@ -422,13 +422,13 @@ function SectionHeader({ icon, title, subtitle, tone = 'indigo' }: {
       <div
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-white"
         aria-hidden
-        style={{ background: gradient(t), boxShadow: `0 6px 16px -6px ${t.glow}, inset 0 1px 0 rgba(255,255,255,0.35)` }}
+        style={{ background: gradient(t), boxShadow: `0 6px 16px -6px ${t.glow}, inset 0 1px 0 rgb(var(--rgb-white) / 0.35)` }}
       >
         {icon}
       </div>
       <div className="min-w-0">
         <h2 className="text-[15px] font-[800] tracking-[-0.015em]" style={{ color: 'var(--text-primary)' }}>{title}</h2>
-        {subtitle && <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>{subtitle}</p>}
+        {subtitle && <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{subtitle}</p>}
       </div>
     </div>
   );
@@ -468,7 +468,7 @@ function Toggle({ enabled, onChange, disabled, label }: {
         style={{
           width: 44, height: 26,
           background: enabled ? 'var(--brand)' : 'var(--border-3)',
-          boxShadow: enabled ? '0 0 14px rgba(163,55,87,0.35)' : 'none',
+          boxShadow: enabled ? '0 0 14px rgb(var(--rgb-brand) / 0.35)' : 'none',
         }}
       >
         <m.span
@@ -480,7 +480,7 @@ function Toggle({ enabled, onChange, disabled, label }: {
             top: 3, left: 0, width: 20, height: 20,
             borderRadius: 999,
             background: 'white',
-            boxShadow: '0 1px 4px rgba(15,23,42,0.18)',
+            boxShadow: '0 1px 4px rgb(var(--rgb-gray-900) / 0.18)',
           }}
         />
       </span>
@@ -504,19 +504,19 @@ function StatChip({ icon, label, value, tone }: {
       style={{
         background: `radial-gradient(160px circle at 100% 0%, ${t.wash}, transparent 70%), var(--bg-card)`,
         border: '1px solid var(--border)',
-        boxShadow: '0 2px 12px rgba(15,23,42,0.06)',
+        boxShadow: '0 2px 12px rgb(var(--rgb-gray-900) / 0.06)',
         minWidth: 150,
         cursor: 'default',
       }}
     >
       <div
         className="mb-3 flex h-10 w-10 items-center justify-center rounded-[12px] text-white"
-        style={{ background: gradient(t), boxShadow: `0 8px 18px -8px ${t.glow}, inset 0 1px 0 rgba(255,255,255,0.35)` }}
+        style={{ background: gradient(t), boxShadow: `0 8px 18px -8px ${t.glow}, inset 0 1px 0 rgb(var(--rgb-white) / 0.35)` }}
       >
         {icon}
       </div>
       <p className="text-[17px] font-[840] tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>{value}</p>
-      <p className="mt-0.5 text-[11px] font-[600]" style={{ color: 'var(--text-muted)' }}>{label}</p>
+      <p className="mt-0.5 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>{label}</p>
     </m.div>
   );
 }
@@ -539,7 +539,7 @@ function SettingRow({ label, description, children, accent = false }: {
       <div className="min-w-0 flex-1">
         <p className="text-[13px] font-[660]" style={{ color: 'var(--text-primary)' }}>{label}</p>
         {description && (
-          <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>{description}</p>
+          <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-muted)' }}>{description}</p>
         )}
       </div>
       <div className="shrink-0">{children}</div>
@@ -665,7 +665,7 @@ function StickySaveBar({ open, dirty, saving, onSave, onDiscard, msg }: {
           style={{
             background: 'var(--bg-card)',
             border: '1px solid var(--border)',
-            boxShadow: '0 4px 24px rgba(0,0,0,0.12)',
+            boxShadow: '0 4px 24px rgb(var(--rgb-black) / 0.12)',
           }}
         >
           {/* One live region, whatever it currently says. `alert` for a
@@ -1533,13 +1533,13 @@ function ProfilePageInner() {
               aria-label="My Profile and Settings"
               aria-orientation="horizontal"
               className="flex flex-col gap-1.5 rounded-[20px] p-1.5 sm:flex-row sm:items-center"
-              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 12px rgba(15,23,42,0.05)' }}
+              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 12px rgb(var(--rgb-gray-900) / 0.05)' }}
             >
               {(['profile', 'settings'] as const).map((group) => (
                 <React.Fragment key={group}>
                   {group === 'settings' && (
                     <>
-                      <p aria-hidden className="px-1 pt-1 text-[9.5px] font-[760] uppercase tracking-[0.12em] sm:hidden" style={{ color: 'var(--text-disabled)' }}>
+                      <p aria-hidden className="px-1 pt-1 text-[12px] font-[760] uppercase tracking-[0.12em] sm:hidden" style={{ color: 'var(--text-disabled)' }}>
                         Settings
                       </p>
                       <span aria-hidden className="mx-1 hidden w-px self-stretch sm:block" style={{ background: 'var(--border)' }} />
@@ -1558,14 +1558,14 @@ function ProfilePageInner() {
                           tabIndex={on ? 0 : -1}
                           onClick={() => selectTab(t.id)}
                           onKeyDown={(e) => onTabKeyDown(e, t.id)}
-                          className="relative flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[14px] px-2 text-[11.5px] font-[720] transition-colors sm:flex-none sm:gap-2 sm:px-3.5 sm:text-[12.5px]"
+                          className="relative flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[14px] px-2 text-[12px] font-[720] transition-colors sm:flex-none sm:gap-2 sm:px-3.5 sm:text-[12.5px]"
                           style={{ color: on ? '#fff' : 'var(--text-secondary)' }}
                         >
                           {on && (
                             <m.span layoutId="profile-tab-pill" aria-hidden
                               className="absolute inset-0 rounded-[14px]"
                               transition={{ type: 'spring', stiffness: 520, damping: 38 }}
-                              style={{ background: 'var(--brand)', boxShadow: '0 8px 18px -8px rgba(163,55,87,0.45)' }} />
+                              style={{ background: 'var(--brand)', boxShadow: '0 8px 18px -8px rgb(var(--rgb-brand) / 0.45)' }} />
                           )}
                           <span className="relative grid h-5 w-5 place-items-center rounded-[7px]"
                             style={on ? undefined : { background: 'var(--brand-soft)', color: 'var(--brand)' }}>
@@ -1619,9 +1619,9 @@ function ProfilePageInner() {
                           textarea here looked like a second source of truth. */}
                       <div className="rounded-xl px-3.5 py-3" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-[10.5px] font-[760] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>About you</p>
+                          <p className="text-[12px] font-[760] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>About you</p>
                           <button type="button" onClick={() => selectTab('credentials')}
-                            className="inline-flex min-h-[24px] items-center text-[11.5px] font-[700]"
+                            className="inline-flex min-h-[24px] items-center text-[12px] font-[700]"
                             style={{ color: 'var(--brand)' }}>
                             Edit
                           </button>
@@ -1671,10 +1671,10 @@ function ProfilePageInner() {
                                     {ACTIVITY_LABELS[item.type] ?? item.description}
                                   </p>
                                   {item.ip && (
-                                    <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>IP {item.ip}</p>
+                                    <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>IP {item.ip}</p>
                                   )}
                                 </div>
-                                <span className="shrink-0 whitespace-nowrap text-[10px] font-[500]" style={{ color: 'var(--text-muted)', paddingTop: 2 }}>
+                                <span className="shrink-0 whitespace-nowrap text-[12px] font-[500]" style={{ color: 'var(--text-muted)', paddingTop: 2 }}>
                                   {timeAgo(item.createdAt)}
                                 </span>
                               </m.div>
@@ -1703,18 +1703,18 @@ function ProfilePageInner() {
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <p className="text-[13px] font-[660]" style={{ color: 'var(--text-primary)' }}>{device.name}</p>
-                              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-[760] uppercase"
+                              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[760] uppercase"
                                 style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>
                                 <Wifi size={7} /> This device
                               </span>
                             </div>
-                            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                               {device.ip} · {device.location} · Signed in {timeAgo(session.createdAt)}
                             </p>
                           </div>
                         </div>
                         <div className="rounded-2xl p-4" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-                          <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                          <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                             Only the device you&apos;re on now is tracked. To end every login, use Sign out
                             everywhere in the Security tab.
                           </p>
@@ -1769,7 +1769,7 @@ function ProfilePageInner() {
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <FloatInput tone="brand" upperLifted label="Job title" value={jobTitle} onChange={setJobTitle} />
-                      <p className="mt-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <p className="mt-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                         Used when no designation is set.
                       </p>
                     </div>
@@ -1785,7 +1785,7 @@ function ProfilePageInner() {
                       {/* A date is stored and the duration derived, so this
                           never silently goes stale the way a typed "8 years"
                           would. */}
-                      <p className="mt-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <p className="mt-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                         {me?.yearsExperience != null
                           ? `${me.yearsExperience} year${me.yearsExperience === 1 ? '' : 's'} of experience`
                           : 'Set a date and the years keep themselves current'}
@@ -1971,7 +1971,7 @@ function ProfilePageInner() {
                               Scan with Google Authenticator, Authy, or any TOTP app. Can&apos;t scan? Enter this code manually:
                             </p>
                             <div className="flex items-center gap-2 rounded-[10px] px-3 py-2" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-                              <code className="flex-1 truncate text-[11.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{mfaSetup.secret}</code>
+                              <code className="flex-1 truncate text-[12px] font-[700]" style={{ color: 'var(--text-primary)' }}>{mfaSetup.secret}</code>
                               <button onClick={() => { navigator.clipboard?.writeText(mfaSetup.secret).catch(() => {}); toast.success('Secret copied'); }}
                                 className="flex h-6 w-6 items-center justify-center rounded-lg transition-opacity hover:opacity-70">
                                 <Copy size={12} style={{ color: 'var(--text-muted)' }} />
@@ -1990,7 +1990,7 @@ function ProfilePageInner() {
                             Verify
                           </button>
                         </div>
-                        <button onClick={() => setMfaSetup(null)} className="self-start text-[11.5px] font-[640]" style={{ color: 'var(--text-muted)' }}>
+                        <button onClick={() => setMfaSetup(null)} className="self-start text-[12px] font-[640]" style={{ color: 'var(--text-muted)' }}>
                           Cancel setup
                         </button>
                       </div>
@@ -2030,10 +2030,10 @@ function ProfilePageInner() {
                         style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)' }}>
                         <div>
                           <p className="text-[13px] font-[660]" style={{ color: 'var(--text-primary)' }}>Sign out everywhere</p>
-                          <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Invalidates every active login, including this one</p>
+                          <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>Invalidates every active login, including this one</p>
                         </div>
                         <button onClick={() => setSignOutAllOpen(true)}
-                          className="shrink-0 rounded-xl px-3 py-1.5 text-[11.5px] font-[700] transition-all"
+                          className="shrink-0 rounded-xl px-3 py-1.5 text-[12px] font-[700] transition-all"
                           style={{ background: 'var(--danger-bg)', color: 'var(--danger-text)', border: '1px solid var(--danger-border)' }}>
                           Sign out all
                         </button>
@@ -2043,7 +2043,7 @@ function ProfilePageInner() {
                         style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
                         <span>
                           <span className="block text-[13px] font-[660]" style={{ color: 'var(--text-primary)' }}>Passkeys &amp; Face ID</span>
-                          <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>Sign in without a password on this device</span>
+                          <span className="block text-[12px]" style={{ color: 'var(--text-muted)' }}>Sign in without a password on this device</span>
                         </span>
                         <ChevronRight size={15} aria-hidden style={{ color: 'var(--text-muted)' }} />
                       </Link>
@@ -2070,7 +2070,7 @@ function ProfilePageInner() {
                                   style={{ background: i <= strength.score ? strength.color : 'var(--border-2)' }} />
                               ))}
                             </div>
-                            <p className="text-right text-[11px] font-[660]" style={{ color: strength.color }}>{strength.label}</p>
+                            <p className="text-right text-[12px] font-[660]" style={{ color: strength.color }}>{strength.label}</p>
                           </div>
                         )}
                         <FloatInput tone="brand" upperLifted label="Confirm New Password" type={showConf ? 'text' : 'password'} value={confirmPw} onChange={setConfirmPw}
@@ -2081,12 +2081,12 @@ function ProfilePageInner() {
                               {eyeBtn(showConf, () => setShowConf(v => !v), showConf ? 'Hide confirm password' : 'Show confirm password')}
                             </div>
                           } />
-                        {pwMismatch && <p className="pl-1 text-[11px]" style={{ color: 'var(--danger-text)' }}>Passwords do not match</p>}
+                        {pwMismatch && <p className="pl-1 text-[12px]" style={{ color: 'var(--danger-text)' }}>Passwords do not match</p>}
                       </div>
 
                       <div className="flex flex-col justify-between gap-4">
                         <div className="rounded-2xl p-4" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-                          <p className="mb-3 text-[10.5px] font-[760] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Requirements</p>
+                          <p className="mb-3 text-[12px] font-[760] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Requirements</p>
                           <div className="space-y-2.5">
                             {[
                               { label: 'At least 8 characters', ok: newPw.length >= 8 },
@@ -2168,7 +2168,7 @@ function ProfilePageInner() {
                               style={{ background: gradient(t), opacity: on ? 1 : 0.8 }}>
                               {opt.icon}
                             </span>
-                            <span className="text-[11.5px] font-[720]" style={{ color: on ? 'var(--text-primary)' : 'var(--text-muted)' }}>{opt.label}</span>
+                            <span className="text-[12px] font-[720]" style={{ color: on ? 'var(--text-primary)' : 'var(--text-muted)' }}>{opt.label}</span>
                           </m.button>
                         );
                       })}
@@ -2208,12 +2208,12 @@ function ProfilePageInner() {
                         <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl p-4" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
                           <div>
                             <p className="text-[13px] font-[660]" style={{ color: 'var(--text-primary)' }}>Digest Frequency</p>
-                            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>How often batched notifications are sent</p>
+                            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>How often batched notifications are sent</p>
                           </div>
                           <div className="flex gap-1.5 rounded-xl p-1" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
                             {FREQUENCY_OPTIONS.map(f => (
                               <button key={f.value} onClick={() => setFrequency(f.value)}
-                                className="rounded-[9px] px-3 py-1.5 text-[11px] font-[700] transition-all"
+                                className="rounded-[9px] px-3 py-1.5 text-[12px] font-[700] transition-all"
                                 style={{
                                   background: notifications.frequency === f.value ? gradient(tones.berry) : 'transparent',
                                   color: notifications.frequency === f.value ? '#fff' : 'var(--text-muted)',
@@ -2301,7 +2301,7 @@ function ProfilePageInner() {
                 <div className="-mt-8 flex items-end gap-3">
                   {me?.avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={`${apiBase()}${me.avatarUrl}`} alt=""
+                    <img src={`${apiBase()}${me.avatarUrl}`} alt="" width={64} height={64} decoding="async"
                       className="h-16 w-16 rounded-full object-cover"
                       style={{ border: '3px solid var(--bg-card)' }} />
                   ) : (
@@ -2327,14 +2327,14 @@ function ProfilePageInner() {
                 {(me?.specialisations?.length ?? 0) > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {me!.specialisations.slice(0, 5).map((sp) => (
-                      <span key={sp} className="rounded-full px-2.5 py-1 text-[10.5px] font-[680]"
+                      <span key={sp} className="rounded-full px-2.5 py-1 text-[12px] font-[680]"
                         style={{ background: tones.rose.wash, color: tones.rose.ink, border: `1px solid ${tones.rose.glow}` }}>
                         {sp}
                       </span>
                     ))}
                   </div>
                 )}
-                <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {me?.location && <span className="inline-flex items-center gap-1"><MapPin size={11} />{me.location}</span>}
                   {user?.organization_name && <span className="inline-flex items-center gap-1"><Briefcase size={11} />{user.organization_name}</span>}
                   {me && me.credentialSummary.total - me.credentialSummary.expired > 0 && (

@@ -54,7 +54,7 @@ interface ChipRowProps {
 function ChipRow({ label, options, value, onSelect }: ChipRowProps) {
   return (
     <div>
-      <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
+      <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{label}</p>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => {
           const selected = value === o.value;
@@ -89,8 +89,8 @@ export function StepDietPreference({ form, set, error }: StepDietPreferenceProps
   return (
     <div>
       <div className="flex items-start gap-4 mb-7">
-        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: '#0f172a' }}>
-          <Utensils size={20} color="#FFBB94" />
+        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]" style={{ background: 'var(--gray-900)' }}>
+          <Utensils size={20} color="var(--indigo-300)" />
         </div>
         <div>
           <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">Diet Preference</h2>
@@ -107,13 +107,13 @@ export function StepDietPreference({ form, set, error }: StepDietPreferenceProps
               onClick={() => toggle(o.value)}
               className="flex flex-col items-center gap-2 rounded-[16px] px-3 py-4 text-center transition-all duration-200"
               style={{
-                background: selected ? 'rgba(163,55,87,0.06)' : 'var(--bg-subtle)',
-                border: selected ? '2px solid #A33757' : '2px solid var(--border)',
-                boxShadow: selected ? '0 4px 16px rgba(163,55,87,0.18)' : 'none',
+                background: selected ? 'rgb(var(--rgb-brand) / 0.06)' : 'var(--bg-subtle)',
+                border: selected ? '2px solid var(--brand)' : '2px solid var(--border)',
+                boxShadow: selected ? '0 4px 16px rgb(var(--rgb-brand) / 0.18)' : 'none',
               }}
             >
               <span className="text-[20px]">{o.icon}</span>
-              <span className="text-[11.5px] font-[700]" style={{ color: selected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{o.label}</span>
+              <span className="text-[12px] font-[700]" style={{ color: selected ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{o.label}</span>
             </button>
           );
         })}
@@ -139,7 +139,7 @@ export function StepDietPreference({ form, set, error }: StepDietPreferenceProps
         />
         {(form.foodCulture === 'indian' || form.foodCulture === 'mixed') && (
           <div>
-            <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Regional cuisines</p>
+            <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Regional cuisines</p>
             <MultiSelectChips
               value={form.regionalCuisines}
               onChange={(v) => set('regionalCuisines', v)}
@@ -149,7 +149,7 @@ export function StepDietPreference({ form, set, error }: StepDietPreferenceProps
         )}
       </div>
 
-      {error && <p className="mt-3 text-[11px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+      {error && <p className="mt-3 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
     </div>
   );
 }

@@ -55,14 +55,14 @@ export default function StepSchedule({ form, set, step }: StepScheduleProps) {
         </div>
 
         <div>
-          <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Preferred days</p>
+          <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Preferred days</p>
           <div className="grid grid-cols-7 gap-2">
             {WEEKDAY_NAMES.map((day) => {
               const selected = form.preferredDays.includes(day);
               return (
                 <button
                   key={day} type="button" onClick={() => toggleDay(day)} aria-pressed={selected}
-                  className="rounded-[12px] py-2.5 text-[11.5px] font-[700] transition-all"
+                  className="rounded-[12px] py-2.5 text-[12px] font-[700] transition-all"
                   style={{
                     background: selected ? tint(indigo[500], 0.1) : gray[50],
                     border: selected ? `1.5px solid ${indigo[500]}` : `1.5px solid ${gray[200]}`,
@@ -74,13 +74,13 @@ export default function StepSchedule({ form, set, step }: StepScheduleProps) {
               );
             })}
           </div>
-          <p className="mt-2 text-[11.5px]" style={{ color: gray[500] }}>
+          <p className="mt-2 text-[12px]" style={{ color: gray[500] }}>
             Optional. The plan trains on your {days} nominated day{days > 1 ? 's' : ''} instead of spreading sessions evenly.
           </p>
         </div>
 
         <div>
-          <p className="mb-2 text-[11.5px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Preferred time of day</p>
+          <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Preferred time of day</p>
           <div className="flex flex-wrap gap-2">
             {TIME_OF_DAY_OPTIONS.map((o) => {
               const selected = form.timeOfDay === o.value;
@@ -105,10 +105,10 @@ export default function StepSchedule({ form, set, step }: StepScheduleProps) {
         <div className="flex items-center gap-3 rounded-[16px] px-5 py-4" style={{ background: gray[50] }}>
           <Clock size={18} style={{ color: indigo[600] }} />
           <div>
-            <p className="text-[11px] font-[700] uppercase tracking-wider" style={{ color: gray[500] }}>Weekly time commitment</p>
+            <p className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: gray[500] }}>Weekly time commitment</p>
             <p className="text-[16px] font-[840]" style={{ color: gray[800] }}>{commitment}</p>
           </div>
-          <p className="ml-auto text-[11.5px]" style={{ color: gray[500] }}>{days} × {form.sessionMinutes || '—'} min</p>
+          <p className="ml-auto text-[12px]" style={{ color: gray[500] }}>{days} × {form.sessionMinutes || '—'} min</p>
         </div>
 
         <div className="rounded-[16px] p-5" style={{ background: gray[50] }}>
@@ -118,9 +118,9 @@ export default function StepSchedule({ form, set, step }: StepScheduleProps) {
 
         <div className="grid grid-cols-7 gap-2">
           {schedule.calendar.map((d) => (
-            <div key={d.dayIndex} className="rounded-[12px] p-2 text-center" style={{ background: d.type === 'training' ? 'rgba(163,55,87,0.10)' : 'var(--bg-subtle)', border: d.type === 'training' ? '1px solid rgba(163,55,87,0.3)' : '1px solid var(--border)' }}>
-              <p className="text-[10px] font-[700] uppercase" style={{ color: 'var(--text-muted)' }}>{d.dayName.slice(0,3)}</p>
-              <p className="text-[11px] font-[600] mt-1" style={{ color: d.type === 'training' ? '#852E4E' : 'var(--text-muted)' }}>{d.type === 'training' ? (d.session || 'Train') : 'Rest'}</p>
+            <div key={d.dayIndex} className="rounded-[12px] p-2 text-center" style={{ background: d.type === 'training' ? 'rgb(var(--rgb-brand) / 0.10)' : 'var(--bg-subtle)', border: d.type === 'training' ? '1px solid rgb(var(--rgb-brand) / 0.3)' : '1px solid var(--border)' }}>
+              <p className="text-[12px] font-[700] uppercase" style={{ color: 'var(--text-muted)' }}>{d.dayName.slice(0,3)}</p>
+              <p className="text-[12px] font-[600] mt-1" style={{ color: d.type === 'training' ? 'var(--brand-lo)' : 'var(--text-muted)' }}>{d.type === 'training' ? (d.session || 'Train') : 'Rest'}</p>
             </div>
           ))}
         </div>
@@ -145,7 +145,7 @@ export default function StepSchedule({ form, set, step }: StepScheduleProps) {
 
         <div className="rounded-[16px] p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
           <div className="flex items-center gap-2 mb-3">
-            <Dumbbell size={16} color="#852E4E" />
+            <Dumbbell size={16} color="var(--brand-lo)" />
             <p className="text-[13px] font-[760] text-[color:var(--text-primary)]">Routine Blueprint Preview</p>
           </div>
           <ul className="text-[12px] text-[color:var(--text-secondary)] space-y-1">

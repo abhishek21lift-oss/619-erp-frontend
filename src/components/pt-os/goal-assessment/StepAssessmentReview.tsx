@@ -50,12 +50,12 @@ export function StepAssessmentReview({
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full px-2.5 py-1 text-[11px] font-[760]" style={{ background: stateWash, color: stateColor }}>
+            <span className="rounded-full px-2.5 py-1 text-[12px] font-[760]" style={{ background: stateWash, color: stateColor }}>
               {retest.label || 'Not scheduled'}
             </span>
             <Link
               href={`/pt-os/progress?client_id=${encodeURIComponent(clientId)}`}
-              className="inline-flex items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-[700]"
+              className="inline-flex items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-[12px] font-[700]"
               style={{ background: tint(indigo[500], 0.1), color: indigo[700] }}
             >
               Progress <ExternalLink size={11} />
@@ -70,12 +70,12 @@ export function StepAssessmentReview({
             error={error}
           />
         </div>
-        <p className="mt-2 text-[11.5px]" style={{ color: gray[500] }}>
+        <p className="mt-2 text-[12px]" style={{ color: gray[500] }}>
           Saved as this goal&apos;s review date. Re-testing is scheduled every 4–6 months.
         </p>
       </div>
 
-      <div className="mt-4 flex items-start gap-2 rounded-[12px] px-3.5 py-2.5 text-[11.5px]" style={{ background: tint(indigo[500], 0.06), color: gray[600] }}>
+      <div className="mt-4 flex items-start gap-2 rounded-[12px] px-3.5 py-2.5 text-[12px]" style={{ background: tint(indigo[500], 0.06), color: gray[600] }}>
         <CalendarCheck size={14} style={{ color: indigo[600], flexShrink: 0, marginTop: 1 }} />
         Initial assessment date is the date on the fitness assessment row above; the re-test date comes from the Progress scheduler.
       </div>

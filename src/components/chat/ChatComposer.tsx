@@ -87,7 +87,7 @@ export default function ChatComposer({
       style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
       <div className="min-w-0 flex-1">
         {note && (
-          <p className="mb-1 px-3 text-[11px] font-[600]" style={{ color: 'var(--text-muted)' }} aria-live="polite">
+          <p className="mb-1 px-3 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }} aria-live="polite">
             {note}
           </p>
         )}
@@ -111,7 +111,7 @@ export default function ChatComposer({
           style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)', border: '1px solid var(--border)' }}
         />
         {text.length >= WARN_AT && (
-          <p className="mt-1 px-3 text-right text-[10.5px] font-[650] tabular-nums"
+          <p className="mt-1 px-3 text-right text-[12px] font-[650] tabular-nums"
             style={{ color: over ? palette.red[600] : 'var(--text-muted)' }} aria-live="polite">
             {text.length} / {CHAT_MAX}
           </p>

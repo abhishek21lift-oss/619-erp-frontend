@@ -2,7 +2,7 @@
 
 import { useRef, useState, useCallback } from 'react'
 import { cn } from '@/components/ui/cn'
-import type { ReactNode, CSSProperties, MouseEvent } from 'react'
+import type { ReactNode, CSSProperties, PointerEvent } from 'react'
 
 interface SpotlightCardProps {
   children: ReactNode
@@ -14,13 +14,13 @@ interface SpotlightCardProps {
 export function SpotlightCard({
   children,
   className,
-  spotlightColor = 'rgba(255,187,148,0.10)',
+  spotlightColor = 'rgb(var(--rgb-indigo-300) / 0.10)',
   style,
 }: SpotlightCardProps) {
   const cardRef = useRef<HTMLDivElement>(null)
   const [spotlight, setSpotlight] = useState<{ x: number; y: number } | null>(null)
 
-  const handleMouseMove = useCallback((e: MouseEvent<HTMLDivElement>) => {
+  const handleMouseMove = useCallback((e: PointerEvent<HTMLDivElement>) => {
     const card = cardRef.current
     if (card == null) return
     const rect = card.getBoundingClientRect()
@@ -37,12 +37,12 @@ export function SpotlightCard({
   return (
     <div
       ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onPointerMove={handleMouseMove}
+      onPointerLeave={handleMouseLeave}
       className={cn('relative overflow-hidden', className)}
       style={{
         background: 'var(--bg-card)',
-        border: `1px solid ${spotlight != null ? 'rgba(255,187,148,0.28)' : 'var(--border)'}`,
+        border: `1px solid ${spotlight != null ? 'rgb(var(--rgb-indigo-300) / 0.28)' : 'var(--border)'}`,
         borderRadius: 18,
         transition: 'border-color 0.25s ease',
         ...style,

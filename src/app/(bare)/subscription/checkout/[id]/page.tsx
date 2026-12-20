@@ -99,7 +99,7 @@ function Inner() {
         {/* ── Gateway chrome: brand + a lock, nothing clickable away ── */}
         <div className="flex flex-col items-center text-center">
           <BrandLogo size={46} />
-          <p className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-[700] uppercase tracking-[0.14em]"
+          <p className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-[700] uppercase tracking-[0.14em]"
             style={{ color: 'var(--text-muted)' }}>
             <Lock size={11} /> Secure payment
           </p>
@@ -164,7 +164,7 @@ function Panel({ children, className = '' }: { children: React.ReactNode; classN
 function OrderSummary({ request }: { request: Detail['request'] }) {
   return (
     <Panel className="mt-6">
-      <p className="text-[11.5px] font-[700] uppercase tracking-[0.12em]"
+      <p className="text-[12px] font-[700] uppercase tracking-[0.12em]"
         style={{ color: 'var(--text-muted)' }}>You are paying for</p>
       <h1 className="mt-1.5 text-[22px] font-[820] tracking-[-0.02em]"
         style={{ color: 'var(--text-primary)' }}>
@@ -196,7 +196,7 @@ function OrderSummary({ request }: { request: Detail['request'] }) {
         </div>
       </div>
 
-      <p className="mt-3 flex items-start gap-1.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+      <p className="mt-3 flex items-start gap-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
         <Lock size={12} className="mt-px shrink-0" />
         This amount is fixed by your plan and cannot be edited.
       </p>
@@ -241,12 +241,12 @@ function PayBlock({ request, payment }: { request: Detail['request']; payment: U
 
       <div className="mt-4 flex flex-col items-center">
         <div className="rounded-2xl bg-white p-3"
-          style={{ boxShadow: '0 10px 30px -14px rgba(15,23,42,0.3)' }}>
+          style={{ boxShadow: '0 10px 30px -14px rgb(var(--rgb-gray-900) / 0.3)' }}>
           {/* Server-rendered data URI: the VPA and amount inside this code come
               from the database, not from anything the browser could alter. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={payment.qr_data_url} alt="UPI payment QR code"
-            width={220} height={220} className="block h-[220px] w-[220px]" />
+            width={220} height={220} decoding="async" className="block h-[220px] w-[220px]" />
         </div>
         <p className="mt-3 text-[13.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
           Pay {inr(request.amount_inr)}
@@ -256,7 +256,7 @@ function PayBlock({ request, payment }: { request: Detail['request']; payment: U
           style={{ background: 'var(--brand-soft)', color: 'var(--brand)' }}>
           {request.upi_id} {copied ? <Check size={12} /> : <Copy size={12} />}
         </button>
-        <p className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
           {request.merchant_name}
         </p>
       </div>
@@ -265,7 +265,7 @@ function PayBlock({ request, payment }: { request: Detail['request']; payment: U
         <>
           <div className="my-4 flex items-center gap-3">
             <span className="h-px flex-1" style={{ background: 'var(--border)' }} />
-            <span className="text-[11px] font-[650] uppercase tracking-[0.1em]"
+            <span className="text-[12px] font-[650] uppercase tracking-[0.1em]"
               style={{ color: 'var(--text-muted)' }}>or open an app</span>
             <span className="h-px flex-1" style={{ background: 'var(--border)' }} />
           </div>
@@ -405,12 +405,12 @@ function UtrBlock({
       </form>
 
       <div className="mt-3 flex items-center justify-between">
-        <p className="flex items-start gap-1.5 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="flex items-start gap-1.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
           <ShieldCheck size={12} className="mt-px shrink-0" />
           Activated as soon as we confirm the transfer.
         </p>
         <button type="button" onClick={cancel}
-          className="text-[11.5px] font-[600] underline" style={{ color: 'var(--text-muted)' }}>
+          className="text-[12px] font-[600] underline" style={{ color: 'var(--text-muted)' }}>
           Cancel
         </button>
       </div>

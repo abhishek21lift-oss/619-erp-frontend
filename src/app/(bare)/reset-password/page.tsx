@@ -37,8 +37,8 @@ function Notice({ tone, title, body, href, cta }: {
       <div
         className="mt-5 flex items-start gap-3 rounded-[16px] border px-4 py-3.5"
         style={tone === 'error'
-          ? { background: C.redSoft, borderColor: 'rgba(183,28,28,0.18)' }
-          : { background: C.emeraldSoft, borderColor: 'rgba(2,92,67,0.18)' }}
+          ? { background: C.redSoft, borderColor: 'rgb(var(--rgb-red-700) / 0.18)' }
+          : { background: C.emeraldSoft, borderColor: 'rgb(var(--rgb-emerald-700) / 0.18)' }}
       >
         <Icon size={20} className="mt-px shrink-0" style={{ color: tone === 'error' ? C.red : C.emerald }} />
         <p className="text-[13.5px] leading-relaxed" style={{ color: C.body }}>{body}</p>
@@ -74,7 +74,7 @@ function StrengthMeter({ password }: { password: string }) {
           />
         ))}
       </div>
-      <span className="text-[11.5px] font-[500]" style={{ color: STRENGTH_COLOR[strength] }}>
+      <span className="text-[12px] font-[500]" style={{ color: STRENGTH_COLOR[strength] }}>
         {STRENGTH_LABEL[strength]}
       </span>
       <span className="sr-only" aria-live="polite">

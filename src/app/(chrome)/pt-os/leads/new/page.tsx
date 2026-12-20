@@ -88,7 +88,7 @@ function NewLeadForm() {
         </m.div>
       </div>
 
-      <div className="page-action-bar" style={{ background: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
+      <div className="page-action-bar" style={{ background: 'rgb(var(--rgb-white) / 0.95)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
         <div className="mx-auto flex max-w-2xl items-center justify-end gap-2 px-5 py-3.5 sm:px-6">
           <Button type="button" variant="outline" iconLeft={<X size={14} />} onClick={handleCancel}>
             Cancel
@@ -97,7 +97,7 @@ function NewLeadForm() {
             type="button" loading={saving} disabled={saving}
             iconLeft={!saving ? <Check size={15} /> : undefined}
             onClick={handleSave}
-            style={{ background: 'linear-gradient(135deg, #A33757, #852E4E)', color: '#fff' }}
+            style={{ background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', color: '#fff' }}
           >
             {saving ? 'Saving…' : 'Add Lead'}
           </Button>

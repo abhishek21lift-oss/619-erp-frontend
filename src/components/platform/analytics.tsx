@@ -83,16 +83,16 @@ function CohortGrid({ cohorts }: { cohorts: AnalyticsCohort[] }) {
         <table className="w-full border-separate" style={{ borderSpacing: '3px' }}>
           <thead>
             <tr>
-              <th className="text-left text-[10px] font-[750] uppercase"
+              <th className="text-left text-[12px] font-[750] uppercase"
                 style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>
                 Joined
               </th>
-              <th className="px-1 text-right text-[10px] font-[750] uppercase"
+              <th className="px-1 text-right text-[12px] font-[750] uppercase"
                 style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>
                 Size
               </th>
               {Array.from({ length: width }, (_, i) => (
-                <th key={i} className="min-w-[38px] text-center text-[10px] font-[700] tabular-nums"
+                <th key={i} className="min-w-[38px] text-center text-[12px] font-[700] tabular-nums"
                   style={{ color: 'var(--text-disabled)' }}>
                   M{i}
                 </th>
@@ -102,11 +102,11 @@ function CohortGrid({ cohorts }: { cohorts: AnalyticsCohort[] }) {
           <tbody>
             {cohorts.map((c) => (
               <tr key={c.label}>
-                <td className="whitespace-nowrap pr-2 text-[11.5px] font-[650]"
+                <td className="whitespace-nowrap pr-2 text-[12px] font-[650]"
                   style={{ color: 'var(--text-primary)' }}>
                   {c.label}
                 </td>
-                <td className="px-1 text-right text-[11.5px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                <td className="px-1 text-right text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                   {c.size}
                 </td>
                 {Array.from({ length: width }, (_, i) => {
@@ -116,7 +116,7 @@ function CohortGrid({ cohorts }: { cohorts: AnalyticsCohort[] }) {
                   return (
                     <td key={i} className="p-0">
                       <div
-                        className="flex h-[30px] items-center justify-center rounded-[6px] text-[11px] font-[700] tabular-nums"
+                        className="flex h-[30px] items-center justify-center rounded-[6px] text-[12px] font-[700] tabular-nums"
                         title={`${c.label} · month ${i}: ${n} of ${c.size} studios active`}
                         style={{
                           background: empty
@@ -219,7 +219,7 @@ export default function AnalyticsPanel() {
             <button
               key={w}
               onClick={() => setMonths(w)}
-              className="min-h-[44px] rounded-[8px] px-2.5 text-[11px] font-[700] transition-colors"
+              className="min-h-[44px] rounded-[8px] px-2.5 text-[12px] font-[700] transition-colors"
               style={{
                 background: months === w ? 'var(--brand)' : 'var(--bg-subtle)',
                 color: months === w ? '#fff' : 'var(--text-muted)',
@@ -260,7 +260,7 @@ export default function AnalyticsPanel() {
           { key: 'sessions', label: 'Sessions', icon: <CalendarDays size={15} />, total: totals.sessions, tone: 'purple', sub: `${data.months} months` },
         ] as const).map((sp) => (
           <CcCard key={sp.key} tone={sp.tone} eyebrow="Engagement" title={sp.label} icon={sp.icon}
-            action={<span className="text-right"><span className="block text-[18px] font-[850] tabular-nums" style={{ color: 'var(--text-primary)' }}>{nf(sp.total)}</span><span className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{sp.sub}</span></span>}>
+            action={<span className="text-right"><span className="block text-[18px] font-[850] tabular-nums" style={{ color: 'var(--text-primary)' }}>{nf(sp.total)}</span><span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{sp.sub}</span></span>}>
             <CcBars tone={sp.tone} height={120}
               data={data.trend.map((p) => ({ label: p.label.split(' ')[0], title: p.label, value: Number(p[sp.key] ?? 0) }))}
               empty={`No ${sp.label.toLowerCase()} in ${data.months} months`} />
@@ -299,7 +299,7 @@ export default function AnalyticsPanel() {
                   <thead>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
                       {['Studio', 'Plan', 'Active clients', 'Last login'].map((h) => (
-                        <th key={h} className="px-4 py-2.5 text-[10px] font-[750] uppercase"
+                        <th key={h} className="px-4 py-2.5 text-[12px] font-[750] uppercase"
                           style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>{h}</th>
                       ))}
                     </tr>
@@ -339,7 +339,7 @@ export default function AnalyticsPanel() {
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
                     {['', 'Studio', 'Sessions', 'Check-ins', 'Active clients'].map((h, i) => (
-                      <th key={i} className="px-4 py-2.5 text-[10px] font-[750] uppercase"
+                      <th key={i} className="px-4 py-2.5 text-[12px] font-[750] uppercase"
                         style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>{h}</th>
                     ))}
                   </tr>
@@ -349,8 +349,8 @@ export default function AnalyticsPanel() {
                     <tr key={s.id} style={{ borderBottom: '1px solid var(--border)' }}>
                       <td className="w-8 px-4 py-3">
                         {i < 3
-                          ? <Trophy size={13} style={{ color: ['#f59e0b', '#94a3b8', '#b45309'][i] }} />
-                          : <span className="text-[11px] tabular-nums" style={{ color: 'var(--text-disabled)' }}>{i + 1}</span>}
+                          ? <Trophy size={13} style={{ color: ['var(--amber-500)', 'var(--gray-400)', 'var(--amber-700)'][i] }} />
+                          : <span className="text-[12px] tabular-nums" style={{ color: 'var(--text-disabled)' }}>{i + 1}</span>}
                       </td>
                       <td className="px-4 py-3 text-[12.5px] font-[650]" style={{ color: 'var(--text-primary)' }}>
                         {s.name}

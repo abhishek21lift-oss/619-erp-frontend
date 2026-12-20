@@ -126,7 +126,7 @@ export function HostingVps({ virtualMachineId, onBack }: { virtualMachineId: num
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button variant="outline" size="sm" iconLeft={<ArrowLeft size={13} />} onClick={onBack}>Back to the estate</Button>
-        <p className="text-[11px]" style={{ color: 'var(--text-disabled)' }}>
+        <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
           Machine #{virtualMachineId} · reads are audited, writes need approval
         </p>
       </div>
@@ -136,21 +136,21 @@ export function HostingVps({ virtualMachineId, onBack }: { virtualMachineId: num
         <Panel>
           {machineError ? (
             <p className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
-              <AlertTriangle size={13} className="mr-1.5 inline" style={{ color: '#b45309' }} />
+              <AlertTriangle size={13} className="mr-1.5 inline" style={{ color: 'var(--amber-700)' }} />
               This machine could not be read: {machineError.message}
             </p>
           ) : (
             <>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-[11px]" style={{ background: 'rgba(10,132,255,0.12)', color: 'var(--brand)' }}>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-[11px]" style={{ background: 'rgb(var(--rgb-brand) / 0.12)', color: 'var(--brand)' }}>
                     <Server size={17} />
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-[800]" style={{ color: 'var(--text-primary)' }}>
                       {str(machine?.hostname) ?? `machine #${virtualMachineId}`}
                     </p>
-                    <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                       {state ?? 'state not reported'} · {str(machine?.plan) ?? 'plan not reported'} · created {fmtDate(machine?.created_at)}
                     </p>
                   </div>
@@ -187,7 +187,7 @@ export function HostingVps({ virtualMachineId, onBack }: { virtualMachineId: num
         <Panel>
           <SectionLabel hint="Last 24 hours, one read on open">Readings</SectionLabel>
           {metricsError ? (
-            <p className="py-2 text-[12px]" style={{ color: '#b45309' }}>
+            <p className="py-2 text-[12px]" style={{ color: 'var(--amber-700)' }}>
               <AlertTriangle size={13} className="mr-1.5 inline" />{metricsError}
             </p>
           ) : !metrics ? (
@@ -198,7 +198,7 @@ export function HostingVps({ virtualMachineId, onBack }: { virtualMachineId: num
               <Reading icon={<Database size={13} />} label="RAM" data={metrics} keyName="ram_usage" />
               <Reading icon={<HardDrive size={13} />} label="Disk" data={metrics} keyName="disk_space" />
               <div className="rounded-[11px] px-3 py-2" style={{ background: 'var(--bg-subtle)' }}>
-                <p className="text-[9.5px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.1em' }}>Uptime</p>
+                <p className="text-[12px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.1em' }}>Uptime</p>
                 <p className="mt-0.5 text-[15px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>
                   {fmtDuration(metric(metrics, 'uptime')?.value ?? null)}
                 </p>
@@ -236,7 +236,7 @@ export function HostingVps({ virtualMachineId, onBack }: { virtualMachineId: num
               <p className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
                 Snapshot #{num(snapshot.id) ?? '?'}
               </p>
-              <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 created {fmtWhen(snapshot.created_at)} · expires {fmtDate(snapshot.expires_at)}
                 {num(snapshot.restore_time) !== null ? ` · restorable ${fmtMaybeEpoch(snapshot.restore_time)}` : ''}
               </p>
@@ -254,7 +254,7 @@ export function HostingVps({ virtualMachineId, onBack }: { virtualMachineId: num
                       <p className="text-[12px] font-[700]" style={{ color: 'var(--text-primary)' }}>
                         Backup #{num(b.id) ?? '?'} · {fmtBytes(b.size)}
                       </p>
-                      <p className="text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+                      <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                         {fmtWhen(b.created_at)}{str(b.location) ? ` · ${b.location}` : ''}
                         {num(b.restore_time) !== null ? ` · restorable from ${fmtMaybeEpoch(b.restore_time)}` : ''}
                       </p>
@@ -287,9 +287,9 @@ export function HostingVps({ virtualMachineId, onBack }: { virtualMachineId: num
                     <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                       <button type="button" onClick={() => setOpenProject(isOpen ? null : name)} className="min-w-0 text-left">
                         <p className="truncate text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
-                          {name} <span className="text-[10.5px] font-[600]" style={{ color: 'var(--text-disabled)' }}>{isOpen ? '▾' : '▸'}</span>
+                          {name} <span className="text-[12px] font-[600]" style={{ color: 'var(--text-disabled)' }}>{isOpen ? '▾' : '▸'}</span>
                         </p>
-                        <p className="truncate text-[10.5px]" style={{ color: 'var(--text-disabled)' }}>
+                        <p className="truncate text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                           {[str(p.status), str(p.state), num(p.containers) !== null ? `${nf(num(p.containers) as number)} containers` : null, str(p.path)]
                             .filter(Boolean).join(' · ') || 'state not reported'}
                         </p>
@@ -327,7 +327,7 @@ export function HostingVps({ virtualMachineId, onBack }: { virtualMachineId: num
               {actions.slice(0, 10).map((a, i) => (
                 <div key={num(a.id) ?? i} className="flex items-baseline justify-between gap-2 border-b py-1.5 last:border-b-0" style={{ borderColor: 'var(--border)' }}>
                   <p className="truncate text-[12px] font-[650]" style={{ color: 'var(--text-primary)' }}>{str(a.name) ?? 'action'}</p>
-                  <p className="shrink-0 text-[10.5px]" style={{ color: statusColor(str(a.state)) }}>
+                  <p className="shrink-0 text-[12px]" style={{ color: statusColor(str(a.state)) }}>
                     {str(a.state) ?? 'state not reported'} · {fmtWhen(a.updated_at ?? a.created_at)}
                   </p>
                 </div>
@@ -393,7 +393,7 @@ export function HostingVps({ virtualMachineId, onBack }: { virtualMachineId: num
 
             <div className="rounded-[12px] p-3" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
               <p className="text-[12px] font-[750]" style={{ color: 'var(--text-primary)' }}>Enter recovery mode</p>
-              <p className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
                 Reboots into a rescue image with the root password you set. The machine stays offline until you leave it.
               </p>
               <TextInput
@@ -423,7 +423,7 @@ export function HostingVps({ virtualMachineId, onBack }: { virtualMachineId: num
 function Fact({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="rounded-[10px] px-2.5 py-2" style={{ background: 'var(--bg-subtle)' }}>
-      <p className="text-[9px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.08em' }}>{label}</p>
+      <p className="text-[12px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.08em' }}>{label}</p>
       <p className="mt-0.5 truncate text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)', fontFamily: mono ? 'ui-monospace, monospace' : undefined }}>{value}</p>
     </div>
   );
@@ -433,19 +433,19 @@ function Reading({ icon, label, data, keyName }: { icon: React.ReactNode; label:
   const m = metric(data, keyName);
   return (
     <div className="rounded-[11px] px-3 py-2" style={{ background: 'var(--bg-subtle)' }}>
-      <p className="flex items-center gap-1 text-[9.5px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.1em' }}>
+      <p className="flex items-center gap-1 text-[12px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.1em' }}>
         {icon}{label}
       </p>
       <p className="mt-0.5 text-[15px] font-[800] tabular-nums" style={{ color: 'var(--text-primary)' }}>{fmtMetric(m)}</p>
-      {m?.at && <p className="text-[9.5px]" style={{ color: 'var(--text-disabled)' }}>{fmtWhen(new Date(m.at * 1000).toISOString())}</p>}
+      {m?.at && <p className="text-[12px]" style={{ color: 'var(--text-disabled)' }}>{fmtWhen(new Date(m.at * 1000).toISOString())}</p>}
     </div>
   );
 }
 
 function statusColor(state: string | null) {
   if (!state) return 'var(--text-muted)';
-  if (/success/i.test(state)) return '#047857';
-  if (/error|delayed/i.test(state)) return '#b45309';
+  if (/success/i.test(state)) return 'var(--emerald-700)';
+  if (/error|delayed/i.test(state)) return 'var(--amber-700)';
   return 'var(--text-muted)';
 }
 
@@ -464,10 +464,10 @@ function ProjectDetail({ virtualMachineId, projectName }: { virtualMachineId: nu
     return () => { cancelled = true; };
   }, [virtualMachineId, projectName]);
 
-  if (error) return <p className="px-3 pb-3 text-[11.5px]" style={{ color: '#b45309' }}>{error}</p>;
+  if (error) return <p className="px-3 pb-3 text-[12px]" style={{ color: 'var(--amber-700)' }}>{error}</p>;
   if (!detail) {
     return (
-      <p className="flex items-center gap-2 px-3 pb-3 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+      <p className="flex items-center gap-2 px-3 pb-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>
         <Loader2 size={12} className="animate-spin" />Reading the project…
       </p>
     );
@@ -480,10 +480,10 @@ function ProjectDetail({ virtualMachineId, projectName }: { virtualMachineId: nu
 
   return (
     <div className="border-t px-3 py-3" style={{ borderColor: 'var(--border)' }}>
-      {projectError && <p className="mb-2 text-[11.5px]" style={{ color: '#b45309' }}>{projectError.message}</p>}
+      {projectError && <p className="mb-2 text-[12px]" style={{ color: 'var(--amber-700)' }}>{projectError.message}</p>}
 
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[10px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>
+        <p className="text-[12px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>
           Containers — {containers.length}
         </p>
         <Button variant="outline" size="sm" iconLeft={<Boxes size={12} />} onClick={() => setShowConfig((v) => !v)}>
@@ -492,7 +492,7 @@ function ProjectDetail({ virtualMachineId, projectName }: { virtualMachineId: nu
       </div>
 
       {!containers.length ? (
-        <p className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>No containers reported.</p>
+        <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>No containers reported.</p>
       ) : (
         <div className="mt-1 flex flex-col gap-1">
           {containers.map((c, i) => {
@@ -501,12 +501,12 @@ function ProjectDetail({ virtualMachineId, projectName }: { virtualMachineId: nu
               <div key={str(c.id) ?? i} className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] px-2.5 py-1.5"
                 style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
                 <div className="min-w-0">
-                  <p className="truncate text-[11.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{str(c.name) ?? `container ${i + 1}`}</p>
-                  <p className="truncate text-[10px]" style={{ color: 'var(--text-disabled)' }}>
+                  <p className="truncate text-[12px] font-[700]" style={{ color: 'var(--text-primary)' }}>{str(c.name) ?? `container ${i + 1}`}</p>
+                  <p className="truncate text-[12px]" style={{ color: 'var(--text-disabled)' }}>
                     {str(c.image) ?? 'image not reported'} · {str(c.status) ?? 'status not reported'}
                   </p>
                 </div>
-                <p className="shrink-0 text-[10.5px]" style={{ color: health && /healthy/i.test(health) ? '#047857' : 'var(--text-muted)' }}>
+                <p className="shrink-0 text-[12px]" style={{ color: health && /healthy/i.test(health) ? 'var(--emerald-700)' : 'var(--text-muted)' }}>
                   {health ?? str(c.state) ?? ''}
                 </p>
               </div>
@@ -517,8 +517,8 @@ function ProjectDetail({ virtualMachineId, projectName }: { virtualMachineId: nu
 
       {showConfig && (
         <div className="mt-2">
-          <p className="mb-1 text-[10px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>Project file</p>
-          <pre className="max-h-64 overflow-auto rounded-[10px] p-2.5 text-[10.5px] leading-relaxed"
+          <p className="mb-1 text-[12px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>Project file</p>
+          <pre className="max-h-64 overflow-auto rounded-[10px] p-2.5 text-[12px] leading-relaxed"
             style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
             {str(prop(project, 'content')) ?? 'not reported'}
           </pre>
@@ -526,10 +526,10 @@ function ProjectDetail({ virtualMachineId, projectName }: { virtualMachineId: nu
       )}
 
       <div className="mt-2">
-        <p className="mb-1 flex items-center gap-1 text-[10px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>
+        <p className="mb-1 flex items-center gap-1 text-[12px] font-[750] uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>
           <Terminal size={11} />Container logs
         </p>
-        <pre className="max-h-64 overflow-auto rounded-[10px] p-2.5 text-[10.5px] leading-relaxed"
+        <pre className="max-h-64 overflow-auto rounded-[10px] p-2.5 text-[12px] leading-relaxed"
           style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
           {typeof logs === 'string' ? logs : previewJson(logs, 6000) || 'No logs returned.'}
         </pre>

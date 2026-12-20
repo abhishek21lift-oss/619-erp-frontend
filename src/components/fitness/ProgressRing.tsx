@@ -20,7 +20,7 @@ export function ProgressRing({
   strokeWidth = 8,
   progress,
   color,
-  bgColor = 'rgba(255,255,255,0.08)',
+  bgColor = 'rgb(var(--rgb-white) / 0.08)',
   label,
   value,
   className,

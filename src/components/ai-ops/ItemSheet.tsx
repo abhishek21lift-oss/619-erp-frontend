@@ -156,7 +156,7 @@ export default function ItemSheet({
                   >
                     <div className="flex items-start justify-between gap-3">
                       <p className="text-[13px] font-medium text-[var(--text-primary)]">{reason.label}</p>
-                      <span className="shrink-0 text-[11px] font-semibold tabular-nums text-[var(--text-muted)]">
+                      <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[var(--text-muted)]">
                         +{reason.points}
                       </span>
                     </div>
@@ -164,8 +164,8 @@ export default function ItemSheet({
                       <dl className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
                         {rows.map((row) => (
                           <div key={row.key} className="flex items-baseline gap-1">
-                            <dt className="text-[11px] text-[var(--text-muted)]">{row.label}</dt>
-                            <dd className="text-[11.5px] font-medium text-[var(--text-secondary)]">
+                            <dt className="text-[12px] text-[var(--text-muted)]">{row.label}</dt>
+                            <dd className="text-[12px] font-medium text-[var(--text-secondary)]">
                               {row.key.endsWith('_date') ? fmtDate(row.value) ?? row.value : row.value}
                             </dd>
                           </div>
@@ -173,7 +173,7 @@ export default function ItemSheet({
                       </dl>
                     )}
                     {reason.due_at && (
-                      <p className="mt-1 flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                      <p className="mt-1 flex items-center gap-1 text-[12px] text-[var(--text-muted)]">
                         <Clock className="h-3 w-3" aria-hidden />
                         Due {fmtDate(reason.due_at)}
                       </p>
@@ -190,7 +190,7 @@ export default function ItemSheet({
                 <span className="text-[12px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
                   Message
                 </span>
-                <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                <span className="text-[12px] tabular-nums text-[var(--text-muted)]">
                   {body.length}/1200
                 </span>
               </div>
@@ -202,7 +202,7 @@ export default function ItemSheet({
                 value={body}
                 onChange={(event) => setBody(event.target.value)}
               />
-              <p className={`text-[11.5px] font-medium ${channelBlocked ? 'text-[var(--warning-text)]' : 'text-[var(--success-text)]'}`}>
+              <p className={`text-[12px] font-medium ${channelBlocked ? 'text-[var(--warning-text)]' : 'text-[var(--success-text)]'}`}>
                 {channelBlocked
                   ? CHANNEL_LABEL[channelReason ?? ''] ?? 'Sending is unavailable for this client.'
                   : 'WhatsApp connected — this goes from your studio number.'}
@@ -252,7 +252,7 @@ export default function ItemSheet({
 
           <section aria-label="Other actions" className="space-y-3 border-t border-[var(--border)] pt-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11.5px] font-semibold text-[var(--text-muted)]">Snooze</span>
+              <span className="text-[12px] font-semibold text-[var(--text-muted)]">Snooze</span>
               {([1, 3, 7] as const).map((days) => (
                 <Button
                   key={days}
@@ -303,7 +303,7 @@ export default function ItemSheet({
           </section>
         </div>
 
-        <DialogFooter className="text-[11px] text-[var(--text-muted)]">
+        <DialogFooter className="text-[12px] text-[var(--text-muted)]">
           The AI prepared this. You decide what leaves the studio.
         </DialogFooter>
       </DialogContent>

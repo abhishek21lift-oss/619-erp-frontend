@@ -26,7 +26,7 @@ interface AssessmentInfoCardProps {
 function ReadOnlyValue({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <span className="text-[10.5px] font-[650] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+      <span className="text-[12px] font-[650] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
         {label}
       </span>
       <div
@@ -73,7 +73,7 @@ export function AssessmentInfoCard({
           value={form.testingConditions}
           onChange={(v) => set('testingConditions', v)}
         />
-        <p className="-mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+        <p className="-mt-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
           Time of day, fasted or fed, equipment and hydration. Shown beside the comparison so a changed
           protocol is visible instead of being read as a changed result.
         </p>

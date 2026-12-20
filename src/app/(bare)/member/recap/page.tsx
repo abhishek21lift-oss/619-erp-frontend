@@ -135,16 +135,16 @@ function Hero({ recap }: { recap: MeRecap }) {
       <span aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full"
         style={{ background: `radial-gradient(circle, ${rgba(palette.emerald[500], 0.25)}, transparent 70%)` }} />
 
-      <p className="relative flex items-center gap-1.5 text-[11px] font-[750] uppercase tracking-[0.14em] opacity-80">
+      <p className="relative flex items-center gap-1.5 text-[12px] font-[750] uppercase tracking-[0.14em] opacity-80">
         <Sparkles size={13} aria-hidden /> {recap.in_progress ? 'So far this month' : 'Your recap is ready'}
       </p>
       <h2 className="relative mt-1 text-[32px] font-[850] leading-tight tracking-[-0.03em]">{monthName(recap.month)}</h2>
 
       <div className="relative mt-4 grid grid-cols-2 gap-2">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-[14px] px-3 py-2.5" style={{ background: 'rgba(255,255,255,0.1)' }}>
+          <div key={s.label} className="rounded-[14px] px-3 py-2.5" style={{ background: 'rgb(var(--rgb-white) / 0.1)' }}>
             <p className="text-[22px] font-[850] leading-none tabular-nums tracking-[-0.02em]">{s.value}</p>
-            <p className="mt-1.5 text-[10px] font-[750] uppercase tracking-[0.1em] opacity-75">{s.label}</p>
+            <p className="mt-1.5 text-[12px] font-[750] uppercase tracking-[0.1em] opacity-75">{s.label}</p>
           </div>
         ))}
       </div>
@@ -160,7 +160,7 @@ function Details({ recap }: { recap: MeRecap }) {
 
   return (
     <>
-      <Section title="Training" aside={vs ? <span className="text-[11px] font-[700]" style={{ color: MC.muted }}>{vs}</span> : null}>
+      <Section title="Training" aside={vs ? <span className="text-[12px] font-[700]" style={{ color: MC.muted }}>{vs}</span> : null}>
         <div className="grid grid-cols-3 gap-2">
           <Stat label="Sessions" value={String(t.sessions)} />
           <Stat label="Days" value={String(t.training_days)} />

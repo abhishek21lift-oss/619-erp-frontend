@@ -366,7 +366,7 @@ function AttendanceContent() {
                     <p className="text-[15px] font-[800] leading-tight">
                       {loading ? '—' : summary.checkedIn} of {loading ? '—' : summary.total} checked in
                     </p>
-                    <p className="mt-0.5 text-[11.5px] font-[650] text-white/90">
+                    <p className="mt-0.5 text-[12px] font-[650] text-white/90">
                       {loading ? 'Loading…' : `${summary.rate}% · ${isToday ? 'Today' : dateLabel}`}
                     </p>
                   </div>
@@ -375,11 +375,11 @@ function AttendanceContent() {
                 <div className="mt-2 flex items-center gap-1.5">
                   <button type="button" aria-label="Previous day" onClick={() => setDate(shiftDay(date, -1))}
                     className="grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white"
-                    style={{ background: 'rgba(255,255,255,0.16)' }}>
+                    style={{ background: 'rgb(var(--rgb-white) / 0.16)' }}>
                     <ChevronLeft size={18} aria-hidden />
                   </button>
                   <label className="relative flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-[800] focus-within:ring-2 focus-within:ring-white"
-                    style={{ background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.24)' }}>
+                    style={{ background: 'rgb(var(--rgb-white) / 0.16)', border: '1px solid rgb(var(--rgb-white) / 0.24)' }}>
                     <CalendarDays size={15} aria-hidden className="shrink-0" />
                     <span className="truncate">{dateLabel}</span>
                     {/* The native picker, invisible over the chip, so tapping
@@ -391,7 +391,7 @@ function AttendanceContent() {
                   </label>
                   <button type="button" aria-label="Next day" onClick={() => setDate(shiftDay(date, 1))} disabled={isToday}
                     className="grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-white/20 disabled:opacity-35 focus-visible:ring-2 focus-visible:ring-white"
-                    style={{ background: 'rgba(255,255,255,0.16)' }}>
+                    style={{ background: 'rgb(var(--rgb-white) / 0.16)' }}>
                     <ChevronRight size={18} aria-hidden />
                   </button>
                   {!isToday && (
@@ -540,7 +540,7 @@ function RateRing({ rate, checkedIn, total, loading, size = 96 }: {
             <stop offset="100%" stopColor={ringStops[2]} />
           </linearGradient>
         </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(var(--rgb-white) / 0.18)" strokeWidth={stroke} />
         <m.circle
           cx={size / 2} cy={size / 2} r={r} fill="none" stroke="url(#att-ring)" strokeWidth={stroke}
           strokeLinecap="round" pathLength={100} transform={`rotate(-90 ${size / 2} ${size / 2})`}
@@ -572,7 +572,7 @@ function StatusStrip({ summary, loading }: { summary: DaySummary; loading: boole
         return (
           <div key={s} className="rounded-[14px] px-2 py-2 text-center"
             style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-            <dt className="flex items-center justify-center gap-1 text-[11px] font-[750] uppercase tracking-[0.03em]"
+            <dt className="flex items-center justify-center gap-1 text-[12px] font-[750] uppercase tracking-[0.03em]"
               style={{ color: 'var(--text-muted)' }}>
               <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: st.color }} />
               {st.label}
@@ -627,8 +627,8 @@ function Segmented<T extends string>({ value, onChange, options, className = '',
             )}
             <span className="relative">{o.label}</span>
             {!!o.badge && (
-              <span className="relative grid h-5 min-w-[20px] place-items-center rounded-full px-1.5 text-[11px] font-[850] tabular-nums"
-                style={{ background: on ? 'rgba(255,255,255,0.3)' : 'var(--bg-subtle)', color: on ? '#fff' : 'var(--text-secondary)' }}>
+              <span className="relative grid h-5 min-w-[20px] place-items-center rounded-full px-1.5 text-[12px] font-[850] tabular-nums"
+                style={{ background: on ? 'rgb(var(--rgb-white) / 0.3)' : 'var(--bg-subtle)', color: on ? '#fff' : 'var(--text-secondary)' }}>
                 {o.badge}
               </span>
             )}
@@ -665,7 +665,7 @@ function MembersPanel({
     <div className="space-y-3.5">
       <StatusStrip summary={summary} loading={loading} />
       {summary.offRoster > 0 && (
-        <p className="px-1 text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+        <p className="px-1 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
           {summary.offRoster} record{summary.offRoster === 1 ? '' : 's'} on this day for member{summary.offRoster === 1 ? '' : 's'} not on the active roster.
         </p>
       )}
@@ -675,7 +675,7 @@ function MembersPanel({
         style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-[800]" style={{ color: 'var(--text-primary)' }}>{dateLabel}</p>
-          <p className="text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+          <p className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
             {summary.total} member{summary.total === 1 ? '' : 's'} · {summary.checkedIn} checked in
           </p>
         </div>
@@ -860,7 +860,7 @@ function RecentPanel({ recent, clients, isToday }: { recent: Attendance[]; clien
                       {clockTime(r.check_in)}{r.method ? ` · ${METHOD_LABEL[r.method] ?? r.method}` : ''}
                     </p>
                   </div>
-                  <span className="shrink-0 text-[11.5px] font-[700]" style={{ color: 'var(--text-muted)' }}>{ago(r.check_in)}</span>
+                  <span className="shrink-0 text-[12px] font-[700]" style={{ color: 'var(--text-muted)' }}>{ago(r.check_in)}</span>
                 </li>
               );
             })}
@@ -904,7 +904,7 @@ function InsightsPanel({ range, setRange, today, rosterSize, rangeRecords, range
   return (
     <div className="space-y-4">
       <RangeBar range={range} setRange={setRange} />
-      <p className="px-1 text-[11.5px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+      <p className="px-1 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
         Figures below cover the last {range} days; the daily chart always shows the last 7.
       </p>
       <RangeKpis records={rangeRecords} loading={rangeLoading} />
@@ -1011,7 +1011,7 @@ function RangeKpis({ records, loading }: { records: Attendance[]; loading: boole
         return (
           <div key={k.key} className="rounded-[20px] p-4"
             style={{ background: `radial-gradient(140px circle at 100% 0%, ${rgba(color, 0.14)}, transparent 70%), var(--bg-card)`, border: '1px solid var(--border)' }}>
-            <p className="text-[11px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{k.label}</p>
+            <p className="text-[12px] font-[800] uppercase tracking-[0.08em]" style={{ color: 'var(--text-muted)' }}>{k.label}</p>
             {loading
               ? <div className="mt-2 h-7 w-12 animate-pulse rounded-md" style={{ background: 'var(--bg-subtle)' }} />
               : <p className="mt-1.5 text-[26px] font-[850] leading-none tabular-nums" style={{ color }}>{value}</p>}
