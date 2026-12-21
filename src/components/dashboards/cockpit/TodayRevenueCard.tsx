@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronRight, Clock, IndianRupee, Wallet } from 'lucide-react';
 import { palette } from '@/lib/palette';
 import {
-  pastel as vivid, enamelFill, moneyBarSurface,
+  pastel as vivid, enamelFill, moneyBarSurface, revenueInk, revenueSurface,
 } from '@/components/dashboards/pastelTheme';
 import type { DashData } from '@/components/dashboards/PtOsDashboard';
 import { C, CountUp, EASE, Glass, fmtINR } from './dashboardShared';
@@ -66,8 +66,8 @@ function RevenueBar({
   tone: 'green' | 'amber'; pct: number; onClick: () => void; reduce: boolean; delay: number;
 }) {
   const width = Math.max(0, Math.min(100, pct));
-  const toneInk = tone === 'green' ? vivid.greenDeep : vivid.orange;
-  const toneLight = tone === 'green' ? vivid.green : vivid.amber;
+  const toneInk = tone === 'green' ? vivid.greenDeep : vivid.amberInk;
+  const toneLight = tone === 'green' ? vivid.green : vivid.orange;
   return (
     <m.button
       type="button"
@@ -134,20 +134,20 @@ export function TodayRevenue({ d, loading }: { d: DashData; loading: boolean }) 
   if (!loading && collected === 0 && pending === 0) {
     return (
       <Link href="/finance/collected-payments"
-        className="block rounded-[20px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:rounded-[24px]"
+        className="block rounded-[26px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:rounded-[30px]"
         style={{ outlineColor: palette.emerald[600] }}>
-        <Glass className="flex items-center gap-3 px-4 py-3.5" wash={vivid.greenDeep}>
+        <Glass className="flex items-center gap-3 px-4 py-3.5" style={revenueSurface}>
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
             style={enamelFill('green')}>
             <IndianRupee size={16} />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-[15px] font-[820] tracking-[-0.015em]" style={{ color: C.ink }}>Today&apos;s Revenue</h3>
-            <p className="mt-0.5 text-[12px] font-[600]" style={{ color: C.muted }}>
+            <h3 className="text-[15px] font-[820] tracking-[-0.015em]" style={{ color: revenueInk.ink }}>Today&apos;s Revenue</h3>
+            <p className="mt-0.5 text-[12px] font-[600]" style={{ color: revenueInk.muted }}>
               No payments today · nothing pending.
             </p>
           </div>
-          <ChevronRight size={16} aria-hidden style={{ color: C.muted }} />
+          <ChevronRight size={16} aria-hidden style={{ color: revenueInk.muted }} />
         </Glass>
       </Link>
     );
@@ -159,7 +159,7 @@ export function TodayRevenue({ d, loading }: { d: DashData; loading: boolean }) 
     // buttons inside a button.
     <Glass
       className="cursor-pointer p-4 sm:p-5"
-      wash={vivid.greenDeep}
+      style={revenueSurface}
       onClick={() => router.push('/finance/collected-payments')}
     >
       {/* The header carries the card's colour, so the money below it does not
@@ -173,23 +173,23 @@ export function TodayRevenue({ d, loading }: { d: DashData; loading: boolean }) 
               <IndianRupee size={16} />
             </span>
             <div>
-              <h3 className="text-[17px] font-[840] tracking-[-0.025em] sm:text-[18px]" style={{ color: C.ink }}>
+              <h3 className="text-[17px] font-[840] tracking-[-0.025em] sm:text-[18px]" style={{ color: revenueInk.ink }}>
                 Today&apos;s Revenue
               </h3>
-              <p className="mt-0.5 text-[12px] font-[550]" style={{ color: C.muted }}>
+              <p className="mt-0.5 text-[12px] font-[550]" style={{ color: revenueInk.muted }}>
                 {loading ? 'Refreshing…' : `${payments} payment${payments === 1 ? '' : 's'} today`}
               </p>
             </div>
           </div>
           {overdue > 0 && (
             <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-[750] uppercase tracking-[0.08em]"
-              style={{ background: `color-mix(in srgb, ${C.danger} 10.98%, transparent)`, color: C.danger, boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${C.danger} 21.96%, transparent)` }}>
+              style={{ background: `color-mix(in srgb, ${palette.red[600]} 12%, transparent)`, color: palette.red[700], boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${palette.red[600]} 22%, transparent)` }}>
               {overdue} overdue
             </span>
           )}
         </div>
         <div className="mt-3 h-[2px] w-full rounded-full"
-          style={{ background: `linear-gradient(90deg, ${vivid.greenDeep}, ${vivid.orange}, transparent)` }} />
+          style={{ background: `linear-gradient(90deg, ${vivid.greenDeep}, ${vivid.roseDeep}, ${vivid.amberInk}, transparent)` }} />
       </div>
 
       <div className="flex flex-col gap-2.5 sm:flex-row">

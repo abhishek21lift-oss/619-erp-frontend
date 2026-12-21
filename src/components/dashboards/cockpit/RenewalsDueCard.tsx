@@ -10,7 +10,8 @@ import ClientAvatar from '@/components/pt-os/ClientAvatar';
 import { palette, rgba } from '@/lib/palette';
 import { telLink, whatsappLink } from '@/lib/coach-insights';
 import {
-  pastel as vivid, enamelFill, softIcon, chipSurface, wellSurface, type EnamelTone,
+  pastel as vivid, enamelFill, renewalsSurface, softIcon, chipSurface, wellSurface,
+  type EnamelTone,
 } from '@/components/dashboards/pastelTheme';
 import type { OpsData } from '@/components/dashboards/PtOsDashboard';
 import { Glass, Skel } from './dashboardShared';
@@ -39,7 +40,7 @@ export default function RenewalsDueCard({ ops, loading, failed, onRetry }: {
   const renewals = ops?.renewals_due ?? [];
   if (failed) {
     return (
-      <Glass className="flex items-center gap-3 px-4 py-3.5" wash={vivid.orange}>
+      <Glass className="flex items-center gap-3 px-4 py-3.5" style={renewalsSurface}>
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
           style={enamelFill('amber')}>
           <AlertTriangle size={16} />
@@ -63,7 +64,7 @@ export default function RenewalsDueCard({ ops, loading, failed, onRetry }: {
   // Same rule as the AI Coach row: an empty list is one line, not a panel.
   if (!loading && renewals.length === 0) {
     return (
-      <Glass className="flex items-center gap-3 px-4 py-3.5" wash={vivid.greenDeep}>
+      <Glass className="flex items-center gap-3 px-4 py-3.5" style={renewalsSurface}>
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
           style={enamelFill('green')}>
           <CheckCircle2 size={16} />
@@ -76,7 +77,7 @@ export default function RenewalsDueCard({ ops, loading, failed, onRetry }: {
     );
   }
   return (
-    <Glass className="p-4 sm:p-5 flex flex-col" wash={vivid.orange}>
+    <Glass className="p-4 sm:p-5 flex flex-col" style={renewalsSurface}>
       <div className="flex items-center justify-between mb-3.5">
         <div className="flex items-center gap-3">
           <span className="flex h-12 w-12 items-center justify-center rounded-[15px] shrink-0"
@@ -144,7 +145,7 @@ export default function RenewalsDueCard({ ops, loading, failed, onRetry }: {
                   <a href={wa} target="_blank" rel="noopener noreferrer"
                     aria-label={`WhatsApp ${r.name} about renewal`}
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-[0.96]"
-                    style={{ background: rgba(palette.emerald[500], 0.12), color: 'var(--success-text)' }}>
+                    style={{ background: rgba(palette.emerald[500], 0.12), color: palette.emerald[700] }}>
                     <MessageCircle size={16} aria-hidden />
                   </a>
                 )}
@@ -152,7 +153,7 @@ export default function RenewalsDueCard({ ops, loading, failed, onRetry }: {
                   <a href={tel}
                     aria-label={`Call ${r.name} about renewal`}
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition active:scale-[0.96]"
-                    style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}>
+                    style={{ ...chipSurface, color: C.ink }}>
                     <Phone size={15} aria-hidden />
                   </a>
                 )}
