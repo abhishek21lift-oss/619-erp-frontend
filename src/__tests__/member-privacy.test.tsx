@@ -33,7 +33,7 @@ describe('<MemberPrivacy />', () => {
 
   it('asks before requesting deletion, then shows the requested state', async () => {
     render(<ToastProvider><MemberPrivacy /></ToastProvider>);
-    fireEvent.click(await screen.findByRole('button', { name: 'Request account deletion' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Request account deletion/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, request deletion' }));
 
     await vi.waitFor(() => expect(mocks.requestDeletion).toHaveBeenCalledTimes(1));
@@ -44,7 +44,7 @@ describe('<MemberPrivacy />', () => {
     mocks.deletion.mockResolvedValue({ data: { requested_at: '2026-11-05T09:00:00.000Z' } });
     render(<ToastProvider><MemberPrivacy /></ToastProvider>);
     expect(await screen.findByText(/Deletion requested/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Request account deletion' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Request account deletion/ })).toBeNull();
   });
 
   it('renders the export even when the deletion read fails', async () => {

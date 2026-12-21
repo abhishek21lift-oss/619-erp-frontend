@@ -10,7 +10,6 @@ import PwaInit from '@/components/PwaInit';
 import ScrollRestoration from '@/components/ScrollRestoration';
 import ViewportProbe from '@/components/dev/ViewportProbe';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import { GoogleAuthWrapper } from '@/components/GoogleAuthWrapper';
 import { NavScrollProvider } from '@/contexts/nav-scroll-context';
 import './globals.css';
 
@@ -250,8 +249,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
          * ErrorBoundary is outermost so a throw from AuthProvider's
          * effect still renders the fallback instead of a blank page.
          */}
-        <GoogleAuthWrapper clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? ''}>
-          <ErrorBoundary>
+        <ErrorBoundary>
             <ThemeProvider>
               <PortalAuthProvider>
                 <FeaturesProvider>
@@ -290,7 +288,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </PortalAuthProvider>
             </ThemeProvider>
           </ErrorBoundary>
-        </GoogleAuthWrapper>
       </body>
     </html>
   );

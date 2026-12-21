@@ -126,8 +126,10 @@ export function KpiCard({
   );
 
   if (!href) return inner;
+  // No aria-label: it would replace the card's visible label and value with a
+  // shorter name, which fails WCAG 2.5.3 (label in name).
   return (
-    <Link href={href} className="block focus:outline-none" aria-label={label}>
+    <Link href={href} className="block focus:outline-none">
       {inner}
     </Link>
   );

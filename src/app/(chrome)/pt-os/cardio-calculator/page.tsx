@@ -140,8 +140,14 @@ function Metric({
       <dt className="text-[12px] font-[700] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
         {label}
       </dt>
-      <dd className="mt-0.5 text-[15px] font-[800]" style={{ color: 'var(--text-primary)' }}>{value}</dd>
-      {hint && <p className="mt-0.5 text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>{hint}</p>}
+      <dd className="mt-0.5 text-[15px] font-[800]" style={{ color: 'var(--text-primary)' }}>
+        {value}
+        {hint && (
+          <span className="mt-0.5 block text-[12px] font-normal leading-snug" style={{ color: 'var(--text-muted)' }}>
+            {hint}
+          </span>
+        )}
+      </dd>
     </div>
   );
 }

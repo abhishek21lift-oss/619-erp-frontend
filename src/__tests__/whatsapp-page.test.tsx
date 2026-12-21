@@ -63,7 +63,7 @@ describe('WhatsApp page honesty', () => {
   it('disables Open for a member with no usable number', async () => {
     render(<WhatsAppPage />);
     const row = await screen.findByText('No Number');
-    const button = row.closest('[role="button"]')?.querySelector('button');
+    const button = row.closest('[data-member-row]')?.querySelector('button');
     await waitFor(() => expect(button).toBeDisabled());
   });
 

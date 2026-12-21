@@ -237,11 +237,12 @@ export function ProfileHero({
           <div className="relative -mt-8 shrink-0 sm:-mt-10">
             <input aria-label="Upload a profile photo" ref={avatarInput} type="file" accept={ACCEPT} className="hidden"
               onChange={(e) => take(e, onPickAvatar)} />
+            {/* Keep the visible initials inside the accessible name. */}
             <button
               type="button"
               onClick={() => avatarInput.current?.click()}
               disabled={avatarUploading}
-              aria-label={avatar ? 'Change profile photo' : 'Add a profile photo'}
+              aria-label={avatar ? 'Change profile photo' : `Add a profile photo, ${initials(me.name)}`}
               className="group relative flex h-[80px] w-[80px] items-center justify-center overflow-hidden rounded-full text-[28px] font-[880] text-white transition-transform hover:scale-[1.03] sm:h-[104px] sm:w-[104px] sm:text-[36px]"
               style={{
                 // A gradient ring, Apple Fitness style: the padding-box is the

@@ -27,7 +27,7 @@ const code = (s: string) => s
 const src = (...p: string[]) => code(readFileSync(srcPath(...p), 'utf8'));
 
 const page = src('app', 'pt-os', 'today', 'page.tsx');
-const card = src('components', 'dashboards', 'PtOsDashboard.tsx');
+const card = src('components', 'dashboards', 'cockpit', 'TodayScheduleCard.tsx');
 
 describe('one clock, one format', () => {
   // The dashboard card and this page render the same start_time off the same

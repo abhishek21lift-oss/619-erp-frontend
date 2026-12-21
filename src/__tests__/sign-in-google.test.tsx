@@ -22,6 +22,7 @@ vi.mock('@/hooks/useWebAuthn', () => ({
   webAuthnError: () => 'passkey failed',
 }));
 vi.mock('@react-oauth/google', () => ({
+  GoogleOAuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   GoogleLogin: (props: { onSuccess: (r: { credential: string }) => void }) => (
     <button data-testid="google-login" onClick={() => props.onSuccess({ credential: 'cred-1' })}>
       Continue with Google

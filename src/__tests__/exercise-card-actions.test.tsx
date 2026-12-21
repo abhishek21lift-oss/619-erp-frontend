@@ -39,6 +39,22 @@ const openMenu = () =>
   fireEvent.click(screen.getByRole('button', { name: /exercise actions/i }));
 
 describe('library exercise actions', () => {
+  it('opens from one named button without nesting the action buttons', () => {
+    const onOpen = vi.fn();
+    const { container } = render(
+      <ExerciseCard
+        exercise={ex()}
+        onOpen={onOpen}
+        onToggleFavorite={vi.fn()}
+        onEdit={vi.fn()}
+      />,
+    );
+
+    expect(container.querySelector('[role="button"]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Barbell Squat' }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
   it('offers a built-in as duplicate-and-edit, not a disabled Edit', () => {
     const onEdit = vi.fn();
     const onDelete = vi.fn();

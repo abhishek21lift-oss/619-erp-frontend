@@ -130,8 +130,8 @@ describe('editing an enrolment that already exists', () => {
     await renderPage();
 
     expect(screen.getByText('Training Availability')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Session Length' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Equipment' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Session Length: 75 minutes' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Equipment: Dumbbells Only' })).toBeTruthy();
 
     fireEvent.click(await screen.findByRole('button', { name: /save changes/i }));
 
@@ -165,7 +165,7 @@ describe('editing an enrolment that already exists', () => {
     const panel = (await screen.findByText(/Existing enrolment/i)).closest('section')!;
     expect(within(panel).getByText(/· 3 months/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'PT Duration' }));
+    fireEvent.click(screen.getByRole('button', { name: 'PT Duration: 3 Months' }));
     fireEvent.click(await screen.findByRole('button', { name: '6 Months' }));
 
     expect(within(panel).getByText(/· 3 months/)).toBeTruthy();

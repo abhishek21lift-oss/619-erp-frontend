@@ -104,7 +104,7 @@ describe('the top bar exposes which menu is open', () => {
     expect(profile).toContain('aria-expanded={open}');
     expect(profile).toContain('aria-controls="topbar-profile-menu"');
     expect(profile).toContain('id="topbar-profile-menu"');
-    expect(profile).toContain('aria-label="Account menu"');
+    expect(profile).toContain('aria-label={`Account menu, ${initials}`}');
   });
 
   it('returns focus to the trigger when Escape closes a menu', () => {

@@ -210,6 +210,7 @@ export function PremiumBarChart({
         } : null}
         enableLabel={false}
         role="img"
+        ariaLabel={shellProps.ariaLabel}
         isFocusable
         theme={nivoThemeFor(surface)}
         {...motionProps}

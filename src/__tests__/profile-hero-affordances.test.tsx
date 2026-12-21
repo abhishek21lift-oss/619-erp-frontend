@@ -100,14 +100,14 @@ describe('the avatar says it can be changed', () => {
   it('opens the file picker on a plain tap', () => {
     const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {});
     hero();
-    fireEvent.click(screen.getByRole('button', { name: 'Add a profile photo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add a profile photo, AK' }));
     expect(click).toHaveBeenCalledTimes(1);
     click.mockRestore();
   });
 
   it('names the action for a screen reader in both states', () => {
     const { unmount } = hero({ avatarUrl: null });
-    expect(screen.getByRole('button', { name: 'Add a profile photo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add a profile photo, AK' })).toBeInTheDocument();
     unmount();
     hero({ avatarUrl: '/uploads/a.jpg' });
     expect(screen.getByRole('button', { name: 'Change profile photo' })).toBeInTheDocument();
@@ -163,7 +163,7 @@ describe('targets a finger can hit', () => {
 
   it('keeps the avatar itself well past 44px', () => {
     hero();
-    expect(screen.getByRole('button', { name: 'Add a profile photo' }).className)
+    expect(screen.getByRole('button', { name: 'Add a profile photo, AK' }).className)
       .toContain('h-[80px]');
   });
 });

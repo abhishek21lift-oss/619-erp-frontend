@@ -78,7 +78,6 @@ export default function StudioHome({
   // instead of spinning forever.
   useEffect(() => {
     if (!loading) return;
-    console.debug('[root] auth loading — starting 10s timeout fallback');
     const t = setTimeout(() => {
       console.error('[root] auth init timed out after 10s — showing error screen');
       setTimedOut(true);

@@ -4,6 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 const { onSuccessProps } = vi.hoisted(() => ({ onSuccessProps: vi.fn() }));
 
 vi.mock('@react-oauth/google', () => ({
+  GoogleOAuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   GoogleLogin: (props: {
     width: string; theme: string; text: string;
     onSuccess: (r: { credential: string }) => void;
