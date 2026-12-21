@@ -293,17 +293,12 @@ function WAContent() {
                 filtered.map((member) => {
                   const isSelected = selected.includes(member.id);
                   const reachable = Boolean(toWhatsAppNumber(member.mobile));
+                  // The row is not interactive itself: a role=button here
+                  // would nest the checkbox and Open inside it (WCAG 4.1.2).
                   return (
                     <div
                       key={member.id}
-                      onClick={() => toggleSelect(member.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSelect(member.id); }
-                      }}
-                      role="button"
-                      tabIndex={0}
-                      aria-pressed={isSelected}
-                      aria-label={`Select ${member.name || 'member'}`}
+                      data-member-row={member.id}
                       className={`flex items-center gap-3 border-b border-gray-100 px-4 py-3 transition-colors ${isSelected ? 'bg-brand-50' : 'hover:bg-gray-50'}`}
                     >
                       <input
@@ -311,7 +306,6 @@ function WAContent() {
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => toggleSelect(member.id)}
-                        onClick={(e) => e.stopPropagation()}
                         className="h-4 w-4 accent-brand-500"
                       />
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-brand-100 bg-brand-50 text-xs font-bold text-brand-700">
@@ -329,7 +323,7 @@ function WAContent() {
                         </div>
                       </div>
                       <button
-                        onClick={(e) => { e.stopPropagation(); openWhatsApp(member); }}
+                        onClick={() => openWhatsApp(member)}
                         disabled={!reachable}
                         title={reachable ? 'Open a pre-filled WhatsApp chat' : 'Add a valid mobile number first'}
                         className="flex shrink-0 items-center gap-1.5 rounded-[10px] px-3 py-2 text-[12px] font-bold transition-opacity disabled:cursor-not-allowed disabled:opacity-40"

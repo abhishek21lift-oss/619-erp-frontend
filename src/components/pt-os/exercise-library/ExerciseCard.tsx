@@ -87,12 +87,6 @@ export const ExerciseCard = React.memo(function ExerciseCard({
 
   return (
     <div
-      role="button"
-      tabIndex={0}
-      onClick={() => onOpen(ex)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(ex); }
-      }}
       style={toneVars(tone)}
       className={cn(
         // ── No container box on a phone ─────────────────────────────────
@@ -113,7 +107,7 @@ export const ExerciseCard = React.memo(function ExerciseCard({
         'sm:transition-all sm:duration-300 sm:ease-[cubic-bezier(0.16,1,0.3,1)]',
         'sm:hover:-translate-y-1 sm:hover:shadow-[0_2px_4px_rgba(15,23,42,0.04),0_22px_44px_-18px_rgba(15,23,42,0.22)]',
         'sm:dark:hover:shadow-[0_22px_44px_-18px_rgba(0,0,0,0.6)]',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--rgb-brand) / 0.4)]',
+        'focus-within:ring-2 focus-within:ring-[rgb(var(--rgb-brand) / 0.4)]',
         selected && 'ring-2 ring-[rgb(var(--rgb-brand) / 0.5)] sm:border-[rgb(var(--rgb-brand) / 0.4)]',
         archived && 'opacity-60',
         dense ? 'p-3 gap-2' : 'gap-2.5 px-1 py-3.5 sm:gap-3 sm:p-4',
@@ -136,6 +130,16 @@ export const ExerciseCard = React.memo(function ExerciseCard({
           />
         </span>
       )}
+
+      {/* The card-wide open target is a sibling of the action buttons rather
+          than a role=button wrapper around them, which nested interactive
+          controls and failed WCAG 4.1.2. */}
+      <button
+        type="button"
+        aria-label={`Open ${ex.name}`}
+        onClick={() => onOpen(ex)}
+        className="absolute inset-0 z-[1] rounded-[22px] focus:outline-none"
+      />
 
       <div className="relative flex items-start justify-between gap-3">
         <span
@@ -167,7 +171,7 @@ export const ExerciseCard = React.memo(function ExerciseCard({
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-0.5">
+        <div className="relative z-10 flex shrink-0 items-center gap-0.5">
           <button
             type="button"
             aria-label={ex.is_favorite ? 'Remove from favorites' : 'Add to favorites'}

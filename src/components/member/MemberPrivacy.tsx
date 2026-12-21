@@ -52,7 +52,7 @@ export default function MemberPrivacy() {
   return (
     <Section title="Privacy and data">
       <Card>
-        <a href={api.me.exportUrl()} download aria-label="Download my data"
+        <a href={api.me.exportUrl()} download
           className="flex min-h-[56px] items-center gap-3 px-4 py-3"
           style={{ borderBottom: '1px solid var(--border)' }}>
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px]"
@@ -100,7 +100,7 @@ export default function MemberPrivacy() {
             </div>
           </div>
         ) : (
-          <button type="button" onClick={() => setConfirming(true)} aria-label="Request account deletion"
+          <button type="button" onClick={() => setConfirming(true)}
             className="flex min-h-[56px] w-full items-center gap-3 px-4 py-3 text-left">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px]"
               style={{ background: rgba(MC.danger, 0.1), color: MC.danger }}>

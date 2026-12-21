@@ -40,7 +40,7 @@ describe('RadioField — naming a group', () => {
     // A <label> cannot name three radios. <legend> can, and an AT announces it
     // before each option.
     render(<RadioField field={makeField('wrong_amount')} legend="Reject reason" options={REASONS} />);
-    const group = screen.getByRole('group', { name: 'Reject reason' });
+    const group = screen.getByRole('radiogroup', { name: 'Reject reason' });
     expect(group.tagName).toBe('FIELDSET');
     expect(within(group).getAllByRole('radio')).toHaveLength(3);
   });
@@ -85,7 +85,7 @@ describe('RadioField — state', () => {
         description="The member is told this."
       />,
     );
-    const group = screen.getByRole('group', { name: 'Reject reason' });
+    const group = screen.getByRole('radiogroup', { name: 'Reject reason' });
     const describedBy = group.getAttribute('aria-describedby');
     expect(describedBy).toBeTruthy();
     expect(document.getElementById(describedBy!)?.textContent).toBe('The member is told this.');
@@ -103,7 +103,7 @@ describe('RadioField — state', () => {
         description="The member is told this."
       />,
     );
-    const group = screen.getByRole('group', { name: 'Reject reason' });
+    const group = screen.getByRole('radiogroup', { name: 'Reject reason' });
     expect(group.getAttribute('aria-invalid')).toBe('true');
     const describedBy = group.getAttribute('aria-describedby')!;
     // The error takes the row: a hint read before the thing that went wrong is
@@ -157,7 +157,7 @@ describe('RadioField — state', () => {
     );
     // The name must stay "Reject reason" — WCAG 2.5.3 is about the visible and
     // accessible names matching, and "Reject reason *" matches neither well.
-    const group = screen.getByRole('group', { name: 'Reject reason' });
+    const group = screen.getByRole('radiogroup', { name: 'Reject reason' });
     expect(group.getAttribute('aria-required')).toBe('true');
   });
 });

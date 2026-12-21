@@ -646,6 +646,9 @@ export function RadioField<T extends string = string>({
 
   return (
     <fieldset
+      // A radio group is the role that actually supports aria-required; a
+      // plain fieldset (role=group) does not.
+      role="radiogroup"
       className={cn('min-w-0 border-0 p-0 m-0', className)}
       aria-describedby={describedBy}
       aria-invalid={error ? true : undefined}
@@ -906,7 +909,6 @@ export function ChoiceChips<T extends string = string>({
       className={cn('min-w-0 border-0 p-0 m-0', className)}
       aria-describedby={describedBy}
       aria-invalid={error ? true : undefined}
-      aria-required={required || undefined}
       disabled={disabled}
     >
       <legend
@@ -930,7 +932,12 @@ export function ChoiceChips<T extends string = string>({
           tabindex the container is never focused — only the selected chip is —
           so handling it there would rely on the event bubbling, and would put
           an interactive role on an element that cannot receive focus. */}
-      <div role="radiogroup" aria-label={legend} className="flex flex-wrap gap-1.5">
+      <div
+        role="radiogroup"
+        aria-label={legend}
+        aria-required={required || undefined}
+        className="flex flex-wrap gap-1.5"
+      >
         {options.map((o) => {
           const selected = field.state.value === o.value;
           const isTabStop = enabled[focusIndex]?.value === o.value;

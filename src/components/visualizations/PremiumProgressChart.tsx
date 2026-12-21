@@ -173,6 +173,7 @@ export function PremiumProgressChart({
         enableLabels={false}
         isInteractive
         role="img"
+        ariaLabel={shellProps.ariaLabel}
         theme={nivoThemeFor(surface)}
         {...motionProps}
         layers={single

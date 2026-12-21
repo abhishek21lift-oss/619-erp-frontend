@@ -34,7 +34,7 @@ afterEach(() => {
 describe('the topbar profile menu', () => {
   it('is a labelled, collapsed trigger until opened', () => {
     renderMenu();
-    const trigger = screen.getByRole('button', { name: 'Account menu' });
+    const trigger = screen.getByRole('button', { name: 'Account menu, AR' });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('link', { name: 'My Profile' })).not.toBeInTheDocument();
   });
@@ -42,7 +42,7 @@ describe('the topbar profile menu', () => {
   it('shows the account destinations when open', () => {
     renderMenu(true);
 
-    expect(screen.getByRole('button', { name: 'Account menu' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Account menu, AR' })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('link', { name: 'My Profile' })).toHaveAttribute('href', '/settings/profile');
     expect(screen.getByRole('link', { name: 'Account Settings' })).toHaveAttribute('href', '/settings/profile?tab=preferences');
     expect(screen.getByRole('link', { name: 'Help & Support' })).toHaveAttribute('href', '/help');
@@ -73,7 +73,7 @@ describe('the topbar profile menu', () => {
 
   it('closes on Escape and returns focus to the avatar', () => {
     const { onOpenChange } = renderMenu(true);
-    const trigger = screen.getByRole('button', { name: 'Account menu' });
+    const trigger = screen.getByRole('button', { name: 'Account menu, AR' });
     trigger.focus();
 
     fireEvent.keyDown(document, { key: 'Escape' });

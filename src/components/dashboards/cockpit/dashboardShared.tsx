@@ -4,9 +4,42 @@
 // They import the dashboard's pastel theme directly, which is why
 // palette.test.ts confines them to components/dashboards/.
 
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
-import { skeletonFill, tileSurface, trendDown, trendUp } from '@/components/dashboards/pastelTheme';
+import { palette } from '@/lib/palette';
+import {
+  pastel as vivid, skeletonFill, softIcon, tileSurface, trendDown, trendUp,
+} from '@/components/dashboards/pastelTheme';
+
+/** The house easing curve, already used inline throughout the dashboard. */
+export const EASE = [0.16, 1, 0.3, 1] as const;
+
+// Named for what the colour means, not what hue it is. The old keys were
+// maroon/crimson/purple/rose/cyan, which stopped being useful the moment five
+// of them resolved to the same blue.
+export const C = {
+  // Ink is the action colour in the pastel pass; status still reads its own
+  // semantic family.
+  primary:    vivid.ink,
+  success:    palette.emerald[500],
+  successText: palette.emerald[700],
+  warning:    palette.amber[500],
+  warningText: palette.amber[700],
+  danger:     palette.red[600],
+  ink:        vivid.ink,
+  muted:      vivid.muted,
+};
+
+export function fmtINR(n: number | string | null | undefined) {
+  return '₹' + Number(n ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+}
+export function fmtCompact(n: number | string | null | undefined) {
+  const v = Number(n ?? 0);
+  if (v >= 1e7) return '₹' + (v / 1e7).toFixed(2).replace(/\.00$/, '') + 'Cr';
+  if (v >= 1e5) return '₹' + (v / 1e5).toFixed(2).replace(/\.00$/, '') + 'L';
+  if (v >= 1e3) return '₹' + (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+  return fmtINR(v);
+}
 
 /** Month-on-month change. */
 export function TrendBadge({ pct }: { pct: number | null }) {
@@ -58,4 +91,59 @@ export function Glass({ children, className = '', style, onClick, wash }: {
 
 export function Skel({ w = 'w-full', h = 'h-4', r = 'rounded-xl' }: { w?: string; h?: string; r?: string }) {
   return <div className={`${w} ${h} ${r} animate-pulse`} style={{ background: skeletonFill }} />;
+}
+
+export function SectionLabel({ children, icon, tone = C.primary }: {
+  children: ReactNode; icon?: ReactNode;
+  /** The section's family colour, 600+ so the 12px glyph clears AA on white. */
+  tone?: string;
+}) {
+  // A quiet overline, not a second headline: the cards below already carry
+  // 18px titles, and two display sizes this close competed instead of
+  // grouping. Inter, because 21st section labels are neutral UI text.
+  return (
+    <h2 className="mb-2 flex items-center gap-1.5 px-1 text-[12px] font-[800] uppercase tracking-[0.15em]"
+      // Fixed warm ink: the ambient canvas is light in both themes.
+      style={{ color: C.muted }}>
+      {icon && (
+        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[7px] [&>svg]:h-3 [&>svg]:w-3"
+          style={softIcon(tone, tone)} aria-hidden>
+          {icon}
+        </span>
+      )}
+      {children}
+    </h2>
+  );
+}
+
+/** Counts to `value` on mount and on every change. Respects reduced motion by
+ *  landing on the number immediately. */
+export function CountUp({ value, format, reduce }: {
+  value: number;
+  format: (n: number) => string;
+  reduce: boolean;
+}) {
+  const [shown, setShown] = useState(value);
+  const fromRef = useRef(value);
+
+  useEffect(() => {
+    const from = fromRef.current;
+    fromRef.current = value;
+    if (reduce || from === value) { setShown(value); return; }
+
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const p = Math.min((now - t0) / 650, 1);
+      // easeOutCubic: quick to nearly-there, then settles. A linear ramp on a
+      // money figure reads like a slot machine.
+      const e = 1 - Math.pow(1 - p, 3);
+      setShown(from + (value - from) * e);
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value, reduce]);
+
+  return <>{format(Math.round(shown))}</>;
 }

@@ -94,6 +94,7 @@ export function PremiumSparkline({
         enableSlices={false}
         layers={['areas', 'lines', LastPointLayer, 'mesh']}
         role="img"
+        ariaLabel={ariaLabel}
         theme={nivoThemeFor(surface)}
         {...motionProps}
         tooltip={({ point }) => (

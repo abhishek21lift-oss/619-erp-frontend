@@ -123,7 +123,9 @@ export function PieBase({
       enableArcLabels={false}
       enableArcLinkLabels={false}
       isInteractive
-      role="img"
+      // ChartShell owns the img role and accessible name; Nivo's pie svg
+      // would otherwise be a second, unnamed role="img".
+      role="presentation"
       theme={nivoThemeFor(surface)}
       {...motionProps}
       layers={layers}

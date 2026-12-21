@@ -83,6 +83,10 @@ export function SearchableSelect({
   const filtered = normalized.filter((o) => o.label.toLowerCase().includes(query.trim().toLowerCase()));
   const exactMatch = normalized.some((o) => o.label.toLowerCase() === query.trim().toLowerCase());
   const selected = normalized.find((o) => o.value === value);
+  // The button's visible text is the selected label (or the raw value), so the
+  // accessible name has to contain it as well as the field label.
+  const selectedText = selected ? selected.label : (typeof value === 'string' ? value : '');
+  const accessibleName = selectedText ? `${label}: ${selectedText}` : label;
 
   return (
     <div className="relative" ref={wrapRef}>
@@ -93,7 +97,7 @@ export function SearchableSelect({
       )}
       <button
         type="button"
-        aria-label={label}
+        aria-label={accessibleName}
         // Accurate, and deliberately no more than that: this button opens a
         // popup and its expanded state is now announced. What is NOT declared
         // is role="combobox" with aria-controls and aria-activedescendant —

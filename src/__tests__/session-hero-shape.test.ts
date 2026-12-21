@@ -32,6 +32,10 @@ const dashboard = readFileSync(
   join(__dirname, '..', 'components', 'dashboards', 'PtOsDashboard.tsx'),
   'utf8',
 );
+const hero = readFileSync(
+  join(__dirname, '..', 'components', 'dashboards', 'cockpit', 'HeroHeader.tsx'),
+  'utf8',
+);
 
 describe('the session hero sits inside the shell like the rest', () => {
   it('does not cancel the shell padding', () => {
@@ -48,7 +52,7 @@ describe('the session hero sits inside the shell like the rest', () => {
   it('uses the same radii the dashboard hero does', () => {
     // Read off the dashboard rather than hard-coded twice, so a change there
     // fails here instead of letting the two drift apart silently.
-    const radii = dashboard.match(/rounded-\[\d+px\] sm:rounded-\[\d+px\]/)?.[0];
+    const radii = hero.match(/rounded-\[\d+px\] sm:rounded-\[\d+px\]/)?.[0];
     expect(radii).toBeTruthy();
     expect(page).toContain(radii!);
   });

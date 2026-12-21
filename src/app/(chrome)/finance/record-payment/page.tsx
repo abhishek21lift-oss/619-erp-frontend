@@ -333,7 +333,7 @@ export default function RecordPaymentPage() {
                 {[['1','2','3'],['4','5','6'],['7','8','9'],['.','0','⌫']].map((row, ri) => (
                   <div key={ri} className="flex">
                     {row.map(d => (
-                      <button key={d} onClick={() => pad(d)}
+                      <button key={d} aria-label={d === '⌫' ? 'Backspace' : undefined} onClick={() => pad(d)}
                         className="flex flex-1 items-center justify-center rounded-2xl text-[22px] font-medium tracking-[-0.01em] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] active:bg-[var(--bg-subtle)]"
                         style={{ height: 56 }}>
                         {d === '⌫' ? <Delete size={18} className="text-[var(--text-muted)]" /> : d}

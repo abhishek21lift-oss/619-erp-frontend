@@ -78,10 +78,12 @@ export default function TopbarProfileMenu({
 
   return (
     <div ref={wrapRef} className="relative">
+      {/* Include the visible initials: an aria-label that replaces visible
+          text with a different name fails WCAG 2.5.3 (label in name). */}
       <m.button
         ref={triggerRef}
         type="button"
-        aria-label="Account menu"
+        aria-label={`Account menu, ${initials}`}
         aria-expanded={open}
         aria-controls="topbar-profile-menu"
         onClick={() => onOpenChange(!open)}

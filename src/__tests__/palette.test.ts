@@ -320,7 +320,9 @@ describe('the app uses only the palette', () => {
       }
     };
     walk(join(process.cwd(), 'src'));
-    expect(users).toEqual(['components/dashboards/PtOsDashboard.tsx']);
+    expect(users.sort()).toEqual([
+      'components/dashboards/cockpit/TodayScheduleCard.tsx',
+    ]);
   });
 
   it('confines the dashboard pastel colours to the dashboard', () => {
@@ -342,9 +344,14 @@ describe('the app uses only the palette', () => {
     walk(join(process.cwd(), 'src'));
     expect(users.sort()).toEqual([
       'components/dashboards/PtOsDashboard.tsx',
+      'components/dashboards/cockpit/AICoachCard.tsx',
+      'components/dashboards/cockpit/HeroHeader.tsx',
       'components/dashboards/cockpit/NextBestActionCard.tsx',
       'components/dashboards/cockpit/RenewalsDueCard.tsx',
+      'components/dashboards/cockpit/ScreeningGapsCard.tsx',
       'components/dashboards/cockpit/SessionActivityCard.tsx',
+      'components/dashboards/cockpit/TodayRevenueCard.tsx',
+      'components/dashboards/cockpit/TodayScheduleCard.tsx',
       'components/dashboards/cockpit/dashboardShared.tsx',
     ]);
   });
