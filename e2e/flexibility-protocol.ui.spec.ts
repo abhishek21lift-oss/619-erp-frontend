@@ -157,7 +157,7 @@ test.describe('K11 flexibility battery (fitness assessment step 7)', () => {
    *  two buttons and Playwright's strict mode throws. Wait for it to be gone. */
   const pick = async (page: Page, label: string, index: number, option: string): Promise<void> => {
     await expect(page.getByLabel(`Search ${label}`)).toHaveCount(0);
-    await page.getByRole('button', { name: label, exact: true }).nth(index).click();
+    await page.getByRole('button', { name: new RegExp(`^${label}(?::|$)`) }).nth(index).click();
     await page.getByRole('button', { name: option, exact: true }).click();
   };
 
