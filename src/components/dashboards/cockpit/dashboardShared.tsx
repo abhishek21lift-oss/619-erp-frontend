@@ -72,7 +72,7 @@ export function Glass({ children, className = '', style, onClick, wash }: {
 }) {
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- inner control is the keyboard path
-    <div className={`rounded-[20px] sm:rounded-[24px] ${className}`}
+    <div className={`rounded-[26px] sm:rounded-[30px] ${className}`}
       onClick={onClick}
       data-a11y-exempt="function is reachable from an inner control"
       style={{

@@ -53,8 +53,8 @@ import dynamic from 'next/dynamic';
 import type { TodayRoster, WorkoutPendingReview } from '@/lib/api';
 import type { CoachBirthday } from '@/lib/coach-insights';
 import {
-  pastel as vivid, enamelFill, kpiTone, kpiSurface, targetRingStops, hairlineWarm,
-  ringTrackSoft, softIcon, canvasBackground, glassVars, type EnamelTone,
+  enamelFill, kpiTone, kpiSurface, monthInk, monthSurface, targetRingStops,
+  canvasBackground, glassVars, type EnamelTone,
 } from '@/components/dashboards/pastelTheme';
 
 // The cockpit cards that used to live in this file stay re-exported here so
@@ -258,7 +258,7 @@ function StatCard({
         // 6:5 on a phone; on a desktop the tile is wide enough that the same
         // ratio turns into ~330px of empty middle around one number, so the
         // three metrics sit in a compact 21st-style strip instead.
-        'group relative flex aspect-[6/5] cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] sm:rounded-[22px] lg:aspect-auto lg:min-h-[140px]',
+        'group relative flex aspect-[6/5] cursor-pointer flex-col overflow-hidden rounded-[26px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] sm:rounded-[28px] lg:aspect-auto lg:min-h-[140px]',
         className,
       )}
       style={tone ? kpiSurface(tone.wash) : undefined}
@@ -402,7 +402,7 @@ function TargetRing({ pct, colour, size = 136 }: { pct: number; colour: string; 
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <span aria-hidden className="pointer-events-none absolute inset-[7px] rounded-full border border-dashed"
-        style={{ borderColor: hairlineWarm }} />
+        style={{ borderColor: monthInk.hairline }} />
       <svg width={size} height={size} className="-rotate-90">
         <defs>
           <linearGradient id={gradId} x1="0%" y1="100%" x2="100%" y2="0%">
@@ -421,7 +421,7 @@ function TargetRing({ pct, colour, size = 136 }: { pct: number; colour: string; 
         </defs>
 
         <circle cx={size / 2} cy={size / 2} r={r} fill="none"
-          stroke={ringTrackSoft} strokeWidth={stroke} />
+          stroke={monthInk.track} strokeWidth={stroke} />
 
         <m.circle
           cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`url(#${gradId})`}
@@ -439,7 +439,7 @@ function TargetRing({ pct, colour, size = 136 }: { pct: number; colour: string; 
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="tabular-nums font-[900] leading-none"
           style={{
-            color: vivid.ink,
+            color: monthInk.primary,
             letterSpacing: '-0.04em',
             // Steps down so 2000% fits the same ring 40% sits in, rather than
             // overflowing it or being truncated.
@@ -448,7 +448,7 @@ function TargetRing({ pct, colour, size = 136 }: { pct: number; colour: string; 
           {Math.round(pct)}%
         </span>
         <span className="mt-1 text-[12px] font-[800] uppercase tracking-[0.13em]"
-          style={{ color: C.muted }}>
+          style={{ color: monthInk.muted }}>
           of target
         </span>
       </div>
@@ -480,7 +480,7 @@ function MonthlyTarget() {
 
   if (t.loading) {
     return (
-      <Glass className="p-4 sm:p-5" wash={vivid.violet}>
+      <Glass className="p-4 sm:p-5" style={monthSurface}>
         <div className="flex items-center gap-4">
           <Skel w="w-[136px]" h="h-[136px]" r="rounded-full" />
           <div className="flex-1 space-y-2.5">
@@ -499,29 +499,29 @@ function MonthlyTarget() {
   // for a trainer (can_set false) it explains the blank rather than hiding it.
   if (data.target_amount === null) {
     const card = (
-      <Glass className="p-4 sm:p-5" wash={vivid.violet}>
+      <Glass className="p-4 sm:p-5" style={monthSurface}>
         <div className="flex items-center gap-3.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]"
-            style={softIcon(C.primary, C.primary)}>
+            style={enamelFill('violet')}>
             <Target size={18} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-[820]" style={{ color: C.ink }}>
+            <p className="text-[14px] font-[820]" style={{ color: monthInk.primary }}>
               No target for {month}
             </p>
-            <p className="mt-0.5 text-[12px] leading-[1.5]" style={{ color: C.muted }}>
+            <p className="mt-0.5 text-[12px] leading-[1.5]" style={{ color: monthInk.soft }}>
               {data.can_set
                 ? `${fmtINR(data.achieved)} collected so far. Set a target to track the month against it.`
                 : `${fmtINR(data.achieved)} collected so far. An admin can set this month's target.`}
             </p>
           </div>
-          {data.can_set && <ChevronRight size={16} style={{ color: C.muted }} />}
+          {data.can_set && <ChevronRight size={16} style={{ color: monthInk.soft }} />}
         </div>
       </Glass>
     );
     return data.can_set ? (
       <Link href="/insights/revenue"
-        className="block rounded-[20px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:rounded-[24px]"
+        className="block rounded-[26px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:rounded-[30px]"
         style={{ outlineColor: palette.indigo[300] }}>
         {card}
       </Link>
@@ -534,9 +534,9 @@ function MonthlyTarget() {
 
   return (
     <Link href="/insights/revenue"
-      className="block rounded-[20px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:rounded-[24px]"
+      className="block rounded-[26px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:rounded-[30px]"
       style={{ outlineColor: palette.indigo[300] }}>
-    <Glass className="relative overflow-hidden p-5 sm:p-6" wash={vivid.violet}>
+    <Glass className="relative overflow-hidden p-5 sm:p-6" style={monthSurface}>
       <div className="relative flex items-center gap-4 sm:gap-5">
         <TargetRing pct={pct} colour={tone.ring} />
 
@@ -547,7 +547,7 @@ function MonthlyTarget() {
               came in, what it was measured against, and whether that is over
               or still to go. */}
           <p className="text-[12px] font-[800] uppercase tracking-[0.16em]"
-            style={{ color: C.muted }}>
+            style={{ color: monthInk.soft }}>
             {month}
           </p>
 
@@ -555,26 +555,26 @@ function MonthlyTarget() {
               scanning this wants the money, and the ring already carries the
               ratio. Counted up, like every other money figure here. */}
           <p className="mt-1.5 tabular-nums text-[34px] font-[900] leading-none sm:text-[38px]"
-            style={{ color: vivid.ink, letterSpacing: '-0.04em' }}>
+            style={{ color: monthInk.primary, letterSpacing: '-0.04em' }}>
             <CountUp value={Number(data.achieved)} format={fmtCompact} reduce={!!reduce} />
           </p>
-          <p className="mt-2 text-[12px]" style={{ color: C.muted }}>
-            of <span className="font-[800]" style={{ color: C.ink }}>{fmtCompact(data.target_amount)}</span>
+          <p className="mt-2 text-[12px]" style={{ color: monthInk.soft }}>
+            of <span className="font-[800]" style={{ color: monthInk.primary }}>{fmtCompact(data.target_amount)}</span>
             {' · '}{daysLeft} day{daysLeft === 1 ? '' : 's'} left
           </p>
 
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-[6px] text-[12px] font-[850] tabular-nums"
             style={{
-              background: `color-mix(in srgb, ${tone.ring} 10.98%, transparent)`,
-              color: tone.ink,
-              boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${tone.ring} 25.1%, transparent)`,
+              background: monthInk.track,
+              color: monthInk.primary,
+              boxShadow: `inset 0 0 0 1px ${monthInk.hairline}`,
             }}>
             {beat ? <PartyPopper size={12} /> : <TrendingUp size={12} />}
             {beat ? `${fmtCompact(surplus)} over` : `${fmtCompact(balance)} to go`}
           </span>
         </div>
 
-        <ChevronRight size={17} className="hidden shrink-0 sm:block" style={{ color: C.muted }} />
+        <ChevronRight size={17} className="hidden shrink-0 sm:block" style={{ color: monthInk.soft }} />
       </div>
     </Glass>
     </Link>

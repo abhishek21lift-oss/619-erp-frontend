@@ -128,7 +128,7 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
   // sentence that fits on one line, and pushed the money chapter down with it.
   if (promotedOnly || done) {
     return (
-      <div className="relative overflow-hidden rounded-[20px] sm:rounded-[24px]" style={obsidianSurface}>
+      <div className="relative overflow-hidden rounded-[26px] sm:rounded-[30px]" style={obsidianSurface}>
         <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={iridescentBorder} />
         <div className="relative flex items-center gap-3 px-4 py-3.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
@@ -149,7 +149,7 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
   }
 
   return (
-    <div className="relative overflow-hidden rounded-[20px] p-4 sm:rounded-[24px] sm:p-5" style={obsidianSurface}>
+    <div className="relative overflow-hidden rounded-[26px] p-4 sm:rounded-[30px] sm:p-5" style={obsidianSurface}>
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={iridescentBorder} />
       <div className="relative">
       {/* Header */}
@@ -176,7 +176,7 @@ export function AICoach({ d, ops, birthdays, studioName, excludeTop = false, rev
 
       {promotedOnly ? (
         <div className="flex items-center gap-2.5 rounded-[13px] px-3 py-2.5" style={obsidianPanel}>
-          <ShieldCheck size={16} style={{ color: vivid.green }} />
+          <ShieldCheck size={16} style={{ color: vivid.greenDeep }} />
           <p className="text-[12px] font-[700]" style={{ color: obsidianInk.primary }}>
             Nothing else to review.
           </p>

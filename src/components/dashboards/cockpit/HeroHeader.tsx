@@ -9,11 +9,12 @@ import Link from 'next/link';
 import {
   CheckCircle2, ChevronRight, ClipboardCheck, Crown, Dumbbell, Sparkles, UserPlus,
 } from 'lucide-react';
-import { palette, rgba } from '@/lib/palette';
+import { palette } from '@/lib/palette';
 import { fmtDate } from '@/lib/format';
 import FounderBadge from '@/components/FounderBadge';
 import {
-  pastel as vivid, chipSurface, enamelFill, greenAction, roseAction, softIcon, wellSurface,
+  pastel as vivid, chipSurface, enamelFill, focusInk, greenAction, heroSurface, roseAction,
+  softIcon, wellSurface,
 } from '@/components/dashboards/pastelTheme';
 import type { SetupProgress } from '@/components/dashboards/PtOsDashboard';
 import { C, Glass } from './dashboardShared';
@@ -163,27 +164,17 @@ export function HeroHeader({ coach, studioName, founderNumber }: {
       initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       className="relative isolate overflow-hidden rounded-[20px] sm:rounded-[24px]"
-      style={{
-        // Airy pastel wash rather than the dark arrival slab: this screen's
-        // hero is a light health-app card that lets the day sit directly under
-        // it without a second dark layer competing for attention.
-        background:
-          `radial-gradient(120% 140% at 100% 0%, ${rgba(vivid.sage, 0.95)} 0%, ${rgba(vivid.sage, 0)} 55%),`
-          + ` radial-gradient(100% 120% at 0% 100%, ${rgba(vivid.mist, 0.48)} 0%, ${rgba(vivid.mist, 0)} 60%),`
-          + ` linear-gradient(160deg, ${vivid.white} 0%, ${rgba(vivid.sage, 0.38)} 100%)`,
-        border: '1px solid rgb(var(--rgb-white) / 0.95)',
-        boxShadow: '0 1px 2px rgb(var(--rgb-pastel-ink) / 0.04), 0 20px 44px -32px rgb(var(--rgb-pastel-ink) / 0.25)',
-      }}
+      style={heroSurface}
     >
-      {/* Shared depth layers, re-lit for a light surface. */}
+      {/* Shared depth layers, re-lit for the plum arrival slab. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <span className="hero-spec" style={{ background: 'linear-gradient(115deg, rgb(var(--rgb-white) / 0.55) 0%, rgb(var(--rgb-white) / 0) 38%)', opacity: 1 }} />
-        <span className="hero-vignette" style={{ background: `radial-gradient(105% 100% at 50% 34%, rgb(var(--rgb-white) / 0) 40%, ${rgba(vivid.mist, 0.30)} 100%)` }} />
-        <span className="hero-grain" style={{ opacity: 0.06, mixBlendMode: 'soft-light' }} />
+        <span className="hero-spec" style={{ background: 'linear-gradient(115deg, rgb(var(--rgb-white) / 0.32) 0%, rgb(var(--rgb-white) / 0) 42%)', opacity: 1 }} />
+        <span className="hero-vignette" style={{ background: 'radial-gradient(105% 100% at 50% 34%, rgb(var(--rgb-white) / 0) 40%, rgb(var(--rgb-pastel-ink) / 0.42) 100%)' }} />
+        <span className="hero-grain" style={{ opacity: 0.10, mixBlendMode: 'soft-light' }} />
       </div>
-      <span aria-hidden className="hero-hair-t" style={{ background: 'linear-gradient(90deg, transparent, rgb(var(--rgb-white) / 0.95), transparent)' }} />
-      <span aria-hidden className="hero-hair-b" style={{ background: `linear-gradient(90deg, transparent, ${rgba(vivid.mist, 0.55)}, transparent)` }} />
-      <span aria-hidden className="hero-bevel" style={{ background: 'linear-gradient(180deg, rgb(var(--rgb-white) / 0.95), rgb(var(--rgb-pastel-ink) / 0.04) 24%, rgb(var(--rgb-pastel-ink) / 0.06) 100%)' }} />
+      <span aria-hidden className="hero-hair-t" style={{ background: 'linear-gradient(90deg, transparent, rgb(var(--rgb-white) / 0.38), transparent)' }} />
+      <span aria-hidden className="hero-hair-b" style={{ background: 'linear-gradient(90deg, transparent, rgb(var(--rgb-white) / 0.22), transparent)' }} />
+      <span aria-hidden className="hero-bevel" style={{ background: 'linear-gradient(180deg, rgb(var(--rgb-white) / 0.28), rgb(var(--rgb-pastel-ink) / 0.02) 24%, rgb(var(--rgb-pastel-ink) / 0.10) 100%)' }} />
 
       {/* ── Two passes of trimming, measured off the CSS, not eyeballed ─────
           It started at ~224px on a phone and ~248px from sm up. The first pass
@@ -206,21 +197,21 @@ export function HeroHeader({ coach, studioName, founderNumber }: {
         {/* Crest */}
         <div className="hero-coin mb-2 flex h-10 w-10 items-center justify-center rounded-full"
           style={{
-            background: `radial-gradient(circle at 35% 30%, ${vivid.white} 0%, ${vivid.sage} 62%, ${vivid.mist} 100%)`,
-            boxShadow: 'inset 0 1px 0 rgb(var(--rgb-white) / 0.95), 0 8px 18px -10px rgb(var(--rgb-pastel-ink) / 0.30)',
+            background: `radial-gradient(circle at 35% 30%, ${vivid.white} 0%, ${vivid.amber} 58%, ${vivid.orange} 100%)`,
+            boxShadow: 'inset 0 1px 0 rgb(var(--rgb-white) / 0.85), 0 8px 18px -10px rgb(var(--rgb-pastel-ink) / 0.55)',
           }}>
           <Crown size={17} style={{ color: vivid.ink }} />
         </div>
 
         {/* Greeting eyebrow */}
         <p className="mb-1 text-[12px] sm:text-[12px] font-[750] uppercase tracking-[0.24em]"
-          style={{ color: vivid.muted }}>
+          style={{ color: focusInk.highlight }}>
           {greeting()} · {coach}
         </p>
 
         <h1
           className="text-[32px] sm:text-[44px] font-[850] tracking-[-0.035em] leading-[1.02]"
-          style={{ color: vivid.ink }}
+          style={{ color: focusInk.primary }}
         >
           {studioName}
         </h1>
@@ -235,8 +226,8 @@ export function HeroHeader({ coach, studioName, founderNumber }: {
         )}
 
         <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] sm:text-[12px] font-[700] uppercase tracking-[0.14em]"
-          style={{ background: 'rgb(var(--rgb-white) / 0.72)', color: vivid.ink, border: '1px solid rgb(var(--rgb-pastel-ink) / 0.07)' }}>
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: vivid.greenDeep }} />
+          style={{ background: 'rgb(var(--rgb-white) / 0.16)', color: focusInk.primary, border: '1px solid rgb(var(--rgb-white) / 0.24)' }}>
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: vivid.green }} />
           {dateStr}
         </p>
       </div>

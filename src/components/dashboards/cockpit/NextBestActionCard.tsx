@@ -23,15 +23,15 @@ import {
 } from '@/lib/coach-insights';
 import { palette } from '@/lib/palette';
 import {
-  obsidianSurface, iridescentBorder, obsidianInk, obsidianTones, obsidianPanel,
-  aiAction, greenAction, enamelFill, type EnamelTone,
+  focusSurface, iridescentBorder, focusInk, focusTones, focusPanel,
+  focusAction, greenAction, enamelFill, type EnamelTone,
 } from '@/components/dashboards/pastelTheme';
 import type { DashData, OpsData } from '@/components/dashboards/PtOsDashboard';
 
 const TONE: Record<Urgency, { fg: string; bg: string; border: string; label: string; enamel: EnamelTone; Icon: typeof AlertTriangle }> = {
-  critical: { ...obsidianTones.critical, Icon: AlertTriangle },
-  warning: { ...obsidianTones.warning, Icon: Clock },
-  info: { ...obsidianTones.info, Icon: Sparkles },
+  critical: { ...focusTones.critical, Icon: AlertTriangle },
+  warning: { ...focusTones.warning, Icon: Clock },
+  info: { ...focusTones.info, Icon: Sparkles },
 };
 
 export default function NextBestActionCard({ d, ops, birthdays, studioName, reviews = [] }: {
@@ -101,8 +101,8 @@ export default function NextBestActionCard({ d, ops, birthdays, studioName, revi
   } as const;
 
   return (
-    <section className="relative overflow-hidden rounded-[20px] p-4 sm:rounded-[24px] sm:p-5"
-      aria-label="Do this next" style={obsidianSurface}>
+    <section className="relative overflow-hidden rounded-[26px] p-4 sm:rounded-[30px] sm:p-5"
+      aria-label="Do this next" style={focusSurface}>
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={iridescentBorder} />
 
       <div className="relative">
@@ -112,7 +112,7 @@ export default function NextBestActionCard({ d, ops, birthdays, studioName, revi
             <t.Icon size={17} />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-[15px] font-[800] tracking-[-0.015em] sm:text-[16px]" style={{ color: obsidianInk.primary }}>
+            <h3 className="text-[15px] font-[800] tracking-[-0.015em] sm:text-[16px]" style={{ color: focusInk.primary }}>
               Do this next
             </h3>
           </div>
@@ -123,35 +123,35 @@ export default function NextBestActionCard({ d, ops, birthdays, studioName, revi
           </span>
         </div>
 
-        <p className="text-[17px] font-[820] leading-tight tracking-[-0.02em]" style={{ color: obsidianInk.primary }}>
+        <p className="text-[17px] font-[820] leading-tight tracking-[-0.02em]" style={{ color: focusInk.primary }}>
           {top.title}
         </p>
-        <p className="mt-1 text-[12.5px] leading-snug" style={{ color: obsidianInk.soft }}>
+        <p className="mt-1 text-[12.5px] leading-snug" style={{ color: focusInk.soft }}>
           {top.detail}
         </p>
 
         <div className="mt-4">
           {next ? (
             <>
-              <p role="status" className="mb-2.5 truncate text-[12px] font-[600]" style={{ color: obsidianInk.soft }}>
+              <p role="status" className="mb-2.5 truncate text-[12px] font-[600]" style={{ color: focusInk.soft }}>
                 {remaining > 0
-                  ? <>Next: <span style={{ color: obsidianInk.highlight }}>{next.name}</span> · {remaining} of {targets.length} left</>
+                  ? <>Next: <span style={{ color: focusInk.highlight }}>{next.name}</span> · {remaining} of {targets.length} left</>
                   : 'Everyone on this list has been contacted.'}
               </p>
               {confirming ? (
-                <div role="group" aria-label="Confirm contact" className="rounded-[12px] p-2.5" style={obsidianPanel}>
-                  <p className="text-[12px] font-[650]" style={{ color: obsidianInk.primary }}>
+                <div role="group" aria-label="Confirm contact" className="rounded-[12px] p-2.5" style={focusPanel}>
+                  <p className="text-[12px] font-[650]" style={{ color: focusInk.primary }}>
                     Did you contact {next.name}?
                   </p>
                   <div className="mt-2 flex gap-2">
                     <button type="button" onClick={() => { advance(); setConfirmFor(null); }}
                       className="flex min-h-[44px] flex-1 items-center justify-center rounded-[10px] text-[12.5px] font-[780] text-white transition active:scale-[0.98]"
-                      style={aiAction}>
+                      style={focusAction}>
                       Yes, next
                     </button>
                     <button type="button" onClick={() => setConfirmFor(null)}
                       className="flex min-h-[44px] flex-1 items-center justify-center rounded-[10px] text-[12.5px] font-[750] transition active:scale-[0.98]"
-                      style={{ background: obsidianInk.chip, border: `1px solid ${obsidianInk.chipBorder}`, color: obsidianInk.soft }}>
+                      style={{ background: focusInk.chip, border: `1px solid ${focusInk.chipBorder}`, color: focusInk.soft }}>
                       Not yet
                     </button>
                   </div>
@@ -171,7 +171,7 @@ export default function NextBestActionCard({ d, ops, birthdays, studioName, revi
               )}
             </>
           ) : (
-            <p className="mb-2.5 text-[12px] leading-snug" style={{ color: obsidianInk.soft }}>
+            <p className="mb-2.5 text-[12px] leading-snug" style={{ color: focusInk.soft }}>
               {top.openHint ?? (top.contacts.length === 0
                 ? 'No individual contacts for this one — open the list to see who is behind it.'
                 : 'No reachable mobile on file for these clients — open the list to see who they are.')}
@@ -180,7 +180,7 @@ export default function NextBestActionCard({ d, ops, birthdays, studioName, revi
 
           <Link href={top.href}
             className="mt-2.5 flex h-11 items-center justify-center gap-1.5 rounded-[12px] text-[12.5px] font-[750] transition active:scale-[0.98]"
-            style={aiAction}>
+            style={focusAction}>
             {top.openLabel ?? (top.id === 'unbooked' ? 'Book a session' : 'Open list')} <ChevronRight size={14} />
           </Link>
         </div>

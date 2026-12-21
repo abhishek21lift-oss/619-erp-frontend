@@ -20,7 +20,8 @@ import type { AsyncState } from '@/lib/use-async';
 import { gradient, rowTones, type RowTone } from '@/components/dashboards/todayTheme';
 import {
   pastel as vivid, chipSurface, enamelFill, hairline, hairlineWarm, ringTrackSoft,
-  roseAction, skeletonFill, softIcon, targetRingStops, tileSurface, wellSurface,
+  roseAction, scheduleSurface, skeletonFill, softIcon, targetRingStops, tileSurface,
+  wellSurface,
 } from '@/components/dashboards/pastelTheme';
 import { C, EASE, Glass, Skel } from './dashboardShared';
 
@@ -204,7 +205,7 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
   const latestReview = pendingReviews[0] ?? null;
 
   return (
-    <Glass className="overflow-hidden" wash={vivid.blue}>
+    <Glass className="overflow-hidden" style={scheduleSurface}>
       {/* ── Header ─────────────────────────────────────────────────────────
           A warm mark, the title, and the day's progress as an activity ring —
           nothing else. The date line and the "2 to go · 1 done" chips were
@@ -213,10 +214,10 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
           which read as an error on a morning that was simply ahead. */}
       <div className="relative px-4 pb-3 pt-4 sm:px-5">
         <span aria-hidden className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full opacity-[0.22] blur-3xl"
-          style={{ background: gradient(vivid.blue, vivid.violet) }} />
+          style={{ background: gradient(vivid.rose, vivid.violet) }} />
         <div className="relative flex items-center gap-3">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[15px] text-white"
-            style={enamelFill('blue')}>
+            style={enamelFill('rose')}>
             <CalendarClock size={20} strokeWidth={2.2} />
           </span>
           <div className="min-w-0 flex-1">
