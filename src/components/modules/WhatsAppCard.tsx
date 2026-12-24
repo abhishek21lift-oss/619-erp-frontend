@@ -1,19 +1,17 @@
 'use client';
 
-// Settings → Integrations → WhatsApp.
+// Communication → WhatsApp: the studio's WhatsApp connection card.
 //
-// Modelled directly on GoogleCalendarCard in the integrations page: same
-// `glass` surface, same status colours, same 44px icon tile, same
-// framer-motion entrance. That is deliberate — this card sits in the same grid
-// as that one, and a card that styled itself would read as a different product.
+// Modelled on the surrounding cards: same `glass` surface, same status colours,
+// same 44px icon tile, same framer-motion entrance.
 //
-// ── The one place it deviates ───────────────────────────────────────────────
+// ── What matters here ────────────────────────────────────────────────────────
 //
-// It shows a risk disclosure before the first QR. Every other integration on
-// this page is "paste an API key"; this one links a studio owner's personal
-// WhatsApp account to an unofficial client, and Meta can ban that number
-// permanently with no appeal. Consent has to be informed to be consent, so the
-// warning is on the path to the QR rather than in a tooltip.
+// It shows a risk disclosure before the first QR. Linking a studio owner's
+// personal WhatsApp account to an unofficial client is not an API key, and
+// Meta can ban that number permanently with no appeal. Consent has to be
+// informed to be consent, so the warning is on the path to the QR rather than
+// in a tooltip.
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { m, AnimatePresence } from 'framer-motion';

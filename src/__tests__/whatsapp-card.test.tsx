@@ -1,4 +1,4 @@
-// Settings → Integrations → WhatsApp.
+// Communication → WhatsApp: the studio's WhatsApp connection card.
 //
 // The three things worth pinning here are the ones a studio owner would be hurt
 // by if they broke silently:

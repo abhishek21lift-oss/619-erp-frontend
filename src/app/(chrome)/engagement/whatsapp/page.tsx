@@ -1,34 +1,29 @@
 'use client';
 
-// Manual WhatsApp outreach.
+// The Studio WhatsApp page owns both halves: the connection card for automated
+// reminders, and manual pre-filled chats opened in the trainer's own WhatsApp.
 //
-// ── What this page is, and is not ───────────────────────────────────────────
+// ── What the manual half is, and is not ───────────────────────────────────
 //
 // It opens a pre-filled wa.me chat in the trainer's own WhatsApp. It does NOT
 // send anything: the message leaves only when the trainer presses Send inside
 // WhatsApp. So the page must never say "delivered", and the counter is "chats
 // opened", not "messages sent".
 //
-// Automated reminders are a different path — the studio's paired gateway
-// (settings/integrations). Its state is shown here because a trainer planning
-// outreach needs to know whether the automated half is live, but this page
-// does not drive it.
-//
 // SMS is not implemented anywhere in the backend. The old title claimed
 // "WhatsApp / SMS"; it now says WhatsApp and states the SMS gap explicitly.
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import Link from 'next/link';
 import { m } from 'framer-motion';
 import Image from 'next/image';
 import Guard from '@/components/Guard';
 import { PageContainer, PageHero } from '@/components/ui';
+import WhatsAppCard from '@/components/modules/WhatsAppCard';
 import {
   MessageCircle, Send, Users, CheckCircle2, Phone, Clock, Search, X,
-  ExternalLink, AlertTriangle, Loader2, Settings2, RefreshCw, CheckCircle,
+  ExternalLink, Loader2, RefreshCw,
 } from 'lucide-react';
 import { api } from '@/lib/api';
-import type { WhatsAppStatus } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import { useAuth } from '@/lib/auth-context';
 import { whatsAppHref, toWhatsAppNumber } from '@/lib/phone';
@@ -76,7 +71,6 @@ function WAContent() {
   const [customMsg, setCustomMsg] = useState('');
   // Chats this trainer opened in THIS session. Not delivery, not persisted.
   const [opened, setOpened] = useState(0);
-  const [integration, setIntegration] = useState<WhatsAppStatus | null>(null);
   const { toast } = useToast();
 
   const loadMembers = useCallback(() => {
@@ -92,11 +86,6 @@ function WAContent() {
   }, []);
 
   useEffect(() => { loadMembers(); }, [loadMembers]);
-
-  // Integration state is advisory: a failure here must not block manual chats.
-  useEffect(() => {
-    api.whatsapp.status().then(setIntegration).catch(() => setIntegration(null));
-  }, []);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -165,21 +154,18 @@ function WAContent() {
     }
   }
 
-  const connected = integration?.state === 'connected';
-  const integrationKnown = integration !== null;
-
   return (
     <PageContainer>
       <PageHero
         icon={<MessageCircle size={20} />}
         title="WhatsApp"
-        subtitle="Open a pre-filled chat in your own WhatsApp. Nothing is sent until you press Send there."
+        subtitle="Connect your studio's WhatsApp for automated reminders, or open a pre-filled chat from your own WhatsApp. Nothing is sent until you press Send there."
         className="mx-auto w-full max-w-6xl"
       />
 
       <div className="mx-auto w-full max-w-6xl space-y-5">
 
-        {/* ── Capability + integration status ── */}
+        {/* ── Manual chats + studio WhatsApp connection ── */}
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex items-start gap-3 rounded-[20px] border border-emerald-200 bg-emerald-50 p-4">
             <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
@@ -192,31 +178,7 @@ function WAContent() {
             </div>
           </div>
 
-          <div className={`flex items-start gap-3 rounded-[20px] border p-4 ${
-            connected ? 'border-brand-200 bg-brand-50'
-              : integrationKnown && integration?.configured ? 'border-amber-200 bg-amber-50'
-                : 'border-gray-200 bg-gray-50'
-          }`}>
-            {connected
-              ? <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
-              : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />}
-            <div className="min-w-0 flex-1">
-              <p className={`text-sm font-bold ${connected ? 'text-brand-900' : 'text-gray-900'}`}>
-                Automated reminders — {connected
-                  ? 'connected'
-                  : !integrationKnown ? 'status unavailable'
-                    : integration?.configured ? 'not connected' : 'not set up'}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-gray-600">
-                {connected
-                  ? <>Sending from {integration.phone_e164 || 'your studio number'}. </>
-                  : 'Automated rules are paused until this studio pairs its own WhatsApp. Manual chats below still work.'}
-              </p>
-              <Link href="/settings/integrations" className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline">
-                <Settings2 className="h-3 w-3" /> {connected ? 'Manage connection' : 'Connect in Settings'}
-              </Link>
-            </div>
-          </div>
+          <WhatsAppCard />
         </div>
 
         {/* ── KPI CARDS ── */}
