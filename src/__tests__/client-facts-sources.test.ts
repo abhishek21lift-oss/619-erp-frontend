@@ -1,12 +1,10 @@
 // One home per fact.
 //
-// Sleep, smoking, alcohol, occupation, screen time, sitting hours and meal
-// regularity are scored by the Lifestyle assessment, with older Interview
-// answers kept as read-only fallbacks. Training frequency is the Interview's
-// answer, with enrolment's sessions_per_week as the fallback. The goal wizard
-// used to fall back to the Interview's lifestyle answers (and read
-// smoking/alcohol only from the Interview), so the two records could disagree
-// and the wizard showed whichever one it happened to read.
+// Sleep, smoking, alcohol and screen time belong to the Lifestyle assessment.
+// Occupation, sitting hours and the meal-regularity quick screen belong to the
+// Client Interview, read before the older Lifestyle/PAR-Q/Nutrition copies
+// kept as read-only fallbacks. Training frequency is the Interview's answer,
+// with enrolment's sessions_per_week as the fallback.
 //
 // Pinned as source text, as the other page-level contracts are: mounting the
 // goal wizard means mocking eight API reads plus draft autosave, which is out
@@ -33,20 +31,23 @@ describe('lifestyle facts come from the Lifestyle assessment', () => {
     expect(goals).not.toContain('interview?.lifestyle_alcohol');
   });
 
-  it('reads occupation and screen time from the assessment only', () => {
-    expect(goals).toContain('occupation: stringOrNull(lifestyleRow.occupation_type)');
+  it('reads occupation from the Interview first, then the legacy Lifestyle copy', () => {
+    expect(goals).toContain('occupation: stringOrNull(interview?.occupation_type)');
+    expect(goals).toContain('?? stringOrNull(lifestyleRow.occupation_type)');
+    expect(goals).toContain('?? stringOrNull(interview?.lifestyle_occupation)');
+    expect(goals).not.toContain('occupation: stringOrNull(lifestyleRow.occupation_type)');
     expect(goals).toContain('screenTime: stringOrNull(lifestyleRow.screen_time_bracket)');
-    expect(goals).not.toContain('interview?.lifestyle_occupation');
     expect(goals).not.toContain('interview?.lifestyle_screen_time');
   });
 });
 
-describe('meal regularity and sitting hours are owned by the Lifestyle assessment', () => {
-  it('reads Lifestyle first, then the legacy Interview/PAR-Q copies', () => {
-    expect(goals).toContain('stringOrNull(lifestyleRow.meal_regularity)');
-    expect(goals).toContain('?? stringOrNull(interview?.lifestyle_meal_regularity)');
-    expect(goals).toContain('numberOrNull(lifestyleRow.sitting_hours)');
-    expect(goals).toContain('?? numberOrNull(interview?.lifestyle_sitting_hours)');
+describe('meal regularity and sitting hours are owned by the Client Interview', () => {
+  it('reads the Interview first, then the legacy Lifestyle/Nutrition/PAR-Q copies', () => {
+    expect(goals).toContain('stringOrNull(interview?.lifestyle_meal_regularity)');
+    expect(goals).toContain('?? stringOrNull(lifestyleRow.meal_regularity)');
+    expect(goals).toContain('?? stringOrNull(nutritionRow.meal_timing_consistency)');
+    expect(goals).toContain('numberOrNull(interview?.lifestyle_sitting_hours)');
+    expect(goals).toContain('?? numberOrNull(lifestyleRow.sitting_hours)');
     expect(goals).toContain('?? numberOrNull(parqHistory.daily_sitting_hours)');
   });
 });

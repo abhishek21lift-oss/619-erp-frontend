@@ -12,10 +12,11 @@
 //
 // ── What this screen owns ───────────────────────────────────────────────────
 //
-// Four sections: Work & lifestyle, Training background, Training challenges,
-// Interview summary. Occupation, screen time and activity are read-only here
-// because the Lifestyle Assessment owns them (a single source per fact); the
-// rest is written by this form.
+// Four sections: Work & lifestyle, Training background, Barriers & readiness,
+// Trainer summary. The ten client questions belong to this form; screen time,
+// sleep, smoking and alcohol are read-only here because the Lifestyle
+// Assessment owns them (a single source per fact). The trainer summary is a
+// private note and not counted as a client answer.
 //
 // A saved completed interview is readable, and editable — correcting a typo or
 // adding what the client mentioned on the way out should not mean starting a
@@ -85,10 +86,10 @@ function InterviewForm({ clientId }: { clientId: string }) {
    */
   const savedRef = useRef<Answers>({ ...EMPTY });
 
-  // v2: the answer shape gained arrays (training_challenges); an old v1 draft
-  // is discarded rather than merged into it.
-  const draftKey = `client-interview-draft.v2:${clientId}`;
-  const occupationType = String(lifestyle?.occupation_type ?? '');
+  // v3: the form now asks the target ten questions (occupation, sitting,
+  // sports, readiness) and dropped legacy ones; an old draft is discarded
+  // rather than merged into the new shape.
+  const draftKey = `client-interview-draft.v3:${clientId}`;
 
   const initial = useMemo(
     () => answersFrom(current as unknown as Record<string, unknown> | null),
@@ -150,7 +151,7 @@ function InterviewForm({ clientId }: { clientId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clientId]);
 
-  const progress = answeredCount(answers, occupationType);
+  const progress = answeredCount(answers);
   const percent = progress.total ? (progress.answered / progress.total) * 100 : 0;
 
   const setField = (field: InterviewField, value: string | string[]) => {
@@ -178,9 +179,9 @@ function InterviewForm({ clientId }: { clientId: string }) {
     }
 
     // A conditional answer that no longer applies is cleared, not orphaned.
-    // Only when the source fact is known: with no Lifestyle row, a legacy
-    // value is left exactly as the record holds it.
-    if (occupationType && occupationType !== 'other' && savedRef.current.occupation_other_details) {
+    // Only when the occupation is known: with no answer, a legacy description
+    // is left exactly as the record holds it.
+    if (answers.occupation_type && answers.occupation_type !== 'other' && savedRef.current.occupation_other_details) {
       body.occupation_other_details = '';
     }
     if (!answers.training_challenges.includes('other') && savedRef.current.challenge_other) {
@@ -279,7 +280,6 @@ function InterviewForm({ clientId }: { clientId: string }) {
           answers={answers}
           lifestyle={lifestyle}
           lifestyleUnavailable={lifestyleFailed}
-          occupationType={occupationType}
           answered={progress.answered}
           starting={saving === 'new'}
           onEdit={() => setMode('edit')}
@@ -288,15 +288,14 @@ function InterviewForm({ clientId }: { clientId: string }) {
         />
       ) : (
         <>
-          <SectionNav answers={answers} occupationType={occupationType} />
+          <SectionNav answers={answers} />
 
           <form id="interview-form" className="mx-auto w-full max-w-3xl space-y-3 pb-32"
             onSubmit={(e) => { e.preventDefault(); save(current?.status === 'completed' ? 'changes' : 'completed'); }}>
-            <SourceFactsCard clientId={clientId} lifestyle={lifestyle} unavailable={lifestyleFailed}
-              legacy={{ sitting_hours: current?.lifestyle_sitting_hours, meal_regularity: current?.lifestyle_meal_regularity }} />
+            <SourceFactsCard clientId={clientId} lifestyle={lifestyle} unavailable={lifestyleFailed} />
             {INTERVIEW_SECTIONS.map((section, i) => (
               <InterviewSection key={section.id} section={section} index={i} answers={answers}
-                occupationType={occupationType} onChange={setField} />
+                onChange={setField} />
             ))}
           </form>
 
@@ -337,13 +336,13 @@ function InterviewForm({ clientId }: { clientId: string }) {
 }
 
 /** The section anchors, with how much of each section is answered. */
-function SectionNav({ answers, occupationType }: { answers: Answers; occupationType: string }) {
+function SectionNav({ answers }: { answers: Answers }) {
   return (
     <nav aria-label="Interview sections" className="mx-auto w-full max-w-3xl">
       <ul className="flex gap-2 overflow-x-auto pb-0.5">
         {INTERVIEW_SECTIONS.map((section) => {
           const Icon = section.icon;
-          const progress = sectionAnswered(section, answers, occupationType);
+          const progress = sectionAnswered(section, answers);
           return (
             <li key={section.id} className="shrink-0">
               <a href={`#section-${section.id}`}
@@ -351,9 +350,11 @@ function SectionNav({ answers, occupationType }: { answers: Answers; occupationT
                 style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}>
                 <Icon size={13} aria-hidden style={{ color: 'var(--text-muted)' }} />
                 <span className="whitespace-nowrap">{section.label}</span>
-                <span className="tabular-nums" style={{ color: progress.answered === progress.total ? semantic.successLo : 'var(--text-muted)' }}>
-                  {progress.answered}/{progress.total}
-                </span>
+                {progress.total > 0 && (
+                  <span className="tabular-nums" style={{ color: progress.answered === progress.total ? semantic.successLo : 'var(--text-muted)' }}>
+                    {progress.answered}/{progress.total}
+                  </span>
+                )}
               </a>
             </li>
           );
@@ -365,14 +366,13 @@ function SectionNav({ answers, occupationType }: { answers: Answers; occupationT
 
 /** The completed interview as a record: what was asked, and what was said. */
 function InterviewSummary({
-  clientId, current, answers, lifestyle, lifestyleUnavailable, occupationType, answered, starting, onEdit, onStartNew, onBack,
+  clientId, current, answers, lifestyle, lifestyleUnavailable, answered, starting, onEdit, onStartNew, onBack,
 }: {
   clientId: string;
   current: ClientInterview;
   answers: Answers;
   lifestyle: LifestyleFacts | null;
   lifestyleUnavailable: boolean;
-  occupationType: string;
   answered: number;
   starting: boolean;
   onEdit: () => void;
@@ -398,13 +398,12 @@ function InterviewSummary({
         </div>
       </div>
 
-      <SourceFactsCard clientId={clientId} lifestyle={lifestyle} unavailable={lifestyleUnavailable}
-        legacy={{ sitting_hours: current.lifestyle_sitting_hours, meal_regularity: current.lifestyle_meal_regularity }} />
+      <SourceFactsCard clientId={clientId} lifestyle={lifestyle} unavailable={lifestyleUnavailable} />
 
       {INTERVIEW_SECTIONS.map((section, i) => {
         const Icon = section.icon;
         const controls = section.controls.filter(
-          (control) => isControlVisible(control, answers, occupationType) || controlAnswered(answers[control.key]),
+          (control) => isControlVisible(control, answers) || controlAnswered(answers[control.key]),
         );
         return (
           <section key={section.id} aria-labelledby={`summary-${section.id}`}
@@ -471,6 +470,11 @@ function answerText(control: InterviewControl, value: string | string[]): string
   if (control.kind === 'chips') return challengeLabels(Array.isArray(value) ? value : []).join(', ');
   if (control.kind === 'select') {
     return control.options.find((option) => option.value === value)?.label ?? String(value);
+  }
+  if (control.kind === 'number') {
+    const text = String(value);
+    if (!text) return '';
+    return control.suffix ? `${text} ${control.suffix}` : text;
   }
   return String(value);
 }

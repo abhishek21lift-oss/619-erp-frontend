@@ -30,16 +30,12 @@ export function StepPerformanceMetrics({ form, set }: StepPerformanceMetricsProp
       </div>
 
       {/* Sit & Reach moved to Fitness Testing. An older assessment that
-          recorded one shows it here, and it can be cleared. */}
+          recorded one shows it read-only here; this wizard never writes it. */}
       {form.sitReachCm && (
-        <div className="flex items-center justify-between gap-3 rounded-[14px] px-4 py-3" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+        <div className="rounded-[14px] px-4 py-3" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
           <p className="text-[13px]" style={{ color: 'var(--text-secondary)' }}>
-            Sit &amp; Reach (older record): <b style={{ color: 'var(--text-primary)' }}>{form.sitReachCm} cm</b> — now measured in Fitness Testing.
+            Sit &amp; Reach (older record): <b style={{ color: 'var(--text-primary)' }}>{form.sitReachCm} cm</b> — now measured in Fitness Testing. Read-only here.
           </p>
-          <button type="button" onClick={() => set('sitReachCm', '')} className="rounded-full px-3 py-1.5 text-[12px] font-[700]"
-            style={{ border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
-            Clear
-          </button>
         </div>
       )}
 

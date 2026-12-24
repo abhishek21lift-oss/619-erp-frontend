@@ -17,8 +17,8 @@ import type { GoalMetric } from '@/lib/goal-calculations';
 import {
   STEPS, LAST_STEP, GOAL_TYPE_META, PRIORITY_META, initGoalFormForClient, n,
 } from '@/components/pt-os/goal-assessment/types';
-import { formFromGoalRow, k11MeasureFor } from '@/components/pt-os/goal-assessment/form-from-row';
-import type { CoachingBlock, K11Block } from '@/components/pt-os/goal-assessment/form-from-row';
+import { formFromGoalRow, k11MeasureFor, snapshotFromInterview } from '@/components/pt-os/goal-assessment/form-from-row';
+import type { CoachingBlock, GoalSnapshot, K11Block } from '@/components/pt-os/goal-assessment/form-from-row';
 import type {
   GoalFormData, FormErrors, StepId, LifestyleAnswers, ClientContext, RetestInfo, GoalClientDefaults,
 } from '@/components/pt-os/goal-assessment/types';
@@ -252,6 +252,7 @@ function GoalsHub({ clientId, toast }: GoalsHubProps) {
   // Sleep and water are asked in Lifestyle and Nutrition. A new goal's
   // readiness answers start from them rather than asking a second time.
   const [habits, setHabits] = useState<Partial<LifestyleAnswers>>({});
+  const [interviewSnapshot, setInterviewSnapshot] = useState<GoalSnapshot>({ motivationReason: '', barriers: [] });
   const [baseline, setBaseline] = useState<BaselineInfo>(EMPTY_BASELINE);
   const [context, setContext] = useState<ClientContext>(EMPTY_CONTEXT);
   const [clientDefaults, setClientDefaults] = useState<GoalClientDefaults>({});
@@ -284,11 +285,12 @@ function GoalsHub({ clientId, toast }: GoalsHubProps) {
       const parqHistory = parqRow.past_history ?? {};
       const interviews = Array.isArray(interviewRes?.data) ? interviewRes.data : [];
       const interview = (interviews.find((i) => i.status === 'completed') ?? interviews[0]) as ClientInterview | undefined;
-      // Sleep, smoking, alcohol, occupation and screen time belong to the
-      // Lifestyle assessment; meal timing to Nutrition. The Interview is
-      // qualitative history and must not be a second source.
+      // Sleep, smoking, alcohol and screen time belong to Lifestyle; water to
+      // Nutrition. Occupation, sitting hours and the meal-regularity quick
+      // screen belong to the Interview, with older rows as read-only fallback.
       const sleep = numberOrNull(lifestyleRow.sleep_duration_hours);
       const water = numberOrNull(nutritionRow.water_intake_liters);
+      setInterviewSnapshot(snapshotFromInterview(interview));
       setHabits({
         ...(sleep != null && sleep > 0 ? { sleep_7_8_hours: sleep >= 7 } : {}),
         ...(water != null && water > 0 ? { drink_enough_water: water >= 2.5 } : {}),
@@ -334,10 +336,11 @@ function GoalsHub({ clientId, toast }: GoalsHubProps) {
         },
         nutrition: {
           waterLiters: water != null && water > 0 ? water : null,
-          // Lifestyle owns meal regularity; older Interview/Nutrition rows are
-          // read only as fallbacks for records written before the move.
-          mealRegularity: stringOrNull(lifestyleRow.meal_regularity)
-            ?? stringOrNull(interview?.lifestyle_meal_regularity)
+          // Interview owns the meal-regularity quick screen; older Lifestyle
+          // and Nutrition rows are read-only fallbacks for records written
+          // before the move.
+          mealRegularity: stringOrNull(interview?.lifestyle_meal_regularity)
+            ?? stringOrNull(lifestyleRow.meal_regularity)
             ?? stringOrNull(nutritionRow.meal_timing_consistency),
           preferences: stringList(nutritionRow.diet_preferences),
           allergies: stringList(nutritionRow.food_allergies),
@@ -350,16 +353,19 @@ function GoalsHub({ clientId, toast }: GoalsHubProps) {
       });
 
       setContext({
-        occupation: stringOrNull(lifestyleRow.occupation_type),
-        // Lifestyle owns sitting hours; Interview and PAR-Q are legacy fallbacks.
-        sittingHours: numberOrNull(lifestyleRow.sitting_hours)
-          ?? numberOrNull(interview?.lifestyle_sitting_hours)
+        occupation: stringOrNull(interview?.occupation_type)
+          ?? stringOrNull(lifestyleRow.occupation_type)
+          ?? stringOrNull(interview?.lifestyle_occupation),
+        // Interview owns sitting hours; Lifestyle (snapshot) and PAR-Q are
+        // legacy fallbacks for rows written before the move.
+        sittingHours: numberOrNull(interview?.lifestyle_sitting_hours)
+          ?? numberOrNull(lifestyleRow.sitting_hours)
           ?? numberOrNull(parqHistory.daily_sitting_hours),
         screenTime: stringOrNull(lifestyleRow.screen_time_bracket),
         sleepHours: sleep,
         stressLevel: numberOrNull(lifestyleRow.stress_level),
-        mealRegularity: stringOrNull(lifestyleRow.meal_regularity)
-          ?? stringOrNull(interview?.lifestyle_meal_regularity)
+        mealRegularity: stringOrNull(interview?.lifestyle_meal_regularity)
+          ?? stringOrNull(lifestyleRow.meal_regularity)
           ?? stringOrNull(nutritionRow.meal_timing_consistency),
         dietPreferences: stringList(nutritionRow.diet_preferences),
         foodAllergies: stringList(nutritionRow.food_allergies),
@@ -421,6 +427,7 @@ function GoalsHub({ clientId, toast }: GoalsHubProps) {
         latestWeight={latestWeight} latestBodyFat={latestBodyFat}
         editingGoal={editingGoal || null}
         clientDefaults={clientDefaults}
+        interviewSnapshot={interviewSnapshot}
         habits={habits}
         baseline={baseline}
         context={context}
@@ -479,6 +486,7 @@ interface GoalWizardProps {
   latestBodyFat: number | null;
   editingGoal: Record<string, unknown> | null;
   clientDefaults: GoalClientDefaults;
+  interviewSnapshot: GoalSnapshot;
   habits: Partial<LifestyleAnswers>;
   baseline: BaselineInfo;
   context: ClientContext;
@@ -487,7 +495,7 @@ interface GoalWizardProps {
   onDone: (refresh: boolean) => void;
 }
 
-function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editingGoal, clientDefaults, habits, baseline, context, retest, toast, onDone }: GoalWizardProps) {
+function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editingGoal, clientDefaults, interviewSnapshot, habits, baseline, context, retest, toast, onDone }: GoalWizardProps) {
   const goalId = editingGoal ? String(editingGoal.id) : null;
   const today = todayISO();
   const initial = useMemo(() => {
@@ -497,8 +505,15 @@ function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editing
       return { ...fromRow, reviewDate: futureOrBlank(fromRow.reviewDate) || futureOrBlank(retest.date) };
     }
     const fresh = initGoalFormForClient(clientDefaults);
-    return { ...fresh, lifestyle: { ...fresh.lifestyle, ...habits }, reviewDate: futureOrBlank(retest.date) };
-  }, [clientDefaults, editingGoal, habits, retest.date, today]);
+    return {
+      ...fresh,
+      motivationReason: interviewSnapshot.motivationReason,
+      biggestChallenges: interviewSnapshot.barriers,
+      barrierPlans: barrierPlansFor(interviewSnapshot.barriers, fresh.barrierPlans),
+      lifestyle: { ...fresh.lifestyle, ...habits },
+      reviewDate: futureOrBlank(retest.date),
+    };
+  }, [clientDefaults, editingGoal, habits, interviewSnapshot, retest.date, today]);
 
   const [form, setForm] = useState<GoalFormData>(initial);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -507,10 +522,8 @@ function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editing
   const [saving, setSaving] = useState(false);
   const initFormRef = useRef<GoalFormData>(initial);
 
-  // v3: K11 measurable targets, client agreement and the review date changed
-  // the form shape, so a v2 draft would restore fields this wizard no longer
-  // reads.
-  const draftKey = `goal-assessment-draft.v3:${clientId}:${goalId || 'new'}`;
+  // v4: motivation reason and barriers became read-only Interview snapshots.
+  const draftKey = `goal-assessment-draft.v4:${clientId}:${goalId || 'new'}`;
   const isDirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(initFormRef.current), [form]);
   const { restore, clear, saveNow } = useAutoSaveDraft({ key: draftKey, data: form, isDirty });
 
@@ -543,13 +556,13 @@ function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editing
   // One place where the challenge chips and their plans are kept in step:
   // selected barriers get a plan row, cleared ones lose it, and text already
   // typed is preserved. Without this a plan could outlive its challenge.
-  const { biggestChallenges, challengeOther, barrierPlans } = form;
+  const { biggestChallenges, barrierPlans } = form;
   useEffect(() => {
-    const wanted = selectedChallenges({ biggestChallenges, challengeOther });
+    const wanted = selectedChallenges({ biggestChallenges });
     const current = barrierPlans.map((p) => p.challenge);
     if (wanted.length === current.length && wanted.every((c, i) => c === current[i])) return;
     setForm((prev) => ({ ...prev, barrierPlans: barrierPlansFor(wanted, prev.barrierPlans) }));
-  }, [biggestChallenges, challengeOther, barrierPlans]);
+  }, [biggestChallenges, barrierPlans]);
 
   const currentWeight = latestWeight ?? n(form.startingWeightManual);
   const currentBodyFat = latestBodyFat ?? n(form.startingBodyFatManual);
@@ -639,7 +652,6 @@ function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editing
 
     setSaving(true);
     try {
-      const challenges = selectedChallenges(form);
       const shortWeeks = periodWeeks(form.shortTermWeeks, 8);
       const mediumWeeks = periodWeeks(form.mediumTermWeeks, 12);
       const schedule = recommendTrainingSplit(form.trainingDays, {
@@ -660,19 +672,28 @@ function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editing
         target_body_fat: measure?.metric === 'body_fat' ? measure.target : null,
         target_date: form.targetDate || null,
         priority_goal: form.priorityGoal || null,
-        motivation_reason: form.motivationReason || null,
+        // motivation_reason and biggest_challenges are create-only Interview
+        // snapshots written by the server; PATCH refuses them as FIELD_MOVED.
         motivation_level: n(form.motivationLevel) ?? null,
         commitment_level: n(form.commitmentLevel) ?? null,
-        biggest_challenges: challenges,
         lifestyle_readiness: buildLifestylePayload(form.lifestyle) ?? null,
-        starting_weight: !goalId && latestWeight == null ? (n(form.startingWeightManual) ?? undefined) : undefined,
-        starting_body_fat_pct: !goalId && latestBodyFat == null ? (n(form.startingBodyFatManual) ?? undefined) : undefined,
         notes: form.notes || null,
         status: form.status,
         training_days_per_week: n(form.trainingDays) ?? null,
         preferred_training_days: form.preferredDays.length ? form.preferredDays : null,
         review_date: form.reviewDate || null,
       };
+
+      // A manual starting value only fills a measure Fitness Testing has not
+      // recorded, and only on create; the server snapshots the latest test first.
+      if (!goalId && latestWeight == null) {
+        const manual = n(form.startingWeightManual);
+        if (manual != null) payload.starting_weight = manual;
+      }
+      if (!goalId && latestBodyFat == null) {
+        const manual = n(form.startingBodyFatManual);
+        if (manual != null) payload.starting_body_fat_pct = manual;
+      }
 
       // Schedule, routine blueprint and milestones are computed client-side
       // (the backend stores what it is sent on these JSONB columns).
@@ -828,8 +849,18 @@ function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editing
           {step === 4 && <StepDeadline form={form} set={set} step={step} error={errors.deadline} />}
           {step === 5 && <StepMilestones form={form} set={set} step={step} today={today} error={errors.milestones} />}
           {step === 6 && <StepPriority form={form} set={set} step={step} error={errors.priority} />}
-          {step === 7 && <StepMotivationCommitment form={form} set={set} step={step} />}
-          {step === 8 && <StepChallenges form={form} set={set} step={step} error={errors.challenges} />}
+          {step === 7 && (
+            <StepMotivationCommitment
+              form={form} set={set} step={step} clientId={clientId}
+              snapshotSource={goalId ? 'goal' : 'interview'}
+            />
+          )}
+          {step === 8 && (
+            <StepChallenges
+              form={form} set={set} step={step} clientId={clientId}
+              snapshotSource={goalId ? 'goal' : 'interview'} error={errors.challenges}
+            />
+          )}
           {step === 9 && <StepLifestyle form={form} set={set} step={step} context={context} clientId={clientId} error={errors.lifestyle} />}
           {step === 10 && <StepSchedule form={form} set={set} step={step} />}
         </m.div>

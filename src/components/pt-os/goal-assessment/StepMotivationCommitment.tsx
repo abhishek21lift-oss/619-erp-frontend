@@ -1,8 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { Flame, Frown, Laugh, Meh, Smile } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import FloatInput from '@/components/ui/FloatInput';
 import { Slider } from '@/components/ui';
 import { amber, emerald, gray, red } from '@/lib/palette';
 import GoalStepCard from './GoalStepCard';
@@ -35,9 +35,11 @@ interface StepMotivationCommitmentProps {
   form: GoalFormData;
   set: <K extends keyof GoalFormData>(key: K, val: GoalFormData[K]) => void;
   step: number;
+  clientId: string;
+  snapshotSource: 'interview' | 'goal';
 }
 
-export function StepMotivationCommitment({ form, set, step }: StepMotivationCommitmentProps) {
+export function StepMotivationCommitment({ form, set, step, clientId, snapshotSource }: StepMotivationCommitmentProps) {
   const motivation = parseInt(form.motivationLevel, 10) || 1;
   const commitment = parseInt(form.commitmentLevel, 10) || 1;
   // Confidence is asked separately from motivation on purpose: a client can
@@ -50,10 +52,24 @@ export function StepMotivationCommitment({ form, set, step }: StepMotivationComm
   return (
     <GoalStepCard icon={Flame} title="Motivation & Confidence" step={step}>
       <div className="space-y-8">
-        <FloatInput
-          label="Why do you want to achieve this goal?" multiline autoGrow maxLength={2000}
-          value={form.motivationReason} onChange={(v) => set('motivationReason', v)}
-        />
+        <div>
+          <p className="mb-1.5 text-[12px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>
+            Why now? · from the Client Interview
+          </p>
+          <p className="rounded-[14px] px-4 py-3 text-[13.5px] leading-relaxed"
+            style={{ background: gray[50], color: form.motivationReason.trim() ? 'var(--text-primary)' : gray[500] }}>
+            {form.motivationReason.trim() || 'Not recorded in the Client Interview yet.'}
+          </p>
+          <p className="mt-1.5 text-[12px]" style={{ color: gray[500] }}>
+            {snapshotSource === 'goal'
+              ? 'Saved with this goal when it was created. Read-only here.'
+              : 'Read-only here — change it in the Client Interview.'}
+          </p>
+          <Link href={`/pt-os/interview?client_id=${encodeURIComponent(clientId)}`}
+            className="mt-1 inline-block text-[12px] font-[700]" style={{ color: 'var(--brand-lo)' }}>
+            Open Client Interview
+          </Link>
+        </div>
 
         <div>
           <div className="mb-2 flex items-center justify-between">

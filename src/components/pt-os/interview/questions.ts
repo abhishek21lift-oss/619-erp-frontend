@@ -2,22 +2,27 @@
 //
 // ── Who owns what ──────────────────────────────────────────────────────────
 //
-// Occupation type, activity level, screen time, sitting time and meal
-// regularity belong to the Lifestyle Assessment. This screen shows them
-// read-only with a link back; it never writes a second copy.
+// The Interview owns ten client questions: occupation, work type, sitting
+// hours, previous workout experience, sports participation, previous physical
+// activities, exercise preferences, barriers, motivation and programme
+// readiness (1–10). Screen time, sleep, smoking and alcohol belong to the
+// Lifestyle Assessment; this screen shows them read-only with a link back and
+// never writes a second copy.
 //
-// The Interview owns the conversation: work detail, training history,
-// training challenges, availability, motivation, preferences, the client's own
-// words, and the trainer's summary. Training days stay here as a quick screen
-// the target architecture assigns to this step.
+// The trainer summary is a private note written by the trainer. It is not a
+// client answer, so it is not counted in progress.
+//
+// Legacy answer columns (`lifestyle_meal_regularity`, `lifestyle_training_days`,
+// `availability`, `important_client_statements`, and the unused `lifestyle_*`
+// copies) stay readable and writable through the API, but this wizard no
+// longer asks them. Because saves diff against the stored record, they survive
+// untouched.
 //
 // ── Values are canonical, labels are for people ────────────────────────────
 //
 // Every option's `value` is what the server stores and the DB's CHECK
-// constraints accept (migrations 228a/249/254). Numbers stay numbers on the
-// wire.
-//
-//   training days   0 · 1 · 2 · 3 · 4 · 5 · 6 · 7
+// constraints accept. Numbers and selects stay strings while the trainer is
+// typing; the API normalises structured answers on save.
 //
 // ── Progress is what is on the screen ──────────────────────────────────────
 //
@@ -28,18 +33,19 @@
 import type { LucideIcon } from 'lucide-react';
 import { Briefcase, Dumbbell, Flag, NotebookPen } from 'lucide-react';
 
-/** The fields the form edits. Everything is a string except the chip list. */
+/** Every string-shaped answer the form edits (text, select, and numeric inputs). */
 export const TEXT_FIELDS = [
+  'occupation_type',
   'job_details',
   'occupation_other_details',
+  'lifestyle_sitting_hours',
   'previous_workout_experience',
+  'sports_participation',
   'training_history',
-  'lifestyle_training_days',
-  'availability',
-  'challenge_other',
-  'important_client_statements',
-  'motivation',
   'preferences',
+  'challenge_other',
+  'motivation',
+  'programme_readiness',
   'notes',
 ] as const;
 
@@ -69,6 +75,14 @@ interface ControlBase {
 export type InterviewControl =
   | (ControlBase & { kind: 'text'; rows?: number; maxLength?: number })
   | (ControlBase & { kind: 'select'; options: readonly InterviewOption[] })
+  | (ControlBase & {
+    kind: 'number';
+    mode?: 'integer' | 'decimal';
+    min?: number;
+    max?: number;
+    step?: number;
+    suffix?: string;
+  })
   | (ControlBase & { kind: 'chips'; options: readonly InterviewOption[] });
 
 export interface InterviewSection {
@@ -82,15 +96,24 @@ export interface InterviewSection {
   controls: readonly InterviewControl[];
 }
 
-const TRAINING_DAYS: readonly InterviewOption[] = [
-  { value: '0', label: 'None right now' },
-  { value: '1', label: '1 day a week' },
-  { value: '2', label: '2 days a week' },
-  { value: '3', label: '3 days a week' },
-  { value: '4', label: '4 days a week' },
-  { value: '5', label: '5 days a week' },
-  { value: '6', label: '6 days a week' },
-  { value: '7', label: '7 days a week' },
+const OCCUPATION_TYPES: readonly InterviewOption[] = [
+  { value: 'desk_job', label: 'Desk job' },
+  { value: 'active_job', label: 'Active job' },
+  { value: 'physical_labor', label: 'Physical labour' },
+  { value: 'student', label: 'Student' },
+  { value: 'homemaker', label: 'Homemaker' },
+  { value: 'driver', label: 'Driver' },
+  { value: 'healthcare', label: 'Healthcare' },
+  { value: 'police', label: 'Police' },
+  { value: 'fitness_professional', label: 'Fitness professional' },
+  { value: 'retired', label: 'Retired' },
+  { value: 'other', label: 'Other' },
+];
+
+const SPORTS_PARTICIPATION: readonly InterviewOption[] = [
+  { value: 'never', label: 'Never' },
+  { value: 'previously', label: 'Previously played' },
+  { value: 'currently', label: 'Currently playing' },
 ];
 
 const EXPERIENCE: readonly InterviewOption[] = [
@@ -123,21 +146,39 @@ export const INTERVIEW_SECTIONS: readonly InterviewSection[] = [
     icon: Briefcase,
     controls: [
       {
-        key: 'job_details',
-        kind: 'text',
-        label: 'Job details',
-        hint: 'Role, shift pattern, hours on their feet.',
-        rows: 3,
-        maxLength: 2000,
+        key: 'occupation_type',
+        kind: 'select',
+        label: 'Occupation',
+        hint: 'Their main occupation — also used by the Lifestyle Assessment for activity scoring.',
+        options: OCCUPATION_TYPES,
       },
       {
         key: 'occupation_other_details',
         kind: 'text',
         label: 'Describe their occupation',
-        hint: 'The Lifestyle Assessment records their occupation as Other.',
+        hint: 'The occupation they named that is not on the list.',
         rows: 2,
         maxLength: 500,
         showWhen: 'occupationOther',
+      },
+      {
+        key: 'job_details',
+        kind: 'text',
+        label: 'Work type',
+        hint: 'Role, shift pattern, hours on their feet.',
+        rows: 3,
+        maxLength: 2000,
+      },
+      {
+        key: 'lifestyle_sitting_hours',
+        kind: 'number',
+        label: 'Sitting hours a day',
+        hint: 'A typical day, sitting at work and at home.',
+        mode: 'decimal',
+        min: 0,
+        max: 24,
+        step: 0.5,
+        suffix: 'h',
       },
     ],
   },
@@ -150,37 +191,29 @@ export const INTERVIEW_SECTIONS: readonly InterviewSection[] = [
       {
         key: 'previous_workout_experience',
         kind: 'select',
-        label: 'Previous experience',
+        label: 'Previous workout experience',
         hint: 'Their history at intake — not their current programme level.',
         options: EXPERIENCE,
       },
       {
+        key: 'sports_participation',
+        kind: 'select',
+        label: 'Sports participation',
+        hint: 'Whether they play a sport now, used to, or never have.',
+        options: SPORTS_PARTICIPATION,
+      },
+      {
         key: 'training_history',
         kind: 'text',
-        label: 'Training history',
+        label: 'Previous physical activities',
         hint: 'What they have done, for how long, and how it went.',
         rows: 3,
         maxLength: 2000,
       },
       {
-        key: 'lifestyle_training_days',
-        kind: 'select',
-        label: 'Days a week they can train',
-        hint: 'Realistic sessions, not best-case ones.',
-        options: TRAINING_DAYS,
-      },
-      {
-        key: 'availability',
-        kind: 'text',
-        label: 'When they can train',
-        hint: 'Days, times, or constraints worth knowing.',
-        rows: 2,
-        maxLength: 1000,
-      },
-      {
         key: 'preferences',
         kind: 'text',
-        label: 'What they enjoy or avoid',
+        label: 'Exercise preferences',
         hint: 'Exercises, styles, and anything they will not do.',
         rows: 2,
         maxLength: 1000,
@@ -189,8 +222,8 @@ export const INTERVIEW_SECTIONS: readonly InterviewSection[] = [
   },
   {
     id: 'challenges',
-    label: 'Training challenges',
-    prompt: 'What gets in the way?',
+    label: 'Barriers & readiness',
+    prompt: 'What gets in the way — and how ready do they feel?',
     icon: Flag,
     controls: [
       {
@@ -209,22 +242,6 @@ export const INTERVIEW_SECTIONS: readonly InterviewSection[] = [
         maxLength: 500,
         showWhen: 'challengeOther',
       },
-    ],
-  },
-  {
-    id: 'summary',
-    label: 'Interview summary',
-    prompt: 'What should the team remember?',
-    icon: NotebookPen,
-    controls: [
-      {
-        key: 'important_client_statements',
-        kind: 'text',
-        label: 'In their words',
-        hint: 'Something they said that changes how you coach them. Quoted, not paraphrased.',
-        rows: 2,
-        maxLength: 2000,
-      },
       {
         key: 'motivation',
         kind: 'text',
@@ -234,10 +251,29 @@ export const INTERVIEW_SECTIONS: readonly InterviewSection[] = [
         maxLength: 2000,
       },
       {
+        key: 'programme_readiness',
+        kind: 'number',
+        label: 'Programme readiness',
+        hint: 'How ready they feel to start and stick with a programme, 1 to 10.',
+        mode: 'integer',
+        min: 1,
+        max: 10,
+        step: 1,
+        suffix: '/ 10',
+      },
+    ],
+  },
+  {
+    id: 'summary',
+    label: 'Trainer summary',
+    prompt: 'What should the team remember?',
+    icon: NotebookPen,
+    controls: [
+      {
         key: 'notes',
         kind: 'text',
         label: 'Trainer summary',
-        hint: 'Your observations, not the client’s answers. This is the only part written by you.',
+        hint: 'Your observations, not the client’s answers. This is the only part written by you, and it is not counted as a client answer.',
         rows: 4,
         maxLength: 2000,
       },
@@ -250,35 +286,33 @@ export const INTERVIEW_FIELDS: readonly InterviewField[] = INTERVIEW_SECTIONS
   .flatMap((section) => section.controls.map((control) => control.key));
 
 
-/** '' is "not answered" for text; [] is "not answered" for the chip list. */
+/** '' is "not answered" for text/number answers; [] is for the chip list. */
 export function controlAnswered(value: string | string[]): boolean {
   return Array.isArray(value) ? value.length > 0 : value.trim() !== '';
 }
 
-export function isControlVisible(
-  control: InterviewControl,
-  answers: Answers,
-  occupationType: string,
-): boolean {
-  if (control.showWhen === 'occupationOther') return occupationType === 'other';
+/** The trainer's private summary is not one of the client's answers. */
+function countsTowardProgress(control: InterviewControl): boolean {
+  return control.key !== 'notes';
+}
+
+export function isControlVisible(control: InterviewControl, answers: Answers): boolean {
+  if (control.showWhen === 'occupationOther') return answers.occupation_type === 'other';
   if (control.showWhen === 'challengeOther') return answers.training_challenges.includes('other');
   return true;
 }
 
-export function visibleControls(
-  section: InterviewSection,
-  answers: Answers,
-  occupationType: string,
-): InterviewControl[] {
-  return section.controls.filter((control) => isControlVisible(control, answers, occupationType));
+export function visibleControls(section: InterviewSection, answers: Answers): InterviewControl[] {
+  return section.controls.filter((control) => isControlVisible(control, answers));
 }
 
 /** Answered controls out of the ones currently on screen. */
-export function answeredCount(answers: Answers, occupationType = ''): { answered: number; total: number } {
+export function answeredCount(answers: Answers): { answered: number; total: number } {
   let answered = 0;
   let total = 0;
   for (const section of INTERVIEW_SECTIONS) {
-    for (const control of visibleControls(section, answers, occupationType)) {
+    for (const control of visibleControls(section, answers)) {
+      if (!countsTowardProgress(control)) continue;
       total += 1;
       if (controlAnswered(answers[control.key])) answered += 1;
     }
@@ -289,9 +323,8 @@ export function answeredCount(answers: Answers, occupationType = ''): { answered
 export function sectionAnswered(
   section: InterviewSection,
   answers: Answers,
-  occupationType = '',
 ): { answered: number; total: number } {
-  const controls = visibleControls(section, answers, occupationType);
+  const controls = visibleControls(section, answers).filter(countsTowardProgress);
   return {
     answered: controls.filter((c) => controlAnswered(answers[c.key])).length,
     total: controls.length,
@@ -307,7 +340,7 @@ export const EMPTY_ANSWERS: Answers = { ...EMPTY_TEXT, training_challenges: [] }
  * values with a scale — NUMERIC(4,1) reads '7.0' for the 7 that was stored —
  * and a select matches its option's value exactly, so trailing zeros are
  * trimmed. Without that, a client who sits seven hours a day would show
- * "Under 2 hours".
+ * "7.0" and a select would not match.
  */
 export function answersFrom(row: Record<string, unknown> | null): Answers {
   const base: Answers = {

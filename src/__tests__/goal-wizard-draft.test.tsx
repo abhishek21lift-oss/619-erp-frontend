@@ -36,7 +36,7 @@ vi.mock('@/lib/api', () => ({
 import { DraftScopeContext } from '@/hooks/useAutoSaveDraft';
 import PtGoalsPage from '@/app/(chrome)/pt-os/goals/page';
 
-const DRAFT_KEY = 'draft:u1@o1:goal-assessment-draft.v3:c1:new';
+const DRAFT_KEY = 'draft:u1@o1:goal-assessment-draft.v4:c1:new';
 const STATEMENT = 'Lose 5 kg before the wedding in April';
 
 function renderPage() {

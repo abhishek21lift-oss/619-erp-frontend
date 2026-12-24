@@ -15,9 +15,9 @@ import { useId } from 'react';
 import Link from 'next/link';
 import { Check, HeartPulse, Pencil } from 'lucide-react';
 import { MultiSelectChips } from '@/components/pt-os/MultiSelectChips';
-import { SelectField, TextAreaField, useStandaloneField } from '@/components/ui/form';
-import { classifyActivity } from '@/lib/lifestyle-calculations';
-import type { OccupationType, DailyStepsBracket } from '@/lib/lifestyle-calculations';
+import {
+  NumberField, SelectField, TextAreaField, useStandaloneField,
+} from '@/components/ui/form';
 import { gray, indigo, rgba, semantic } from '@/lib/palette';
 import {
   sectionAnswered, visibleControls,
@@ -25,17 +25,16 @@ import {
 } from './questions';
 
 export function InterviewSection({
-  section, index, answers, occupationType, onChange,
+  section, index, answers, onChange,
 }: {
   section: Section;
   index: number;
   answers: Answers;
-  occupationType: string;
   onChange: (field: InterviewField, next: string | string[]) => void;
 }) {
   const titleId = useId();
   const Icon = section.icon;
-  const progress = sectionAnswered(section, answers, occupationType);
+  const progress = sectionAnswered(section, answers);
   const complete = progress.total > 0 && progress.answered === progress.total;
 
   return (
@@ -66,7 +65,7 @@ export function InterviewSection({
                 <Check size={11} strokeWidth={3} aria-hidden /> Answered
               </span>
             )}
-            {!complete && progress.answered > 0 && (
+            {!complete && progress.total > 0 && progress.answered > 0 && (
               <span className="ml-auto shrink-0 text-[12px] font-[750] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                 {progress.answered}/{progress.total}
               </span>
@@ -80,7 +79,7 @@ export function InterviewSection({
       </div>
 
       <div className="mt-4 space-y-4">
-        {visibleControls(section, answers, occupationType).map((control) => (
+        {visibleControls(section, answers).map((control) => (
           <Control key={control.key} control={control} value={answers[control.key]} onChange={onChange} />
         ))}
       </div>
@@ -105,6 +104,12 @@ function Control({
   if (control.kind === 'select') {
     return (
       <SelectControl control={control} value={typeof value === 'string' ? value : ''}
+        onChange={(next) => onChange(control.key, next)} />
+    );
+  }
+  if (control.kind === 'number') {
+    return (
+      <NumberControl control={control} value={typeof value === 'string' ? value : ''}
         onChange={(next) => onChange(control.key, next)} />
     );
   }
@@ -152,6 +157,28 @@ function SelectControl({
   );
 }
 
+function NumberControl({
+  control, value, onChange,
+}: {
+  control: Extract<InterviewControl, { kind: 'number' }>;
+  value: string;
+  onChange: (next: string) => void;
+}) {
+  const field = useStandaloneField<string>(control.key, value, onChange);
+  return (
+    <NumberField
+      field={field}
+      label={control.label}
+      description={control.hint}
+      mode={control.mode}
+      min={control.min}
+      max={control.max}
+      step={control.step}
+      suffix={control.suffix}
+    />
+  );
+}
+
 function ChipsControl({
   control, value, onChange,
 }: {
@@ -177,33 +204,11 @@ function ChipsControl({
 // ── Read-only lifestyle facts ───────────────────────────────────────────────
 
 export interface LifestyleFacts {
-  occupation_type?: string | null;
   screen_time_bracket?: string | null;
-  activity_level?: string | null;
-  daily_steps_bracket?: string | null;
-  sitting_hours?: number | string | null;
-  meal_regularity?: string | null;
+  sleep_duration_hours?: number | string | null;
+  smoking_status?: string | null;
+  alcohol_status?: string | null;
 }
-
-/** Values an older interview recorded before Lifestyle became their owner. */
-export interface LegacyLifestyleFacts {
-  sitting_hours?: number | string | null;
-  meal_regularity?: string | null;
-}
-
-const OCCUPATION_LABEL: Record<string, string> = {
-  desk_job: 'Desk job',
-  active_job: 'Active job',
-  physical_labor: 'Physical labour',
-  student: 'Student',
-  homemaker: 'Homemaker',
-  driver: 'Driver',
-  healthcare: 'Healthcare',
-  police: 'Police',
-  fitness_professional: 'Fitness professional',
-  retired: 'Retired',
-  other: 'Other',
-};
 
 const SCREEN_LABEL: Record<string, string> = {
   '<2': 'Under 2 hours',
@@ -213,42 +218,43 @@ const SCREEN_LABEL: Record<string, string> = {
   '8_plus': '8+ hours',
 };
 
-const MEAL_LABEL: Record<string, string> = {
-  regular: 'Mostly regular',
-  irregular: 'Irregular',
-  inconsistent: 'Frequently skipped',
+const SMOKING_LABEL: Record<string, string> = {
+  never: 'Never',
+  occasionally: 'Occasionally',
+  daily: 'Daily',
+  former: 'Former',
+};
+
+const ALCOHOL_LABEL: Record<string, string> = {
+  never: 'Never',
+  occasionally: 'Occasionally',
+  weekly: 'Weekly',
+  frequently: 'Frequently',
 };
 
 /**
- * Occupation, screen time, activity, sitting time and meal regularity are
- * owned by the Lifestyle Assessment. They are shown here because they belong
- * in the interview conversation, and read-only because a second editable copy
- * is how two answers start to disagree. The link is the way to change them.
+ * Screen time, sleep, smoking and alcohol are owned by the Lifestyle
+ * Assessment. They are shown here because they belong in the interview
+ * conversation, and read-only because a second editable copy is how two
+ * answers start to disagree. The link is the way to change them.
  */
-export function SourceFactsCard({ clientId, lifestyle, legacy, unavailable = false }: {
+export function SourceFactsCard({ clientId, lifestyle, unavailable = false }: {
   clientId: string;
   lifestyle: LifestyleFacts | null;
-  /** Old interview answers, shown until the Lifestyle record holds its own. */
-  legacy?: LegacyLifestyleFacts | null;
   /** The read failed — different from "no assessment yet". */
   unavailable?: boolean;
 }) {
   const titleId = useId();
-  const derived = lifestyle?.activity_level
-    ?? classifyActivity(
-      (lifestyle?.daily_steps_bracket ?? null) as DailyStepsBracket | null,
-      (lifestyle?.occupation_type ?? null) as OccupationType | null,
-    ).level;
-  const sitting = lifestyle?.sitting_hours ?? legacy?.sitting_hours ?? null;
-  const meal = lifestyle?.meal_regularity ?? legacy?.meal_regularity ?? null;
-  const legacyOnly = !lifestyle && (sitting != null || Boolean(meal));
+  const sleep = lifestyle?.sleep_duration_hours;
+  const sleepValue = sleep != null && sleep !== '' && Number.isFinite(Number(sleep))
+    ? `${Number(sleep)} h`
+    : '';
 
   const facts = [
-    { label: 'Occupation', value: labelOf(OCCUPATION_LABEL, lifestyle?.occupation_type) },
     { label: 'Screen time', value: labelOf(SCREEN_LABEL, lifestyle?.screen_time_bracket) },
-    { label: 'Activity level', value: labelOf(null, derived) },
-    { label: 'Sitting / day', value: sitting != null && sitting !== '' ? `${Number(sitting)} h` : '' },
-    { label: 'Meal regularity', value: labelOf(MEAL_LABEL, meal) },
+    { label: 'Sleep', value: sleepValue },
+    { label: 'Smoking', value: labelOf(SMOKING_LABEL, lifestyle?.smoking_status) },
+    { label: 'Alcohol', value: labelOf(ALCOHOL_LABEL, lifestyle?.alcohol_status) },
   ];
 
   return (
@@ -272,7 +278,7 @@ export function SourceFactsCard({ clientId, lifestyle, legacy, unavailable = fal
           </p>
           <h2 id={titleId} className="mt-0.5 text-[16px] font-[780] tracking-[-0.015em]"
             style={{ color: 'var(--text-primary)' }}>
-            Work profile
+            Lifestyle habits
           </h2>
           <p className="mt-0.5 text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>
             Read-only here, so one answer has one owner.
@@ -285,7 +291,7 @@ export function SourceFactsCard({ clientId, lifestyle, legacy, unavailable = fal
         </Link>
       </div>
 
-      <dl className="grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-5" style={{ background: 'var(--border)' }}>
+      <dl className="grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-4" style={{ background: 'var(--border)' }}>
         {facts.map((fact) => (
           <div key={fact.label} className="px-4 py-3 sm:px-5" style={{ background: 'var(--bg-card)' }}>
             <dt className="text-[12px] font-[760] uppercase tracking-[0.10em]" style={{ color: 'var(--text-muted)' }}>
@@ -306,7 +312,7 @@ export function SourceFactsCard({ clientId, lifestyle, legacy, unavailable = fal
           </Link>{' '}
           to check.
         </p>
-      ) : !lifestyle && !legacyOnly && (
+      ) : !lifestyle && (
         <p className="px-4 pb-4 text-[12px] leading-snug sm:px-5" style={{ color: 'var(--text-muted)' }}>
           No Lifestyle Assessment yet.{' '}
           <Link href={`/pt-os/lifestyle-assessment?client_id=${clientId}`} className="font-[720]" style={{ color: indigo[600] }}>
