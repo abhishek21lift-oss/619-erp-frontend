@@ -108,7 +108,7 @@ const KNOWN = [
   // so a missing module cannot block the goal. Only the re-test fallback is
   // the bare `null` shape this ratchet pins; the interview fallback is an
   // object literal and does not match.
-  'app/(chrome)/pt-os/goals/page.tsx:279',
+  'app/(chrome)/pt-os/goals/page.tsx:280',
   'app/(chrome)/pt-os/workout-plans/[id]/page.tsx:87',
   // Two remain on the Security page (the session count on each panel); the
   // other two went with the account-management UI.
