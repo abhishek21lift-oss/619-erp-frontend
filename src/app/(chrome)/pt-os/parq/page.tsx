@@ -207,7 +207,6 @@ function ParqWizard({ clientId, clientName, formId, toast, onDone }: ParqWizardP
       let base = initParqForm();
       // The profile's identity, when it loaded — laid over any restored draft.
       let profileIdentity: Partial<ParqFormData> | null = null;
-      let profileOccupation: string | null = null;
       // When the server copy was saved, so an older local draft cannot be
       // laid over newer answers (another device, or this form submitted
       // since the draft was written).
@@ -251,12 +250,9 @@ function ParqWizard({ clientId, clientName, formId, toast, onDone }: ParqWizardP
               emergencyContact: String(c.emergency_contact ?? ''),
               emergencyPhone: String(c.emergency_phone ?? ''),
             };
-            profileOccupation = String(c.occupation ?? '');
-            base = {
-              ...base,
-              ...profileIdentity,
-              pastHistory: { ...base.pastHistory, occupation: profileOccupation },
-            };
+            // Occupation is owned by the Client Interview; a new PAR-Q does
+            // not copy the legacy profile value into past_history.
+            base = { ...base, ...profileIdentity };
           }
         } catch { /* non-fatal — leave fields blank for manual entry */ }
       }
@@ -269,9 +265,6 @@ function ParqWizard({ clientId, clientName, formId, toast, onDone }: ParqWizardP
         if (draft) {
           // Identity comes from the profile as it is now, never from the draft.
           base = restoreKeepingIdentity(base, draft, profileIdentity);
-          if (profileOccupation !== null) {
-            base = { ...base, pastHistory: { ...base.pastHistory, occupation: profileOccupation } };
-          }
           toast.info('Restored your unsaved draft.');
         } else if (serverSavedAt) {
           clear();

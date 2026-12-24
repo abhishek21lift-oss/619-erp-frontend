@@ -1,12 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import {
   AlarmClock, BatteryLow, BedDouble, Beer, Building2, CalendarX, Candy,
   Dumbbell, HelpCircle, Pizza, Users, Wind,
 } from 'lucide-react';
 import FloatInput from '@/components/ui/FloatInput';
 import GoalStepCard from './GoalStepCard';
-import MultiSelectChips from '@/components/pt-os/MultiSelectChips';
 import { indigo, gray } from '@/lib/palette';
 import type { BarrierPlan } from '@/lib/goal-plan';
 import type { GoalFormData } from './types';
@@ -31,16 +31,18 @@ interface StepChallengesProps {
   form: GoalFormData;
   set: <K extends keyof GoalFormData>(key: K, val: GoalFormData[K]) => void;
   step: number;
+  clientId: string;
+  /** Where the read-only barrier labels came from: Interview on create, saved goal on edit. */
+  snapshotSource: 'interview' | 'goal';
   error?: string;
 }
 
-/** The challenges the client named, including a typed "other". */
-export function selectedChallenges(challenges: Pick<GoalFormData, 'biggestChallenges' | 'challengeOther'>): string[] {
-  const other = challenges.challengeOther.trim();
-  return other ? [...challenges.biggestChallenges, other] : [...challenges.biggestChallenges];
+/** The barrier labels snapshotted for this goal (read-only in the wizard). */
+export function selectedChallenges(challenges: Pick<GoalFormData, 'biggestChallenges'>): string[] {
+  return [...challenges.biggestChallenges];
 }
 
-export function StepChallenges({ form, set, step, error }: StepChallengesProps) {
+export function StepChallenges({ form, set, step, clientId, snapshotSource, error }: StepChallengesProps) {
   const challenges = selectedChallenges(form);
 
   const planFor = (challenge: string) => form.barrierPlans.find((p) => p.challenge === challenge)?.plan ?? '';
@@ -54,11 +56,30 @@ export function StepChallenges({ form, set, step, error }: StepChallengesProps) 
     <GoalStepCard icon={HelpCircle} title="Challenges & Barriers" step={step}>
       <div className="space-y-7">
         <div>
-          <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Biggest Challenge</p>
-          <MultiSelectChips value={form.biggestChallenges} onChange={(v) => set('biggestChallenges', v)} options={CHALLENGE_OPTIONS} />
-          <div className="mt-3 max-w-sm">
-            <FloatInput label="Other" maxLength={200} value={form.challengeOther} onChange={(v) => set('challengeOther', v)} />
-          </div>
+          <p className="mb-1.5 text-[12px] font-[620] uppercase tracking-wider" style={{ color: gray[500] }}>Biggest Challenge</p>
+          <p className="mb-3 text-[12px]" style={{ color: gray[500] }}>
+            {snapshotSource === 'goal'
+              ? 'Saved with this goal when it was created. Read-only here.'
+              : 'From the Client Interview. Read-only here — change it in the Interview.'}
+          </p>
+          {challenges.length > 0 ? (
+            <ul className="flex flex-wrap gap-2" aria-label="Barriers they named">
+              {challenges.map((c) => (
+                <li key={c} className="rounded-full px-3 py-1.5 text-[12.5px] font-[700]"
+                  style={{ background: gray[100], color: gray[800], border: `1px solid ${gray[200]}` }}>
+                  {c}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[13px]" style={{ color: gray[500] }}>
+              No barriers recorded yet. They are captured in the Client Interview.
+            </p>
+          )}
+          <Link href={`/pt-os/interview?client_id=${encodeURIComponent(clientId)}`}
+            className="mt-2 inline-block text-[12px] font-[700]" style={{ color: 'var(--brand-lo)' }}>
+            Open Client Interview
+          </Link>
           {error && <p className="mt-2 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
         </div>
 

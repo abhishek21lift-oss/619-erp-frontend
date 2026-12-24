@@ -152,7 +152,6 @@ function formFromRow(row: Record<string, unknown>): PostureFormData {
     correctivePlan: planFromRow(row.corrective_plan),
     summary,
     resolvedFindings: stringList(row.resolved_findings),
-    coachNotes: { ...fresh.coachNotes, ...coachNotesRaw },
   };
 }
 
@@ -212,7 +211,7 @@ function toPayload(form: PostureFormData, status: PostureStatus): Record<string,
       client_recommendations: form.summary.clientRecommendations.trim() || null,
     },
     resolved_findings: form.resolvedFindings,
-    coach_notes: form.coachNotes,
+    // coach_notes is legacy read-only fallback; new writes do not send it.
   };
 }
 
@@ -382,7 +381,8 @@ function PostureWizard({ clientId, clientName, editing, previous, toast, onDone 
   const [downloading, setDownloading] = useState(false);
   const initFormRef = useRef<PostureFormData>(initial);
 
-  const draftKey = `posture-assessment-draft.v2:${clientId}:${recordId || 'new'}`;
+  // v3: coach_notes is no longer part of the form (legacy read fallback only).
+  const draftKey = `posture-assessment-draft.v3:${clientId}:${recordId || 'new'}`;
   const isDirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(initFormRef.current), [form]);
   const { restore, clear, saveNow } = useAutoSaveDraft({ key: draftKey, data: form, isDirty });
 

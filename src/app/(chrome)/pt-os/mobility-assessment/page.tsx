@@ -167,9 +167,6 @@ function MobilityWizard({ clientId, clientName, editing, toast, onDone }: Mobili
   const [reviewMode, setReviewMode] = useState(false);
   const [saving, setSaving] = useState(false);
   const initFormRef = useRef<MobilityFormData>(initial);
-  // The legacy sit-and-reach value as stored, so an unchanged form does not
-  // post it back to a field Fitness Testing owns.
-  const initialSitReachRef = useRef(n(initial.sitReachCm));
 
   const draftKey = `mobility-assessment-draft.v1:${clientId}:${assessmentId || 'new'}`;
   const isDirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(initFormRef.current), [form]);
@@ -270,12 +267,9 @@ function MobilityWizard({ clientId, clientName, editing, toast, onDone }: Mobili
         mobility_tests: form.mobilityTests,
         grip_strength_kg: n(form.gripStrengthKg) ?? null,
         vertical_jump_cm: n(form.verticalJumpCm) ?? null,
-        // Only a cleared legacy value is sent (as null); an unchanged one is
-        // omitted, because Fitness Testing owns the field and a non-null
-        // write here is refused with 422 FIELD_MOVED.
-        ...(n(form.sitReachCm) !== initialSitReachRef.current
-          ? { sit_reach_cm: n(form.sitReachCm) }
-          : {}),
+        // sit_reach_cm is retired from write paths: Fitness Testing owns it and
+        // rejects a non-null write here with 422 FIELD_MOVED. Older rows keep
+        // their stored value readable (formFromRow), never rewritten.
         balance_test_seconds: n(form.balanceTestSeconds) ?? null,
         reaction_time_ms: n(form.reactionTimeMs) ?? null,
         performance_notes: form.performanceNotes.trim() || null,

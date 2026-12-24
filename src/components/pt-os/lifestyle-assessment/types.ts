@@ -3,7 +3,7 @@
 
 import { todayISO } from '@/lib/forms/domain';
 import type {
-  OccupationType, DailyStepsBracket, SmokingStatus, AlcoholStatus, RecoveryQuality,
+  DailyStepsBracket, SmokingStatus, AlcoholStatus, RecoveryQuality,
   StressManagementTechnique,
 } from '@/lib/lifestyle-calculations';
 
@@ -30,8 +30,7 @@ export interface LifestyleFormData {
   mentalHealthPerception: string;
   stressManagementTechniques: StressManagementTechnique[];
 
-  // Step 3 — Occupation & Activity
-  occupationType: OccupationType | '';
+  // Step 3 — Activity (occupation is shown from the Interview, not edited here)
   dailyStepsBracket: DailyStepsBracket | '';
 
   // Smoking & Alcohol
@@ -43,8 +42,6 @@ export interface LifestyleFormData {
 
   // Step 5 — Additional Lifestyle Factors
   screenTimeBracket: '<2' | '2_4' | '4_6' | '6_8' | '8_plus' | '';
-  sittingHours: string;
-  mealRegularity: 'regular' | 'irregular' | 'inconsistent' | '';
   travelFrequency: 'rarely' | 'monthly' | 'weekly' | 'daily' | '';
   energyLevel: string;
   recoveryQuality: RecoveryQuality | '';
@@ -99,10 +96,10 @@ export function initLifestyleForm(): LifestyleFormData {
     assessmentDate: todayISO(),
     sleepDurationHours: '', bedTime: '', wakeTime: '', sleepQuality: '',
     stressLevel: '', mentalHealthPerception: '', stressManagementTechniques: [],
-    occupationType: '', dailyStepsBracket: '',
+    dailyStepsBracket: '',
     smokingStatus: '', cigarettesPerDay: '', yearsSmoking: '',
     alcoholStatus: '', drinksPerWeek: '',
-    screenTimeBracket: '', sittingHours: '', mealRegularity: '', travelFrequency: '', energyLevel: '', recoveryQuality: '',
+    screenTimeBracket: '', travelFrequency: '', energyLevel: '', recoveryQuality: '',
     coachNotes: { recovery: '', nutrition: '', lifestyle: '', stress: '', sleep: '', special_instructions: '' },
   };
 }
