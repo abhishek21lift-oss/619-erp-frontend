@@ -978,6 +978,37 @@ export interface WorkoutSessionDetail extends WorkoutSession {
   programme?: WorkoutSessionProgramme | null;
 }
 
+/**
+ * A trainer's own workout (GET /api/pt-os/my-workout-log/sessions/:id).
+ *
+ * Same canonical workout_sessions row as a client log, but with no client:
+ * owner_user_id names the trainer, client_id is NULL and source is 'personal'.
+ */
+export interface PersonalWorkoutSession {
+  id: string;
+  owner_user_id: string;
+  trainer_id?: string | null;
+  session_date: string;
+  program_name?: string | null;
+  workout_day?: string | null;
+  notes?: string | null;
+  duration_minutes?: number | null;
+  status: WorkoutSessionStatus;
+  source: 'personal';
+  started_at?: string | null;
+  completed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+  exercise_count?: number;
+  completed_set_count?: number;
+  volume?: number;
+}
+
+export interface PersonalWorkoutSessionDetail extends PersonalWorkoutSession {
+  exercises: WorkoutSessionExercise[];
+  summary: WorkoutSessionSummary;
+}
+
 /** One submitted member workout waiting for the trainer's review. */
 export interface WorkoutPendingReview {
   id: string;
