@@ -1,4 +1,4 @@
-// API endpoints: admin, superAdmin, settings, features, invitations, integrations.
+// API endpoints: admin, superAdmin, settings, features, invitations, whatsapp.
 //
 // Lifted verbatim from the single `api` object in the 4,185-line api.ts.
 // Method names, URLs and request shapes are unchanged; index.ts composes these
@@ -1305,27 +1305,11 @@ export const clientLogin = {
     ),
 };
 
-// ── Integrations ───────────────────────────────────────────────
-//
-// `test` and `connect` are gone along with the endpoints behind them. They
-// stored an API key that nothing in the backend ever read, behind a "test"
-// that only checked the string's prefix. A provider is added by wiring it for
-// real and naming it in the backend's PROVIDERS map, not by POSTing a secret
-// here. `disconnect` stays: rows written by the old flow still exist and this
-// is how a studio clears one.
-export const integrations = {
-  list: () => http<unknown[]>('/api/integrations'),
-  disconnect: (id: string) =>
-    http<{ success: boolean; message: string }>(`/api/integrations/${id}/disconnect`, { method: 'POST' }),
-};
-
 // ── WhatsApp (self-hosted gateway) ─────────────────────────────
 //
-// A separate namespace from `integrations` above, matching the backend: those
-// routes are generic `/:id/connect` handlers over a table of API keys, and this
-// is a device pairing with a lifecycle. The backend mounts
-// /api/integrations/whatsapp BEFORE the generic router precisely so these paths
-// are not swallowed by `/:id/connect` with id='whatsapp'.
+// Device pairing with its own lifecycle (QR, reconnect, disconnect, unlink).
+// The backend mounts these paths before its legacy /api/integrations router
+// so `whatsapp/disconnect` is not swallowed by the generic `/:id/disconnect`.
 
 /** The states the gateway can report. Mirrors whatsapp_instances.status. */
 export type WhatsAppState =

@@ -19,7 +19,7 @@ import { progress } from './endpoints/progress';
 import { pt, formSigning, screeningLink } from './endpoints/ptOs';
 import { gymSettings, qr, subscription } from './endpoints/studio';
 import {
-  superAdmin, settings, features, invitations, integrations, whatsapp,
+  superAdmin, settings, features, invitations, whatsapp,
   clientActivation, clientLogin, me,
 } from './endpoints/platform';
 import {
@@ -65,7 +65,6 @@ export const api = {
   clientActivation,
   clientLogin,
   me,
-  integrations,
   whatsapp,
   campaigns,
   feedback,

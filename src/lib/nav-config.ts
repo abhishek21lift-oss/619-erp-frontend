@@ -220,7 +220,6 @@ export const SETTINGS_GROUP: NavGroup = {
     { href: '/subscription',              label: 'Subscription & Billing', icon: 'CreditCard',  roles: ['trainer'] },
     { href: '/settings/passkeys',         label: 'Passkeys & Security',  icon: 'Shield',         roles: ['trainer'], feature: 'passkeys' },
     { href: '/settings/biometrics',       label: 'Member Passkey Setup', icon: 'Shield',         roles: ['trainer'], feature: 'passkeys' },
-    { href: '/settings/integrations',     label: 'Integrations',         icon: 'Zap',            roles: ['trainer'], feature: 'integrations' },
   ],
 };
 

@@ -14,10 +14,18 @@ const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
 
 const list = vi.fn();
 const status = vi.fn();
+const connect = vi.fn();
+const qr = vi.fn();
+const reconnect = vi.fn();
+const disconnect = vi.fn();
+const unlink = vi.fn();
 
 vi.mock('@/lib/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/api')>();
-  return { ...actual, api: { clients: { list }, whatsapp: { status } } };
+  return {
+    ...actual,
+    api: { clients: { list }, whatsapp: { status, connect, qr, reconnect, disconnect, unlink } },
+  };
 });
 
 vi.mock('@/components/Guard', () => ({
@@ -46,6 +54,11 @@ beforeEach(() => {
   status.mockResolvedValue({
     state: 'connected', phone_e164: '+919876543210', configured: true, stale: false,
   });
+  connect.mockResolvedValue({ success: true, state: 'connecting' });
+  qr.mockResolvedValue({ qr: 'PAIRING-CREDENTIAL-STRING', expires_in_ms: 20000 });
+  reconnect.mockResolvedValue({ success: true, state: 'connecting' });
+  disconnect.mockResolvedValue({ success: true, state: 'disconnected' });
+  unlink.mockResolvedValue({ success: true });
 });
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -95,5 +108,25 @@ describe('WhatsApp page honesty', () => {
     expect(window.open).toHaveBeenCalledTimes(2);
     const card = screen.getByText('Chats opened').closest('.mb-2')?.parentElement;
     expect(card?.textContent).toContain('1');
+  });
+
+  it('embeds the full WhatsApp connection flow without a Settings → Integrations link', async () => {
+    status.mockResolvedValue({
+      state: 'never_connected', phone_e164: null, configured: true, stale: false,
+    });
+    render(<WhatsAppPage />);
+
+    expect(document.querySelector('a[href="/settings/integrations"]')).toBeNull();
+    expect(screen.queryByText(/connect in settings/i)).toBeNull();
+
+    const connectButton = await screen.findByRole('button', { name: /connect whatsapp/i });
+    await waitFor(() => expect(connectButton).toBeEnabled());
+    fireEvent.click(connectButton);
+
+    expect(await screen.findByText(/before you connect/i)).toBeInTheDocument();
+    expect(screen.getByText(/permanently ban the number/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /i understand/i }));
+    await waitFor(() => expect(connect).toHaveBeenCalledTimes(1));
   });
 });
