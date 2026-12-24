@@ -743,8 +743,10 @@ export default function PtOsDashboard() {
       {/* Ambient color wash — fixed so it doesn't scroll.
           Rosé, sky and a little gold at the top: the glass top bar needs
           something coloured underneath it to read as glass at all. Fades out
-          well before the first card. */}
-      <div aria-hidden className="pointer-events-none fixed inset-0" style={{ zIndex: 0 }}>
+          well before the first card. Negative z-index keeps it under the
+          shell's in-flow siblings (TrialBanner, auth prompts); at 0 it paints
+          over them and leaves an empty band above the hero. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0" style={{ zIndex: -1 }}>
         <div className="absolute inset-0" style={{ background: canvasBackground }} />
       </div>
 
