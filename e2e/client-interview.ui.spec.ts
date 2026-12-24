@@ -233,7 +233,9 @@ test.describe('Client interview and journey', () => {
     const seeded = await apiPost<{ data: { id: string } }>(
       `/api/pt-os/clients/${clientId}/interviews`, token,
       {
+        // A target-form answer enables completion; notes and legacy fields do not.
         status: 'draft',
+        job_details: 'Warehouse team lead',
         notes: 'Knees flare on deep lunges',
         important_client_statements: '"I want to keep up with my kids."',
       },
@@ -248,7 +250,7 @@ test.describe('Client interview and journey', () => {
     // The trainer's summary is shown under its own label; the client's legacy
     // words are not asked here, and the save keeps them on the record.
     const summary = page.locator('section').filter({ has: page.getByRole('heading', { name: 'What should the team remember?' }) });
-    await expect(summary.getByText('Trainer summary')).toBeVisible();
+    await expect(summary.getByText('Trainer summary', { exact: true })).toBeVisible();
     await expect(summary.getByText('Knees flare on deep lunges')).toBeVisible();
     const completedRows = await interviews();
     expect(completedRows).toHaveLength(1);
