@@ -109,7 +109,10 @@ describe('renewal page charts', () => {
 
     render(<RenewalAnalysisPage />);
 
-    await waitFor(() => expect(spies.donut).toHaveBeenCalled());
+    await waitFor(() => {
+      expect(spies.donut).toHaveBeenCalled();
+      expect(lastProps(spies.donut).loading).toBe(false);
+    });
     const donut = lastProps(spies.donut);
     expect(donut.data).toEqual([
       { name: 'Renewed', value: 4, color: 'success' },
@@ -136,7 +139,10 @@ describe('renewal page charts', () => {
 
     render(<RenewalAnalysisPage />);
 
-    await waitFor(() => expect(spies.donut).toHaveBeenCalled());
+    await waitFor(() => {
+      expect(spies.donut).toHaveBeenCalled();
+      expect(lastProps(spies.donut).loading).toBe(false);
+    });
     expect(lastProps(spies.donut).emptyTitle).toBe('No expiries in this window');
     expect(lastProps(spies.bar).data).toEqual([]);
   });
@@ -180,7 +186,10 @@ describe('leads page chart', () => {
 
     render(<LeadsPage />);
 
-    await waitFor(() => expect(spies.bar).toHaveBeenCalled());
+    await waitFor(() => {
+      expect(spies.bar).toHaveBeenCalled();
+      expect(lastProps(spies.bar).loading).toBe(false);
+    });
     expect(lastProps(spies.bar).data).toEqual([
       { stage: 'New', leads: 2, color: 'info' },
       { stage: 'Contacted', leads: 1, color: 'series-0' },
