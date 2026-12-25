@@ -178,7 +178,7 @@ function MyWorkoutSession({ sessionId }: { sessionId: string }) {
             </p>
           </div>
           <span
-            className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-[750]"
+            className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-[750]"
             style={completed
               ? { background: 'var(--success-bg)', color: 'var(--success-text)' }
               : { background: 'var(--warning-bg)', color: 'var(--warning-text)' }}
@@ -202,7 +202,6 @@ function MyWorkoutSession({ sessionId }: { sessionId: string }) {
           <FormField label="Workout name">
             <TextInput
               value={session.program_name ?? ''}
-              placeholder="e.g. Push day"
               onChange={(e) => setSession((prev) => (prev ? { ...prev, program_name: e.target.value } : prev))}
               onBlur={(e) => saveHeader({ program_name: e.target.value.trim() || null })}
             />
@@ -210,7 +209,6 @@ function MyWorkoutSession({ sessionId }: { sessionId: string }) {
           <FormField label="Day">
             <TextInput
               value={session.workout_day ?? ''}
-              placeholder="e.g. Monday"
               onChange={(e) => setSession((prev) => (prev ? { ...prev, workout_day: e.target.value } : prev))}
               onBlur={(e) => saveHeader({ workout_day: e.target.value.trim() || null })}
             />
@@ -229,7 +227,7 @@ function MyWorkoutSession({ sessionId }: { sessionId: string }) {
           ].map((item) => (
             <div key={item.label}>
               <p className="text-[13px] font-[800]" style={{ color: 'var(--text-primary)' }}>{item.value}</p>
-              <p className="text-[11px] font-[650] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{item.label}</p>
+              <p className="text-[12px] font-[650] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{item.label}</p>
             </div>
           ))}
         </div>
@@ -454,7 +452,7 @@ function SetRow({
           </span>
           {isPr && (
             <span
-              className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-[800]"
+              className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[800]"
               style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}
             >
               <Award size={10} /> PR

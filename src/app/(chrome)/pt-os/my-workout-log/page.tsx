@@ -134,7 +134,7 @@ function MyWorkoutLog() {
                       </p>
                     </button>
                     <span
-                      className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-[750]"
+                      className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-[750]"
                       style={done
                         ? { background: 'var(--success-bg)', color: 'var(--success-text)' }
                         : { background: 'var(--warning-bg)', color: 'var(--warning-text)' }}

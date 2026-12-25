@@ -114,6 +114,9 @@ export const JOURNEYS = {
   'e2e/self-workout.ui.spec.ts': [
     'src/components/member/GuidedWorkout.tsx',
   ],
+  'e2e/my-workout-log.ui.spec.ts': [
+    'src/app/(chrome)/pt-os/my-workout-log/[sessionId]/page.tsx',
+  ],
   'e2e/flexibility-protocol.ui.spec.ts': [
     'src/app/(chrome)/pt-os/assessment/page.tsx',
   ],
