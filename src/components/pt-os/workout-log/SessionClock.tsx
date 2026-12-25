@@ -42,9 +42,11 @@ interface SessionClockProps {
   completed?: boolean;
   /** duration_minutes as saved on finish, for the completed state. */
   durationMinutes?: number | null;
+  /** Plain muted text for surfaces that are not a brand hero. */
+  plain?: boolean;
 }
 
-export default function SessionClock({ startedAt, completed, durationMinutes }: SessionClockProps) {
+export default function SessionClock({ startedAt, completed, durationMinutes, plain }: SessionClockProps) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -64,15 +66,19 @@ export default function SessionClock({ startedAt, completed, durationMinutes }: 
 
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-[750] tabular-nums"
-      style={{ background: 'rgb(var(--rgb-white) / 0.1)', color: 'rgb(var(--rgb-white) / 0.78)' }}
+      className={plain
+        ? 'inline-flex items-center gap-1 tabular-nums text-[12px] font-[650]'
+        : 'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-[750] tabular-nums'}
+      style={plain
+        ? { color: 'var(--text-muted)' }
+        : { background: 'rgb(var(--rgb-white) / 0.1)', color: 'rgb(var(--rgb-white) / 0.78)' }}
       // Read out as a duration rather than as the digits, which a screen
       // reader would otherwise announce as a time.
       aria-label={completed
         ? `Session duration ${durationMinutes ?? 'not recorded'}${durationMinutes != null ? ' minutes' : ''}`
         : `Elapsed ${formatElapsed(elapsedSeconds(startedAt, now))}`}
     >
-      <Timer size={15} aria-hidden />
+      <Timer size={plain ? 12 : 15} aria-hidden />
       {label}
     </span>
   );
