@@ -1,8 +1,8 @@
 // The backend's screening gate (src/lib/screeningGate.js) refuses training
 // with 403 and one of three codes. Each one is fixed somewhere different, so
 // the message names the reason and the action goes to the screen that fixes
-// it. Used wherever a trainer can hit the gate: assigning a workout, starting
-// a session, recording a fitness test.
+// it. Used wherever a trainer can hit the gate on a training action: assigning
+// a workout, starting a session. Fitness testing is not gated.
 
 import { ApiError } from '@/lib/http';
 
