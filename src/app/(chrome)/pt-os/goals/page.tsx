@@ -118,11 +118,12 @@ function validateStep(id: StepId, form: GoalFormData, today: string, currentWeig
     return 'Write the goal in one sentence so it can be measured.';
   }
   if (id === 3) return validateMeasure(form, currentWeight, currentBodyFat);
-  if (id === 4 && !form.targetDate) return 'Please choose a target date.';
+  if (id === 4 && !form.priorityGoal) return 'Please select a top priority.';
+  if (id === 5 && !form.targetDate) return 'Please choose a target date.';
   // A past target date used to be accepted, and the whole analysis then came
   // back blank without a word.
-  if (id === 4 && form.targetDate < today) return 'The target date must be today or later.';
-  if (id === 5) {
+  if (id === 5 && form.targetDate < today) return 'The target date must be today or later.';
+  if (id === 6) {
     if (!form.milestones.length) return 'Add at least one milestone, or accept the suggested ones.';
     const horizons = [
       { type: 'short_term', label: 'short-term' },
@@ -133,12 +134,11 @@ function validateStep(id: StepId, form: GoalFormData, today: string, currentWeig
     if (missing) return `Add a ${missing.label} milestone — all three horizons are required.`;
     return validateMilestones(form.milestones, today, form.targetDate || null);
   }
-  if (id === 6 && !form.priorityGoal) return 'Please select a top priority.';
   if (id === 8) {
     const missing = selectedChallenges(form).find((c) => !form.barrierPlans.find((p) => p.challenge === c && p.plan.trim()));
     if (missing) return `Write a plan for "${missing}", or remove it from the challenges.`;
   }
-  if (id === 10) {
+  if (id === 9) {
     if (!form.trainingDays) return 'Please choose training days.';
     if (!form.sessionMinutes) return 'Please choose a session length.';
   }
@@ -846,9 +846,9 @@ function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editing
               error={errors.measureTarget}
             />
           )}
-          {step === 4 && <StepDeadline form={form} set={set} step={step} error={errors.deadline} />}
-          {step === 5 && <StepMilestones form={form} set={set} step={step} today={today} error={errors.milestones} />}
-          {step === 6 && <StepPriority form={form} set={set} step={step} error={errors.priority} />}
+          {step === 4 && <StepPriority form={form} set={set} step={step} error={errors.priority} />}
+          {step === 5 && <StepDeadline form={form} set={set} step={step} error={errors.deadline} />}
+          {step === 6 && <StepMilestones form={form} set={set} step={step} today={today} error={errors.milestones} />}
           {step === 7 && (
             <StepMotivationCommitment
               form={form} set={set} step={step} clientId={clientId}
@@ -861,8 +861,8 @@ function GoalWizard({ clientId, clientName, latestWeight, latestBodyFat, editing
               snapshotSource={goalId ? 'goal' : 'interview'} error={errors.challenges}
             />
           )}
-          {step === 9 && <StepLifestyle form={form} set={set} step={step} context={context} clientId={clientId} error={errors.lifestyle} />}
-          {step === 10 && <StepSchedule form={form} set={set} step={step} />}
+          {step === 9 && <StepSchedule form={form} set={set} step={step} />}
+          {step === 10 && <StepLifestyle form={form} set={set} step={step} context={context} clientId={clientId} error={errors.lifestyle} />}
         </m.div>
       ) : (
         <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="space-y-5">
