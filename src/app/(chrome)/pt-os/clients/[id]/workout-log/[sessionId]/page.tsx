@@ -1485,7 +1485,7 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
                 onChange={(e) => setCardio((prev) => ({ ...prev, [field.key]: e.target.value }))}
                 onBlur={(e) => saveCardio(field, e.target.value)}
                 className="h-[44px] w-full min-w-0 bg-transparent text-right font-[750] tabular-nums outline-none"
-                style={{ fontSize: 14.5, color: valueColor }} />
+                style={{ fontSize: 14, color: valueColor }} />
               {field.unit === 'distance' && (
                 <select aria-label={`Distance unit for ${field.label}`} value={distUnit}
                   onChange={(e) => saveDistanceUnit(e.target.value as WorkoutDistanceUnit)}
@@ -1511,7 +1511,7 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
               <input type="text" inputMode="decimal" min={0} max={10} value={rpe} placeholder="—"
                 onChange={(e) => setRpe(e.target.value)}
                 onBlur={(e) => saveNum('rpe', e.target.value)}
-                className="h-[44px] w-full min-w-0 bg-transparent text-right text-[14.5px] font-[750] tabular-nums outline-none"
+                className="h-[44px] w-full min-w-0 bg-transparent text-right text-[14px] font-[750] tabular-nums outline-none"
                 style={{ color: valueColor }} />
             </label>
           )}
