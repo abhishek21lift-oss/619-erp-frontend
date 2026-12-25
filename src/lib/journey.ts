@@ -45,7 +45,6 @@ export interface ClientInterview {
   updated_at: string;
   // Lifestyle & Training Readiness (migration 228)
   lifestyle_occupation?: string | null;
-  lifestyle_sitting_hours?: number | null;
   lifestyle_screen_time?: string | null;
   lifestyle_sleep_hours?: number | null;
   lifestyle_meal_regularity?: string | null;
@@ -60,6 +59,12 @@ export interface ClientInterview {
   training_challenges?: string[] | null;
   challenge_other?: string | null;
   important_client_statements?: string | null;
+  // Target Interview ownership (migration 262): occupation, sitting hours,
+  // sport participation and programme readiness.
+  occupation_type?: string | null;
+  lifestyle_sitting_hours?: number | null;
+  sports_participation?: 'never' | 'previously' | 'currently' | null;
+  programme_readiness?: number | null;
 }
 
 export const STEP_LABEL: Record<JourneyStepKey, string> = {

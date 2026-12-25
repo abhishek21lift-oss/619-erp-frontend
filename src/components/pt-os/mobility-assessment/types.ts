@@ -26,6 +26,7 @@ export interface MobilityFormData {
   // but the field stays so older submitted assessments keep displaying it.
   gripStrengthKg: string;
   verticalJumpCm: string;
+  /** Read-only legacy value from an older row; Fitness Testing owns sit-and-reach. */
   sitReachCm: string;
   balanceTestSeconds: string;
   reactionTimeMs: string;

@@ -209,7 +209,7 @@ export interface AssessmentSummary {
   clientRecommendations: string;
 }
 
-/** Retained so an older record's six coach-note paragraphs survive an edit. */
+/** Read-only legacy shape used to fall back into summary fields on older rows. */
 export interface CoachNotes {
   initial_observations: string;
   corrective_strategy: string;
@@ -242,8 +242,6 @@ export interface PostureFormData {
   correctivePlan: CorrectivePlan;
   summary: AssessmentSummary;
   resolvedFindings: string[];
-
-  coachNotes: CoachNotes;
 }
 
 export const STEPS = [
@@ -284,10 +282,6 @@ export function initPostureForm(): PostureFormData {
     correctivePlan: initCorrectivePlan(),
     summary: { primaryConcern: '', secondaryConcern: '', trainerAssessment: '', clientRecommendations: '' },
     resolvedFindings: [],
-    coachNotes: {
-      initial_observations: '', corrective_strategy: '', training_focus: '',
-      nutrition_focus: '', recovery_focus: '', special_instructions: '',
-    },
   };
 }
 

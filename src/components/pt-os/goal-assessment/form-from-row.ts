@@ -7,11 +7,36 @@
 import { barrierPlansFor } from '@/lib/goal-plan';
 import { dbDay } from '@/lib/format';
 import type { BarrierPlan, GoalMeasure, GoalMilestone } from '@/lib/goal-plan';
-import { CHALLENGE_OPTIONS } from './StepChallenges';
+import { challengeLabels } from '@/components/pt-os/interview/questions';
 import { initGoalForm } from './types';
 import type { GoalFormData } from './types';
 
-const CHALLENGE_VALUES = new Set(CHALLENGE_OPTIONS.map((c) => c.value));
+const barrierLabel = (value: string) => challengeLabels([value])[0] ?? value;
+
+/** Goal-creation snapshots read from the Client Interview. */
+export interface GoalSnapshot {
+  motivationReason: string;
+  barriers: string[];
+}
+
+export function snapshotFromInterview(interview: {
+  motivation?: string | null;
+  training_challenges?: string[] | null;
+  challenge_other?: string | null;
+} | null | undefined): GoalSnapshot {
+  const raw = Array.isArray(interview?.training_challenges)
+    ? interview.training_challenges.filter((v): v is string => typeof v === 'string')
+    : [];
+  const other = String(interview?.challenge_other ?? '').trim();
+  const hasOther = raw.includes('other');
+  const barriers = challengeLabels(raw.filter((v) => v !== 'other'));
+  if (hasOther) barriers.push(other || 'Other');
+  else if (other) barriers.push(other);
+  return {
+    motivationReason: String(interview?.motivation ?? '').trim(),
+    barriers: [...new Set(barriers.filter(Boolean))],
+  };
+}
 
 /**
  * The coaching block rides on routine_blueprint, which is written and read by
@@ -114,6 +139,10 @@ export function formFromGoalRow(row: Record<string, unknown>): GoalFormData {
     : [];
   const preferred = Array.isArray(row.preferred_training_days) ? (row.preferred_training_days as string[]) : [];
   const metric = measure.metric || (row.target_weight != null ? 'weight' : row.target_body_fat != null ? 'body_fat' : '');
+  const barrierLabels = [...new Set(challenges.map(barrierLabel).filter(Boolean))];
+  const savedPlans: BarrierPlan[] = (Array.isArray(coaching.barrier_plans) ? coaching.barrier_plans : [])
+    .filter((p): p is BarrierPlan => !!p && typeof p === 'object' && typeof p.challenge === 'string')
+    .map((p) => ({ challenge: barrierLabel(p.challenge), plan: String(p.plan ?? '') }));
   return {
     ...fresh,
     goalType: (row.goal_type as GoalFormData['goalType']) || '',
@@ -136,9 +165,8 @@ export function formFromGoalRow(row: Record<string, unknown>): GoalFormData {
     confidenceLevel: coaching.confidence_level != null ? String(coaching.confidence_level) : '7',
     commitmentLevel: row.commitment_level != null ? String(row.commitment_level) : '7',
     motivationReason: String(row.motivation_reason ?? ''),
-    biggestChallenges: challenges.filter((c) => CHALLENGE_VALUES.has(c)),
-    challengeOther: challenges.find((c) => !CHALLENGE_VALUES.has(c)) || '',
-    barrierPlans: barrierPlansFor(challenges, Array.isArray(coaching.barrier_plans) ? coaching.barrier_plans : []),
+    biggestChallenges: barrierLabels,
+    barrierPlans: barrierPlansFor(barrierLabels, savedPlans),
     lifestyle: { ...fresh.lifestyle, ...lifestyleRaw },
     startingWeightManual: row.starting_weight != null ? String(row.starting_weight) : '',
     startingBodyFatManual: row.starting_body_fat_pct != null ? String(row.starting_body_fat_pct) : '',

@@ -66,11 +66,12 @@ export interface GoalFormData {
   motivationLevel: string;
   confidenceLevel: string;
   commitmentLevel: string;
+  /** Read-only snapshot: the Interview's answer on create, the saved goal on edit. */
   motivationReason: string;
 
+  /** Read-only barrier snapshot labels (Interview on create, saved goal on edit). */
   biggestChallenges: string[];
-  challengeOther: string;
-  /** One mitigation plan per selected challenge. */
+  /** One mitigation plan per barrier snapshot label. */
   barrierPlans: BarrierPlan[];
 
   lifestyle: LifestyleAnswers;
@@ -238,7 +239,7 @@ export function initGoalForm(): GoalFormData {
     priorityGoal: '',
     clientAgreed: false, clientExpectation: '',
     motivationLevel: '7', confidenceLevel: '7', commitmentLevel: '7', motivationReason: '',
-    biggestChallenges: [], challengeOther: '', barrierPlans: [],
+    biggestChallenges: [], barrierPlans: [],
     lifestyle: {
       can_train_4_6_days: null, meal_prep_possible: null, sleep_7_8_hours: null,
       drink_enough_water: null, family_support: null, medical_restrictions: null,

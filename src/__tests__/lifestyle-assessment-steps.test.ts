@@ -28,18 +28,28 @@ describe('the lifestyle wizard asks each question once', () => {
 
   it('does not send the answers other assessments own, so an older record keeps them', () => {
     const submit = page.slice(page.indexOf('const handleSubmit'), page.indexOf('if (assessmentId)'));
-    for (const key of ['water_intake_liters', 'food_preferences', 'motivation_to_exercise', 'meal_frequency']) {
+    for (const key of [
+      'occupation_type', 'sitting_hours', 'meal_regularity', 'workout_experience_level',
+      'water_intake_liters', 'food_preferences', 'motivation_to_exercise',
+      'meal_frequency', 'breakfast_habit', 'late_night_eating',
+    ]) {
       expect(submit).not.toContain(key);
     }
   });
 
-  it('asks and sends the sitting and meal answers it now owns', () => {
-    const submit = page.slice(page.indexOf('const handleSubmit'), page.indexOf('if (assessmentId)'));
-    expect(submit).toContain('sitting_hours');
-    expect(submit).toContain('meal_regularity');
+  it('shows Interview occupation and enrolment level read-only, and no longer asks sitting or meal regularity', () => {
+    expect(page).toMatch(/api\.pt\.interviews\.list/);
+    expect(page).toMatch(/classifyActivity\(form\.dailyStepsBracket \|\| null, occupation as OccupationType \| null\)/);
+    expect(page).not.toContain('form.occupationType');
+    expect(page).not.toContain('form.sittingHours');
+    expect(page).not.toContain('form.mealRegularity');
+    const occupation = read('components/pt-os/lifestyle-assessment/StepOccupationActivity.tsx');
+    expect(occupation).not.toMatch(/set\('occupationType'/);
+    expect(occupation).toMatch(/From the Client Interview\. Read-only here/);
+    expect(occupation).toMatch(/Current Training Level/);
+    expect(occupation).toMatch(/From PT Enrolment\. Read-only here\./);
     const extra = read('components/pt-os/lifestyle-assessment/StepAdditionalFactors.tsx');
-    expect(extra).toMatch(/Sitting Time \(hours\/day\)/);
-    expect(extra).toMatch(/Meal Regularity/);
+    expect(extra).not.toMatch(/Sitting Time|Meal Regularity|sittingHours|mealRegularity/);
   });
 
   it('asks and sends the mental-health and stress-management answers', () => {

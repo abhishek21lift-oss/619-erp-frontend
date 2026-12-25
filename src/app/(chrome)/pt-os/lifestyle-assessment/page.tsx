@@ -17,7 +17,7 @@ import {
   buildLifestyleRiskFactors, calcLifestyleScore, classifyLifestyleReadiness,
   STRESS_MANAGEMENT_OPTIONS,
 } from '@/lib/lifestyle-calculations';
-import type { BreakfastHabit, StressManagementTechnique } from '@/lib/lifestyle-calculations';
+import type { BreakfastHabit, StressManagementTechnique, OccupationType } from '@/lib/lifestyle-calculations';
 import { STEPS, initLifestyleForm, n, COACH_NOTE_FIELDS, unsetSliders } from '@/components/pt-os/lifestyle-assessment/types';
 import type { LifestyleFormData, FormErrors, StepId, CoachNotes } from '@/components/pt-os/lifestyle-assessment/types';
 import AssessmentHistoryHub from '@/components/pt-os/shared/AssessmentHistoryHub';
@@ -39,19 +39,18 @@ import LifestyleComparison from '@/components/pt-os/lifestyle-assessment/Lifesty
 import AssessmentScoreCard from '@/components/pt-os/shared/AssessmentScoreCard';
 import { errorMessage } from '@/lib/forms/errors';
 import { dbDay } from '@/lib/format';
+import type { ClientInterview } from '@/lib/journey';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 function validateStep(id: StepId, form: LifestyleFormData): string | undefined {
   if (id === 1) return assessmentDateIssue(form.assessmentDate);
-  if (id === 3 && !form.occupationType) return 'Please select an occupation type.';
   if (id === 4 && !form.smokingStatus) return 'Please select a smoking status.';
   if (id === 4 && !form.alcoholStatus) return 'Please select an alcohol status.';
   if (id === 4) {
     return rangeIssue(['Cigarettes per day', form.cigarettesPerDay, 0, 100], ['Years of smoking', form.yearsSmoking, 0, 80],
       ['Drinks per week', form.drinksPerWeek, 0, 100]);
   }
-  if (id === 5) return rangeIssue(['Sitting hours', form.sittingHours, 0, 24]);
   return undefined;
 }
 
@@ -99,7 +98,6 @@ function formFromRow(row: Record<string, unknown>): LifestyleFormData {
       ? (row.stress_management_techniques as string[])
           .filter((v): v is StressManagementTechnique => STRESS_MANAGEMENT_OPTIONS.some((o) => o.value === v))
       : [],
-    occupationType: (row.occupation_type as LifestyleFormData['occupationType']) || '',
     dailyStepsBracket: (row.daily_steps_bracket as LifestyleFormData['dailyStepsBracket']) || '',
     smokingStatus: (row.smoking_status as LifestyleFormData['smokingStatus']) || '',
     cigarettesPerDay: row.cigarettes_per_day != null ? String(row.cigarettes_per_day) : '',
@@ -107,8 +105,6 @@ function formFromRow(row: Record<string, unknown>): LifestyleFormData {
     alcoholStatus: (row.alcohol_status as LifestyleFormData['alcoholStatus']) || '',
     drinksPerWeek: row.drinks_per_week != null ? String(row.drinks_per_week) : '',
     screenTimeBracket: (row.screen_time_bracket as LifestyleFormData['screenTimeBracket']) || '',
-    sittingHours: row.sitting_hours != null ? String(row.sitting_hours) : '',
-    mealRegularity: (row.meal_regularity as LifestyleFormData['mealRegularity']) || '',
     travelFrequency: (row.travel_frequency as LifestyleFormData['travelFrequency']) || '',
     energyLevel: row.energy_level != null ? String(row.energy_level) : fresh.energyLevel,
     recoveryQuality: (row.recovery_quality as LifestyleFormData['recoveryQuality']) || '',
@@ -154,19 +150,30 @@ function LifestyleHub({ clientId, toast }: LifestyleHubProps) {
   // Water and meals are asked in Nutrition; this wizard scores them from the
   // latest Nutrition assessment (as the API does on save).
   const [nutritionHabits, setNutritionHabits] = useState<NutritionHabits | null>(null);
+  // Occupation is owned by the Interview and shown read-only for activity
+  // scoring; the programme level is owned by PT Enrolment.
+  const [interviewOccupation, setInterviewOccupation] = useState<string | null>(null);
+  const [enrolmentLevel, setEnrolmentLevel] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     setLoadError('');
     try {
-      const [clientRes, listRes, nutritionRes] = await Promise.all([
+      const [clientRes, listRes, nutritionRes, interviewsRes] = await Promise.all([
         api.pt.client(clientId) as Promise<{ data?: Record<string, unknown> }>,
         api.progress.lifestyleAssessments.list({ client_id: clientId }) as Promise<{ data?: Record<string, unknown>[] }>,
         api.progress.nutritionAssessments.list({ client_id: clientId }) as Promise<{ data?: Record<string, unknown>[] }>,
+        api.pt.interviews.list(clientId) as Promise<{ data?: ClientInterview[] }>,
       ]);
       const c = clientRes?.data;
       if (!c) { setLoadError('Client not found.'); setLoading(false); return; }
       setClientName(String(c.name ?? ''));
+      const level = c.workout_experience_level;
+      setEnrolmentLevel(level != null && String(level).trim() !== '' ? String(level) : null);
+      const interviews = Array.isArray(interviewsRes?.data) ? interviewsRes.data : [];
+      const withOccupation = interviews.filter((row) => row.occupation_type);
+      const sourced = withOccupation.find((row) => row.status === 'completed') ?? withOccupation[0] ?? null;
+      setInterviewOccupation(sourced?.occupation_type ?? null);
       setAssessments(Array.isArray(listRes?.data) ? listRes.data : []);
       const latestNutrition = (nutritionRes?.data ?? [])[0];
       setNutritionHabits(latestNutrition ? {
@@ -189,7 +196,8 @@ function LifestyleHub({ clientId, toast }: LifestyleHubProps) {
 
   if (view === 'wizard') {
     const editing = editingId ? assessments.find((a) => String(a.id) === editingId) : null;
-    return <LifestyleWizard clientId={clientId} clientName={clientName} editing={editing || null} nutritionHabits={nutritionHabits} toast={toast} onDone={closeWizard} />;
+    return <LifestyleWizard clientId={clientId} clientName={clientName} editing={editing || null} nutritionHabits={nutritionHabits}
+      interviewOccupation={interviewOccupation} enrolmentLevel={enrolmentLevel} toast={toast} onDone={closeWizard} />;
   }
 
   return (
@@ -220,13 +228,22 @@ interface LifestyleWizardProps {
   clientName: string;
   editing: Record<string, unknown> | null;
   nutritionHabits: NutritionHabits | null;
+  interviewOccupation: string | null;
+  enrolmentLevel: string | null;
   toast: ReturnType<typeof useToast>['toast'];
   onDone: (refresh: boolean) => void;
 }
 
-function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast, onDone }: LifestyleWizardProps) {
+function LifestyleWizard({
+  clientId, clientName, editing, nutritionHabits, interviewOccupation, enrolmentLevel, toast, onDone,
+}: LifestyleWizardProps) {
   const assessmentId = editing ? String(editing.id) : null;
   const initial = useMemo(() => (editing ? formFromRow(editing) : initLifestyleForm()), [editing]);
+  const snapshotOccupation = editing && editing.occupation_type != null && String(editing.occupation_type).trim() !== ''
+    ? String(editing.occupation_type)
+    : null;
+  const occupation = interviewOccupation ?? snapshotOccupation;
+  const occupationSource: 'interview' | 'snapshot' | null = interviewOccupation ? 'interview' : snapshotOccupation ? 'snapshot' : null;
   // The live preview reads the same answers the API will: latest Nutrition
   // first, then an older Lifestyle record's own.
   const habits = useMemo(() => withNutrition(nutritionHabits, legacyHabits(editing)), [nutritionHabits, editing]);
@@ -238,7 +255,8 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
   const [saving, setSaving] = useState(false);
   const initFormRef = useRef<LifestyleFormData>(initial);
 
-  const draftKey = `lifestyle-assessment-draft.v1:${clientId}:${assessmentId || 'new'}`;
+  // v2: occupation, sitting hours and meal regularity moved to the Interview.
+  const draftKey = `lifestyle-assessment-draft.v2:${clientId}:${assessmentId || 'new'}`;
   const isDirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(initFormRef.current), [form]);
   const { restore, clear, saveNow } = useAutoSaveDraft({ key: draftKey, data: form, isDirty });
 
@@ -268,7 +286,7 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
     // Nutrition assessment, or an older Lifestyle record when Nutrition has
     // no answer. The preview reads the same values the API will store.
     const hydration = classifyHydration(n(habits.waterIntakeLiters));
-    const activity = classifyActivity(form.dailyStepsBracket || null, form.occupationType || null);
+    const activity = classifyActivity(form.dailyStepsBracket || null, occupation as OccupationType | null);
     const nutritionScore = calcNutritionScore(n(habits.mealFrequency), habits.breakfastHabit || null, habits.lateNightEating);
     const recoveryScore = calcRecoveryScore(sleep.score, stressScore, n(form.energyLevel), form.recoveryQuality || null);
     const sedentaryRisk = classifyRisk(activity.score);
@@ -288,7 +306,7 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
       sleepScore: sleep.score, stressScore, hydrationScore: hydration.score, activityScore: activity.score,
       nutritionScore, recoveryScore, sedentaryRisk, recoveryRisk, habitRiskScore, riskFactors, lifestyleScore, lifestyleReadiness,
     };
-  }, [form, habits]);
+  }, [form, habits, occupation]);
 
   const handleNext = () => {
     const stepDef = STEPS.find((s) => s.id === step)!;
@@ -308,12 +326,11 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
   // Deep-audit finding (shared with the PAR-Q/Informed Consent wizards):
   // The stepper's own click handler lets a click jump one step
   // ahead of `current`, and this used to be wired straight to `setStep`,
-  // bypassing handleNext()'s validateStep() call — a user could click past
-  // Occupation & Activity without selecting an occupation type. The one
-  // forward jump the timeline can ever offer is exactly `step + 1` (ids here
-  // have no gaps), so route it through handleNext() instead of duplicating
-  // its validation. Any other click is backward (or the current step) and
-  // stays a plain, unguarded setStep.
+  // bypassing handleNext()'s validateStep() call. The one forward jump the
+  // timeline can ever offer is exactly `step + 1` (ids here have no gaps), so
+  // route it through handleNext() instead of duplicating its validation. Any
+  // other click is backward (or the current step) and stays a plain, unguarded
+  // setStep.
   const handleStepClick = (id: StepId) => {
     if (id === step + 1) { handleNext(); return; }
     setStep(id);
@@ -352,9 +369,10 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
     try {
       // Every field this wizard asks is sent, as null when it is blank, so an
       // edit can clear an answer — `undefined` used to drop the key and the
-      // old value stayed. Water, food preference, meals and motivation are
-      // not asked here any more (Nutrition and Goal ask them); they are not
-      // sent, so an older assessment keeps what it recorded.
+      // old value stayed. Occupation, sitting hours and meal regularity belong
+      // to the Interview; water, food preference and meals to Nutrition; and
+      // motivation to Goal. They are not sent, so an older assessment keeps
+      // what it recorded.
       const payload: Record<string, unknown> = {
         client_id: clientId,
         assessment_date: form.assessmentDate,
@@ -365,7 +383,6 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
         stress_level: n(form.stressLevel) ?? null,
         mental_health_perception: n(form.mentalHealthPerception) ?? null,
         stress_management_techniques: form.stressManagementTechniques.length ? form.stressManagementTechniques : null,
-        occupation_type: form.occupationType || null,
         daily_steps_bracket: form.dailyStepsBracket || null,
         smoking_status: form.smokingStatus || null,
         cigarettes_per_day: form.smokingStatus && form.smokingStatus !== 'never' ? n(form.cigarettesPerDay) ?? null : null,
@@ -373,8 +390,6 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
         alcohol_status: form.alcoholStatus || null,
         drinks_per_week: form.alcoholStatus && form.alcoholStatus !== 'never' ? n(form.drinksPerWeek) ?? null : null,
         screen_time_bracket: form.screenTimeBracket || null,
-        sitting_hours: n(form.sittingHours) ?? null,
-        meal_regularity: form.mealRegularity || null,
         travel_frequency: form.travelFrequency || null,
         energy_level: n(form.energyLevel) ?? null,
         recovery_quality: form.recoveryQuality || null,
@@ -432,7 +447,17 @@ function LifestyleWizard({ clientId, clientName, editing, nutritionHabits, toast
             </div>
           )}
           {step === 2 && <StepStress form={form} set={set} />}
-          {step === 3 && <StepOccupationActivity form={form} set={set} error={errors.occupationActivity} />}
+          {step === 3 && (
+            <StepOccupationActivity
+              form={form}
+              set={set}
+              error={errors.occupationActivity}
+              clientId={clientId}
+              occupation={occupation}
+              occupationSource={occupationSource}
+              enrolmentLevel={enrolmentLevel}
+            />
+          )}
           {step === 4 && <StepSmokingAlcohol form={form} set={set} error={errors.smokingAlcohol} />}
           {step === 5 && <StepAdditionalFactors form={form} set={set} />}
         </m.div>
