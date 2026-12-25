@@ -7,7 +7,7 @@ function asWarnings(v: unknown): string[] {
   return v.filter((w): w is string => typeof w === 'string' && w.trim().length > 0);
 }
 
-export function ScreeningWarningsNotice({ warnings, clientId }: { warnings: string[]; clientId: string }) {
+export function ScreeningWarningsNotice({ warnings }: { warnings: string[] }) {
   const list = asWarnings(warnings);
   if (!list.length) return null;
   return (
@@ -22,22 +22,6 @@ export function ScreeningWarningsNotice({ warnings, clientId }: { warnings: stri
           <li key={w} className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>{w}</li>
         ))}
       </ul>
-      <div className="mt-3 flex flex-wrap gap-3">
-        <a
-          href={`/pt-os/parq?client_id=${encodeURIComponent(clientId)}`}
-          className="text-[13px] font-[700]"
-          style={{ color: 'var(--action-text, var(--brand-lo))' }}
-        >
-          Review PAR-Q
-        </a>
-        <a
-          href={`/pt-os/informed-consent?client_id=${encodeURIComponent(clientId)}`}
-          className="text-[13px] font-[700]"
-          style={{ color: 'var(--action-text, var(--brand-lo))' }}
-        >
-          Open consent
-        </a>
-      </div>
     </div>
   );
 }

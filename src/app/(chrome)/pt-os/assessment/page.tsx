@@ -51,7 +51,6 @@ import { bandBg, bandInk, bandLabel, gradient, tones } from '@/components/pt-os/
 import { emerald } from '@/lib/palette';
 import { dbDay, fmtDate } from '@/lib/format';
 import { errorMessage } from '@/lib/forms/errors';
-import { screeningBlockOf } from '@/lib/screeningBlock';
 import JourneyNextButton from '@/components/pt-os/client/JourneyNextButton';
 
 interface TrainerOption { id: string; name: string; }
@@ -577,14 +576,7 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
       if (created) setLastSaved(created);
       setReviewMode(false);
     } catch (err: unknown) {
-      const block = screeningBlockOf(err);
-      if (block) {
-        toast.error(`This client's ${block.reason} before fitness testing.`, {
-          duration: 0, action: { label: block.actionLabel, onClick: () => router.push(block.path(clientId)) },
-        });
-      } else {
-        toast.error(errorMessage(err, 'Failed to save assessment.'));
-      }
+      toast.error(errorMessage(err, 'Failed to save assessment.'));
     } finally {
       setSaving(false);
       savingRef.current = false;
@@ -751,7 +743,7 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
               </div>
             </div>
 
-            <ScreeningWarningsNotice warnings={saveWarnings} clientId={clientId} />
+            <ScreeningWarningsNotice warnings={saveWarnings} />
             <FitnessDashboard scores={scoresFromAssessmentRow(lastSaved)} vitals={savedVitals} anthropometric={savedAnthropometric} athlete={experienceLevel === 'athlete'} />
             <AiRecommendationsPanel assessmentId={String(lastSaved.id)} />
 

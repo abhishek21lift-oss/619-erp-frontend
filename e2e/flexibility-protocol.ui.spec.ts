@@ -1,5 +1,5 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
-import { gotoApp, apiToken, apiGet, apiPost, apiPatch, apiDelete } from './helpers/session';
+import { gotoApp, apiToken, apiGet, apiPost, apiDelete } from './helpers/session';
 
 /**
  * Journey — the K11 five-test flexibility battery on Step 7 of the fitness
@@ -54,9 +54,6 @@ let seq = 0;
 const uniqueName = () => `E2E-FLEX-${Date.now().toString(36).toUpperCase()}-${++seq}`;
 const uniqueMobile = () => `9${String(Date.now() + ++seq).slice(-9)}`;
 
-/** The API only accepts an image data URL as a signature. */
-const SIGNATURE_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
-
 /** The five tests, in the protocol's fixed order. */
 const NAMES = ['Quadriceps', 'Hamstrings 70° Reach', 'Hip Flexors — Thomas', 'YMCA Sit and Reach', 'Shoulder Reach'] as const;
 
@@ -70,41 +67,12 @@ test.describe('K11 flexibility battery (fitness assessment step 7)', () => {
     const name = uniqueName();
     const mobile = uniqueMobile();
 
+    // Fitness testing has no screening prerequisite: the battery is recorded
+    // for a brand-new client with no consent or PAR-Q on file.
     const res = await apiPost<{ data: { id: string } }>('/api/pt-os/clients', token, { name, mobile, gender: 'male' });
     expect(res.status, JSON.stringify(res.body)).toBe(201);
     clientId = res.body.data.id;
     created.push(clientId);
-
-    // The screening gate refuses to test a new client until the PAR-Q and the
-    // informed consent are in. Arrange those through the API so this journey
-    // can be about the battery rather than about the intake forms.
-    const parq = await apiPost('/api/pt-os/parq/forms', token, {
-      client_id: clientId, full_name: name, gender: 'male', mobile,
-      height_cm: 175, weight_kg: 70,
-      parq_answers: Array.from({ length: 10 }, (_, i) => ({ question_id: i + 1, answer: 'no' })),
-      status: 'submitted',
-    });
-    expect(parq.status, JSON.stringify(parq.body)).toBeLessThan(300);
-
-    const consent = await apiPost<{ data: { id: string } }>('/api/pt-os/informed-consent', token, {
-      client_id: clientId, full_name: name, mobile,
-      consent_date: new Date().toISOString().slice(0, 10),
-    });
-    expect(consent.status, JSON.stringify(consent.body)).toBe(201);
-    // A create is only a DRAFT. The gate that guards fitness testing requires
-    // `status === 'completed'` (screeningGate.missingScreening), so the consent
-    // must be acknowledged and signed by both parties — otherwise the save is
-    // refused with 403 SCREENING_REQUIRED and the battery is never stored.
-    const consentId = consent.body.data.id;
-    const acked = await apiPatch(`/api/pt-os/informed-consent/${consentId}`, token, {
-      acknowledgements: { understands_confidentiality: true, voluntary_participation: true, final_declaration: true },
-      exercise_consent_checked: true,
-    });
-    expect(acked.status, JSON.stringify(acked.body)).toBe(200);
-    for (const signer of ['client', 'trainer']) {
-      const signed = await apiPost(`/api/pt-os/informed-consent/${consentId}/sign`, token, { signer, signature: SIGNATURE_PNG });
-      expect(signed.status, JSON.stringify(signed.body)).toBe(200);
-    }
   });
 
   test.afterAll(async () => {
