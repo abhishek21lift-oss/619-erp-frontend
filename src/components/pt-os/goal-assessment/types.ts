@@ -180,17 +180,19 @@ export const PRIORITY_META: { value: PriorityGoal; label: string; icon: LucideIc
   { value: 'recovery',    label: 'Recovery',    icon: Moon },
 ];
 
+// K11 serial: client's goal → SMART (S-M-R-T, A derived) → time horizons →
+// screening snapshots → availability (factor 2) → lifestyle (factor 3).
 export const STEPS = [
   { id: 1, key: 'primaryGoal', label: 'Primary Goal' },
   { id: 2, key: 'smartGoal', label: 'SMART Goal' },
   { id: 3, key: 'measureTarget', label: 'Measure & Target' },
-  { id: 4, key: 'deadline', label: 'Deadline' },
-  { id: 5, key: 'milestones', label: 'Time Horizons' },
-  { id: 6, key: 'priority', label: 'Priority' },
+  { id: 4, key: 'priority', label: 'Priority' },
+  { id: 5, key: 'deadline', label: 'Deadline' },
+  { id: 6, key: 'milestones', label: 'Time Horizons' },
   { id: 7, key: 'motivation', label: 'Motivation & Confidence' },
   { id: 8, key: 'challenges', label: 'Challenges & Barriers' },
-  { id: 9, key: 'lifestyle', label: 'Lifestyle & Routine' },
-  { id: 10, key: 'schedule', label: 'Training Availability' },
+  { id: 9, key: 'schedule', label: 'Training Availability' },
+  { id: 10, key: 'lifestyle', label: 'Lifestyle & Routine' },
 ] as const;
 
 export const LAST_STEP = STEPS[STEPS.length - 1].id;

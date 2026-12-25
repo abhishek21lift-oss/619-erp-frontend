@@ -124,7 +124,7 @@ export function formFromGoalRow(row: Record<string, unknown>): GoalFormData {
   const k11 = blueprint.k11 || {};
   const measure = k11.measure || {};
   // Goals saved before the K11 wizard stored {label, date, type} milestones
-  // with no description; reading one untouched crashed step 10 on
+  // with no description; reading one untouched crashed the milestones step on
   // `value.length` inside FloatInput, so every saved field is settled here.
   const milestones: GoalMilestone[] = Array.isArray(row.milestones)
     ? (row.milestones as (Partial<GoalMilestone> | null)[]).flatMap((m) =>
