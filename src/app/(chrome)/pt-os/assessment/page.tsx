@@ -35,7 +35,7 @@ import {
 import { AssessmentHistoryList } from '@/components/pt-os/shared/AssessmentHistoryList';
 import AssessmentInfoCard from '@/components/pt-os/fitness-testing/AssessmentInfoCard';
 import StepBloodPressure from '@/components/pt-os/fitness-testing/StepBloodPressure';
-import StepAnthropometric from '@/components/pt-os/fitness-testing/StepAnthropometric';
+import StepAnthropometric, { girthUnitIssue } from '@/components/pt-os/fitness-testing/StepAnthropometric';
 import StepBodyComposition from '@/components/pt-os/fitness-testing/StepBodyComposition';
 import StepCardio from '@/components/pt-os/fitness-testing/StepCardio';
 import StepStrength from '@/components/pt-os/fitness-testing/StepStrength';
@@ -117,7 +117,7 @@ function validateStep(id: StepId, form: AssessmentFormData, isBeginner: boolean,
       ['Right arm', form.armRightCm, 10, 100, 'cm'], ['Left arm', form.armLeftCm, 10, 100, 'cm'],
       ['Right thigh', form.thighRightCm, 20, 150, 'cm'], ['Left thigh', form.thighLeftCm, 20, 150, 'cm'],
       ['Right calf', form.calfRightCm, 15, 100, 'cm'], ['Left calf', form.calfLeftCm, 15, 100, 'cm'],
-    );
+    ) ?? girthUnitIssue(form);
   }
   if (id === 3) {
     return rangeIssue(
@@ -381,6 +381,7 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
   }, [form, age, gender]);
 
   const isBeginner = experienceLevel === 'beginner';
+  const experienceMissing = !experienceLevel;
 
   // The live vitals summary — the same labels the API recomputes and stores.
   const liveVitals = useMemo<FitnessVitals>(() => {
@@ -769,7 +770,7 @@ function AssessmentWizard({ clientId, router, toast }: AssessmentWizardProps) {
               {step === 2 && <StepAnthropometric form={form} set={set} error={errors.anthropometric} gender={gender} />}
               {step === 3 && <StepBodyComposition form={form} set={set} age={age} gender={gender} error={errors.bodyComposition} />}
               {step === 4 && <StepCardio form={form} set={set} age={age} gender={gender} error={errors.cardio} />}
-              {step === 5 && <StepStrength form={form} set={set} gender={gender} age={age} error={errors.strength} isBeginner={isBeginner} />}
+              {step === 5 && <StepStrength form={form} set={set} gender={gender} age={age} error={errors.strength} isBeginner={isBeginner} experienceMissing={experienceMissing} />}
               {step === 6 && <StepEndurance form={form} set={set} gender={gender} age={age} error={errors.endurance} />}
               {step === 7 && (
                 <StepFlexibility

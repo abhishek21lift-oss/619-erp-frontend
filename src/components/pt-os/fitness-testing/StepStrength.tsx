@@ -26,6 +26,8 @@ interface StepStrengthProps {
   /** True when the client's workout experience is 'beginner' — a 1RM test
    *  isn't expected at that stage, so this step becomes optional. */
   isBeginner?: boolean;
+  /** True when no workout experience level is recorded on the client profile. */
+  experienceMissing?: boolean;
 }
 
 interface TestResult {
@@ -47,7 +49,7 @@ function useTestResult(
 
 const percentileLabel = (percentile: StrengthPercentile): string => `${percentile}th percentile`;
 
-export function StepStrength({ form, set, gender, age, error, isBeginner }: StepStrengthProps) {
+export function StepStrength({ form, set, gender, age, error, isBeginner, experienceMissing }: StepStrengthProps) {
   const bodyWeight = n(form.weight);
   const t1 = useTestResult(form.strengthExercise, form.strengthMode, form.strengthWeightKg, form.strengthReps, form.strengthFormula, form.strengthDirect1RM, bodyWeight, gender, age);
   const t2 = useTestResult(form.strengthExercise2, form.strengthMode2, form.strengthWeightKg2, form.strengthReps2, form.strengthFormula2, form.strengthDirect1RM2, bodyWeight, gender, age);
@@ -85,6 +87,15 @@ export function StepStrength({ form, set, gender, age, error, isBeginner }: Step
           <Info size={15} style={{ color: 'var(--brand-lo)', flexShrink: 0, marginTop: 1 }} />
           <p className="text-[12.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             This client&apos;s workout experience is set to <strong>Beginner</strong>. K11 guidance is that beginners should not undergo an initial maximal 1RM test — the priority is learning movement patterns and technique. Skip this step with Next and use the technique-focused alternative: log a comfortable submaximal set (8–12 reps) in <strong>Strength Tracking</strong> instead.
+          </p>
+        </div>
+      )}
+
+      {!isBeginner && experienceMissing && (
+        <div className="mb-6 flex items-start gap-2.5 rounded-[14px] p-4" style={{ background: 'rgb(var(--rgb-amber-600) / 0.08)', border: '1px solid rgb(var(--rgb-amber-600) / 0.25)' }}>
+          <Info size={15} style={{ color: 'var(--amber-600)', flexShrink: 0, marginTop: 1 }} />
+          <p className="text-[12.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            This client&apos;s workout experience level is not recorded. K11 guidance is that beginners should not undergo an initial maximal 1RM test — confirm their level and record it in the client profile before testing.
           </p>
         </div>
       )}

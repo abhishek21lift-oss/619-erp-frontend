@@ -552,8 +552,10 @@ const K11_STRENGTH_NORMS: Record<'Male' | 'Female', Record<K11Exercise, Record<S
   },
 };
 
+// K11's strength slides group 90% and 80% under "Well above average" and
+// 70% and 60% under "Above average".
 const K11_PERCENTILE_CATEGORY: Record<StrengthPercentile, FitnessCategory> = {
-  90: 'Well Above Average', 80: 'Above Average',
+  90: 'Well Above Average', 80: 'Well Above Average',
   70: 'Above Average', 60: 'Above Average',
   50: 'Average',
   40: 'Below Average', 30: 'Below Average',

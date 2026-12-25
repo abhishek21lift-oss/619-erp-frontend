@@ -20,6 +20,30 @@ interface StepAnthropometricProps {
   gender?: Gender | null;
 }
 
+const MIN_GIRTH_CM = 50;
+const GIRTH_FIELDS = [
+  ['waistCm', 'Waist'],
+  ['waistIliacCm', 'Waist (iliac)'],
+  ['hipsCm', 'Hips'],
+] as const;
+
+/** A 40 cm adult waist is almost always inches typed into a cm field. */
+export function girthUnitIssue(
+  form: Pick<AssessmentFormData, 'waistCm' | 'waistIliacCm' | 'hipsCm'>,
+): string | undefined {
+  const small = GIRTH_FIELDS
+    .map(([key, label]) => {
+      const cm = n(form[key]);
+      return cm != null && cm > 0 && cm < MIN_GIRTH_CM
+        ? `${label} ${cm} cm (${Math.round(cm * 2.54 * 10) / 10} cm if inches)`
+        : null;
+    })
+    .filter((v): v is string => v != null);
+  return small.length
+    ? `These girth values look like inches, not cm: ${small.join(', ')}. Convert to cm (× 2.54) before saving.`
+    : undefined;
+}
+
 function ClassificationTile({
   label, value, unit, category, risk,
 }: {
@@ -47,6 +71,7 @@ function ClassificationTile({
 }
 
 export function StepAnthropometric({ form, set, error, gender = null }: StepAnthropometricProps) {
+  const unitIssue = girthUnitIssue(form);
   const { bmi, whr, bmiCategory, waistRisk, whrRisk, waistIliacCm } = useMemo(() => {
     const bmi = calcBmi(n(form.weight), n(form.heightCm));
     const waistIliacCm = n(form.waistIliacCm);
@@ -58,10 +83,11 @@ export function StepAnthropometric({ form, set, error, gender = null }: StepAnth
       bmiCategory: classifyBmi(bmi),
       // The supplied waist-circumference table measures at the umbilicus/
       // iliac crest; WHR keeps the narrowest-waist landmark.
-      waistRisk: classifyWaistRisk(waistIliacCm, gender),
-      whrRisk: classifyWhrRisk(whr, gender),
+      // A likely unit mistake hides its risk badge rather than showing a false low-risk label.
+      waistRisk: unitIssue ? null : classifyWaistRisk(waistIliacCm, gender),
+      whrRisk: unitIssue ? null : classifyWhrRisk(whr, gender),
     };
-  }, [form.weight, form.heightCm, form.waistCm, form.waistIliacCm, form.hipsCm, gender]);
+  }, [form.weight, form.heightCm, form.waistCm, form.waistIliacCm, form.hipsCm, gender, unitIssue]);
 
   const sexUnsupported = gender === null || gender === 'Other';
 
@@ -102,6 +128,12 @@ export function StepAnthropometric({ form, set, error, gender = null }: StepAnth
       </div>
 
       {error && <p className="mt-3 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{error}</p>}
+
+      {unitIssue && (
+        <p role="alert" className="mt-4 rounded-[14px] px-4 py-3 text-[12px] leading-snug" style={{ background: 'rgb(var(--rgb-amber-500) / 0.08)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)', color: 'var(--text-secondary)' }}>
+          {unitIssue}
+        </p>
+      )}
 
       {sexUnsupported && (
         <p className="mt-4 rounded-[14px] px-4 py-3 text-[12px] leading-snug" style={{ background: 'rgb(var(--rgb-amber-500) / 0.08)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)', color: 'var(--text-secondary)' }}>
