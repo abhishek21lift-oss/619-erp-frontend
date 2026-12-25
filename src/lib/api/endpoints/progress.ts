@@ -12,6 +12,7 @@ import type {
   WorkoutProgressPoint, WorkoutSession, WorkoutSessionDetail, WorkoutSessionExercise,
   WorkoutPendingReview, WorkoutReviewDecision,
   WorkoutSet, WorkoutVolumePoint, TodayRoster, TrainingAnalytics, MuscleLandmark,
+  PersonalWorkoutSession, PersonalWorkoutSessionDetail,
   ProgressRetestSettings, ProgressRetestOverview, ProgressRetestRoster, ProgressRetestSchedule,
   ProgressComparison,
   ProgressHabitLog, ProgressHabitDashboard, ProgressHabitPreferences, ProgressDashboard,
@@ -334,6 +335,49 @@ export const progress = {
         http<{ data: MuscleLandmark }>(`/api/pt-os/workout-log/landmarks/${encodeURIComponent(muscle)}`, {
           method: 'DELETE',
         }),
+    },
+  },
+
+  /**
+   * The trainer's own workouts — no client record involved. Kept separate
+   * from workoutLog so a personal row can never be mistaken for a client's.
+   */
+  myWorkoutLog: {
+    sessions: {
+      list: (params?: { limit?: number; offset?: number }) =>
+        http<{ data: PersonalWorkoutSession[] }>(`/api/pt-os/my-workout-log/sessions${buildQs(params)}`),
+      start: (data?: { session_date?: string | null; program_name?: string | null; notes?: string | null }) =>
+        http<{ data: PersonalWorkoutSession; resumed: boolean }>('/api/pt-os/my-workout-log/sessions', {
+          method: 'POST', body: JSON.stringify(data ?? {}),
+        }),
+      get: (id: string) =>
+        http<{ data: PersonalWorkoutSessionDetail }>(`/api/pt-os/my-workout-log/sessions/${id}`),
+      update: (id: string, data: Record<string, unknown>) =>
+        http<{ data: PersonalWorkoutSession }>(`/api/pt-os/my-workout-log/sessions/${id}`, {
+          method: 'PATCH', body: JSON.stringify(data),
+        }),
+      delete: (id: string) =>
+        http<{ message: string }>(`/api/pt-os/my-workout-log/sessions/${id}`, { method: 'DELETE' }),
+    },
+    exercises: {
+      add: (sessionId: string, data: { exercise_id?: string | null; exercise_name: string; notes?: string | null }) =>
+        http<{ data: WorkoutSessionExercise }>(`/api/pt-os/my-workout-log/sessions/${sessionId}/exercises`, {
+          method: 'POST', body: JSON.stringify(data),
+        }),
+      remove: (id: string) =>
+        http<{ message: string }>(`/api/pt-os/my-workout-log/exercises/${id}`, { method: 'DELETE' }),
+    },
+    sets: {
+      add: (sessionExerciseId: string, data: Record<string, unknown>) =>
+        http<{ data: WorkoutSet }>(`/api/pt-os/my-workout-log/exercises/${sessionExerciseId}/sets`, {
+          method: 'POST', body: JSON.stringify(data),
+        }),
+      update: (id: string, data: Record<string, unknown>) =>
+        http<{ data: WorkoutSet }>(`/api/pt-os/my-workout-log/sets/${id}`, {
+          method: 'PATCH', body: JSON.stringify(data),
+        }),
+      delete: (id: string) =>
+        http<{ message: string }>(`/api/pt-os/my-workout-log/sets/${id}`, { method: 'DELETE' }),
     },
   },
 

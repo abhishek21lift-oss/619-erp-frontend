@@ -28,8 +28,13 @@ import type { WorkoutSessionDetail } from '@/lib/api';
 import { FormField, TextArea, TextInput } from '@/components/ui';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 
+type SummarySession = Pick<
+  WorkoutSessionDetail,
+  'summary' | 'notes' | 'duration_minutes' | 'created_at' | 'program_name' | 'workout_day'
+>;
+
 export interface SessionSummaryProps {
-  session: WorkoutSessionDetail;
+  session: SummarySession;
   open: boolean;
   onCancel: () => void;
   /** Persists duration + note, then marks the session completed. */

@@ -102,6 +102,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/pt-os/workout-plans',       label: 'Workouts',             icon: 'Dumbbell',    matchPrefix: '/pt-os/workout-plans' },
       { href: '/pt-os/workout-log',         label: 'Workout Log',          icon: 'ClipboardList', matchPrefix: '/pt-os/workout-log' },
+      { href: '/pt-os/my-workout-log',      label: 'My Workouts',          icon: 'Dumbbell',      matchPrefix: '/pt-os/my-workout-log' },
       { href: '/pt-os/diet-plans',          label: 'Diet Plans',           icon: 'Apple' },
       { href: '/pt-os/macrocycle',          label: 'Training Cycles',      icon: 'Layers' },
       { href: '/pt-os/exercise-library',    label: 'Exercise Library',     icon: 'BookOpen',    feature: 'exercise_library' },
