@@ -7,7 +7,7 @@ import { render, screen } from '@testing-library/react';
 import {
   classifyBmi, classifyWaistRisk, classifyWhrRisk, classifyBodyFat,
 } from '@/lib/fitness-calculations';
-import StepAnthropometric from '@/components/pt-os/fitness-testing/StepAnthropometric';
+import StepAnthropometric, { girthUnitIssue } from '@/components/pt-os/fitness-testing/StepAnthropometric';
 import StepBodyComposition from '@/components/pt-os/fitness-testing/StepBodyComposition';
 import { FitnessDashboard, type FitnessScores } from '@/components/pt-os/fitness-testing/FitnessDashboard';
 import { initAssessmentForm } from '@/components/pt-os/fitness-testing/types';
@@ -125,6 +125,22 @@ describe('StepAnthropometric — labels the measurements it actually uses', () =
     expect(screen.getByText('Normal')).toBeTruthy();
     expect(screen.queryByText('Above low-risk threshold')).toBeNull();
     expect(screen.getByText(/Waist-circumference and waist-to-hip risk bands are sex-specific/)).toBeTruthy();
+  });
+
+  it('warns and hides risk badges when girth values look like inches', () => {
+    expect(girthUnitIssue({ waistCm: '40', waistIliacCm: '42', hipsCm: '42' })).toMatch(/101\.6 cm/);
+    expect(girthUnitIssue({ waistCm: '101.6', waistIliacCm: '106.7', hipsCm: '106.7' })).toBeUndefined();
+    render(
+      <StepAnthropometric
+        form={formWith({ waistCm: '40', waistIliacCm: '42', hipsCm: '42' })}
+        set={() => {}}
+        gender="Male"
+      />,
+    );
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toMatch(/look like inches/i);
+    expect(alert.textContent).toMatch(/106\.7 cm/);
+    expect(screen.queryByText('Low risk')).toBeNull();
   });
 });
 
