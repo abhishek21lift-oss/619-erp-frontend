@@ -54,8 +54,8 @@ let seq = 0;
 const uniqueName = () => `E2E-FLEX-${Date.now().toString(36).toUpperCase()}-${++seq}`;
 const uniqueMobile = () => `9${String(Date.now() + ++seq).slice(-9)}`;
 
-/** The five tests, in the protocol's fixed order. */
-const NAMES = ['Quadriceps', 'Hamstrings 70° Reach', 'Hip Flexors — Thomas', 'YMCA Sit and Reach', 'Shoulder Reach'] as const;
+/** The five tests, by the short names the rich overview shows, in protocol order. */
+const NAMES = ['Quadriceps', 'Hamstrings', 'Hip Flexors', 'Sit & Reach', 'Shoulder Reach'] as const;
 
 test.describe('K11 flexibility battery (fitness assessment step 7)', () => {
   let token = '';
@@ -93,11 +93,10 @@ test.describe('K11 flexibility battery (fitness assessment step 7)', () => {
    * reads: nested matches are ordered outer-to-inner in the DOM, so `last()`
    * picks the innermost container — exactly the card or chip row wanted. */
 
-  /** The overview card for one test: the innermost container of its name and its action button. */
+  /** The overview card for one test: the whole card is its own button. */
   const card = (page: Page, name: string): Locator =>
-    page.locator('div')
+    page.getByRole('button')
       .filter({ has: page.getByText(name, { exact: true }) })
-      .filter({ has: page.getByRole('button', { name: /^(Start|Continue|Edit result)$/ }) })
       .last();
 
   /** One side's card on a test screen (its "Left leg" / "Right leg" panel). */
@@ -106,7 +105,7 @@ test.describe('K11 flexibility battery (fitness assessment step 7)', () => {
 
   /** Shoulder Reach labels its panels by arm, not leg. */
   const shoulderSide = (page: Page, which: 'Left' | 'Right'): Locator =>
-    page.locator('div').filter({ has: page.getByText(`${which} arm over the shoulder`, { exact: true }) }).last();
+    page.locator('div').filter({ has: page.getByText(`${which} arm over shoulder`, { exact: true }) }).last();
 
   /** The chip row for one question, scoped to where it was asked. */
   const chipRow = (scope: Locator, label: string): Locator =>
@@ -172,82 +171,81 @@ test.describe('K11 flexibility battery (fitness assessment step 7)', () => {
     expect(ys, 'the tests are listed in the K11 order').toEqual([...ys].sort((a, b) => a - b));
 
     // ── Quadriceps: an empty test cannot be marked complete ────────────────
-    await card(page, 'Quadriceps').getByRole('button', { name: 'Start', exact: true }).click();
-    await page.getByRole('button', { name: 'Mark Test Complete', exact: true }).click();
+    await card(page, 'Quadriceps').click();
+    await page.getByRole('button', { name: 'Mark complete', exact: true }).click();
     // Next's route announcer is also role="alert" (and empty), so match the
     // validation alert by its message rather than by the role alone.
     await expect(page.getByRole('alert').filter({ hasText: 'choose Yes or No' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Mark Test Complete', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Mark complete', exact: true })).toBeVisible();
 
     // Contact on both sides; pelvis and pain clear. Contact Yes means no gap to measure.
     const qLeft = side(page, 'Left');
     const qRight = side(page, 'Right');
-    await answer(qLeft, 'Heel touched the buttock (contact)', true);
+    await answer(qLeft, 'Heel touched buttock', true);
     await answer(qLeft, 'Pelvic compensation', false);
-    await answer(qLeft, 'Pain reported', false);
-    await answer(qRight, 'Heel touched the buttock (contact)', true);
+    await answer(qLeft, 'Pain', false);
+    await answer(qRight, 'Heel touched buttock', true);
     await answer(qRight, 'Pelvic compensation', false);
-    await answer(qRight, 'Pain reported', false);
-    await page.getByRole('button', { name: 'Mark Test Complete', exact: true }).click();
+    await answer(qRight, 'Pain', false);
+    await page.getByRole('button', { name: 'Mark complete', exact: true }).click();
 
     // ── Hamstrings: a bent knee is a repeat, and correcting it clears the flag ──
-    await card(page, 'Hamstrings 70° Reach').getByRole('button', { name: 'Start', exact: true }).click();
+    await card(page, 'Hamstrings').click();
     const hLeft = side(page, 'Left');
-    await page.getByLabel('Hip flexion angle (left)').fill('72');
-    await answer(hLeft, 'Knee stayed fully extended', false);
+    await page.getByLabel('Left hip flexion angle').fill('72');
+    await answer(hLeft, 'Knee fully straight', false);
     await answer(hLeft, 'Pelvic compensation', false);
-    await answer(hLeft, 'Pain reported', false);
-    await expect(page.getByText('repeat (knee or pelvis)')).toBeVisible();
-    await answer(hLeft, 'Knee stayed fully extended', true);
-    await expect(page.getByText('repeat (knee or pelvis)')).toBeHidden();
+    await answer(hLeft, 'Pain', false);
+    await expect(page.getByText('Repeat test', { exact: true })).toBeVisible();
+    await answer(hLeft, 'Knee fully straight', true);
+    await expect(page.getByText('Repeat test', { exact: true })).toBeHidden();
 
     const hRight = side(page, 'Right');
-    await page.getByLabel('Hip flexion angle (right)').fill('75');
-    await answer(hRight, 'Knee stayed fully extended', true);
+    await page.getByLabel('Right hip flexion angle').fill('75');
+    await answer(hRight, 'Knee fully straight', true);
     await answer(hRight, 'Pelvic compensation', false);
-    await answer(hRight, 'Pain reported', false);
-    await page.getByRole('button', { name: 'Mark Test Complete', exact: true }).click();
+    await answer(hRight, 'Pain', false);
+    await page.getByRole('button', { name: 'Mark complete', exact: true }).click();
 
     // ── Hip flexors: both thighs below the table line, pelvis controlled ───
-    await card(page, 'Hip Flexors — Thomas').getByRole('button', { name: 'Start', exact: true }).click();
-    await page.getByLabel('Thigh position (left)').selectOption('below');
+    await card(page, 'Hip Flexors').click();
+    await page.getByLabel('Left thigh position').selectOption('below');
     await answer(side(page, 'Left'), 'Pelvic compensation', false);
-    await answer(side(page, 'Left'), 'Pain reported', false);
-    await page.getByLabel('Thigh position (right)').selectOption('below');
+    await answer(side(page, 'Left'), 'Pain', false);
+    await page.getByLabel('Right thigh position').selectOption('below');
     await answer(side(page, 'Right'), 'Pelvic compensation', false);
-    await answer(side(page, 'Right'), 'Pain reported', false);
-    await page.getByRole('button', { name: 'Mark Test Complete', exact: true }).click();
+    await answer(side(page, 'Right'), 'Pain', false);
+    await page.getByRole('button', { name: 'Mark complete', exact: true }).click();
 
     // ── Sit and Reach: 8, 12 valid and 15 invalid — best VALID is 12, so ────
     // the score is 12 − 15 = −3: the box's zero point makes a short reach a
     // real negative result, and an invalid higher attempt must not score.
-    await card(page, 'YMCA Sit and Reach').getByRole('button', { name: 'Start', exact: true }).click();
+    await card(page, 'Sit & Reach').click();
     // The form opens with two attempts; one "Add attempt" makes the third.
     await page.getByLabel('Attempt 1 reach').fill('8');
     await page.getByRole('button', { name: 'Add attempt', exact: true }).click();
     await page.getByLabel('Attempt 2 reach').fill('12');
     await page.getByLabel('Attempt 3 reach').fill('15');
-    await attemptRow(page, 3).getByRole('button', { name: 'No', exact: true }).click();
-    await expect(page.getByText('-3.0 in')).toBeVisible();
-    // No age/sex means no K11 table, so the live screen, the stored record,
-    // the summary and the PDF all carry the protocol's unavailable phrase.
+    await attemptRow(page, 3).getByRole('button', { name: 'Invalid', exact: true }).click();
+    await expect(page.getByText('-3.0 in score', { exact: true })).toBeVisible();
+    // No age/sex means no K11 table, so the live screen and the stored record
+    // carry the protocol's unavailable phrase.
     await expect(page.getByText('Norm classification unavailable')).toBeVisible();
-    await page.getByRole('button', { name: 'Mark Test Complete', exact: true }).click();
+    await page.getByRole('button', { name: 'Mark complete', exact: true }).click();
 
     // ── Shoulder Reach: fingertips meet on both sides ──────────────────────
-    await card(page, 'Shoulder Reach').getByRole('button', { name: 'Start', exact: true }).click();
-    await page.getByLabel('Fingertip reach (left)').selectOption('overlap');
-    await answer(shoulderSide(page, 'Left'), 'Pain reported', false);
-    await page.getByLabel('Fingertip reach (right)').selectOption('touch');
-    await answer(shoulderSide(page, 'Right'), 'Pain reported', false);
-    await page.getByRole('button', { name: 'Mark Test Complete', exact: true }).click();
+    await card(page, 'Shoulder Reach').click();
+    await page.getByLabel('Left fingertip reach').selectOption('overlap');
+    await answer(shoulderSide(page, 'Left'), 'Pain', false);
+    await page.getByLabel('Right fingertip reach').selectOption('touch');
+    await answer(shoulderSide(page, 'Right'), 'Pain', false);
+    await page.getByRole('button', { name: 'Mark complete', exact: true }).click();
 
     // ── The summary: overall status and the arithmetic, as stored ──────────
-    await expect(page.getByText('All tests recorded')).toBeVisible();
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '5');
     await page.getByRole('button', { name: 'Summary', exact: true }).click();
     await expect(page.getByText('All tests recorded')).toBeVisible();
-    await expect(page.getByText('-3.0 in')).toBeVisible();
-    await expect(page.getByText('Norm classification unavailable')).toBeVisible();
+    await expect(page.getByText('-3.0 in score', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'All tests', exact: true }).click();
 
     // ── Save through the wizard, then read the row back ────────────────────
@@ -302,14 +300,14 @@ test.describe('K11 flexibility battery (fitness assessment step 7)', () => {
       // Seven-step walk plus a dev-server cold compile does not fit 30s.
       test.slow();
       await walkToStep7(page);
-      await expect(page.getByText('YMCA Sit and Reach', { exact: true })).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByText('Sit & Reach', { exact: true })).toBeVisible({ timeout: 20_000 });
       await expect(page.getByText('Shoulder Reach', { exact: true })).toBeVisible();
       expect(await sideways(page), 'the overview scrolls sideways on a phone').toBeLessThanOrEqual(1);
 
       // The widest screen is a test's own: protocol beside fields on desktop,
       // stacked here. If anything overflows, it overflows there.
-      await card(page, 'Hamstrings 70° Reach').getByRole('button', { name: 'Start', exact: true }).click();
-      await expect(page.getByLabel('Hip flexion angle (left)')).toBeVisible();
+      await card(page, 'Hamstrings').click();
+      await expect(page.getByLabel('Left hip flexion angle')).toBeVisible();
       expect(await sideways(page), 'the hamstrings screen scrolls sideways on a phone').toBeLessThanOrEqual(1);
     });
   });

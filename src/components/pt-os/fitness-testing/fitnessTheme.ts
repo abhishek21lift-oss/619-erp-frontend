@@ -15,10 +15,12 @@
  * confined to the fitness-testing module and its page by the test beside it.
  */
 
-import { emerald, amber, red, tint } from '@/lib/palette';
+import type { CSSProperties } from 'react';
+import { emerald, amber, indigo, gray, red, tint } from '@/lib/palette';
 import type {
   FitnessCategory, BpCategory, RhrCategory, Spo2Category, BmiCategory, AnthropometricRisk, BodyFatCategory,
 } from '@/lib/fitness-calculations';
+import type { FlexibilityTestKey } from '@/lib/flexibility-protocol';
 
 // The same hues as the member spectrum and the front desk's, so the
 // decorative colour across the app stays one family.
@@ -205,3 +207,152 @@ export function riskPill(risk: AnthropometricRisk): { bg: string; color: string 
   const color = risk === 'Low risk' ? emerald[600] : amber[600];
   return { bg: tint(color, 0.13), color };
 }
+
+/* ── Flexibility battery ───────────────────────────────────────────────────
+   One decorative hue per test, matching the approved rich prototype. These
+   paint identity only: whether a result is OK or needs a check still reads
+   from the success / warning tokens and the derived interpretation.
+
+   Colours are assembled from the existing spectrum / palette constants and
+   color-mix washes so this file stays inside its frozen literal budget. */
+
+export interface FlexibilityTone {
+  /** Primary hue (darker stop) and its light partner. */
+  a: string;
+  b: string;
+  /** Readable ink for a label on the washes. */
+  ink: string;
+  /** Card wash stops. */
+  s1: string;
+  s2: string;
+  line: string;
+  glow: string;
+}
+
+const flexTone = (a: string, b: string, ink: string): FlexibilityTone => ({
+  a,
+  b,
+  ink,
+  s1: `color-mix(in srgb, ${a} 7%, var(--bg-card))`,
+  s2: `color-mix(in srgb, ${b} 15%, var(--bg-card))`,
+  line: `color-mix(in srgb, ${a} 22%, transparent)`,
+  glow: `color-mix(in srgb, ${a} 38%, transparent)`,
+});
+
+export const flexibilityTones: Record<FlexibilityTestKey, FlexibilityTone> = {
+  quadriceps: flexTone(spectrum.orange[500], spectrum.orange[400], amber[700]),
+  hamstrings: flexTone(spectrum.pink[600], spectrum.pink[400], indigo[600]),
+  hip_flexors: flexTone(spectrum.violet[600], spectrum.violet[400], spectrum.violet[600]),
+  sit_and_reach: flexTone(spectrum.teal[700], spectrum.teal[400], spectrum.teal[700]),
+  shoulder_reach: flexTone(spectrum.sky[500], spectrum.sky[400], spectrum.sky[700]),
+};
+
+/** The summary's amber document tone, reused from the quadriceps wash family. */
+export const flexibilitySummaryTone: FlexibilityTone =
+  flexTone(amber[700], amber[500], amber[700]);
+
+export const flexTile = (t: FlexibilityTone, angle = 145): string =>
+  `linear-gradient(${angle}deg, ${t.b}, ${t.a})`;
+
+export const flexCardBg = (t: FlexibilityTone): string =>
+  `linear-gradient(115deg, ${t.s1} 0%, ${t.s2} 100%)`;
+
+export const flexPendingCardBg = (t: FlexibilityTone): string =>
+  `linear-gradient(115deg, var(--bg-card) 0%, ${t.s1} 100%)`;
+
+export const flexTestHeroBg = (t: FlexibilityTone): string =>
+  `linear-gradient(120deg, ${t.s2} 0%, ${t.s1} 55%, var(--bg-card) 100%)`;
+
+/** CSS custom properties consumed by the fields in `flexibility/fields.tsx`. */
+export function flexibilityVars(t: FlexibilityTone): CSSProperties {
+  return {
+    '--flex-a': t.a,
+    '--flex-b': t.b,
+    '--flex-ink': t.ink,
+    '--flex-s1': t.s1,
+    '--flex-s2': t.s2,
+    '--flex-line': t.line,
+    '--flex-glow': t.glow,
+  } as CSSProperties;
+}
+
+export const flexibilityHero = {
+  bg: `linear-gradient(118deg, ${indigo[900]} 0%, ${indigo[800]} 40%, ${chapterAccent[1]} 76%, ${spectrum.orange[400]} 100%)`,
+  shadow: `0 18px 34px -22px ${tint(indigo[900], 0.85)}`,
+  tile: `linear-gradient(150deg, ${amber[200]}, ${spectrum.orange[400]})`,
+  tileInk: indigo[900],
+  tileShadow: `0 12px 22px -12px ${tint(spectrum.orange[400], 0.9)}`,
+  ringStops: [['0%', spectrum.yellow[400]], ['55%', spectrum.orange[400]], ['100%', spectrum.pink[400]]] as const,
+  ringTrack: tint(gray[0], 0.16),
+  glowWarm: `radial-gradient(circle, ${tint(spectrum.orange[400], 0.65)}, ${tint(spectrum.orange[400], 0)} 68%)`,
+  glowRose: `radial-gradient(circle, ${tint(spectrum.pink[400], 0.34)}, ${tint(spectrum.pink[400], 0)} 70%)`,
+  eyebrow: tint(gray[0], 0.72),
+  sub: tint(gray[0], 0.82),
+  ringSub: tint(gray[0], 0.8),
+} as const;
+
+export const flexibilityBanners = {
+  watch: {
+    bg: `linear-gradient(118deg, ${amber[900]} 0%, ${amber[800]} 45%, ${amber[600]} 100%)`,
+    shadow: `0 18px 34px -22px ${tint(amber[800], 0.85)}`,
+  },
+  ok: {
+    bg: `linear-gradient(118deg, ${emerald[900]} 0%, ${emerald[700]} 50%, ${emerald[500]} 100%)`,
+    shadow: `0 18px 34px -22px ${tint(emerald[700], 0.8)}`,
+  },
+  glow: `radial-gradient(circle, ${tint(gray[0], 0.28)}, ${tint(gray[0], 0)} 68%)`,
+} as const;
+
+export const flexibilityResultTones = {
+  ok: {
+    bg: `linear-gradient(120deg, ${emerald[50]}, ${emerald[100]})`,
+    border: emerald[200],
+    icon: `linear-gradient(145deg, ${emerald[400]}, ${emerald[600]})`,
+    iconShadow: `0 8px 16px -9px ${tint(emerald[600], 0.8)}`,
+  },
+  watch: {
+    bg: `linear-gradient(120deg, ${amber[50]}, ${amber[100]})`,
+    border: amber[200],
+    icon: `linear-gradient(145deg, ${amber[400]}, ${amber[600]})`,
+    iconShadow: `0 8px 16px -9px ${tint(amber[600], 0.8)}`,
+  },
+  info: {
+    bg: 'var(--bg-subtle)',
+    border: 'var(--border)',
+    icon: 'var(--bg-card)',
+    iconShadow: 'none',
+  },
+} as const;
+
+export const flexibilitySafety = {
+  bg: `linear-gradient(135deg, ${amber[50]}, ${amber[100]})`,
+  icon: `linear-gradient(145deg, ${amber[400]}, ${amber[600]})`,
+  iconShadow: `0 6px 12px -7px ${tint(amber[600], 0.75)}`,
+} as const;
+
+export const flexibilitySummaryStates = {
+  ok: {
+    bg: `linear-gradient(145deg, ${emerald[400]}, ${emerald[600]})`,
+    shadow: `0 7px 14px -8px ${tint(emerald[600], 0.75)}`,
+  },
+  watch: {
+    bg: `linear-gradient(145deg, ${amber[400]}, ${amber[600]})`,
+    shadow: `0 7px 14px -8px ${tint(amber[600], 0.75)}`,
+  },
+  neutral: {
+    bg: 'var(--bg-subtle)',
+    shadow: 'none',
+  },
+} as const;
+
+export const flexibilityShadows = {
+  card: `0 14px 28px -24px ${tint(gray[900], 0.45)}`,
+  chip: `0 4px 10px -8px ${tint(gray[900], 0.35)}`,
+  glass: `0 6px 12px -10px ${tint(gray[900], 0.4)}`,
+} as const;
+
+/** The rose primary action shared by every test screen. */
+export const flexibilityPrimary = {
+  bg: `linear-gradient(135deg, ${indigo[450]}, ${indigo[500]} 45%, ${indigo[600]})`,
+  shadow: `0 12px 22px -12px ${tint(indigo[500], 0.85)}`,
+} as const;

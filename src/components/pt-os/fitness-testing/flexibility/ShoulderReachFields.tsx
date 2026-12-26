@@ -2,14 +2,15 @@
 
 import { SHOULDER_REACH_RESULTS } from '@/lib/flexibility-protocol';
 import type { AbleShoulderReach, FlexibilityFormState, ShoulderReachResult, Side } from '@/lib/flexibility-protocol';
-import { EnumSelect, Insight, InsightUnavailable, NotesField, YesNoChips } from './fields';
+import { EnumSelect, ResultStrip, SideCard, SidesGrid, YesNoChips } from './fields';
 
 type SideKey = keyof Side<unknown>;
+const SIDES = ['left', 'right'] as const;
 
 const REACH_LABEL: Record<ShoulderReachResult, string> = {
-  overlap: 'Fingertips overlap',
-  touch: 'Fingertips touch',
-  gap: 'Gap between fingertips',
+  overlap: 'Overlap',
+  touch: 'Touch',
+  gap: 'Gap',
 };
 
 interface Props {
@@ -24,46 +25,50 @@ export function ShoulderReachFields({ state: s, derived, patch }: Props) {
   const setReach = (side: SideKey, v: ShoulderReachResult | '') => patch({ reach: { ...s.reach, [side]: v } });
   const setPain = (side: SideKey, v: boolean | null) => patch({ pain: { ...s.pain, [side]: v } });
 
-  const flagged = !!derived && (['left', 'right'] as const).some((side) => derived.sides_interpretation[side] === 'Possible restriction');
+  const items = SIDES.map((side) => {
+    const reach = s.reach[side];
+    const done = reach !== '';
+    const prefix = side === 'left' ? 'Left' : 'Right';
+    const verdict = done && derived ? (derived.sides_interpretation[side] ?? 'Awaiting measurement') : 'Awaiting measurement';
+    return {
+      side: done ? `${prefix} ${REACH_LABEL[reach]}` : prefix,
+      verdict,
+      tone: !done ? 'neutral' as const : verdict === 'Possible restriction' ? 'watch' as const : 'ok' as const,
+    };
+  });
+  const tone = items.some((i) => i.tone === 'watch') ? 'watch' : items.some((i) => i.tone === 'ok') ? 'ok' : 'info';
 
   return (
     <div className="space-y-4">
-      {(['left', 'right'] as const).map((side) => (
-        <div key={side} className="rounded-[16px] p-4" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-          <p className="mb-3 text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-            {side === 'left' ? 'Left arm over the shoulder' : 'Right arm over the shoulder'}
-          </p>
-          <div className="space-y-3">
-            <EnumSelect
-              label={`Fingertip reach (${side})`}
-              value={s.reach[side]}
-              options={['', ...SHOULDER_REACH_RESULTS] as const}
-              optionLabel={(v) => (v === '' ? 'Not recorded' : REACH_LABEL[v])}
-              onChange={(v) => setReach(side, v)}
-            />
-            <YesNoChips label="Pain reported" value={s.pain[side]} onChange={(v) => setPain(side, v)} compact />
-          </div>
-        </div>
-      ))}
+      <SidesGrid>
+        {SIDES.map((side) => {
+          const prefix = side === 'left' ? 'Left' : 'Right';
+          return (
+            <SideCard key={side} side={side} label={`${prefix} arm over shoulder`}>
+              <EnumSelect
+                label="Fingertip reach"
+                ariaLabel={`${prefix} fingertip reach`}
+                value={s.reach[side]}
+                options={['', ...SHOULDER_REACH_RESULTS] as const}
+                optionLabel={(v) => (v === '' ? 'Not recorded' : REACH_LABEL[v])}
+                onChange={(v) => setReach(side, v)}
+              />
+              <YesNoChips
+                label="Pain"
+                ariaLabel={`${prefix} pain`}
+                value={s.pain[side]}
+                onChange={(v) => setPain(side, v)}
+              />
+            </SideCard>
+          );
+        })}
+      </SidesGrid>
 
       {derived ? (
-        <Insight
-          label="Live interpretation"
-          tone={flagged ? 'watch' : 'ok'}
-          rows={(['left', 'right'] as const).map((side) => {
-            const reach = derived.sides[side].reach;
-            return {
-              side: side === 'left' ? 'Left' : 'Right',
-              verdict: derived.sides_interpretation[side] ?? 'Awaiting measurement',
-              detail: reach == null ? 'reach not recorded' : REACH_LABEL[reach],
-            };
-          })}
-        />
+        <ResultStrip tone={tone} items={items} />
       ) : (
-        <InsightUnavailable />
+        <ResultStrip tone="info" unavailable />
       )}
-
-      <NotesField value={s.notes} onChange={(v) => patch({ notes: v })} />
     </div>
   );
 }

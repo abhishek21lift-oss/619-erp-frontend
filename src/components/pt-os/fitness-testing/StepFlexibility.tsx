@@ -1,19 +1,27 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Move, AlertTriangle, ArrowLeft, FileText, RefreshCw, CheckCircle2, CircleDashed, MinusCircle } from 'lucide-react';
+import { useId, useMemo, useState } from 'react';
+import { Check, ChevronRight, FileText, Info, Move, RefreshCw } from 'lucide-react';
 import { Button, FloatInput } from '@/components/ui';
 import { deriveFlexibility, buildFlexibilityPayload, formTest, legacyBlobSummary, requiredFlexibilityTests } from '@/lib/flexibility-protocol';
 import type { FlexibilityDerived, FlexibilityFormState, FlexibilityTestKey } from '@/lib/flexibility-protocol';
 import type { Gender } from '@/lib/fitness-calculations';
 import type { AssessmentFormData } from './types';
 import { StepCard } from './StepCard';
-import { chapterAccent, gradient, stepTones } from './fitnessTheme';
+import {
+  chapterAccent, flexCardBg, flexibilityHero, flexibilitySummaryStates, flexibilityTones,
+  flexibilityVars, flexPendingCardBg,
+} from './fitnessTheme';
 import { FLEXIBILITY_PROTOCOLS, FLEXIBILITY_TEST_ORDER } from './flexibility/protocol-content';
+import FlexIcon from './flexibility/FlexIcon';
+import { flexibilityTestHasData, flexibilityTestWatch } from './flexibility/test-status';
 import TestScreen from './flexibility/TestScreen';
 import FlexibilitySummary, { type PreviousAssessment } from './flexibility/FlexibilitySummary';
 
-const TONE = stepTones[7];
+const RING_RADIUS = 31;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const SIDES = ['left', 'right'] as const;
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 interface StepFlexibilityProps {
   form: AssessmentFormData;
@@ -39,9 +47,10 @@ type View = 'overview' | 'summary' | { test: FlexibilityTestKey };
  * Rows still stored in the old `{test1,test2}` shape are shown read-only until
  * the trainer chooses to re-record, so an edit can never lose them.
  */
-export function StepFlexibility({ form, set, age, gender, clientName, previous, onSaveDraft, error }: StepFlexibilityProps) {
+export function StepFlexibility({ form, set, age, gender, previous, error }: StepFlexibilityProps) {
   const flex = form.flexibility;
   const [view, setView] = useState<View>('overview');
+  const ringId = `flex-ring-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   const patchFlex = (p: Partial<FlexibilityFormState>) => set('flexibility', { ...flex, ...p });
 
@@ -104,41 +113,62 @@ export function StepFlexibility({ form, set, age, gender, clientName, previous, 
     );
   }
 
-  const statusPill = recordedCount === 0
-    ? { text: 'Not started', color: 'var(--text-muted)', bg: 'var(--bg-subtle)' }
-    : recordedCount === totalTests
-      ? { text: 'Completed', color: 'var(--success-text)', bg: 'var(--success-bg)' }
-      : { text: 'In progress', color: 'var(--warning-text)', bg: 'var(--warning-bg)' };
-
-  const overallText = derived.overall_status === 'all_tests_recorded'
-    ? 'All tests recorded'
-    : derived.overall_status === 'follow_up_recommended'
-      ? 'Follow-up recommended'
-      : derived.overall_status === 'completed_with_override'
-        ? 'Completed with override'
-        : 'Assessment incomplete';
+  const ringRatio = totalTests > 0 ? Math.min(1, recordedCount / totalTests) : 0;
 
   const valueLine = (key: FlexibilityTestKey): string => {
     switch (key) {
       case 'quadriceps': {
+        const q = flex.quadriceps;
         const t = derived.tests.quadriceps;
-        return t.unable_to_complete ? '' : (t.overall_interpretation ?? 'not recorded');
+        if (t.unable_to_complete) return '';
+        const measured = SIDES.filter((s) => q.contact[s] != null && q.pain[s] != null && q.pelvic[s] != null);
+        if (!measured.length) return 'In progress';
+        const tight = measured.filter((s) => t.sides_interpretation[s] === 'Possible tightness');
+        if (tight.length) return `${tight.map(cap).join(' and ')} side: possible tightness`;
+        return measured.length === 2 ? 'Left and right normal' : `${cap(measured[0])} side normal`;
       }
       case 'hamstrings': {
+        const h = flex.hamstrings;
         const t = derived.tests.hamstrings;
-        return t.unable_to_complete ? '' : `L ${t.sides.left.hip_flexion_deg ?? '—'}° / R ${t.sides.right.hip_flexion_deg ?? '—'}°`;
+        if (t.unable_to_complete) return '';
+        const asym = derived.has_asymmetry ? ' · asymmetry detected' : '';
+        const measured = SIDES.filter((s) => h.angleDeg[s].trim() !== '' && h.kneeExtended[s] != null && h.pelvic[s] != null);
+        if (!measured.length) return `In progress${asym}`;
+        const angles = [
+          `L ${measured.includes('left') ? `${h.angleDeg.left.trim()}°` : '—'}`,
+          `R ${measured.includes('right') ? `${h.angleDeg.right.trim()}°` : '—'}`,
+        ].join(' · ');
+        const flagged = measured.find((s) =>
+          t.sides_validity[s] === 'invalid_repeat' || t.sides_interpretation[s] === 'Below reference range');
+        const flag = flagged
+          ? `${flagged} ${t.sides_validity[flagged] === 'invalid_repeat' ? 'repeat test' : 'below range'}`
+          : '';
+        return `${angles}${flag ? ` · ${flag}` : ''}${asym}`;
       }
       case 'hip_flexors': {
+        const x = flex.hipFlexors;
         const t = derived.tests.hip_flexors;
-        return t.unable_to_complete ? '' : `L ${t.sides_interpretation.left ?? '—'} / R ${t.sides_interpretation.right ?? '—'}`;
+        if (t.unable_to_complete) return '';
+        const measured = SIDES.filter((s) => x.thighPosition[s] !== '' && x.pelvic[s] != null);
+        if (!measured.length) return 'In progress';
+        const sides = SIDES.map((s) => (measured.includes(s) ? t.sides_interpretation[s] ?? '—' : '—'));
+        return `L ${sides[0]} / R ${sides[1]}`;
       }
       case 'sit_and_reach': {
         const t = derived.tests.sit_and_reach;
-        return t.unable_to_complete ? '' : (t.score_inches == null ? 'not recorded' : `${t.score_inches} in`);
+        if (t.unable_to_complete) return '';
+        if (t.attempts.length === 0) return 'In progress';
+        if (t.score_inches == null) return 'No valid attempt yet';
+        return `${t.score_inches} in`;
       }
       case 'shoulder_reach': {
+        const sh = flex.shoulderReach;
         const t = derived.tests.shoulder_reach;
-        return t && !t.unable_to_complete ? `L ${t.sides_interpretation.left ?? '—'} / R ${t.sides_interpretation.right ?? '—'}` : '';
+        if (!t || t.unable_to_complete) return '';
+        const measured = SIDES.filter((s) => sh.reach[s] !== '');
+        if (!measured.length) return 'In progress';
+        const sides = SIDES.map((s) => (measured.includes(s) ? t.sides_interpretation[s] ?? '—' : '—'));
+        return `L ${sides[0]} / R ${sides[1]}`;
       }
     }
   };
@@ -153,79 +183,195 @@ export function StepFlexibility({ form, set, age, gender, clientName, previous, 
     >
       {typeof view === 'object' ? (
         <TestScreen
+          key={view.test}
           test={view.test}
           form={flex}
           patchFlex={patchFlex}
           derived={derived}
           onBack={() => setView('overview')}
-          onSaveDraft={onSaveDraft}
         />
       ) : view === 'summary' ? (
-        <div className="space-y-4">
-          <Button variant="ghost" size="sm" iconLeft={<ArrowLeft size={13} />} onClick={() => setView('overview')}>All tests</Button>
-          <FlexibilitySummary form={flex} derived={derived} previous={previous} />
-        </div>
+        <FlexibilitySummary
+          form={flex}
+          derived={derived}
+          previous={previous}
+          onBack={() => setView('overview')}
+        />
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
-              {clientName ? `${clientName} · ` : ''}{form.assessmentDate}
-            </span>
-            <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>{recordedCount}/{totalTests} recorded</span>
-            <span className="rounded-full px-2.5 py-0.5 text-[12px] font-[700]" style={{ background: statusPill.bg, color: statusPill.color }}>{statusPill.text}</span>
-            <Button variant="ghost" size="sm" className="ml-auto" iconLeft={<FileText size={13} />} onClick={() => setView('summary')}>Summary</Button>
+          <div
+            className="relative overflow-hidden rounded-[20px] px-4 py-4 sm:px-[18px] sm:py-[18px]"
+            style={{ background: flexibilityHero.bg, boxShadow: flexibilityHero.shadow }}
+          >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -right-[60px] -top-[130px] h-[260px] w-[260px] rounded-full"
+              style={{ background: flexibilityHero.glowWarm }}
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -bottom-[140px] left-[28%] h-[200px] w-[200px] rounded-full"
+              style={{ background: flexibilityHero.glowRose }}
+            />
+            <div className="relative z-[1] flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3.5">
+                <span
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] sm:h-12 sm:w-12 sm:rounded-[15px]"
+                  style={{ background: flexibilityHero.tile, color: flexibilityHero.tileInk, boxShadow: flexibilityHero.tileShadow }}
+                >
+                  <Move size={22} aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[12px] font-[750] uppercase tracking-[0.13em]" style={{ color: flexibilityHero.eyebrow }}>Step 7 of 7</p>
+                  <h3 className="mt-0.5 text-[19px] font-[850] leading-[1.15] tracking-[-0.025em] text-white sm:text-[21px]">Flexibility &amp; Mobility</h3>
+                  <p className="mt-1 text-[12.5px] font-[500] sm:text-[13px]" style={{ color: flexibilityHero.sub }}>
+                    {totalTests} quick tests · K11 battery
+                  </p>
+                </div>
+              </div>
+              <div
+                role="progressbar"
+                aria-valuenow={recordedCount}
+                aria-valuemin={0}
+                aria-valuemax={totalTests}
+                aria-label={`${recordedCount} of ${totalTests} tests recorded`}
+                className="relative h-16 w-16 shrink-0 sm:h-[78px] sm:w-[78px]"
+              >
+                <svg viewBox="0 0 78 78" className="h-full w-full" aria-hidden="true">
+                  <defs>
+                    <linearGradient id={ringId} x1="0" y1="0" x2="1" y2="1">
+                      {flexibilityHero.ringStops.map(([offset, color]) => (
+                        <stop key={offset} offset={offset} stopColor={color} />
+                      ))}
+                    </linearGradient>
+                  </defs>
+                  <circle cx="39" cy="39" r={RING_RADIUS} fill="none" stroke={flexibilityHero.ringTrack} strokeWidth="8" />
+                  <circle
+                    cx="39"
+                    cy="39"
+                    r={RING_RADIUS}
+                    fill="none"
+                    stroke={`url(#${ringId})`}
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    strokeDasharray={`${RING_CIRCUMFERENCE * ringRatio} ${RING_CIRCUMFERENCE}`}
+                    transform="rotate(-90 39 39)"
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center leading-[1.05]">
+                  <strong className="text-[16px] font-[850] tracking-[-0.02em] text-white sm:text-[19px]">{recordedCount}/{totalTests}</strong>
+                  <span className="mt-0.5 text-[12px] font-[650]" style={{ color: flexibilityHero.ringSub }}>done</span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ background: 'var(--bg-subtle)' }} role="progressbar" aria-valuenow={recordedCount} aria-valuemin={0} aria-valuemax={totalTests} aria-label="Flexibility tests recorded">
-            <div className="h-full rounded-full transition-[width] duration-300" style={{ width: `${(recordedCount / totalTests) * 100}%`, background: gradient(TONE, 90) }} />
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[12px] font-[800] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>Your tests</span>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="rounded-full"
+              iconLeft={<FileText size={14} />}
+              onClick={() => setView('summary')}
+            >
+              Summary
+            </Button>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="grid gap-2.5">
             {FLEXIBILITY_TEST_ORDER.map((key) => {
               const content = FLEXIBILITY_PROTOCOLS[key];
+              const tone = flexibilityTones[key];
               const state = formTest(flex, key);
+              const t = derived.tests[key];
+              const hasData = flexibilityTestHasData(flex, key);
+              const watching = flexibilityTestWatch(flex, derived, key);
               const optional = !required.includes(key);
-              const status = state.completed
-                ? { text: 'Completed', color: 'var(--success-text)', Icon: CheckCircle2 }
-                : state.unable
-                  ? { text: 'Unable to complete', color: 'var(--warning-text)', Icon: MinusCircle }
+              const recorded = state.completed || state.unable;
+              const pending = !recorded && !hasData;
+              const sub = state.unable
+                ? `Not performed: ${state.unableReason.trim() || 'reason missing'}`
+                : state.completed || hasData || !!t?.completed
+                  ? valueLine(key)
                   : optional
-                    ? { text: 'Optional for this older record', color: 'var(--text-muted)', Icon: CircleDashed }
-                    : { text: 'Not recorded', color: 'var(--text-muted)', Icon: CircleDashed };
-              const action = state.completed ? 'Edit result' : state.unable ? 'Edit result' : (optional ? 'Add' : derived.tests[key]?.completed ? 'Continue' : 'Start');
+                    ? 'Optional for this older record'
+                    : 'Not recorded yet';
+              const subTone = state.unable || watching ? 'warning' : pending ? 'muted' : 'ok';
+              const subColor = subTone === 'warning' ? 'var(--warning-text)'
+                : subTone === 'ok' ? 'var(--success-text)' : 'var(--text-muted)';
+              const editCta = recorded;
+              const action = recorded ? 'Edit' : optional ? 'Add' : hasData ? 'Continue' : 'Start';
               return (
-                <div key={key} className="flex flex-wrap items-start gap-3 rounded-[18px] p-4" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-                  <span className="mt-0.5" style={{ color: status.color }}><status.Icon size={16} /></span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline gap-2">
-                      <p className="text-[13.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>{content.name}</p>
-                      <span className="text-[12px] font-[700]" style={{ color: status.color }}>{status.text}</span>
-                    </div>
-                    <p className="mt-1 text-[12px] font-[640]" style={{ color: 'var(--text-muted)' }}>
-                      {state.unable
-                        ? `Not performed: ${state.unableReason.trim() || 'reason missing'}`
-                        : state.completed || derived.tests[key]?.completed
-                          ? valueLine(key)
-                          : 'Not recorded yet'}
-                      {derived.has_asymmetry && key === 'hamstrings' ? ' · asymmetry detected' : ''}
-                    </p>
-                  </div>
-                  <Button variant={state.completed ? 'outline' : 'secondary'} size="sm" onClick={() => setView({ test: key })}>
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setView({ test: key })}
+                  className="group flex w-full items-center gap-3 rounded-[18px] border px-3.5 py-3 text-left transition-transform duration-150 hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                  style={{
+                    ...flexibilityVars(tone),
+                    background: pending ? flexPendingCardBg(tone) : flexCardBg(tone),
+                    borderColor: 'var(--flex-line)',
+                    borderStyle: pending ? 'dashed' : 'solid',
+                    boxShadow: '0 10px 22px -20px var(--flex-glow)',
+                  }}
+                >
+                  <span
+                    className="relative grid h-11 w-11 shrink-0 place-items-center rounded-[14px]"
+                    style={pending
+                      ? {
+                        background: 'var(--bg-card)', color: 'var(--flex-a)',
+                        border: '1.5px solid var(--flex-line)', boxShadow: '0 6px 14px -10px var(--flex-glow)',
+                      }
+                      : {
+                        background: 'linear-gradient(145deg, var(--flex-b), var(--flex-a))', color: 'white',
+                        boxShadow: '0 10px 18px -10px var(--flex-a)',
+                      }}
+                  >
+                    <FlexIcon test={key} size={20} />
+                    {state.completed && (
+                      <span
+                        className="absolute -bottom-1 -right-1 grid h-[19px] w-[19px] place-items-center rounded-full border-2 border-white text-white"
+                        style={{ background: flexibilitySummaryStates.ok.bg, boxShadow: '0 4px 8px -4px var(--flex-a)' }}
+                      >
+                        <Check size={10} strokeWidth={3.4} aria-hidden />
+                      </span>
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] font-[750] leading-[1.3] tracking-[-0.01em]" style={{ color: 'var(--text-primary)' }}>
+                      {content.name}
+                    </span>
+                    <span
+                      className="mt-0.5 block text-[12.5px] leading-[1.35]"
+                      style={{ color: subColor, fontWeight: subTone === 'muted' ? 550 : 650 }}
+                    >
+                      {sub}
+                    </span>
+                  </span>
+                  <span
+                    className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-[12.5px] font-[750]"
+                    style={editCta
+                      ? {
+                        background: 'var(--bg-card)', color: 'var(--flex-ink)',
+                        border: '1px solid var(--bg-card)', boxShadow: '0 6px 12px -9px var(--flex-glow)',
+                      }
+                      : {
+                        background: 'linear-gradient(140deg, var(--flex-b), var(--flex-a))', color: 'white',
+                        boxShadow: '0 8px 16px -9px var(--flex-a)',
+                      }}
+                  >
                     {action}
-                  </Button>
-                </div>
+                    {!editCta && <ChevronRight size={12} aria-hidden />}
+                  </span>
+                </button>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 rounded-[16px] p-4" style={{ background: derived.overall_status === 'follow_up_recommended' ? 'var(--warning-bg)' : 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-            {derived.overall_status === 'follow_up_recommended' && <AlertTriangle size={15} style={{ color: 'var(--warning-text)' }} />}
-            <p className="text-[13px] font-[750]" style={{ color: derived.overall_status === 'follow_up_recommended' ? 'var(--warning-text)' : 'var(--text-secondary)' }}>
-              {overallText}
-            </p>
-            <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-              {recordedCount}/{totalTests} recorded{anyUnable ? ` · ${FLEXIBILITY_TEST_ORDER.filter((k) => formTest(flex, k).unable).length} not performed` : ''}
-            </p>
+          <div className="flex items-center gap-2 px-1 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
+            <Info size={15} aria-hidden className="shrink-0" />
+            <span>Tap a test to record it — results save with the assessment.</span>
           </div>
 
           {(anyUnable || mustOverride) && (
@@ -240,15 +386,6 @@ export function StepFlexibility({ form, set, age, gender, clientName, previous, 
                 autoGrow
                 maxLength={500}
               />
-            </div>
-          )}
-
-          {derived.has_asymmetry && (
-            <div className="flex items-start gap-3 rounded-[16px] p-4" style={{ background: 'var(--warning-bg)', border: '1px solid var(--warning-border)' }}>
-              <AlertTriangle size={16} style={{ color: 'var(--warning-text)', flexShrink: 0, marginTop: 1 }} />
-              <p className="text-[12.5px] font-[640]" style={{ color: 'var(--text-secondary)' }}>
-                Left/right asymmetry detected (angles &gt; 10%, contact, or thigh position). Consider a corrective mobility focus.
-              </p>
             </div>
           )}
         </div>
