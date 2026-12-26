@@ -2,9 +2,10 @@
 
 import { TIGHTNESS } from '@/lib/flexibility-protocol';
 import type { AbleHamstrings, FlexibilityFormState, Side } from '@/lib/flexibility-protocol';
-import { EnumSelect, Insight, InsightUnavailable, Measurement, NotesField, YesNoChips } from './fields';
+import { EnumSelect, Measurement, ResultStrip, SideCard, SidesGrid, YesNoChips } from './fields';
 
 type SideKey = keyof Side<unknown>;
+const SIDES = ['left', 'right'] as const;
 
 interface Props {
   state: FlexibilityFormState['hamstrings'];
@@ -21,60 +22,91 @@ export function HamstringsFields({ state: h, derived, patch }: Props) {
   const setPelvic = (side: SideKey, v: boolean | null) => patch({ pelvic: { ...h.pelvic, [side]: v } });
   const setTightness = (side: SideKey, v: (typeof TIGHTNESS)[number]) => patch({ tightness: { ...h.tightness, [side]: v } });
 
-  const measuredSide = (side: 'left' | 'right') =>
+  const measuredSide = (side: (typeof SIDES)[number]) =>
     h.angleDeg[side].trim() !== '' && h.kneeExtended[side] != null && h.pelvic[side] != null;
-  const flagged = !!derived && (['left', 'right'] as const).some((s) => measuredSide(s)
-    && (derived.sides_interpretation[s] === 'Below reference range' || derived.sides_validity[s] === 'invalid_repeat'));
 
-  const rows = (['left', 'right'] as const).map((side) => {
-    const measured = measuredSide(side);
+  const items = SIDES.map((side) => {
+    const done = measuredSide(side);
+    const prefix = side === 'left' ? 'Left' : 'Right';
+    const angle = h.angleDeg[side].trim();
+    const validity = derived?.sides_validity[side];
+    const interpretation = derived?.sides_interpretation[side] ?? null;
+    const verdict = !done || !derived
+      ? 'Awaiting measurement'
+      : validity === 'invalid_repeat'
+        ? 'Repeat test'
+        : (interpretation ?? 'Awaiting measurement');
     return {
-      side: side === 'left' ? 'Left' : 'Right',
-      verdict: measured && derived ? (derived.sides_interpretation[side] ?? 'Awaiting measurement') : 'Awaiting measurement',
-      detail: measured && derived
-        ? [`${derived.sides[side].hip_flexion_deg ?? '—'}°`, derived.sides_validity[side] === 'valid' ? 'valid' : 'repeat (knee or pelvis)'].join(' · ')
-        : undefined,
+      side: done && angle !== '' ? `${prefix} ${angle}°` : prefix,
+      verdict,
+      tone: !done || !derived
+        ? 'neutral' as const
+        : validity === 'invalid_repeat' || interpretation === 'Below reference range'
+          ? 'watch' as const
+          : 'ok' as const,
     };
   });
+  const tone = items.some((i) => i.tone === 'watch') ? 'watch' : items.some((i) => i.tone === 'ok') ? 'ok' : 'info';
 
   return (
     <div className="space-y-4">
-      {(['left', 'right'] as const).map((side) => (
-        <div key={side} className="rounded-[16px] p-4" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-          <p className="mb-3 text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-            {side === 'left' ? 'Left leg' : 'Right leg'}
-          </p>
-          <div className="space-y-3">
-            <Measurement
-              label={`Hip flexion angle (${side})`}
-              value={h.angleDeg[side]}
-              onChange={(v) => setAngle(side, v)}
-              suffix="°"
-              min={0}
-              max={180}
-            />
-            <YesNoChips label="Knee stayed fully extended" value={h.kneeExtended[side]} onChange={(v) => setKnee(side, v)} compact />
-            <YesNoChips label="Pelvic compensation" value={h.pelvic[side]} onChange={(v) => setPelvic(side, v)} compact />
-            <YesNoChips label="Pain reported" value={h.pain[side]} onChange={(v) => setPain(side, v)} compact />
-            <EnumSelect
-              label="Tightness observed"
-              value={h.tightness[side]}
-              options={TIGHTNESS}
-              onChange={(v) => setTightness(side, v)}
-            />
-          </div>
-        </div>
-      ))}
+      <SidesGrid>
+        {SIDES.map((side) => {
+          const prefix = side === 'left' ? 'Left' : 'Right';
+          return (
+            <SideCard key={side} side={side}>
+              <Measurement
+                label="Hip flexion angle"
+                ariaLabel={`${prefix} hip flexion angle`}
+                value={h.angleDeg[side]}
+                onChange={(v) => setAngle(side, v)}
+                suffix="°"
+                min={0}
+                max={180}
+              />
+              <YesNoChips
+                label="Knee fully straight"
+                ariaLabel={`${prefix} knee fully extended`}
+                value={h.kneeExtended[side]}
+                onChange={(v) => setKnee(side, v)}
+              />
+              <YesNoChips
+                label="Pelvic compensation"
+                ariaLabel={`${prefix} pelvic compensation`}
+                value={h.pelvic[side]}
+                onChange={(v) => setPelvic(side, v)}
+              />
+              <YesNoChips
+                label="Pain"
+                ariaLabel={`${prefix} pain`}
+                value={h.pain[side]}
+                onChange={(v) => setPain(side, v)}
+              />
+              <EnumSelect
+                label="Tightness"
+                ariaLabel={`${prefix} tightness`}
+                value={h.tightness[side]}
+                options={TIGHTNESS}
+                onChange={(v) => setTightness(side, v)}
+              />
+            </SideCard>
+          );
+        })}
+      </SidesGrid>
 
       {derived ? (
-        <Insight label="Live interpretation" tone={flagged ? 'watch' : 'ok'} rows={rows}>
-          Reference {derived.reference.min_deg}–{derived.reference.max_deg}° · {derived.reference.note}.
-        </Insight>
+        <ResultStrip
+          tone={tone}
+          items={items}
+          refPill={`Ref ${derived.reference.min_deg}–${derived.reference.max_deg}°`}
+        >
+          <p className="w-full text-[12px] leading-[1.4]" style={{ color: 'var(--text-muted)' }}>
+            {derived.reference.note}
+          </p>
+        </ResultStrip>
       ) : (
-        <InsightUnavailable />
+        <ResultStrip tone="info" unavailable />
       )}
-
-      <NotesField value={h.notes} onChange={(v) => patch({ notes: v })} />
     </div>
   );
 }

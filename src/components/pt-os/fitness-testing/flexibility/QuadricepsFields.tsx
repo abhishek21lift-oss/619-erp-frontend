@@ -2,9 +2,10 @@
 
 import { TIGHTNESS } from '@/lib/flexibility-protocol';
 import type { AbleQuadriceps, FlexibilityFormState, Side } from '@/lib/flexibility-protocol';
-import { EnumSelect, Insight, InsightUnavailable, Measurement, NotesField, YesNoChips } from './fields';
+import { EnumSelect, Measurement, ResultStrip, SideCard, SidesGrid, YesNoChips } from './fields';
 
 type SideKey = keyof Side<unknown>;
+const SIDES = ['left', 'right'] as const;
 
 interface Props {
   state: FlexibilityFormState['quadriceps'];
@@ -21,65 +22,73 @@ export function QuadricepsFields({ state: q, derived, patch }: Props) {
   const setPelvic = (side: SideKey, v: boolean | null) => patch({ pelvic: { ...q.pelvic, [side]: v } });
   const setTightness = (side: SideKey, v: (typeof TIGHTNESS)[number]) => patch({ tightness: { ...q.tightness, [side]: v } });
 
-  const tight = !!derived && (derived.sides_interpretation.left === 'Possible tightness' || derived.sides_interpretation.right === 'Possible tightness');
-  const answered = !!derived && (derived.sides_interpretation.left != null || derived.sides_interpretation.right != null);
+  const measured = (side: (typeof SIDES)[number]) =>
+    q.contact[side] != null && q.pain[side] != null && q.pelvic[side] != null;
+
+  const items = SIDES.map((side) => {
+    const done = measured(side);
+    const verdict = done && derived ? (derived.sides_interpretation[side] ?? 'Awaiting measurement') : 'Awaiting measurement';
+    return {
+      side: side === 'left' ? 'Left' : 'Right',
+      verdict,
+      tone: !done ? 'neutral' as const : verdict === 'Possible tightness' ? 'watch' as const : 'ok' as const,
+    };
+  });
+  const tone = items.some((i) => i.tone === 'watch') ? 'watch' : items.some((i) => i.tone === 'ok') ? 'ok' : 'info';
 
   return (
     <div className="space-y-4">
-      {(['left', 'right'] as const).map((side) => (
-        <div key={side} className="rounded-[16px] p-4" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
-          <p className="mb-3 text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-            {side === 'left' ? 'Left leg' : 'Right leg'}
-          </p>
-          <div className="space-y-3">
-            <YesNoChips
-              label="Heel touched the buttock (contact)"
-              value={q.contact[side]}
-              onChange={(v) => setContact(side, v)}
-            />
-            {q.contact[side] !== true && (
-              <Measurement
-                label={`Distance heel to buttock (${side})`}
-                value={q.distanceCm[side]}
-                onChange={(v) => setDistance(side, v)}
-                suffix="cm"
-                min={0}
-                max={60}
+      <SidesGrid>
+        {SIDES.map((side) => {
+          const prefix = side === 'left' ? 'Left' : 'Right';
+          return (
+            <SideCard key={side} side={side}>
+              <YesNoChips
+                label="Heel touched buttock"
+                ariaLabel={`${prefix} heel touched buttock`}
+                value={q.contact[side]}
+                onChange={(v) => setContact(side, v)}
               />
-            )}
-            <YesNoChips label="Pelvic compensation" value={q.pelvic[side]} onChange={(v) => setPelvic(side, v)} compact />
-            <YesNoChips label="Pain reported" value={q.pain[side]} onChange={(v) => setPain(side, v)} compact />
-            <EnumSelect
-              label="Tightness observed"
-              value={q.tightness[side]}
-              options={TIGHTNESS}
-              onChange={(v) => setTightness(side, v)}
-            />
-          </div>
-        </div>
-      ))}
+              {q.contact[side] !== true && (
+                <Measurement
+                  label="Heel-to-buttock distance"
+                  ariaLabel={`${prefix} heel-to-buttock distance`}
+                  value={q.distanceCm[side]}
+                  onChange={(v) => setDistance(side, v)}
+                  suffix="cm"
+                  min={0}
+                  max={60}
+                />
+              )}
+              <YesNoChips
+                label="Pelvic compensation"
+                ariaLabel={`${prefix} pelvic compensation`}
+                value={q.pelvic[side]}
+                onChange={(v) => setPelvic(side, v)}
+              />
+              <YesNoChips
+                label="Pain"
+                ariaLabel={`${prefix} pain`}
+                value={q.pain[side]}
+                onChange={(v) => setPain(side, v)}
+              />
+              <EnumSelect
+                label="Tightness"
+                ariaLabel={`${prefix} tightness`}
+                value={q.tightness[side]}
+                options={TIGHTNESS}
+                onChange={(v) => setTightness(side, v)}
+              />
+            </SideCard>
+          );
+        })}
+      </SidesGrid>
 
       {derived ? (
-        <Insight
-          label="Live interpretation"
-          tone={tight ? 'watch' : answered ? 'ok' : 'info'}
-          rows={(['left', 'right'] as const).map((side) => ({
-            side: side === 'left' ? 'Left' : 'Right',
-            verdict: derived.sides_interpretation[side] ?? 'Awaiting measurement',
-            detail: [
-              derived.sides[side].contact == null ? 'contact not answered' : derived.sides[side].contact ? 'contact' : 'not in contact',
-              derived.sides[side].pain == null ? 'pain not answered' : derived.sides[side].pain ? 'pain' : 'no pain',
-              derived.sides[side].pelvic_compensation == null ? 'pelvis not answered' : derived.sides[side].pelvic_compensation ? 'pelvic compensation' : 'pelvis controlled',
-            ].join(' · '),
-          }))}
-        >
-          Overall: <strong>{derived.overall_interpretation ?? 'Awaiting measurement'}</strong>
-        </Insight>
+        <ResultStrip tone={tone} items={items} />
       ) : (
-        <InsightUnavailable />
+        <ResultStrip tone="info" unavailable />
       )}
-
-      <NotesField value={q.notes} onChange={(v) => patch({ notes: v })} />
     </div>
   );
 }

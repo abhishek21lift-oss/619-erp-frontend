@@ -12,6 +12,8 @@ export interface TestProtocol {
   key: FlexibilityTestKey;
   /** Card and screen title. */
   name: string;
+  /** Short descriptor under the test-screen title. */
+  kicker: string;
   /** The card's one-liner: what the test is for. */
   purpose: string;
   /** The card's setup line — what the client has to be doing. */
@@ -28,6 +30,7 @@ export interface TestProtocol {
 export const QUADRICEPS_PROTOCOL: TestProtocol = {
   key: 'quadriceps',
   name: 'Quadriceps',
+  kicker: 'Heel-to-buttock test',
   purpose: 'Quadriceps and rectus femoris length — how far the heel reaches the buttock with the pelvis held still.',
   setup: 'Prone on a firm table, hips flat, knees at or over the end of the table.',
   equipment: ['Firm treatment table', 'Tape measure or ruler, in cm'],
@@ -58,7 +61,8 @@ export const QUADRICEPS_PROTOCOL: TestProtocol = {
 
 export const HAMSTRINGS_PROTOCOL: TestProtocol = {
   key: 'hamstrings',
-  name: 'Hamstrings 70° Reach',
+  name: 'Hamstrings',
+  kicker: 'Straight-leg raise test',
   purpose: 'Hamstring length, read as the hip flexion angle reached with the knee fully straight.',
   setup: 'Supine, opposite leg flat, test leg straight and lifted by the trainer.',
   equipment: ['Treatment table', 'Goniometer or inclinometer app'],
@@ -89,7 +93,8 @@ export const HAMSTRINGS_PROTOCOL: TestProtocol = {
 
 export const HIP_FLEXORS_PROTOCOL: TestProtocol = {
   key: 'hip_flexors',
-  name: 'Hip Flexors — Thomas',
+  name: 'Hip Flexors',
+  kicker: 'Thomas test',
   purpose: 'Iliopsoas and rectus femoris length, read from where the relaxed thigh sits against the table line.',
   setup: 'Supine at the end of the table, sacrum supported, non-test knee held to the chest.',
   equipment: ['Treatment table with an open end', 'Goniometer or inclinometer app'],
@@ -119,7 +124,8 @@ export const HIP_FLEXORS_PROTOCOL: TestProtocol = {
 
 export const SIT_AND_REACH_PROTOCOL: TestProtocol = {
   key: 'sit_and_reach',
-  name: 'YMCA Sit and Reach',
+  name: 'Sit & Reach',
+  kicker: 'YMCA box test',
   purpose: 'Posterior-chain flexibility, read from the reach on the YMCA box, scored against its 15-inch zero point.',
   setup: 'Seated, shoes off, soles against the box, knees straight, hands stacked over the scale.',
   equipment: ['YMCA sit-and-reach box', 'Or a bench with a tape fixed so the 15-inch mark is the zero point'],
@@ -150,6 +156,7 @@ export const SIT_AND_REACH_PROTOCOL: TestProtocol = {
 export const SHOULDER_REACH_PROTOCOL: TestProtocol = {
   key: 'shoulder_reach',
   name: 'Shoulder Reach',
+  kicker: 'Fingertips behind the back',
   purpose: 'Shoulder flexion, extension and rotation — whether the fingertips can overlap, touch, or only leave a gap behind the back.',
   setup: 'Standing tall, one hand reaching over the shoulder and down the back, the other reaching up the back.',
   equipment: ['None'],
