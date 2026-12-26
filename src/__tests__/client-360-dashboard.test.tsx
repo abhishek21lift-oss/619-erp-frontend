@@ -114,10 +114,11 @@ describe('Client360Dashboard', () => {
 
     // Assessment + capacity
     expect(screen.getByText('68')).toBeInTheDocument();
-    expect(screen.getByText('Fitness score / 100')).toBeInTheDocument();
-    expect(screen.getByRole('progressbar', { name: 'BP score' })).toHaveAttribute('aria-valuenow', '70');
-    expect(screen.getByRole('progressbar', { name: 'Anthropometric score' })).toBeInTheDocument();
-    expect(screen.getByRole('progressbar', { name: 'Body composition score' })).toBeInTheDocument();
+    expect(screen.getByText('/ 100')).toBeInTheDocument();
+    expect(screen.getByText('7 of 7 measured')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Polar score wheel: overall 68 of 100/ })).toBeInTheDocument();
+    expect(screen.getByText('22/30')).toBeInTheDocument();
+    expect(screen.getByText('18/30')).toBeInTheDocument();
 
     // Training + nutrition
     expect(screen.getByText('Hypertrophy A')).toBeInTheDocument();
@@ -186,6 +187,22 @@ describe('Client360Dashboard', () => {
     expect(screen.getByText('No recent activity.')).toBeInTheDocument();
     expect(screen.getByText(/Missing: readiness, body, capacity, goal/)).toBeInTheDocument();
     expect(screen.queryByText('0 kg')).not.toBeInTheDocument();
+  });
+
+  it('shows an untested domain as not tested instead of a zero', () => {
+    const data = fixture();
+    data.assessment.capacity = {
+      ...data.assessment.capacity,
+      overall: 54,
+      bodyComposition: { score: null, category: null, max: 15 },
+    };
+    data.assessment.overall_max = 85;
+    renderReady(data);
+
+    expect(screen.getByText('6 of 7 measured')).toBeInTheDocument();
+    expect(screen.getByText('not tested')).toBeInTheDocument();
+    expect(screen.queryByText('0/15')).toBeNull();
+    expect(screen.getByRole('img', { name: /Body composition not tested/ })).toBeInTheDocument();
   });
 
   it('shows the failure and offers a retry', () => {
