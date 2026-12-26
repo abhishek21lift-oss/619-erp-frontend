@@ -8,6 +8,7 @@
 // and each card says only what its own section holds. A card with no data
 // says so; it never shows a zero that looks like a measurement.
 
+import { useId } from 'react';
 import Link from 'next/link';
 import {
   Activity, AlertTriangle, CalendarCheck, CheckCircle, ChevronRight,
@@ -18,6 +19,7 @@ import { cardSurfaceGlow } from '@/components/ui';
 import { PremiumAreaChart } from '@/components/visualizations';
 import { goalLabel } from '@/components/member/MemberUI';
 import { fmtDateMedium, fmtMoney } from '@/lib/format';
+import { STEP_MAX } from '@/lib/fitness-calculations';
 import { amber, emerald, indigo, red } from '@/lib/palette';
 import { tones, type Tone } from '@/components/profile/profileTheme';
 import type { Client360 } from '@/lib/api';
@@ -88,6 +90,128 @@ function Bar({ value, tint, label }: { value: number; tint: Tone; label: string 
   );
 }
 
+type WheelKey = 'bp' | 'anthropometric' | 'bodyComposition' | 'strength' | 'cardio' | 'endurance' | 'flexibility';
+
+const WHEEL_DOMAINS: { key: WheelKey; label: string; short: string; max: number; tone: Tone }[] = [
+  { key: 'bp', label: 'BP', short: 'BP', max: STEP_MAX.bp, tone: tones.indigo },
+  { key: 'anthropometric', label: 'Anthropometric', short: 'Anthro', max: STEP_MAX.anthropometric, tone: tones.sky },
+  { key: 'bodyComposition', label: 'Body composition', short: 'Body comp', max: STEP_MAX.bodyComposition, tone: tones.violet },
+  { key: 'strength', label: 'Strength', short: 'Strength', max: STEP_MAX.strength, tone: tones.sunset },
+  { key: 'cardio', label: 'Cardio', short: 'Cardio', max: STEP_MAX.cardio, tone: tones.berry },
+  { key: 'endurance', label: 'Endurance', short: 'Endurance', max: STEP_MAX.endurance, tone: tones.mint },
+  { key: 'flexibility', label: 'Flexibility', short: 'Flexibility', max: STEP_MAX.flexibility, tone: tones.gold },
+];
+
+function wheelSector(cx: number, cy: number, r0: number, r1: number, a0: number, a1: number) {
+  const rad = (a: number) => (a * Math.PI) / 180;
+  const p = (r: number, a: number) => [cx + r * Math.sin(rad(a)), cy - r * Math.cos(rad(a))];
+  const [x0, y0] = p(r1, a0), [x1, y1] = p(r1, a1), [x2, y2] = p(r0, a1), [x3, y3] = p(r0, a0);
+  return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r1.toFixed(2)},${r1.toFixed(2)} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)} L${x2.toFixed(2)},${y2.toFixed(2)} A${r0.toFixed(2)},${r0.toFixed(2)} 0 0 0 ${x3.toFixed(2)},${y3.toFixed(2)} Z`;
+}
+
+function FitnessScoreWheel({ capacity, overallMax, asOf }: {
+  capacity: Client360['assessment']['capacity'];
+  overallMax: number | null;
+  asOf: string | null;
+}) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const W = 318, H = 200, cx = 159, cy = 112, innerR = 34, maxR = 72;
+  const sector = 360 / WHEEL_DOMAINS.length;
+  const half = sector / 2 - 1.9;
+  const domains = WHEEL_DOMAINS.map((d) => {
+    const score = capacity[d.key];
+    return { ...d, value: score?.score ?? null, max: score?.max ?? d.max };
+  });
+  const measured = domains.filter((d) => d.value !== null).length;
+  const overall = capacity.overall ?? null;
+
+  const defs: React.ReactNode[] = [];
+  const wedges = domains.map((d, i) => {
+    const center = i * sector;
+    const a0 = center - half, a1 = center + half;
+    if (d.value === null) {
+      return (
+        <path key={d.key} d={wheelSector(cx, cy, innerR, maxR, a0, a1)}
+          style={{ fill: 'var(--bg-subtle)', stroke: 'var(--border-3)' }}
+          strokeWidth={1.1} strokeDasharray="4 3" strokeLinejoin="round" />
+      );
+    }
+    const ratio = Math.min(1, Math.max(0.08, d.value / d.max));
+    const r1 = innerR + (maxR - innerR) * ratio;
+    const gid = `wheel-${uid}-${i}`;
+    defs.push(
+      <linearGradient key={gid} id={gid} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor={d.tone.from} />
+        <stop offset="100%" stopColor={d.tone.to} />
+      </linearGradient>,
+    );
+    return (
+      <path key={d.key} d={wheelSector(cx, cy, innerR, r1, a0, a1)}
+        fill={`url(#${gid})`} stroke={`url(#${gid})`} strokeWidth={1.4} strokeLinejoin="round" />
+    );
+  });
+
+  const rad = (a: number) => (a * Math.PI) / 180;
+  const labels = domains.map((d, i) => {
+    const a = i * sector;
+    const px = cx + Math.sin(rad(a)) * maxR;
+    const py = cy - Math.cos(rad(a)) * maxR;
+    const missing = d.value === null;
+    let anchor: 'start' | 'middle' | 'end';
+    let x: number, nameY: number, valY: number;
+    if (i === 0) {
+      anchor = 'middle'; x = cx; nameY = 14; valY = 28;
+    } else if (i <= 3) {
+      anchor = 'start'; x = px + 9;
+      if (py < cy - 30) { nameY = py - 6; valY = py + 8; }
+      else if (py > cy + 40) { nameY = py + 1; valY = py + 15; }
+      else { nameY = py - 5; valY = py + 9; }
+    } else {
+      anchor = 'end'; x = px - 9;
+      if (py > cy + 40) { nameY = py + 1; valY = py + 15; }
+      else if (py < cy - 30) { nameY = py - 6; valY = py + 8; }
+      else { nameY = py - 5; valY = py + 9; }
+    }
+    return (
+      <g key={d.key} opacity={missing ? 0.72 : undefined}>
+        <text x={x.toFixed(1)} y={nameY.toFixed(1)} textAnchor={anchor}
+          className="text-[12px] font-[650]" style={{ fill: 'var(--text-muted)' }}>{d.short}</text>
+        <text x={x.toFixed(1)} y={valY.toFixed(1)} textAnchor={anchor}
+          className="text-[12px] font-[800] tabular-nums"
+          style={{ fill: missing ? 'var(--text-muted)' : 'var(--text-primary)' }}>
+          {missing ? 'not tested' : `${d.value}/${d.max}`}
+        </text>
+      </g>
+    );
+  });
+
+  const ariaLabel = `Polar score wheel: overall ${overall === null ? 'not scored' : overall}${overallMax ? ` of ${overallMax}` : ''}. ${domains.map((d) => `${d.label} ${d.value === null ? 'not tested' : `${d.value} of ${d.max}`}`).join(', ')}.`;
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-[650]"
+          style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
+          <i className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: tones.gold.from }} aria-hidden />
+          {measured} of {domains.length} measured
+        </span>
+        <p className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>{fmtDateMedium(asOf)}</p>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel} className="mt-1 h-auto w-full">
+        <defs>{defs}</defs>
+        {wedges}
+        <circle cx={cx} cy={cy} r={innerR - 0.6} style={{ fill: 'var(--bg-card)' }} />
+        <circle cx={cx} cy={cy} r={innerR + 2.4} fill="none" style={{ stroke: 'var(--border)' }} strokeWidth={1} />
+        <text x={cx} y={cy - 2} textAnchor="middle" className="text-[30px] font-[800] tracking-[-0.03em] tabular-nums"
+          style={{ fill: 'var(--text-primary)' }}>{n(overall)}</text>
+        <text x={cx} y={cy + 13} textAnchor="middle" className="text-[12px] font-[700]"
+          style={{ fill: 'var(--text-muted)' }}>{overallMax ? `/ ${overallMax}` : 'Fitness score'}</text>
+        {labels}
+      </svg>
+    </>
+  );
+}
+
 function Empty({ children }: { children: React.ReactNode }) {
   return <p className="text-[12.5px] font-[560]" style={{ color: 'var(--text-muted)' }}>{children}</p>;
 }
@@ -150,15 +274,6 @@ export default function Client360Dashboard({
   }));
   const change = k.weight_change_kg;
   const changeTint = change === null ? NEUTRAL : change < 0 ? OK : change > 0 ? WARN : NEUTRAL;
-  const scores = ([
-    ['BP', d.assessment.capacity.bp],
-    ['Anthropometric', d.assessment.capacity.anthropometric],
-    ['Body composition', d.assessment.capacity.bodyComposition],
-    ['Strength', d.assessment.capacity.strength],
-    ['Cardio', d.assessment.capacity.cardio],
-    ['Endurance', d.assessment.capacity.endurance],
-    ['Flexibility', d.assessment.capacity.flexibility],
-  ] as const).filter(([, score]) => score !== undefined);
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-6">
@@ -181,32 +296,11 @@ export default function Client360Dashboard({
       <DashCard title="Fitness assessment" icon={<Activity size={16} />} tint={tones.indigo} className="lg:col-span-2"
         action={<More href={`/pt-os/assessment?client_id=${clientId}`}>Open</More>}>
         {d.assessment.present ? (
-          <>
-            <div className="flex items-end justify-between gap-2">
-              <div>
-                <p className="text-[30px] font-[800] leading-none tracking-[-0.03em] tabular-nums" style={{ color: 'var(--text-primary)' }}>
-                  {n(d.assessment.capacity.overall)}
-                </p>
-                <p className="mt-1 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
-                  Fitness score{d.assessment.overall_max ? ` / ${d.assessment.overall_max}` : ''}
-                </p>
-              </div>
-              <p className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>{fmtDateMedium(d.assessment.as_of)}</p>
-            </div>
-            <div className="mt-4 space-y-2.5">
-              {scores.map(([label, score]) => (
-                <div key={label}>
-                  <div className="mb-1 flex items-center justify-between text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
-                    <span>{label}</span>
-                    <span className="tabular-nums" style={{ color: 'var(--text-primary)' }}>
-                      {score?.score === null || score?.score === undefined ? '—' : `${score.score}${score.max ? `/${score.max}` : ''}`}
-                    </span>
-                  </div>
-                  <Bar value={score?.max ? ((score.score ?? 0) / score.max) * 100 : 0} tint={tones.indigo} label={`${label} score`} />
-                </div>
-              ))}
-            </div>
-          </>
+          <FitnessScoreWheel
+            capacity={d.assessment.capacity}
+            overallMax={d.assessment.overall_max}
+            asOf={d.assessment.as_of}
+          />
         ) : (
           <Empty>No fitness assessment yet.</Empty>
         )}
