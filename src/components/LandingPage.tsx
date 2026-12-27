@@ -40,7 +40,7 @@ export default function LandingPage({
 }: { initialData?: PublicLandingData | null }) {
   const [plans, setPlans] = useState<PublicPlan[]>(initialData?.plans ?? []);
   const [founderSlots, setFounderSlots] = useState<number | null>(initialData?.founderSlots ?? null);
-  const [trialDays, setTrialDays] = useState(initialData?.trialDays ?? 7);
+  const [trialDays, setTrialDays] = useState(initialData?.trialDays ?? 3);
   // The hero states the trial length only once it is the live figure.
   const [trialLoaded, setTrialLoaded] = useState(initialData?.trialDays != null);
   const [stats, setStats] = useState<PublicStats | null>(initialData?.stats ?? null);

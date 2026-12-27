@@ -69,7 +69,7 @@ export default function ContactPage() {
       >
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
           <InfoCard title="Studio account or free trial">
-            Questions about creating your studio, approval review, signing in, two-factor codes, passkeys or the 7-day trial that starts on approval. You can also read{' '}
+            Questions about creating your studio, approval review, signing in, two-factor codes, passkeys or the 3-day trial that starts on approval. You can also read{' '}
             <Link href="/start-free" className="font-[500] underline underline-offset-4" style={{ color: C.blueHi }}>
               how Start free works
             </Link>

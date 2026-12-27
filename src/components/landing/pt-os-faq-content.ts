@@ -24,7 +24,7 @@ export const PT_OS_FAQ: FaqItem[] = [
   },
   {
     q: 'What does it cost to try?',
-    a: 'Every plan starts with a 7-day free trial. No card is required to start.',
+    a: 'Every plan starts with a 3-day free trial. No card is required to start.',
   },
   {
     q: 'Does PT OS support UPI, cash and GST invoices?',

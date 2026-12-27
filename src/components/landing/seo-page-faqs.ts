@@ -10,11 +10,11 @@ import type { FaqItem } from './faq-content';
 export const PRICING_FAQ: FaqItem[] = [
   {
     q: 'How much does MY PT STUDIO cost in India?',
-    a: 'Plans are priced in Indian rupees (INR) and shown live on this page from the same catalogue checkout uses, including any active launch or Founder’s Club offer. Every plan starts with a 7-day free trial.',
+    a: 'Plans are priced in Indian rupees (INR) and shown live on this page from the same catalogue checkout uses, including any active launch or Founder’s Club offer. Every plan starts with a 3-day free trial.',
   },
   {
     q: 'Do I need a card to start the free trial?',
-    a: 'No card is required to create your studio account or start the trial. Our team reviews every new studio, and your 7-day trial starts on the day it is approved, not when you submit the form.',
+    a: 'No card is required to create your studio account or start the trial. Our team reviews every new studio, and your 3-day trial starts on the day it is approved, not when you submit the form.',
   },
   {
     q: 'How does GST work?',
@@ -65,7 +65,7 @@ export const GYM_SOFTWARE_INDIA_FAQ: FaqItem[] = [
   },
   {
     q: 'What does it cost to start?',
-    a: 'Plans are priced in INR and shown live on the pricing page. Every plan starts with a 7-day free trial after our team approves your studio, and no card is required to apply.',
+    a: 'Plans are priced in INR and shown live on the pricing page. Every plan starts with a 3-day free trial after our team approves your studio, and no card is required to apply.',
   },
 ];
 
@@ -114,7 +114,7 @@ export const COACHFIT_FAQ: FaqItem[] = [
   },
   {
     q: 'How is MY PT STUDIO different from CoachFit?',
-    a: 'MY PT STUDIO is built around the trainer-client relationship: assessments and PAR-Q, workout and nutrition builders, AI drafts reviewed by the trainer, progress tracking, UPI and cash payment verification, dues and invoices, WhatsApp reminders and QR check-in live on one client record. Plans are priced in INR with live pricing on our pricing page and start with a 7-day free trial after approval. CoachFit’s flat per-gym pricing and add-ons may suit a front-desk-led gym; check both against how your studio works.',
+    a: 'MY PT STUDIO is built around the trainer-client relationship: assessments and PAR-Q, workout and nutrition builders, AI drafts reviewed by the trainer, progress tracking, UPI and cash payment verification, dues and invoices, WhatsApp reminders and QR check-in live on one client record. Plans are priced in INR with live pricing on our pricing page and start with a 3-day free trial after approval. CoachFit’s flat per-gym pricing and add-ons may suit a front-desk-led gym; check both against how your studio works.',
   },
 ];
 

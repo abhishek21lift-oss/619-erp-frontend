@@ -541,7 +541,7 @@ describe('llms.txt', () => {
   it('exists, names every public URL and states the trial and contact', () => {
     const txt = fs.readFileSync(file, 'utf8');
     for (const route of PUBLIC_SEO_ROUTES) expect(txt).toContain(canonicalUrl(route));
-    expect(txt).toContain('7-day free trial');
+    expect(txt).toContain('3-day free trial');
     expect(txt).toContain('support@myptstudio.com');
   });
 

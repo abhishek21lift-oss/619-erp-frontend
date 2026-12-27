@@ -105,7 +105,7 @@ export default function CoachFitComparePage() {
               <li>• UPI and cash payment recording with UPI transfer verification, dues, receipts and GST-aware invoices in rupees.</li>
               <li>• QR check-in on a phone at the studio door, plus WhatsApp renewal nudges, birthday wishes and check-in reminders.</li>
               <li>• Client Member Login showing each client only their own membership, payments, attendance and progress.</li>
-              <li>• Live INR pricing on the <Link href="/pricing" className="font-[500] underline underline-offset-4" style={{ color: C.blueHi }}>pricing page</Link> and a 7-day free trial starting the day your studio is approved, with no card required to apply.</li>
+              <li>• Live INR pricing on the <Link href="/pricing" className="font-[500] underline underline-offset-4" style={{ color: C.blueHi }}>pricing page</Link> and a 3-day free trial starting the day your studio is approved, with no card required to apply.</li>
             </ul>
           </InfoCard>
         </div>

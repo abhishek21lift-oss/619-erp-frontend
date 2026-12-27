@@ -9,7 +9,7 @@ import { toJsonLd } from '@/lib/schema-org';
 
 const TITLE = 'Terms of Use — MY PT STUDIO';
 const DESCRIPTION =
-  'Plain-language terms of use for MY PT STUDIO: studio accounts, the 7-day trial, INR plans and GST, acceptable use, AI drafts, coaching responsibility and account closure.';
+  'Plain-language terms of use for MY PT STUDIO: studio accounts, the 3-day trial, INR plans and GST, acceptable use, AI drafts, coaching responsibility and account closure.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -86,7 +86,7 @@ export default function TermsPage() {
             Creating an account puts your application in a review queue. A person reviews every new studio before it opens. We may decline or suspend an application or account if it appears fraudulent, abusive, unlawful or a security risk.
           </InfoCard>
           <InfoCard title="Free trial">
-            The free trial lasts 7 days — or the length shown live on the pricing page — and starts on the day our team approves your studio, not when you submit the form. No card is required to apply. Nothing is charged during the trial.
+            The free trial lasts 3 days — or the length shown live on the pricing page — and starts on the day our team approves your studio, not when you submit the form. No card is required to apply. Nothing is charged during the trial.
           </InfoCard>
           <InfoCard title="After the trial">
             You choose a plan from the live catalogue on the{' '}

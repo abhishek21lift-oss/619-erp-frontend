@@ -105,7 +105,7 @@ export default function TrainerizeComparePage() {
               <li>• QR check-in on a phone at the studio door, plus WhatsApp renewal nudges, birthday wishes and check-in reminders where Indian clients reply.</li>
               <li>• AI drafts workouts and diet plans for the trainer to review and edit before a client sees them.</li>
               <li>• Client Member Login showing each client only their own membership, payments, attendance and progress.</li>
-              <li>• Live INR pricing on the <Link href="/pricing" className="font-[500] underline underline-offset-4" style={{ color: C.blueHi }}>pricing page</Link> and a 7-day free trial starting the day your studio is approved, with no card required to apply.</li>
+              <li>• Live INR pricing on the <Link href="/pricing" className="font-[500] underline underline-offset-4" style={{ color: C.blueHi }}>pricing page</Link> and a 3-day free trial starting the day your studio is approved, with no card required to apply.</li>
             </ul>
           </InfoCard>
         </div>
