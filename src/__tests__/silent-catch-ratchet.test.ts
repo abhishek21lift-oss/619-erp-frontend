@@ -151,8 +151,8 @@ const KNOWN = [
   'components/pt-os/builder/NewProgrammeForm.tsx:138',
   'components/pt-os/builder/NewProgrammeForm.tsx:141',
   'components/pt-os/analytics/LandmarkEditor.tsx:82',
-  'components/pt-os/workout-log/ExercisePicker.tsx:283',
-  'components/pt-os/workout-log/ExercisePicker.tsx:297',
+  'components/pt-os/workout-log/ExercisePicker.tsx:309',
+  'components/pt-os/workout-log/ExercisePicker.tsx:323',
   // The portal-aware session init and unified cache comments added lines above
   // the keep-alive effect. File set and per-file count are unchanged
   // (217/219 -> 236/238 -> 244/246 -> 242/244), so these are line-number

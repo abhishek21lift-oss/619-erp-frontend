@@ -16,7 +16,7 @@
 // why the fix is in the component rather than in any one screen.
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 vi.mock('@/lib/toast', () => ({ useToast: () => ({ toast: { error: vi.fn(), success: vi.fn() } }) }));
 
@@ -70,16 +70,25 @@ describe('a meta response missing a field', () => {
     expect(await screen.findByText('Back Squat')).toBeInTheDocument();
   });
 
-  it('draws the equipment chips when they are there', async () => {
-    // The row is not removed — it is guarded. This is the half that must keep
-    // working, or the "fix" is just a deletion.
+  it('draws the equipment options when they are there', async () => {
+    // The filter is not removed — it is guarded. This is the half that must
+    // keep working, or the "fix" is just a deletion.
     metaMock.mockResolvedValue({
       muscles_by_region: {},
       equipment: [{ slug: 'barbell', name: 'Barbell' }, { slug: 'dumbbell', name: 'Dumbbell' }],
     });
     open();
     await screen.findByText('Back Squat');
-    await waitFor(() => expect(screen.getByText('Barbell')).toBeInTheDocument());
-    expect(screen.getByText('Dumbbell')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Equipment' }));
+    expect(await screen.findByRole('option', { name: 'Barbell' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Dumbbell' })).toBeInTheDocument();
+  });
+
+  it('still opens the Equipment menu when `equipment` is absent', async () => {
+    metaMock.mockResolvedValue({ muscles_by_region: { Chest: ['Pectorals'] } });
+    open();
+    await screen.findByText('Back Squat');
+    fireEvent.click(screen.getByRole('button', { name: 'Equipment' }));
+    expect(await screen.findByRole('option', { name: 'All equipment' })).toBeInTheDocument();
   });
 });
