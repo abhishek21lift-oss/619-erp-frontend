@@ -224,13 +224,12 @@ describe('PT-OS dashboard KPIs', () => {
     // Retention, a studio with no renewals at all reads a healthy number.
     //
     // True renewal conversion is renewed_of_cohort / expired_cohort, served
-    // by the Metric Engine, and the tile's sub-label points at the screen
-    // that shows it.
+    // by the Metric Engine; the tile's sub-label states only the active share.
     render(<PtOsDashboard />);
     const tile = await screen.findByText('Active Share');
     expect(screen.queryByText('Retention')).toBeNull();
     expect(screen.queryByText('Renewal Rate')).toBeNull();
-    expect(tile.closest('.group')!.textContent).toMatch(/true renewal on Insights/i);
+    expect(tile.closest('.group')!.textContent).toMatch(/12 of 15 active/i);
   });
 
   it('no longer offers advice under the revenue split', async () => {

@@ -18,7 +18,7 @@
  * All figures are raw backend values or honestly-derived metrics.
  */
 
-import { useCallback, useEffect, useId, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { m, useReducedMotion } from 'framer-motion';
 import { PullToRefresh } from '@/components/ui';
 import { Disclosure } from '@/components/ui/Disclosure';
@@ -53,8 +53,7 @@ import dynamic from 'next/dynamic';
 import type { TodayRoster, WorkoutPendingReview } from '@/lib/api';
 import type { CoachBirthday } from '@/lib/coach-insights';
 import {
-  enamelFill, kpiTone, kpiSurface, monthInk, monthSurface, targetRingStops,
-  canvasBackground, glassVars, type EnamelTone,
+  calm, canvasBackground, glassVars,
 } from '@/components/dashboards/pastelTheme';
 
 // The cockpit cards that used to live in this file stay re-exported here so
@@ -228,7 +227,7 @@ function momPct(trend: DashData['revenueTrend'] | undefined, key: 'revenue' | 'i
 // stays legible on every theme.
 
 function StatCard({
-  icon, label, value, sub, delay = 0, href, trend, pct, format, className, tone,
+  icon, label, value, sub, delay = 0, href, trend, pct, format, className,
 }: {
   icon: React.ReactNode; label: string; value: string; sub?: string;
   delay?: number; href: string;
@@ -238,8 +237,6 @@ function StatCard({
   format?: (n: number) => string;
   /** Responsive visibility, for cards that only belong on some screen sizes. */
   className?: string;
-  /** The tile's family: a soft wash, a text-safe icon tone and its chart hue. */
-  tone?: { wash: string; ink: string; chart: string; icon?: EnamelTone };
 }) {
   const reduce = useReducedMotion() ?? false;
   return (
@@ -258,37 +255,35 @@ function StatCard({
         // 6:5 on a phone; on a desktop the tile is wide enough that the same
         // ratio turns into ~330px of empty middle around one number, so the
         // three metrics sit in a compact 21st-style strip instead.
-        'group relative flex aspect-[6/5] cursor-pointer flex-col overflow-hidden rounded-[26px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] sm:rounded-[28px] lg:aspect-auto lg:min-h-[140px]',
+        'group relative flex aspect-[6/5] cursor-pointer flex-col overflow-hidden rounded-[17px] border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] lg:aspect-auto lg:min-h-[140px]',
         className,
       )}
-      style={tone ? kpiSurface(tone.wash) : undefined}
     >
       {/* min-h-0 is load-bearing. A flex item defaults to min-height:auto,
           so this block refused to shrink below its own content and pushed
           the foot band out through the bottom of the tile — where
           overflow-hidden sliced the sparkline in half. */}
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col p-3 sm:p-3.5">
-        <div className="flex items-start justify-between gap-2">
-          <p className="mt-1 text-[12px] font-[800] uppercase tracking-[0.1em]" style={{ color: C.muted }}>{label}</p>
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col px-[13px] pt-3 pb-[13px] sm:px-[14px] sm:pt-[13px] sm:pb-[14px]">
+        <div className="flex items-center justify-between gap-1.5">
+          <p className="text-[12px] font-[600]" style={{ color: calm.ink2 }}>{label}</p>
           <span aria-hidden
-            className={`flex shrink-0 items-center justify-center [&>svg]:h-[15px] [&>svg]:w-[15px] ${tone?.icon ? 'h-8 w-8 rounded-[11px] sm:h-9 sm:w-9 sm:rounded-[12px]' : 'h-6 w-6 rounded-[8px]'}`}
-            style={tone?.icon ? enamelFill(tone.icon) : undefined}>{icon}</span>
+            className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[8px] border [&>svg]:h-[14px] [&>svg]:w-[14px]"
+            style={{ background: calm.roseSofter, borderColor: calm.kpiIconLine, color: calm.rose }}>{icon}</span>
         </div>
 
-        <div className="mt-auto">
-          <p className="text-[28px] font-[900] leading-none tracking-[-0.04em] tabular-nums sm:text-[32px]" style={{ color: C.ink }}>{value}</p>
-          {(sub || (pct !== undefined && pct !== null)) && (
-            <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
-              {sub && <p className="line-clamp-2 text-[12px] font-[650] leading-tight" style={{ color: C.muted }}>{sub}</p>}
-              {pct !== undefined && <TrendBadge pct={pct ?? null} />}
-            </div>
-          )}
-        </div>
+        <p className="mt-[9px] text-[24px] font-[760] leading-none tracking-[-0.03em] tabular-nums sm:text-[25px]"
+          style={{ color: calm.ink }}>{value}</p>
+        {(sub || (pct !== undefined && pct !== null)) && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-[5px] gap-y-1 leading-[1.35]">
+            {sub && <p className="text-[12px]" style={{ color: calm.muted }}>{sub}</p>}
+            {pct !== undefined && <TrendBadge pct={pct ?? null} />}
+          </div>
+        )}
       </div>
 
       {/* Every card ends on the same band, so the row lines up whatever each
           one carries. A chart where there is a series worth drawing; the
-          surface's own subtle ground where there is not.
+          surface's own ground where there is not.
 
           THREE POINTS IS THE FLOOR. Two months render as two half-width slabs
           — one pale, one solid — which is not a sparkline, it is a
@@ -296,26 +291,22 @@ function StatCard({
           two months of history was being shown. A shape needs three readings
           before it is a shape.
 
-          data-kpi-foot marks the band on BOTH branches. It is what makes
+          data-kpi-foot marks the band on every tile. It is what makes
           "every card ends the same way" assertable: without it a test can
           only see the chart, and the fallback could be deleted — taking the
           grid's level bottom edge with it — while every assertion still
           passed. */}
-      {trend && trend.length >= 3 ? (
-        <div data-kpi-foot className="relative z-10 h-[30px] w-full border-t border-[var(--border)] px-2.5"
-          style={{ background: tone ? `color-mix(in srgb, ${tone.wash} 7.84%, transparent)` : 'var(--bg-subtle)' }}>
-          {/* Padded clear of the tile's own corner radius. Full-bleed, the
-              outermost bar on each side ran into the rounded corner and came
-              out as a half-bar with a diagonal bite taken out of it. */}
+      <div data-kpi-foot className="relative z-10 h-[30px] w-full border-t border-[var(--border)] bg-[var(--bg-card)] px-2.5">
+        {/* Padded clear of the tile's own corner radius. Full-bleed, the
+            outermost bar on each side ran into the rounded corner and came
+            out as a half-bar with a diagonal bite taken out of it. */}
+        {trend && trend.length >= 3 && (
           <KpiSparkline
-            data={trend} color={tone?.chart ?? palette.indigo[500]} metric={label} format={format} height={30}
-            trackFill={tone ? `color-mix(in srgb, ${tone.wash} 18.04%, transparent)` : 'var(--action-soft)'}
+            data={trend} color={palette.indigo[500]} metric={label} format={format} height={30}
+            trackFill={calm.roseSoft}
           />
-        </div>
-      ) : (
-        <div data-kpi-foot aria-hidden className="relative z-10 h-[30px] w-full border-t border-[var(--border)]"
-          style={{ background: tone ? `color-mix(in srgb, ${tone.wash} 7.84%, transparent)` : 'var(--bg-subtle)' }} />
-      )}
+        )}
+      </div>
     </MotionLink>
   );
 }
@@ -374,20 +365,11 @@ export function daysLeftInMonth(now = new Date()): number {
   return last - now.getDate() + 1;
 }
 
-/**
- * The month's progress as a vivid gradient ring on a satin light face.
- *
- * The stroke runs amber → pink → violet → blue, with a dashed halo and a
- * small marker at the tip. The status tone from `targetTone` still colours the
- * marker, so green / amber / red keep meaning what they meant.
- */
-function TargetRing({ pct, colour, size = 136 }: { pct: number; colour: string; size?: number }) {
+/** The month's progress as a quiet pace-coloured ring on a white card. */
+function TargetRing({ pct, colour }: { pct: number; colour: string }) {
   const reduce = useReducedMotion();
-  const uid = useId().replace(/:/g, '');
-  const gradId = `target-ring-${uid}`;
-  const glowId = `target-glow-${uid}`;
-  const stroke = 13;
-  const r = (size - stroke) / 2;
+  const stroke = 8;
+  const r = 34;
   const circ = 2 * Math.PI * r;
   // The STROKE clamps — a ring cannot draw past full. The NUMBER does not.
   // The revenue page's ring clamped both, so a studio that collected ₹20,000
@@ -395,61 +377,24 @@ function TargetRing({ pct, colour, size = 136 }: { pct: number; colour: string; 
   // said ₹20,000 of ₹1,000. The ring is decoration; the figure is the claim.
   const clamped = Math.max(0, Math.min(100, pct));
   const dash = (clamped / 100) * circ;
-  const angle = (clamped / 100) * 2 * Math.PI;
-  const markerX = size / 2 + r * Math.cos(angle);
-  const markerY = size / 2 + r * Math.sin(angle);
 
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <span aria-hidden className="pointer-events-none absolute inset-[7px] rounded-full border border-dashed"
-        style={{ borderColor: monthInk.hairline }} />
-      <svg width={size} height={size} className="-rotate-90">
-        <defs>
-          <linearGradient id={gradId} x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor={targetRingStops[0]} />
-            <stop offset="0.3" stopColor={targetRingStops[1]} />
-            <stop offset="0.62" stopColor={targetRingStops[2]} />
-            <stop offset="100%" stopColor={targetRingStops[3]} />
-          </linearGradient>
-          <filter id={glowId} x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="3.5" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none"
-          stroke={monthInk.track} strokeWidth={stroke} />
-
+    <div className="relative h-[76px] w-[76px] shrink-0 sm:h-[84px] sm:w-[84px]">
+      <svg viewBox="0 0 84 84" className="h-full w-full -rotate-90">
+        <circle cx={42} cy={42} r={r} fill="none"
+          stroke={calm.ringTrack} strokeWidth={stroke} />
         <m.circle
-          cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`url(#${gradId})`}
+          cx={42} cy={42} r={r} fill="none" stroke={colour}
           strokeWidth={stroke} strokeLinecap="round" strokeDasharray={circ}
-          filter={`url(#${glowId})`}
           initial={{ strokeDashoffset: reduce ? circ - dash : circ }}
           animate={{ strokeDashoffset: circ - dash }}
           transition={{ duration: reduce ? 0 : 1.2, ease: EASE }}
         />
-        {clamped > 0 && (
-          <circle cx={markerX} cy={markerY} r={5} fill="white" stroke={colour} strokeWidth={2.5} />
-        )}
       </svg>
-
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="tabular-nums font-[900] leading-none"
-          style={{
-            color: monthInk.primary,
-            letterSpacing: '-0.04em',
-            // Steps down so 2000% fits the same ring 40% sits in, rather than
-            // overflowing it or being truncated.
-            fontSize: pct >= 1000 ? 22 : pct >= 100 ? 26 : 31,
-          }}>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="text-[18px] font-bold leading-none tracking-[-0.02em] tabular-nums sm:text-[21px]"
+          style={{ color: calm.ink }}>
           {Math.round(pct)}%
-        </span>
-        <span className="mt-1 text-[12px] font-[800] uppercase tracking-[0.13em]"
-          style={{ color: monthInk.muted }}>
-          of target
         </span>
       </div>
     </div>
@@ -480,11 +425,11 @@ function MonthlyTarget() {
 
   if (t.loading) {
     return (
-      <Glass className="p-4 sm:p-5" style={monthSurface}>
-        <div className="flex items-center gap-4">
-          <Skel w="w-[136px]" h="h-[136px]" r="rounded-full" />
+      <Glass className="px-[15px] pt-[14px] pb-[15px] sm:px-[18px] sm:pt-4 sm:pb-[17px]">
+        <div className="flex items-center gap-[13px] sm:gap-4">
+          <Skel w="w-[76px]" h="h-[76px]" r="rounded-full" />
           <div className="flex-1 space-y-2.5">
-            <Skel w="w-32" h="h-3" /><Skel w="w-40" h="h-6" /><Skel w="w-28" h="h-3" />
+            <Skel w="w-32" h="h-4" /><Skel w="w-40" h="h-7" /><Skel w="w-28" h="h-4" />
           </div>
         </div>
       </Glass>
@@ -499,29 +444,29 @@ function MonthlyTarget() {
   // for a trainer (can_set false) it explains the blank rather than hiding it.
   if (data.target_amount === null) {
     const card = (
-      <Glass className="p-4 sm:p-5" style={monthSurface}>
+      <Glass className="px-[15px] pt-[14px] pb-[15px] sm:px-[18px] sm:pt-4 sm:pb-[17px]">
         <div className="flex items-center gap-3.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]"
-            style={enamelFill('violet')}>
+            style={{ background: calm.roseSoft, color: calm.rose }}>
             <Target size={18} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-[820]" style={{ color: monthInk.primary }}>
+            <p className="text-[14px] font-[700]" style={{ color: calm.ink }}>
               No target for {month}
             </p>
-            <p className="mt-0.5 text-[12px] leading-[1.5]" style={{ color: monthInk.soft }}>
+            <p className="mt-0.5 text-[12px] leading-[1.5]" style={{ color: calm.ink2 }}>
               {data.can_set
                 ? `${fmtINR(data.achieved)} collected so far. Set a target to track the month against it.`
                 : `${fmtINR(data.achieved)} collected so far. An admin can set this month's target.`}
             </p>
           </div>
-          {data.can_set && <ChevronRight size={16} style={{ color: monthInk.soft }} />}
+          {data.can_set && <ChevronRight size={16} style={{ color: calm.ink2 }} />}
         </div>
       </Glass>
     );
     return data.can_set ? (
       <Link href="/insights/revenue"
-        className="block rounded-[26px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:rounded-[30px]"
+        className="block rounded-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:rounded-[20px]"
         style={{ outlineColor: palette.indigo[300] }}>
         {card}
       </Link>
@@ -534,47 +479,37 @@ function MonthlyTarget() {
 
   return (
     <Link href="/insights/revenue"
-      className="block rounded-[26px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:rounded-[30px]"
+      className="block rounded-[18px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:rounded-[20px]"
       style={{ outlineColor: palette.indigo[300] }}>
-    <Glass className="relative overflow-hidden p-5 sm:p-6" style={monthSurface}>
-      <div className="relative flex items-center gap-4 sm:gap-5">
+    <Glass className="relative overflow-hidden px-[15px] pt-[14px] pb-[15px] sm:px-[18px] sm:pt-4 sm:pb-[17px]">
+      <div className="flex items-baseline justify-between gap-[10px]">
+        <h2 className="text-[15px] font-[650] tracking-[-0.01em]" style={{ color: calm.ink }}>
+          {month} target
+        </h2>
+        <span className="text-[12px] tabular-nums" style={{ color: calm.ink2 }}>
+          {daysLeft} day{daysLeft === 1 ? '' : 's'} left
+        </span>
+      </div>
+
+      <div className="mt-[10px] flex items-center gap-[13px] sm:mt-3 sm:gap-4">
         <TargetRing pct={pct} colour={tone.ring} />
 
         <div className="min-w-0 flex-1">
-          {/* Four lines, down from six.
-              The "Locked" chip and a status chip both went: the ring already
-              says how the month is going and what is left is the month, what
-              came in, what it was measured against, and whether that is over
-              or still to go. */}
-          <p className="text-[12px] font-[800] uppercase tracking-[0.16em]"
-            style={{ color: monthInk.soft }}>
-            {month}
+          <p className="flex flex-wrap items-baseline gap-x-[5px] tabular-nums">
+            <span className="text-[28px] font-[740] leading-none tracking-[-0.03em] sm:text-[31px]"
+              style={{ color: calm.ink }}>
+              <CountUp value={Number(data.achieved)} format={fmtCompact} reduce={!!reduce} />
+            </span>
+            <span className="text-[13px] font-[550]" style={{ color: calm.ink2 }}>
+              of {fmtCompact(data.target_amount)}
+            </span>
           </p>
-
-          {/* The headline is what came IN, not the percentage — a trainer
-              scanning this wants the money, and the ring already carries the
-              ratio. Counted up, like every other money figure here. */}
-          <p className="mt-1.5 tabular-nums text-[34px] font-[900] leading-none sm:text-[38px]"
-            style={{ color: monthInk.primary, letterSpacing: '-0.04em' }}>
-            <CountUp value={Number(data.achieved)} format={fmtCompact} reduce={!!reduce} />
-          </p>
-          <p className="mt-2 text-[12px]" style={{ color: monthInk.soft }}>
-            of <span className="font-[800]" style={{ color: monthInk.primary }}>{fmtCompact(data.target_amount)}</span>
-            {' · '}{daysLeft} day{daysLeft === 1 ? '' : 's'} left
-          </p>
-
-          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-[6px] text-[12px] font-[850] tabular-nums"
-            style={{
-              background: monthInk.track,
-              color: monthInk.primary,
-              boxShadow: `inset 0 0 0 1px ${monthInk.hairline}`,
-            }}>
-            {beat ? <PartyPopper size={12} /> : <TrendingUp size={12} />}
+          <p className="mt-[7px] flex items-center gap-1.5 text-[12.5px] font-[650] tabular-nums"
+            style={{ color: calm.roseDeep }}>
+            {beat ? <PartyPopper size={13} /> : <TrendingUp size={13} />}
             {beat ? `${fmtCompact(surplus)} over` : `${fmtCompact(balance)} to go`}
-          </span>
+          </p>
         </div>
-
-        <ChevronRight size={17} className="hidden shrink-0 sm:block" style={{ color: monthInk.soft }} />
       </div>
     </Glass>
     </Link>
@@ -853,7 +788,7 @@ export default function PtOsDashboard() {
                       Withheld on a first run: the sweep can only answer "no
                       clients on the roster yet", which the setup card already
                       said. */}
-                  <RosterSignalsCard />
+                  <RosterSignalsCard compact />
                 </div>
 
                 {!noClientsYet && (
@@ -871,7 +806,7 @@ export default function PtOsDashboard() {
                             Active Clients spanning the row above them; three
                             across from lg. The old grid-cols-2 lg:grid-cols-3
                             left the third card orphaned on its own mobile row. */}
-                        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
+                        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 lg:gap-[11px]">
                           {/* No sparkline and no percentage. The only series
                               this endpoint carries is revenue, and revenue is
                               not a client count — putting it here is what made
@@ -880,17 +815,14 @@ export default function PtOsDashboard() {
                               render. */}
                           <StatCard icon={<Users size={17} />} label="Active Clients" value={d.active_pt_clients.toLocaleString()}
                             sub={`${d.expired_clients} expired`} delay={0} href="/pt-os/clients?status=active"
-                            tone={kpiTone.rose}
                             className="col-span-2 aspect-auto lg:col-span-1" />
                           <StatCard icon={<Wallet size={17} />} label="PT Revenue" value={fmtCompact(d.total_monthly_pt_revenue)}
-                            sub="this month" delay={0.05} href="/insights/revenue" trend={revTrend} pct={revMoM} format={fmtINR}
-                            tone={kpiTone.amber} />
+                            sub="this month" delay={0.05} href="/insights/revenue" trend={revTrend} pct={revMoM} format={fmtINR} />
                           {/* The Commission card (coach payouts) went with the
                               multi-coach model; a studio is one trainer, so
                               there is no one to pay. */}
                           <StatCard icon={<Gauge size={17} />} label="Active Share" value={activeSharePct !== null ? `${activeSharePct.toFixed(0)}%` : '—'}
-                            sub={`${d.active_pt_clients} of ${d.active_pt_clients + d.expired_clients} still active · true renewal on Insights`} delay={0.15} href="/insights/renewal"
-                            tone={kpiTone.mint} />
+                            sub={`${d.active_pt_clients} of ${d.active_pt_clients + d.expired_clients} active`} delay={0.15} href="/insights/renewal" />
                         </div>
                       </div>
                     </div>

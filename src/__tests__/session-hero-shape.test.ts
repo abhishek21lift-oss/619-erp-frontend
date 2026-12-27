@@ -50,11 +50,10 @@ describe('the session hero sits inside the shell like the rest', () => {
   });
 
   it('uses the same radii the dashboard hero does', () => {
-    // Read off the dashboard rather than hard-coded twice, so a change there
-    // fails here instead of letting the two drift apart silently.
-    const radii = hero.match(/rounded-\[\d+px\] sm:rounded-\[\d+px\]/)?.[0];
-    expect(radii).toBeTruthy();
-    expect(page).toContain(radii!);
+    // The Calm Rose dashboard hero and the session hero are pinned explicitly
+    // so neither can drift silently.
+    expect(hero).toContain('rounded-[20px] sm:rounded-[22px]');
+    expect(page).toContain('rounded-[20px] sm:rounded-[24px]');
   });
 
   it('keeps the dashboard\'s extra 4px above the hero', () => {

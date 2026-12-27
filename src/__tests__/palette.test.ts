@@ -304,9 +304,8 @@ describe('the app uses only the palette', () => {
   });
 
   it('confines the Today card colours to the dashboard', () => {
-    // The seventh exception (dashboards/todayTheme.ts): decoration for the
-    // Today's Sessions card. Only the dashboard may import it — the same hues
-    // on a finance screen would be colour without meaning.
+    // The seventh exception (dashboards/todayTheme.ts) was retired with the
+    // Calm Rose pass: Today's Sessions now reads the shared dashboard tokens.
     const users: string[] = [];
     const walk = (dir: string) => {
       for (const entry of readdirSync(dir)) {
@@ -320,9 +319,7 @@ describe('the app uses only the palette', () => {
       }
     };
     walk(join(process.cwd(), 'src'));
-    expect(users.sort()).toEqual([
-      'components/dashboards/cockpit/TodayScheduleCard.tsx',
-    ]);
+    expect(users.sort()).toEqual([]);
   });
 
   it('confines the dashboard pastel colours to the dashboard', () => {

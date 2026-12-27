@@ -11,10 +11,6 @@
     "literalHex": 72,
     "rgbaLiteral": 102
   },
-  "components/dashboards/todayTheme.ts": {
-    "literalHex": 0,
-    "rgbaLiteral": 8
-  },
   "components/landing/AuthField.tsx": {
     "literalHex": 0,
     "rgbaLiteral": 2

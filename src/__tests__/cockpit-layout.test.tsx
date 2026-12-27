@@ -81,25 +81,26 @@ describe('hero header', () => {
     const h1 = await screen.findByRole(
       'heading', { level: 1, name: 'MY PT STUDIO' }, { timeout: 3000 },
     );
-    // Centered welcome stack: crest, greeting eyebrow, wordmark, founder
-    // badge, date pill.
+    // Calm Rose hero: a centered stack on one plum slab, with a rose crest,
+    // eyebrow, wordmark, founder chip and inline meta — no coin or layered
+    // onyx billboard.
     const stack = h1.parentElement!;
     expect(stack.className).toContain('flex-col');
     expect(stack.className).toContain('items-center');
     expect(stack.className).toContain('text-center');
-    const coin = stack.querySelector('.hero-coin');
-    expect(coin).toBeTruthy();
-    expect((coin as HTMLElement).style.background).toContain('radial-gradient');
-    expect(h1.className).toContain('text-[32px]');
-    expect(h1.className).toContain('sm:text-[44px]');
+    expect(stack.querySelector('.hero-coin')).toBeNull();
+    expect(container.querySelector('.hero-onyx-tilt')).toBeNull();
+    for (const layer of ['hero-spec', 'hero-vignette', 'hero-grain', 'hero-hair-t', 'hero-hair-b', 'hero-bevel']) {
+      expect(container.querySelector(`.${layer}`), layer).toBeNull();
+    }
+    const crest = stack.querySelector('.lucide-crown')?.parentElement as HTMLElement;
+    expect(crest).toBeTruthy();
+    expect(crest.className).toContain('rounded-full');
+    expect(h1.className).toContain('text-[30px]');
+    expect(h1.className).toContain('sm:text-[40px]');
     expect(stack.querySelector('.founder-badge')).toBeTruthy();
     const date = screen.getByText(/^[A-Za-z]+ · \d{2}-\d{2}-\d{4}$/);
-    expect(date.className).toContain('rounded-full');
-    // Shared PageHero depth layers, and none of the retired onyx billboard.
-    for (const layer of ['hero-spec', 'hero-vignette', 'hero-grain', 'hero-hair-t', 'hero-hair-b', 'hero-bevel']) {
-      expect(container.querySelector(`.${layer}`), layer).toBeTruthy();
-    }
-    expect(container.querySelector('.hero-onyx-tilt')).toBeNull();
+    expect(date.closest('p')!.className).toContain('items-center');
   }, 30_000);
 });
 
@@ -119,7 +120,7 @@ describe('cockpit section order', () => {
       'Client signals',
       'This Month',
       'Key Metrics',
-      'Renewals Due',
+      'Renewals due',
       'Money',
       'More today',
       'AI Coach',
