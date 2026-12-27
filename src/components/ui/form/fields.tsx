@@ -686,12 +686,14 @@ export function RadioField<T extends string = string>({
                 // 44px minimum, as every control in the system has: padding
                 // alone lands under it because globals.css sets 14px root font.
                 minHeight: 44,
-                background: selected ? 'var(--brand-soft)' : 'var(--bg-subtle)',
+                background: selected
+                  ? 'color-mix(in srgb, var(--choice-selected-bg) 6%, var(--bg-subtle))'
+                  : 'var(--bg-subtle)',
                 border: `1px solid ${
                   error
                     ? 'var(--danger-border)'
                     : selected
-                      ? 'var(--brand)'
+                      ? 'var(--choice-selected-bg)'
                       : 'var(--border-2)'
                 }`,
               }}
@@ -707,7 +709,7 @@ export function RadioField<T extends string = string>({
                 disabled={o.disabled || disabled}
                 onChange={() => field.handleChange(o.value)}
                 onBlur={field.handleBlur}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--brand)]"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--choice-selected-bg)]"
                 style={{ cursor: o.disabled || disabled ? 'not-allowed' : 'pointer' }}
               />
               <span className="min-w-0">
@@ -963,10 +965,10 @@ export function ChoiceChips<T extends string = string>({
                 // 44px, as every control in the system has — globals.css sets a
                 // 14px root font, so padding alone lands under a thumb.
                 minHeight: 44,
-                background: selected ? 'var(--brand)' : 'var(--bg-subtle)',
-                color: selected ? '#fff' : 'var(--text-secondary)',
+                background: selected ? 'var(--choice-selected-bg)' : 'var(--bg-subtle)',
+                color: selected ? 'var(--choice-selected-fg)' : 'var(--text-secondary)',
                 border: `1px solid ${
-                  error ? 'var(--danger-border)' : selected ? 'var(--brand)' : 'var(--border-2)'
+                  error ? 'var(--danger-border)' : selected ? 'var(--choice-selected-bg)' : 'var(--border-2)'
                 }`,
               }}
             >

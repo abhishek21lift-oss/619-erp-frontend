@@ -62,6 +62,8 @@ export interface FormFieldProps {
   /** When set, the field is invalid: this is announced and replaces the description. */
   error?: string;
   required?: boolean;
+  /** Tags the field as optional when it is not required. */
+  optional?: boolean;
   disabled?: boolean;
   readOnly?: boolean;
   /**
@@ -154,6 +156,7 @@ export function FormField({
   description,
   error,
   required = false,
+  optional = false,
   disabled = false,
   readOnly = false,
   reserveMessageSpace = false,
@@ -212,6 +215,9 @@ export function FormField({
                 style={{ color: 'var(--danger-text)' }}>*</span>
             )}
           </span>
+          {optional && !required && (
+            <span className="text-[12px] font-[560]" style={{ color: 'var(--text-muted)' }}>Optional</span>
+          )}
           {labelAside}
         </div>
 

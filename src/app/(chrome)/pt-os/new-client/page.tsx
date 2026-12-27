@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
-  Check, Camera, CheckCircle2, Award, FileSpreadsheet, X, ClipboardCheck, Sparkles,
+  Check, Camera, CheckCircle2, Award, FileSpreadsheet, X, Sparkles, ArrowLeft, Plus,
 } from 'lucide-react';
 import { getSheetCacheSync, lookupByMobile } from '@/lib/sheet-import';
 import { useRouter } from 'next/navigation';
@@ -11,7 +11,6 @@ import Guard from '@/components/Guard';
 import { Button, PageContainer, PageHero } from '@/components/ui';
 import { api } from '@/lib/api';
 import FloatInput from '@/components/ui/FloatInput';
-import { FieldSurface } from '@/components/ui/form';
 import PhotoCropModal from '@/components/pt-os/PhotoCropModal';
 import ClientLoginCard from '@/components/pt-os/ClientLoginCard';
 import SearchableSelect from '@/components/pt-os/SearchableSelect';
@@ -103,25 +102,26 @@ export default function NewPTClientPage() {
   return <Guard><NewClientForm /></Guard>;
 }
 
-/* ─────────────────────────────────────────────────────── SECTION (divider layout, no card) */
+/* ─────────────────────────────────────────────────────── SECTION (editorial dividers, no card) */
 interface SectionProps {
-  kicker?: string;
+  index: string;
   title: string;
-  subtitle?: string;
+  note?: string;
   last?: boolean;
   children: React.ReactNode;
 }
-function Section({ kicker, title, subtitle, last, children }: SectionProps) {
+function Section({ index, title, note, last, children }: SectionProps) {
   return (
-    <div className={last ? '' : 'pb-10 mb-10 border-b'} style={last ? undefined : { borderColor: 'var(--border)' }}>
-      {kicker && (
-        <p className="mb-1.5 text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--brand)' }}>{kicker}</p>
-      )}
-      <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-slate-900 leading-none">{title}</h2>
-      {subtitle && <p className="text-[13px] text-slate-400 mt-1.5 mb-7">{subtitle}</p>}
-      {!subtitle && <div className="mb-7" />}
-      {children}
-    </div>
+    <section className={last ? '' : 'mb-7 border-b pb-7'} style={last ? undefined : { borderColor: 'var(--border)' }}>
+      <div className="flex items-baseline justify-between gap-3">
+        <div className="flex items-baseline gap-2">
+          <span className="font-display text-[12px] font-[700] tracking-[0.03em]" style={{ color: 'var(--warning-text)' }}>{index}</span>
+          <h2 className="font-display text-[19px] font-[700] leading-tight tracking-[-0.018em]" style={{ color: 'var(--text-primary)' }}>{title}</h2>
+        </div>
+        {note && <span className="shrink-0 text-[12px] font-[560]" style={{ color: 'var(--text-muted)' }}>{note}</span>}
+      </div>
+      <div className="mt-3.5">{children}</div>
+    </section>
   );
 }
 
@@ -367,6 +367,38 @@ function NewClientForm() {
   return (
     <PageContainer>
 
+      {/* Quiet studio top row: Back replaces the old footer Cancel; the hero
+          below remains the live shared PageHero, unchanged. */}
+      <div className="flex w-full items-center gap-2.5">
+        <button
+          type="button"
+          onClick={handleCancel}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full pr-1 text-[12px] font-[620] transition-opacity hover:opacity-80 active:opacity-70"
+          style={{ color: 'var(--text-muted)' }}
+        >
+          <span
+            aria-hidden
+            className="flex h-[38px] w-[38px] items-center justify-center rounded-full border"
+            style={{
+              background: 'var(--bg-card)',
+              borderColor: 'var(--border)',
+              color: 'var(--text-primary)',
+              boxShadow: '0 1px 2px rgb(var(--rgb-gray-900) / 0.04)',
+            }}
+          >
+            <ArrowLeft size={17} strokeWidth={2.1} />
+          </span>
+          Back
+        </button>
+        <span
+          className="ml-auto inline-flex items-center gap-1.5 text-[12px] font-[650]"
+          style={{ color: 'var(--text-muted)' }}
+        >
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--gold)' }} />
+          Draft autosaved
+        </span>
+      </div>
+
       {/* ── PAGE HEADER ── */}
       {/* The form keeps its max-w-3xl reading measure — a column of inputs is
           unusable at 1280px — but the hero and the container around it now sit
@@ -415,18 +447,10 @@ function NewClientForm() {
 
         <m.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }}>
 
-          {/* ═══ CLIENT INFORMATION ═══ */}
-          <Section kicker="Client Information" title="Basic Information" last>
-            {/* Same field container as the fitness-testing steps. The fields
-                are declared `nested` so their controls sit on the card surface
-                with a visible outline — on this `--bg-subtle` panel the default
-                subtle fill was the same colour as the panel. */}
-            <FieldSurface surface="nested">
-              <div
-                className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5 rounded-[18px] p-5"
-                style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
-              >
-              <FloatInput
+          {/* ═══ 01 BASIC INFORMATION ═══ */}
+          <Section index="01" title="Basic information" note="* required">
+            <div className="flex flex-col gap-4">
+              <FloatInput tone="brand"
                 label="Full Name" required value={form.name}
                 onChange={(v) => set('name', v)}
                 onBlur={() => touchField('name')}
@@ -450,42 +474,45 @@ function NewClientForm() {
                 through three toggle buttons is honest and works today.
               */}
               <div role="group" aria-labelledby="gender-label" aria-describedby={errors.gender ? 'gender-error' : undefined}>
-                <p id="gender-label" className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-                  Gender <span style={{ color: 'var(--brand)' }}>*</span>
+                <p id="gender-label" className="mb-1.5 text-[12px] font-[650] leading-none" style={{ color: 'var(--field-label)' }}>
+                  Gender <span style={{ color: 'var(--danger-text)' }}>*</span>
                 </p>
-                <div className="flex flex-wrap gap-2">
-                  {GENDERS.map((g) => (
-                    <button
-                      key={g} type="button"
-                      aria-pressed={form.gender === g}
-                      onClick={() => { set('gender', g); setErrors((e) => { const n = { ...e }; delete n.gender; return n; }); }}
-                      className="rounded-[11px] px-4 py-2.5 text-[13px] font-[660] transition-all duration-200"
-                      style={{
-                        background: form.gender === g ? 'var(--brand)' : 'var(--bg-subtle)',
-                        color: form.gender === g ? '#fff' : 'var(--text-secondary)',
-                        border: form.gender === g ? '1.5px solid var(--brand)' : '1.5px solid var(--border)',
-                        boxShadow: form.gender === g ? 'var(--shadow-brand)' : 'none',
-                        transform: form.gender === g ? 'scale(1.03)' : 'scale(1)',
-                      }}
-                    >
-                      {g}
-                    </button>
-                  ))}
+                <div className="grid grid-cols-3 gap-2">
+                  {GENDERS.map((g) => {
+                    const selected = form.gender === g;
+                    return (
+                      <button
+                        key={g} type="button"
+                        aria-pressed={selected}
+                        onClick={() => { set('gender', g); setErrors((e) => { const n = { ...e }; delete n.gender; return n; }); }}
+                        className="min-h-[44px] rounded-full px-3 text-[12.5px] transition-colors duration-150"
+                        style={{
+                          background: selected ? 'var(--choice-selected-bg)' : 'var(--field-bg)',
+                          color: selected ? 'var(--choice-selected-fg)' : 'var(--text-secondary)',
+                          border: '1px solid transparent',
+                          fontWeight: selected ? 680 : 600,
+                        }}
+                      >
+                        {g}
+                      </button>
+                    );
+                  })}
                 </div>
                 {errors.gender && <p id="gender-error" role="alert" className="mt-1.5 text-[12px] font-medium" style={{ color: 'var(--danger-text)' }}>{errors.gender}</p>}
               </div>
 
-              <FloatInput
-                label="Date of Birth" type="date" value={form.dob}
-                onChange={(v) => set('dob', v)}
-                onBlur={() => touchField('dob')}
-                error={errors.dob}
-              />
-
-              <FloatInput label="Age" value={age !== null ? String(age) : ''} onChange={() => {}} disabled />
+              <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-3">
+                <FloatInput tone="brand"
+                  label="Date of Birth" type="date" value={form.dob}
+                  onChange={(v) => set('dob', v)}
+                  onBlur={() => touchField('dob')}
+                  error={errors.dob}
+                />
+                <FloatInput tone="brand" label="Age" value={age !== null ? String(age) : ''} onChange={() => {}} disabled />
+              </div>
 
               <div>
-                <FloatInput
+                <FloatInput tone="brand"
                   label="Contact Number" type="tel" required value={form.mobile}
                   onChange={(v) => set('mobile', v)}
                   onBlur={() => touchField('mobile')}
@@ -506,130 +533,158 @@ function NewClientForm() {
               </div>
 
               <div>
-                <FloatInput
-                  label="WhatsApp Number" type="tel" value={form.whatsapp}
+                <FloatInput tone="brand"
+                  label="WhatsApp Number" type="tel" optional value={form.whatsapp}
                   onChange={(v) => set('whatsapp', v)}
                   onBlur={() => touchField('whatsapp')}
                   error={errors.whatsapp}
                   disabled={form.whatsappSameAsMobile}
                 />
-                <label className="mt-2 flex items-center gap-2 cursor-pointer select-none">
+                <label className="mt-1 flex min-h-[44px] cursor-pointer select-none items-center gap-2">
                   <input
                     type="checkbox" checked={form.whatsappSameAsMobile}
                     onChange={(e) => handleWhatsappToggle(e.target.checked)}
-                    className="h-4 w-4 rounded accent-[var(--brand)]"
+                    className="h-[18px] w-[18px] rounded accent-[var(--choice-selected-bg)]"
                   />
                   <span className="text-[12.5px] font-[560]" style={{ color: 'var(--text-secondary)' }}>Same as Mobile</span>
                 </label>
               </div>
 
-              <FloatInput
-                label="Email Address" type="email" value={form.email}
+              <FloatInput tone="brand"
+                label="Email Address" type="email" optional value={form.email}
                 onChange={(v) => set('email', v)}
                 onBlur={() => touchField('email')}
                 error={errors.email}
               />
+            </div>
+          </Section>
 
-              <FloatInput
-                label="Emergency Contact Name" value={form.emergencyContact}
+          {/* ═══ 02 EMERGENCY CONTACT ═══ */}
+          <Section index="02" title="Emergency contact">
+            <div className="flex flex-col gap-4">
+              <FloatInput tone="brand"
+                label="Emergency Contact Name" optional value={form.emergencyContact}
                 onChange={(v) => set('emergencyContact', v)}
               />
 
-              <FloatInput
-                label="Emergency Contact Number" type="tel" value={form.emergencyPhone}
+              <FloatInput tone="brand"
+                label="Emergency Contact Number" type="tel" optional value={form.emergencyPhone}
                 onChange={(v) => set('emergencyPhone', v)}
                 onBlur={() => touchField('emergencyPhone')}
                 error={errors.emergencyPhone}
               />
 
-              <SearchableSelect
-                label="Relationship"
-                required={hasEmergencyContact(form)}
-                value={form.emergencyRelationship}
-                onChange={(v) => { set('emergencyRelationship', v); setErrors((e) => { const n = { ...e }; delete n.emergencyRelationship; return n; }); }}
-                options={RELATIONSHIPS}
-                error={errors.emergencyRelationship}
-              />
+              <div className="grid grid-cols-2 gap-3">
+                <SearchableSelect
+                  label="Relationship"
+                  required={hasEmergencyContact(form)}
+                  optional={!hasEmergencyContact(form)}
+                  value={form.emergencyRelationship}
+                  onChange={(v) => { set('emergencyRelationship', v); setErrors((e) => { const n = { ...e }; delete n.emergencyRelationship; return n; }); }}
+                  options={RELATIONSHIPS}
+                  error={errors.emergencyRelationship}
+                />
 
-              {/* Closed list — allowCustom off. See CLIENT_SOURCES above. */}
-              <SearchableSelect
-                label="Client Source"
-                value={form.clientSource}
-                onChange={(v) => set('clientSource', v)}
-                options={CLIENT_SOURCES}
-                allowCustom={false}
-              />
-
-              <div className="sm:col-span-2">
-                <FloatInput
-                  label="Address" value={form.address}
-                  onChange={(v) => set('address', v)}
-                  multiline autoGrow
+                {/* Closed list — allowCustom off. See CLIENT_SOURCES above. */}
+                <SearchableSelect
+                  label="Client Source"
+                  optional
+                  value={form.clientSource}
+                  onChange={(v) => set('clientSource', v)}
+                  options={CLIENT_SOURCES}
+                  allowCustom={false}
                 />
               </div>
 
-              {/* Profile Photo */}
-              <div className="sm:col-span-2">
-                <p className="mb-3 text-[12px] font-[700] uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Profile Photo</p>
-                {form.photoDataUrl ? (
-                  <div className="flex items-center gap-4">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={form.photoDataUrl} alt="Client preview" width={80} height={80} decoding="async" className="h-20 w-20 rounded-full object-cover shadow-lg" />
-                    <div className="flex flex-col gap-1.5">
-                      <button type="button" onClick={() => setCropModalOpen(true)} className="text-left text-[12.5px] font-[640]" style={{ color: 'var(--warning-text)' }}>
-                        Change Photo
-                      </button>
-                      <button type="button" onClick={() => set('photoDataUrl', null)} className="text-left text-[12.5px] font-[640]" style={{ color: 'var(--text-muted)' }}>
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div
-                    role="button" tabIndex={0}
-                    onDragOver={(e) => { e.preventDefault(); setPhotoDragOver(true); }}
-                    onDragLeave={() => setPhotoDragOver(false)}
-                    onDrop={handlePhotoDrop}
-                    onClick={() => setCropModalOpen(true)}
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setCropModalOpen(true); }}
-                    className="flex w-full cursor-pointer flex-col items-center justify-center rounded-[18px] border-2 border-dashed p-6 text-center transition-all"
-                    style={{
-                      borderColor: photoDragOver ? 'var(--brand)' : 'var(--border)',
-                      background: photoDragOver ? 'var(--brand-soft)' : 'var(--bg-card)',
-                    }}
+              <FloatInput tone="brand"
+                label="Address" optional value={form.address}
+                onChange={(v) => set('address', v)}
+                multiline autoGrow
+              />
+            </div>
+          </Section>
+
+          {/* ═══ 03 PROFILE PHOTO ═══ */}
+          <Section index="03" title="Profile photo" note="Optional" last>
+            {form.photoDataUrl ? (
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={form.photoDataUrl} alt="Client preview" width={56} height={56} decoding="async" className="h-[56px] w-[56px] rounded-full object-cover" style={{ border: '1px solid var(--border)' }} />
+                <div className="flex items-center gap-1">
+                  <button type="button" onClick={() => setCropModalOpen(true)} className="min-h-[44px] rounded-full px-3 text-[12px] font-[650]" style={{ color: 'var(--action-text)' }}>
+                    Change Photo
+                  </button>
+                  <button type="button" onClick={() => set('photoDataUrl', null)} className="min-h-[44px] rounded-full px-3 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                role="button" tabIndex={0}
+                onDragOver={(e) => { e.preventDefault(); setPhotoDragOver(true); }}
+                onDragLeave={() => setPhotoDragOver(false)}
+                onDrop={handlePhotoDrop}
+                onClick={() => setCropModalOpen(true)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setCropModalOpen(true); } }}
+                className="flex min-h-[56px] w-full cursor-pointer items-center gap-3 rounded-[18px] px-1 py-2 text-left transition-colors duration-150"
+                style={{
+                  background: photoDragOver ? 'var(--brand-soft)' : 'transparent',
+                  boxShadow: photoDragOver ? '0 0 0 2px var(--brand)' : 'none',
+                }}
+              >
+                <span
+                  className="relative flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full"
+                  style={{ background: 'var(--field-bg)', color: 'var(--text-muted)' }}
+                >
+                  <Camera size={20} />
+                  <span
+                    aria-hidden
+                    className="absolute -bottom-0.5 -right-0.5 flex h-[22px] w-[22px] items-center justify-center rounded-full"
+                    style={{ background: 'var(--brand)', color: 'var(--gray-0)', border: '2px solid var(--canvas-quiet, var(--bg-canvas))' }}
                   >
-                    <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-[14px]" style={{ background: 'var(--bg-subtle)' }}>
-                      <Camera size={20} style={{ color: photoDragOver ? 'var(--brand)' : 'var(--text-muted)' }} />
-                    </div>
-                    <p className="text-[13px] font-[640] text-slate-500">
-                      {photoDragOver ? 'Drop here' : 'Drag & drop, browse, or use your camera'}
-                    </p>
-                    <p className="text-[12px] mt-1" style={{ color: 'var(--text-muted)' }}>JPG or PNG — optional</p>
-                  </div>
-                )}
+                    <Plus size={11} strokeWidth={2.6} />
+                  </span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12.5px] font-[650] leading-tight" style={{ color: 'var(--text-primary)' }}>
+                    {photoDragOver ? 'Drop here' : 'Add a profile photo'}
+                  </span>
+                  <span className="mt-1 block text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                    JPG or PNG · Optional
+                  </span>
+                </span>
+                <span className="shrink-0 text-[12px] font-[680]" style={{ color: 'var(--action-text)' }}>
+                  {photoDragOver ? 'Drop' : 'Upload'}
+                </span>
               </div>
-              </div>
-            </FieldSurface>
+            )}
           </Section>
 
         </m.div>
       </div>
 
-      {/* ── STICKY FOOTER ── */}
-      <div className="page-action-bar" style={{ background: 'var(--bg-card)', borderTop: '1px solid var(--border)' }}>
-        <div className="mx-auto max-w-3xl px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
-          <Button variant="outline" onClick={handleCancel}>Cancel</Button>
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" onClick={handleSaveDraft}>Save Draft</Button>
-            <Button
-              iconLeft={!saving ? <Check size={14} /> : undefined}
-              loading={saving} disabled={saving}
-              onClick={handleSubmit}
-              style={{ background: 'var(--gradient-brand)', color: '#fff' }}
-            >
-              {saving ? 'Creating...' : 'Create Client'}
-            </Button>
-          </div>
+      {/* ── STICKY FOOTER ── quiet Save Draft + pill rose-gradient Create Client */}
+      <div className="page-action-bar" style={{ background: 'var(--canvas-quiet, var(--bg-card))', borderTop: '1px solid var(--border)' }}>
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
+          <Button
+            variant="ghost"
+            size="lg"
+            onClick={handleSaveDraft}
+            className="rounded-full px-3 text-[13px] font-[620]"
+          >
+            Save Draft
+          </Button>
+          <Button
+            size="lg"
+            iconLeft={!saving ? <Check size={14} /> : undefined}
+            loading={saving} disabled={saving}
+            onClick={handleSubmit}
+            className="rounded-full px-5 text-[13px] font-[690]"
+            style={{ background: 'var(--gradient-brand)', color: 'var(--gray-0)' }}
+          >
+            {saving ? 'Creating...' : 'Create Client'}
+          </Button>
         </div>
       </div>
 
