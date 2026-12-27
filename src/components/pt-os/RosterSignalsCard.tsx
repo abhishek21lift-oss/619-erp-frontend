@@ -49,7 +49,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { m, useReducedMotion } from 'framer-motion';
 import {
-  AlertTriangle, Check, ChevronDown, ChevronRight, Info, OctagonAlert, Radar,
+  AlertTriangle, Check, ChevronDown, ChevronRight, CircleCheck, Info, OctagonAlert, Radar,
   RotateCw,
 } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -101,7 +101,7 @@ function initials(name: string): string {
     .join('');
 }
 
-export default function RosterSignalsCard() {
+export default function RosterSignalsCard({ compact = false }: { compact?: boolean }) {
   const [sweep, setSweep] = useState<RosterSignalSweep | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -183,6 +183,36 @@ export default function RosterSignalsCard() {
   // "swept 34 clients and found nothing" are different answers, and only one
   // of them tells the trainer the sweep ran.
   if (!sweep.clients_detail.length) {
+    if (compact) {
+      return (
+        <section aria-labelledby="roster-signals-heading"
+          className="flex h-[52px] items-center gap-[7px] rounded-[18px] px-[13px] sm:h-[54px] sm:gap-[9px] sm:rounded-[20px] sm:px-4"
+          style={{
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
+            boxShadow: 'var(--shadow-card)',
+          }}>
+          <CircleCheck size={18} aria-hidden className="shrink-0" style={{ color: 'var(--success-accent-text)' }} />
+          <h2 id="roster-signals-heading" className="shrink-0 text-[12.5px] font-[650] sm:text-[13px]"
+            style={{ color: 'var(--text-primary)' }}>
+            Client signals
+          </h2>
+          <span className="min-w-0 flex-1 truncate text-[12px] sm:text-[12.5px]" style={{ color: 'var(--text-secondary)' }}>
+            {sweep.clients === 0
+              ? 'No clients on the roster yet.'
+              : `All clear · ${sweep.clients} reviewed`}
+            <NotAssessable n={sweep.not_assessable} />
+          </span>
+          <Link
+            href="/pt-os/clients/at-risk"
+            className="inline-flex shrink-0 items-center gap-1 text-[12px] font-[650] sm:text-[12.5px]"
+            style={{ color: 'var(--action-text)' }}
+          >
+            View all <ChevronRight size={12} aria-hidden />
+          </Link>
+        </section>
+      );
+    }
     return (
       <Shell accent={palette.emerald[500]} swept={sweep.clients} active={sweep.active_clients} flagged={0}>
         <div className="flex items-start gap-3 px-4 py-4 sm:px-5" style={DIVIDER}>

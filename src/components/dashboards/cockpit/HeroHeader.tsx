@@ -13,7 +13,7 @@ import { palette } from '@/lib/palette';
 import { fmtDate } from '@/lib/format';
 import FounderBadge from '@/components/FounderBadge';
 import {
-  pastel as vivid, chipSurface, enamelFill, focusInk, greenAction, heroSurface, roseAction,
+  calm, chipSurface, enamelFill, greenAction, heroSurface, heroVignette, roseAction,
   softIcon, wellSurface,
 } from '@/components/dashboards/pastelTheme';
 import type { SetupProgress } from '@/components/dashboards/PtOsDashboard';
@@ -163,71 +163,40 @@ export function HeroHeader({ coach, studioName, founderNumber }: {
     <m.div
       initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-      className="relative isolate overflow-hidden rounded-[20px] sm:rounded-[24px]"
+      className="relative isolate overflow-hidden rounded-[20px] sm:rounded-[22px]"
       style={heroSurface}
     >
-      {/* Shared depth layers, re-lit for the plum arrival slab. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <span className="hero-spec" style={{ background: 'linear-gradient(115deg, rgb(var(--rgb-white) / 0.32) 0%, rgb(var(--rgb-white) / 0) 42%)', opacity: 1 }} />
-        <span className="hero-vignette" style={{ background: 'radial-gradient(105% 100% at 50% 34%, rgb(var(--rgb-white) / 0) 40%, rgb(var(--rgb-pastel-ink) / 0.42) 100%)' }} />
-        <span className="hero-grain" style={{ opacity: 0.10, mixBlendMode: 'soft-light' }} />
-      </div>
-      <span aria-hidden className="hero-hair-t" style={{ background: 'linear-gradient(90deg, transparent, rgb(var(--rgb-white) / 0.38), transparent)' }} />
-      <span aria-hidden className="hero-hair-b" style={{ background: 'linear-gradient(90deg, transparent, rgb(var(--rgb-white) / 0.22), transparent)' }} />
-      <span aria-hidden className="hero-bevel" style={{ background: 'linear-gradient(180deg, rgb(var(--rgb-white) / 0.28), rgb(var(--rgb-pastel-ink) / 0.02) 24%, rgb(var(--rgb-pastel-ink) / 0.10) 100%)' }} />
+      <span aria-hidden className="pointer-events-none absolute inset-0"
+        style={{ background: heroVignette }} />
 
-      {/* ── Two passes of trimming, measured off the CSS, not eyeballed ─────
-          It started at ~224px on a phone and ~248px from sm up. The first pass
-          took 10% out of the padding and the vertical gaps in proportion,
-          leaving ~202/~226.
-
-          A further 20% is ~41px and ~45px, and that is more than the remaining
-          gaps hold — they total about 30. So the second pass could not come
-          from air alone, and the choice was to squash the crest and the
-          wordmark or to drop something.
-
-          The flourish divider went: 19px of pure decoration, and the only
-          thing in the stack carrying no information. Everything that says
-          something — the crest, the greeting, the wordmark, the founder badge,
-          the date — is still here, and the wordmark's type size is untouched.
-
-          The rest: py 12→8 / 14→8, crest 36→32, and one step off each
-          remaining gap. 41px and 45px, or 20.3% and 19.9%. */}
-      <div className="relative z-10 flex flex-col items-center justify-center py-3 px-6 text-center">
+      <div className="relative z-10 flex flex-col items-center justify-center px-[14px] pt-[17px] pb-[15px] text-center sm:px-6 sm:pt-[18px] sm:pb-4">
         {/* Crest */}
-        <div className="hero-coin mb-2 flex h-10 w-10 items-center justify-center rounded-full"
+        <div className="mb-[6px] flex h-8 w-8 items-center justify-center rounded-full sm:mb-[7px] sm:h-[34px] sm:w-[34px]"
           style={{
-            background: `radial-gradient(circle at 35% 30%, ${vivid.white} 0%, ${vivid.amber} 58%, ${vivid.orange} 100%)`,
+            background: `linear-gradient(160deg, ${calm.crestFrom}, ${calm.crestTo})`,
             boxShadow: 'inset 0 1px 0 rgb(var(--rgb-white) / 0.85), 0 8px 18px -10px rgb(var(--rgb-pastel-ink) / 0.55)',
           }}>
-          <Crown size={17} style={{ color: vivid.ink }} />
+          <Crown size={18} style={{ color: calm.crestInk }} />
         </div>
 
         {/* Greeting eyebrow */}
-        <p className="mb-1 text-[12px] sm:text-[12px] font-[750] uppercase tracking-[0.24em]"
-          style={{ color: focusInk.highlight }}>
+        <p className="mb-1 text-[12px] font-[750] uppercase tracking-[0.18em] sm:tracking-[0.2em]"
+          style={{ color: calm.heroEyebrow }}>
           {greeting()} · {coach}
         </p>
 
-        <h1
-          className="text-[32px] sm:text-[44px] font-[850] tracking-[-0.035em] leading-[1.02]"
-          style={{ color: focusInk.primary }}
-        >
+        <h1 className="mt-1 font-display text-[30px] font-bold leading-[1.04] tracking-[-0.015em] text-white sm:mt-[5px] sm:text-[40px]">
           {studioName}
         </h1>
 
-        {/* Under the wordmark rather than beside it: the hero name is a
-            fluid-size headline, and an inline badge would ride its baseline
-            differently at every breakpoint. */}
-        {founderNumber != null && (
-          <div className="mt-2 flex justify-center">
-            <FounderBadge number={founderNumber} size="lg" />
-          </div>
-        )}
-
-        <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] sm:text-[12px] font-[700] uppercase tracking-[0.14em]"
-          style={{ background: 'rgb(var(--rgb-white) / 0.16)', color: focusInk.primary, border: '1px solid rgb(var(--rgb-white) / 0.24)' }}>
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: vivid.green }} />
+        <p className="mt-2 inline-flex items-center gap-[7px] text-[12px] sm:mt-[9px] sm:gap-[9px]"
+          style={{ color: calm.heroMeta }}>
+          {founderNumber != null && (
+            <>
+              <FounderBadge number={founderNumber} variant="hero" />
+              <span aria-hidden className="h-[3px] w-[3px] rounded-full" style={{ background: calm.heroSep }} />
+            </>
+          )}
           {dateStr}
         </p>
       </div>

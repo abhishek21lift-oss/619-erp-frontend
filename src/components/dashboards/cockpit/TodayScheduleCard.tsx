@@ -4,7 +4,7 @@
 // PtOsDashboard.tsx so the home screen composes cockpit cards instead of
 // owning every detail.
 
-import { useId, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { m, useReducedMotion } from 'framer-motion';
@@ -17,13 +17,10 @@ import { fmtTime12 } from '@/lib/format';
 import type { TodayClient, TodayRoster, WorkoutPendingReview } from '@/lib/api';
 import { programmeNote } from '@/lib/today-notes';
 import type { AsyncState } from '@/lib/use-async';
-import { gradient, rowTones, type RowTone } from '@/components/dashboards/todayTheme';
 import {
-  pastel as vivid, chipSurface, enamelFill, hairline, hairlineWarm, ringTrackSoft,
-  roseAction, scheduleSurface, skeletonFill, softIcon, targetRingStops, tileSurface,
-  wellSurface,
+  calm, ghostAction, primaryAction, softAction,
 } from '@/components/dashboards/pastelTheme';
-import { C, EASE, Glass, Skel } from './dashboardShared';
+import { EASE, Glass, Skel } from './dashboardShared';
 
 // ─── Today's Schedule — the first thing under the hero ────────────────────────
 //
@@ -177,6 +174,13 @@ export function buildTodayQueue(roster: TodayClient[]): TodayRow[] {
 // importing the dashboard; re-exported here for callers that already do.
 export { programmeNote } from '@/lib/today-notes';
 
+function avatarTint(name: string | null, index: number) {
+  const seed = [...(name ?? '')].reduce((n, ch) => n + ch.charCodeAt(0), index);
+  return seed % 2 === 0
+    ? { bg: calm.avatarRoseBg, fg: calm.avatarRoseInk }
+    : { bg: calm.avatarSandBg, fg: calm.avatarSandInk };
+}
+
 export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, roster }: {
   pendingReviews: WorkoutPendingReview[];
   /** False until the review read has answered — the card must not call the
@@ -205,37 +209,28 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
   const latestReview = pendingReviews[0] ?? null;
 
   return (
-    <Glass className="overflow-hidden" style={scheduleSurface}>
-      {/* ── Header ─────────────────────────────────────────────────────────
-          A warm mark, the title, and the day's progress as an activity ring —
-          nothing else. The date line and the "2 to go · 1 done" chips were
-          dropped to keep the card compact; the ring already says both.
-          The old header wore the overdue red and put "3 left" in a red pill,
-          which read as an error on a morning that was simply ahead. */}
-      <div className="relative px-4 pb-3 pt-4 sm:px-5">
-        <span aria-hidden className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full opacity-[0.22] blur-3xl"
-          style={{ background: gradient(vivid.rose, vivid.violet) }} />
-        <div className="relative flex items-center gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[15px] text-white"
-            style={enamelFill('rose')}>
-            <CalendarClock size={20} strokeWidth={2.2} />
+    <Glass className="overflow-hidden">
+      <div className="flex items-center gap-2.5 px-[15px] pt-[13px] pb-2 sm:gap-3 sm:px-[18px] sm:pt-[14px] sm:pb-[10px]">
+        <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] sm:h-[34px] sm:w-[34px] sm:rounded-[11px]"
+          style={{ background: calm.roseSoft, color: calm.rose }}>
+          <CalendarClock size={16} className="sm:h-[17px] sm:w-[17px]" />
+        </span>
+        <h3 className="min-w-0 flex-1 truncate text-[15px] font-[650] tracking-[-0.01em]" style={{ color: calm.ink }}>
+          Today&apos;s sessions
+        </h3>
+        {roster.hasResolved && dayTotal > 0 && (
+          <span className="shrink-0 rounded-full px-[11px] py-1 text-[12px] font-[650] tabular-nums"
+            style={{ background: calm.countBg, border: `1px solid ${calm.countLine}`, color: calm.ink2 }}>
+            {done} / {dayTotal} done
           </span>
-          <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[17px] font-[840] tracking-[-0.025em] sm:text-[18px]" style={{ color: C.ink }}>
-              Today&apos;s Sessions
-            </h3>
-          </div>
-          {roster.hasResolved && dayTotal > 0 && (
-            <DayRing done={done} total={dayTotal} reduce={!!reduce} />
-          )}
-        </div>
+        )}
       </div>
 
-      <div className="px-3 pb-3.5 sm:px-4">
+      <div className="pb-[5px] sm:pb-[6px]">
         {loading && !roster.hasResolved && (
-          <div className="space-y-2">
+          <div className="space-y-2 px-[14px] pb-3 pt-1 sm:px-[18px]">
             {[1, 2].map((i) => (
-              <div key={i} className="flex items-center gap-3 rounded-[18px] p-3" style={wellSurface}>
+              <div key={i} className="flex items-center gap-3">
                 <Skel w="w-11" h="h-11" r="rounded-full" />
                 <div className="flex-1 space-y-1.5"><Skel w="w-28" h="h-3" /><Skel w="w-36" h="h-2.5" /></div>
               </div>
@@ -244,7 +239,7 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
         )}
 
         {!loading && queue.length === 0 && !reviewsSettled && (
-          <div className="flex items-center gap-3 rounded-[18px] p-3" style={wellSurface}>
+          <div className="flex items-center gap-3 px-[14px] pb-3 pt-1 sm:px-[18px]">
             <Skel w="w-9" h="h-9" r="rounded-full" />
             <div className="flex-1 space-y-1.5"><Skel w="w-36" h="h-3" /><Skel w="w-24" h="h-2.5" /></div>
           </div>
@@ -255,21 +250,20 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
             /* The hero dock reads the same failed fetch. Saying "Nothing on
                today" here would contradict it and state, as fact, something
                this read did not check. */
-            <div className="flex flex-col items-center rounded-[20px] px-4 py-4 text-center"
-              style={wellSurface}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-[13px]"
-                style={enamelFill('amber')}>
+            <div className="flex flex-col items-center px-[14px] py-4 text-center sm:px-[18px]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-[12px]"
+                style={{ background: calm.amberSoft, color: calm.amber, border: `1px solid ${calm.amberLine}` }}>
                 <AlertTriangle size={18} />
               </span>
-              <p className="mt-2 text-[14px] font-[800] tracking-[-0.015em]" style={{ color: C.ink }}>
+              <p className="mt-2 text-[14px] font-[650] tracking-[-0.015em]" style={{ color: calm.ink }}>
                 Today&apos;s list didn&apos;t load.
               </p>
-              <p className="mt-0.5 max-w-[34ch] text-[12px] leading-[1.5]" style={{ color: C.muted }}>
+              <p className="mt-0.5 max-w-[34ch] text-[12px] leading-[1.5]" style={{ color: calm.muted }}>
                 Check the connection, then open Today for the full list.
               </p>
               <Link href="/pt-os/today"
-                className="mt-3 inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-[750] text-white transition-transform active:scale-95"
-                style={roseAction}>
+                className="mt-3 inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-[650] transition-transform active:scale-95"
+                style={primaryAction}>
                 Open today <ChevronRight size={13} />
               </Link>
             </div>
@@ -277,46 +271,44 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
             /* A finished day is one line, not a 150px empty state. The tall
                centred block was the same shape as "nothing on today", which
                made a completed day look like a screen waiting for input. */
-            <div className="flex items-center gap-3 rounded-[18px] px-3.5 py-2.5"
-              style={wellSurface}>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
-                style={enamelFill('green')}>
+            <div className="flex items-center gap-3 px-[14px] py-3.5 sm:px-[18px]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                style={{ background: calm.mintSoft, color: calm.mint }}>
                 <CheckCircle2 size={18} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[13.5px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>
+                <p className="text-[13.5px] font-[650] tracking-[-0.01em]" style={{ color: calm.ink }}>
                   {reviewsFailed ? 'Sessions done for today' : 'All done for today'}
                 </p>
                 {reviewsFailed && (
-                  <p className="mt-0.5 text-[12px] leading-[1.45]" style={{ color: C.muted }}>
+                  <p className="mt-0.5 text-[12px] leading-[1.45]" style={{ color: calm.muted }}>
                     The review queue did not come back — check it before closing the day.
                   </p>
                 )}
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center rounded-[20px] px-4 py-4 text-center"
-              style={wellSurface}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-[13px] text-white"
-                style={enamelFill('blue')}>
+            <div className="flex flex-col items-center px-[14px] py-4 text-center sm:px-[18px]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-[12px]"
+                style={{ background: calm.roseSoft, color: calm.rose }}>
                 <CalendarClock size={18} />
               </span>
-              <p className="mt-2 text-[14px] font-[800] tracking-[-0.015em]" style={{ color: C.ink }}>
+              <p className="mt-2 text-[14px] font-[650] tracking-[-0.015em]" style={{ color: calm.ink }}>
                 Nothing on today
               </p>
-              <p className="mt-0.5 max-w-[34ch] text-[12px] leading-[1.5]" style={{ color: C.muted }}>
+              <p className="mt-0.5 max-w-[34ch] text-[12px] leading-[1.5]" style={{ color: calm.muted }}>
                 {/* Names all three sources: a studio whose training days live on
                     the enrolment form must not be told nobody trains today. */}
                 No bookings, programme day or enrolment today.
               </p>
               {reviewsFailed && (
-                <p className="mt-1 max-w-[34ch] text-[12px] leading-[1.5]" style={{ color: C.muted }}>
+                <p className="mt-1 max-w-[34ch] text-[12px] leading-[1.5]" style={{ color: calm.muted }}>
                   The review queue did not come back — check it before closing the day.
                 </p>
               )}
               <button onClick={() => router.push('/pt-os/schedule-session')}
-                className="mt-3 inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-[750] text-white transition-transform active:scale-95"
-                style={roseAction}>
+                className="mt-3 inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-[650] transition-transform active:scale-95"
+                style={primaryAction}>
                 <CalendarPlus size={13} /> Schedule a session
               </button>
             </div>
@@ -324,7 +316,7 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
         )}
 
         {shown.length > 0 && (
-          <div className="space-y-2">
+          <div>
             {shown.map((r, i) => {
               // Two different promises, and the row has to say which it is.
               //
@@ -342,12 +334,10 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
               // holding, and the card must not promote it with the same word.
               const nextUp = !r.live && booked
                 && !shown.slice(0, i).some((p) => !p.live && p.source === 'booked');
-              const toneKey: RowTone = r.live ? 'live' : nextUp ? 'next' : 'waiting';
-              const tone = rowTones[toneKey];
               const t12 = r.time ? fmtTime12(r.time) : null;
               const stateLabel = r.live ? 'On the floor' : nextUp ? 'Next'
                 : !booked ? (r.source === 'programme' ? 'Programme day' : 'Training day') : null;
-              const quietAction = !r.live && !booked;
+              const tint = avatarTint(r.name, i);
               return (
                 <m.button
                   key={r.key}
@@ -356,39 +346,38 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
                   initial={reduce ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: reduce ? 0 : i * 0.06, duration: 0.3, ease: EASE }}
-                  className="group relative flex w-full flex-col overflow-hidden rounded-[20px] p-3 text-left transition-transform active:scale-[0.985]"
-                  style={toneKey === 'waiting'
-                    ? wellSurface
-                    : tileSurface(toneKey === 'live' ? vivid.greenDeep : vivid.blue)}
+                  className="group flex w-full flex-col border-t px-[14px] py-[11px] text-left transition-transform active:scale-[0.985] sm:px-[18px]"
+                  style={{ borderTopColor: calm.line2 }}
                 >
-                  <span className="flex w-full items-center gap-2.5 sm:gap-3">
+                  <span className="flex w-full items-center gap-[9px] sm:gap-[11px]">
                   {/* Time first, the way a day is read. A due client with no
                       time says "Any time" rather than inventing one. */}
-                  <span className="flex w-[40px] shrink-0 flex-col items-center leading-none sm:w-[46px]">
+                  <span className="flex w-[44px] shrink-0 flex-col items-center leading-none sm:w-[50px]">
                     {t12 ? (
                       <>
-                        <span className="text-[15px] font-[800] tabular-nums tracking-[-0.02em]" style={{ color: C.ink }}>
+                        <span className="text-[13.5px] font-[700] tabular-nums tracking-[-0.02em] sm:text-[14px]" style={{ color: calm.ink }}>
                           {t12.replace(/\s?[AP]M$/i, '')}
                         </span>
-                        <span className="mt-1 text-[12px] font-[750] uppercase tracking-[0.06em]" style={{ color: C.muted }}>
+                        <span className="mt-1 text-[12px] font-[600] uppercase tracking-[0.04em]" style={{ color: calm.muted }}>
                           {/[AP]M$/i.exec(t12)?.[0] ?? ''}
                         </span>
                       </>
                     ) : (
-                      <span className="text-center text-[12px] font-[700] leading-[1.2]" style={{ color: C.muted }}>Any<br />time</span>
+                      <span className="text-center text-[12px] font-[600] leading-[1.2]" style={{ color: calm.muted }}>Any<br />time</span>
                     )}
                   </span>
 
-                  {/* The avatar in a gradient halo: the row's state as colour. */}
-                  <span className="relative shrink-0 rounded-full p-[2px]" style={{ background: gradient(tone.from, tone.to) }}>
+                  {/* The avatar: a quiet tinted disc, with a live dot when the
+                      session is open. */}
+                  <span className="relative shrink-0">
                     <ClientAvatar
                       name={r.name}
                       photoUrl={r.photo}
-                      className="flex h-10 w-10 items-center justify-center rounded-full text-[12px] font-[820] ring-2 ring-white"
-                      style={{ background: 'white', color: tone.ink }} />
+                      className="flex h-[34px] w-[34px] items-center justify-center rounded-full text-[12px] font-[700] sm:h-9 sm:w-9"
+                      style={{ background: tint.bg, color: tint.fg }} />
                     {r.live && (
-                      <span aria-hidden className={cn('absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-white', !reduce && 'animate-pulse')}
-                        style={{ background: C.success }} />
+                      <span aria-hidden className={cn('absolute -bottom-0.5 -right-0.5 h-[10px] w-[10px] rounded-full ring-2 ring-white', !reduce && 'animate-pulse')}
+                        style={{ background: calm.mint }} />
                     )}
                   </span>
 
@@ -396,19 +385,17 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
                     {/* The state sits ABOVE the name, not beside it: beside it,
                         a phone row had room for "M" of "Myself". */}
                     {stateLabel && (
-                      <span className="mb-0.5 inline-flex items-center rounded-full px-1.5 py-[1px] text-[12px] font-[820] uppercase tracking-[0.08em]"
+                      <span className="mb-0.5 inline-flex h-5 items-center rounded-[6px] px-[7px] text-[12px] font-[650] tracking-[0.01em]"
                         style={r.live
-                          ? enamelFill('green')
-                          : nextUp
-                            ? enamelFill('blue')
-                            : { background: skeletonFill, color: C.muted, boxShadow: `inset 0 0 0 1px ${hairline}` }}>
+                          ? { background: calm.mintSoft, color: calm.mintInk }
+                          : { background: calm.neutralChip, color: calm.ink2 }}>
                         {stateLabel}
                       </span>
                     )}
-                    <span className="block truncate text-[14px] font-[750] tracking-[-0.01em]" style={{ color: C.ink }}>
+                    <span className="block truncate text-[14px] font-[650] tracking-[-0.01em]" style={{ color: calm.ink }}>
                       {r.name ?? 'Unknown client'}
                     </span>
-                    <span className="mt-0.5 block truncate text-[12px] font-[560]" style={{ color: C.muted }}>
+                    <span className="mt-0.5 block truncate text-[12px] font-[500]" style={{ color: calm.ink2 }}>
                       {/* Kept as one string with the time for the full list's
                           parity: fmtTime12(r.time) is what both screens show. */}
                       <span className="sr-only">{r.time ? `${fmtTime12(r.time)} · ` : ''}</span>
@@ -418,22 +405,18 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
 
                   {/* Resume, not Start, once a log is open — pressing Start on
                       a session already running is how a trainer ends up with
-                      two logs for one workout. Always a solid, readable
-                      button: the waiting rows' old grey-on-white pill was
-                      invisible. */}
-                  <span className="inline-flex h-[34px] shrink-0 items-center gap-0.5 rounded-full px-3 text-[12px] font-[800] transition-transform group-hover:translate-x-0.5 sm:px-3.5"
-                    style={quietAction
-                      ? { ...chipSurface, color: C.ink }
-                      : enamelFill(toneKey === 'live' ? 'green' : 'blue')}>
-                    {r.live ? 'Resume' : booked ? 'Start' : 'Open'} <ChevronRight size={13} />
+                      two logs for one workout. */}
+                  <span className="inline-flex h-9 shrink-0 items-center gap-0.5 rounded-[10px] px-[13px] text-[12.5px] font-[650] transition-transform group-hover:translate-x-0.5 sm:h-[34px] sm:px-[11px] sm:text-[12px]"
+                    style={r.live ? ghostAction : booked ? primaryAction : softAction}>
+                    {r.live ? 'Resume' : booked ? 'Start' : 'Open'} <ChevronRight size={12} />
                   </span>
                   </span>
 
                   {/* A programme warning gets the row's full width — squeezed
                       into the text column it read "Finished 1 we…". */}
                   {r.note && (
-                    <span className="mt-2 flex w-full items-center gap-1.5 rounded-[12px] px-2.5 py-1.5 text-[12px] font-[700]"
-                      style={softIcon(vivid.orange, vivid.amberInk)}>
+                    <span className="mt-2 flex w-full items-center gap-1.5 rounded-[10px] border px-2.5 py-1.5 text-[12px] font-[600]"
+                      style={{ background: calm.amberSoft, borderColor: calm.amberLine, color: calm.amber }}>
                       <AlertTriangle size={12} className="shrink-0" />
                       <span className="min-w-0">{r.note}</span>
                     </span>
@@ -446,8 +429,8 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
               <button
                 type="button"
                 onClick={() => router.push('/pt-os/today')}
-                className="mx-auto mt-1 flex items-center justify-center gap-1 rounded-full px-4 py-2 text-[12px] font-[750] transition active:scale-[0.98]"
-                style={{ ...chipSurface, color: rowTones.next.ink }}
+                className="mx-auto mt-1 flex items-center justify-center gap-1 rounded-full px-4 py-2 text-[12px] font-[650] transition active:scale-[0.98]"
+                style={{ ...softAction, color: calm.roseDeep }}
               >
                 +{hidden} more today <ChevronRight size={13} />
               </button>
@@ -456,7 +439,7 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
         )}
 
         {reviewsFailed && shown.length > 0 && (
-          <p className="mt-2 px-1 text-[12px] leading-[1.5]" style={{ color: C.muted }}>
+          <p className="mt-2 px-[14px] text-[12px] leading-[1.5] sm:px-[18px]" style={{ color: calm.muted }}>
             The review queue did not come back — check it before closing the day.
           </p>
         )}
@@ -470,66 +453,29 @@ export function TodaySchedule({ pendingReviews, reviewsSettled, reviewsFailed, r
           <button
             type="button"
             onClick={() => router.push(`/pt-os/clients/${latestReview.client_id}/workout-log`)}
-            className="mt-2 flex w-full items-center gap-2.5 rounded-[18px] px-3 py-2.5 text-left transition-transform active:scale-[0.985]"
-            style={{ ...wellSurface, border: `1px solid ${hairlineWarm}` }}
+            className="flex w-full items-center gap-2.5 border-t px-[14px] py-3 text-left transition-transform active:scale-[0.985] sm:px-[18px]"
+            style={{ borderTopColor: calm.line2 }}
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white"
-              style={enamelFill('amber')}>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]"
+              style={{ background: calm.amberSoft, color: calm.amber }}>
               <ClipboardCheck size={16} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[12.5px] font-[780] tracking-[-0.01em]" style={{ color: C.ink }}>
+              <span className="block text-[12.5px] font-[650] tracking-[-0.01em]" style={{ color: calm.ink }}>
                 {reviewCount} self-{reviewCount === 1 ? 'workout' : 'workouts'} to review
               </span>
-              <span className="mt-0.5 block truncate text-[12px] font-[560]" style={{ color: C.muted }}>
+              <span className="mt-0.5 block truncate text-[12px] font-[500]" style={{ color: calm.muted }}>
                 {done > 0 ? 'Today’s sessions are done. ' : ''}
                 Latest: {latestReview.client_name}
               </span>
             </span>
-            <span className="inline-flex h-[32px] shrink-0 items-center gap-0.5 rounded-full px-3 text-[12px] font-[800]"
-              style={softIcon(vivid.orange, vivid.amberInk)}>
+            <span className="inline-flex h-8 shrink-0 items-center gap-0.5 rounded-[10px] px-3 text-[12px] font-[650]"
+              style={{ background: calm.amberSoft, border: `1px solid ${calm.amberLine}`, color: calm.amber }}>
               Review <ChevronRight size={12} />
             </span>
           </button>
         )}
       </div>
     </Glass>
-  );
-}
-
-/** The day's progress as an Apple-style activity ring: done out of the day. */
-function DayRing({ done, total, reduce }: { done: number; total: number; reduce: boolean }) {
-  const gid = useId();
-  const size = 46;
-  const stroke = 6;
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const frac = total > 0 ? Math.min(1, done / total) : 0;
-  return (
-    <span className="relative flex shrink-0 items-center justify-center" role="img"
-      aria-label={`${done} of ${total} sessions done today`}>
-      <svg width={size} height={size} className="-rotate-90">
-        <defs>
-          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={targetRingStops[0]} />
-            <stop offset="36%" stopColor={targetRingStops[1]} />
-            <stop offset="68%" stopColor={targetRingStops[2]} />
-            <stop offset="100%" stopColor={targetRingStops[3]} />
-          </linearGradient>
-        </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={ringTrackSoft} strokeWidth={stroke} />
-        <m.circle
-          cx={size / 2} cy={size / 2} r={r} fill="none"
-          stroke={`url(#${gid})`} strokeWidth={stroke} strokeLinecap="round"
-          strokeDasharray={c}
-          initial={reduce ? false : { strokeDashoffset: c }}
-          animate={{ strokeDashoffset: c * (1 - frac) }}
-          transition={{ duration: reduce ? 0 : 0.9, ease: EASE }}
-        />
-      </svg>
-      <span className="absolute text-[12px] font-[820] tabular-nums tracking-[-0.02em]" style={{ color: C.ink }}>
-        {done}/{total}
-      </span>
-    </span>
   );
 }

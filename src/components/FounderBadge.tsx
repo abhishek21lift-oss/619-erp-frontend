@@ -67,13 +67,14 @@ export interface FounderBadgeProps {
   /**
    * `full` — crown and "Founder".
    * `crown` — the mark alone, with the wording in its accessible name.
+   * `hero` — a quiet gold chip for the dashboard hero (no plate or glow).
    *
    * There used to be a `compact` variant that dropped the word and kept
    * "#4/20", for the sidebar where the studio name is clamped to 160px. With
    * the number gone it rendered exactly what `full` renders, so it is gone
    * too — "Founder" is short enough for the place compact existed to serve.
    */
-  variant?: 'full' | 'crown';
+  variant?: 'full' | 'crown' | 'hero';
   /** Scales the whole badge from its font size. */
   size?: 'sm' | 'md' | 'lg';
   className?: string;
@@ -138,6 +139,7 @@ export default function FounderBadge({
   if (typeof number !== 'number' || !Number.isInteger(number)) return null;
   if (number < 1 || number > FOUNDER_LIMIT) return null;
 
+  const hero = variant === 'hero';
   const s = SIZES[size];
   // The accessible name matches the visible word rather than announcing a
   // number the badge no longer shows. The tooltip carries the rest.
@@ -145,7 +147,7 @@ export default function FounderBadge({
 
   return (
     <span
-      className={`founder-badge ${className}`}
+      className={`founder-badge${hero ? ' founder-badge--hero' : ''} ${className}`}
       // title gives the tooltip everywhere for free, including on touch via
       // long-press, and needs no portal — which matters because this renders
       // inside the sidebar and inside table cells, both of which clip.
@@ -155,33 +157,38 @@ export default function FounderBadge({
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: variant === 'crown' ? 0 : 5,
-        padding: variant === 'crown' ? 0 : s.pad,
-        borderRadius: s.radius,
-        fontSize: s.font,
-        fontWeight: 750,
-        letterSpacing: '-0.01em',
+        gap: variant === 'crown' ? 0 : hero ? 4 : 5,
+        padding: variant === 'crown' ? 0 : hero ? '2px 8px' : s.pad,
+        borderRadius: hero ? 999 : s.radius,
+        fontSize: hero ? 12 : s.font,
+        fontWeight: hero ? 650 : 750,
+        letterSpacing: hero ? 0 : '-0.01em',
         lineHeight: 1,
         whiteSpace: 'nowrap',
         verticalAlign: 'middle',
         cursor: 'default',
         ...(variant === 'crown'
           ? {}
-          : {
-              // Near-black plate. The gold reads as metal against black in a
-              // way it never does against white — and it keeps the badge
-              // legible on both themes without a second set of values.
-              background: 'linear-gradient(145deg,var(--gray-800) 0%,var(--gray-900) 100%)',
-              border: `1px solid color-mix(in srgb, ${founderGold[600]} 40%, transparent)`,
-              boxShadow: `0 1px 2px rgb(var(--rgb-gray-900) / 0.30), inset 0 1px 0 color-mix(in srgb, ${founderGold[300]} 13.33%, transparent)`,
-            }),
+          : hero
+            ? {
+                background: 'color-mix(in srgb, var(--gray-900) 26%, transparent)',
+                border: `1px solid color-mix(in srgb, ${founderGold[300]} 28%, transparent)`,
+              }
+            : {
+                // Near-black plate. The gold reads as metal against black in a
+                // way it never does against white — and it keeps the badge
+                // legible on both themes without a second set of values.
+                background: 'linear-gradient(145deg,var(--gray-800) 0%,var(--gray-900) 100%)',
+                border: `1px solid color-mix(in srgb, ${founderGold[600]} 40%, transparent)`,
+                boxShadow: `0 1px 2px rgb(var(--rgb-gray-900) / 0.30), inset 0 1px 0 color-mix(in srgb, ${founderGold[300]} 13.33%, transparent)`,
+              }),
       }}
     >
-      <Crown size={s.crown} gradientId={gradientId} />
+      <Crown size={hero ? 12 : s.crown} gradientId={gradientId} />
       {variant !== 'crown' && (
         <span
-          className="founder-text"
-          style={{
+          className={hero ? undefined : 'founder-text'}
+          style={hero ? { color: founderGold[300] } : {
             // The shimmer: a wide gradient clipped to the glyphs, slid across
             // by background-position. Clipping to text means the highlight
             // travels through the letterforms rather than over a rectangle.
@@ -200,6 +207,14 @@ export default function FounderBadge({
         .founder-badge {
           position: relative;
           isolation: isolate;
+        }
+        .founder-badge--hero::before {
+          display: none;
+        }
+        @media (min-width: 640px) {
+          .founder-badge--hero {
+            padding: 3px 9px !important;
+          }
         }
         /* The glow. A blurred copy of the plate behind the badge, breathing.
            ::before rather than a box-shadow animation, because animating a

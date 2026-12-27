@@ -1,36 +1,65 @@
 /**
- * The dashboard's Vivid Aurora decoration.
+ * The dashboard's decoration: the Calm Rose surfaces plus the older vivid
+ * enamel helpers still used by the untouched cockpit cards (AI Coach,
+ * Screening Gaps, Session Activity).
  *
- * A warm rose-plum canvas with pink, gold, mint and violet light behind white
- * glass cards, a deep plum arrival slab, and one saturated surface per chapter:
- * a rosy schedule, a deep indigo-rose focus card, apricot money, an indigo
- * month and a lilac coach. Decoration only — status copy still reads the five
- * semantic colour families (`palette`), so a healthy number never borrows a
- * decorative hue.
+ * Calm Rose is mostly white cards with warm ink, a rose action colour and
+ * small semantic washes. Decoration only — status copy reads the semantic
+ * families (`palette`).
  *
  * This module stays separate because `palette.test.ts` exempts its hexes from
- * the global scan and confines its import to the dashboard (PtOsDashboard and
- * its cockpit cards). The same sweets on a finance screen would be colour
- * without meaning.
+ * the global scan and confines its import to the dashboard and its cards.
  */
 
 import type { CSSProperties } from 'react';
-import { rgba, indigo, emerald, red } from '@/lib/palette';
+import { rgba, indigo, emerald, red, gray } from '@/lib/palette';
 
 /** One alpha helper so the palette's literal count stays in its budget. */
 const mix = (hex: string, alpha: number) => rgba(hex, alpha);
 
-const INK = '#25161D';
-const INK_SOFT = '#4A3740';
-const MUTED = '#74616A';
-const FAINT = '#97848C';
-const WHITE = '#FFFDFC';
-const LINE = '#46212F';
-const CANVAS = '#F4EEF2';
-const GLASS_TINT = '#FCF7F9';
-const SHADOW = '#381524';
+const INK = indigo[900]; // #2B1220 — Calm Rose ink
+const INK_SOFT = '#6B5660';
+const MUTED = '#85717B';
+const WHITE = gray[0];
+const LINE = '#EDE3E0';
+const LINE_SOFT = '#F5EDEB';
+const CANVAS = '#F6F1EF';
+const SHADOW = INK;
 
-const MIST = '#C9B8C2';
+// Calm Rose semantic tokens.
+const ROSE_SOFT = '#FAEDF0';
+const ROSE_SOFTER = '#FDF7F8';
+const MINT = '#0E8A6E';
+const MINT_INK = '#0E7D65';
+const MINT_SOFT = '#E8F5F1';
+const AMBER_SOFT = '#FBF1E2';
+const AMBER_DEEP = '#9A4A0B';
+const AMBER_LINE = '#F3DFC4';
+const RED = '#B42318';
+const RED_SOFT = '#FBEDEA';
+const NEUTRAL_CHIP = '#F4EEEC';
+const COUNT_BG = '#F6F0EE';
+const COUNT_LINE = '#EFE5E2';
+const KPI_ICON_LINE = '#F5E7EA';
+const GHOST_LINE = '#EAD6DB';
+const RING_TRACK = '#F2E4E7';
+const REV_TRACK = '#F4E7EA';
+const REV_PENDING = '#E7B98B';
+const AVATAR_ROSE_BG = '#F8E5E9';
+const AVATAR_ROSE_INK = '#8E2C4A';
+const AVATAR_SAND_BG = '#F4EADB';
+const AVATAR_SAND_INK = '#7C5B25';
+const AVATAR_GREEN_BG = '#E7F1EC';
+const AVATAR_GREEN_INK = '#2B6A57';
+const CREST_FROM = '#FCEBD0';
+const CREST_TO = '#EFCB99';
+const CREST_INK = '#5A2440';
+const HERO_DEEP = '#3D1A2E';
+const EYEBROW = '#F2D2C4';
+const CHIP_GOLD = '#F4D28C';
+const CHIP_BG = '#180810';
+
+// Older vivid helpers retained for the untouched cockpit cards.
 const SAGE = '#C4F0DF';
 const ROSE = '#F6B8CB';
 const ROSE_DEEP = '#8B2C4C';
@@ -49,30 +78,18 @@ const GOLD_DEEP = '#B8843F';
 const VIOLET_DEEP = '#7D5BD4';
 const HIGHLIGHT = '#5B3A86';
 const INFO_FG = '#4C5196';
-const FOCUS_DARK = '#261A48';
-const FOCUS_MID = '#4C2C7A';
-const FOCUS_GOLD = '#FFB581';
-const INDIGO_DEEP = '#4A4AA4';
-const INDIGO_MID = '#684CB4';
-const MONTH_END = '#9A488C';
-const REVENUE_END = '#FF9EA9';
-const FOCUS_URGENT = '#FFD1DC';
-const FOCUS_SOON = '#FFE0B8';
-const FOCUS_INFO = '#D8D4FF';
 
 export const pastel = {
-  // Ink — warm near-black, AA on the white glass cards.
+  // Shared ink — Calm Rose ink and secondary ink, AA on white cards.
   ink: INK,
   ink2: INK_SOFT,
   muted: MUTED,
-  faint: FAINT,
+  faint: MUTED,
 
-  // Airy canvas hues from the reference palette.
   white: WHITE,
-  mist: MIST,
   sage: SAGE,
 
-  // Vivid companions (decorative only).
+  // Vivid companions still read by the old cockpit cards (decorative only).
   rose: ROSE,
   roseDeep: ROSE_DEEP,
   violet: VIOLET,
@@ -86,6 +103,57 @@ export const pastel = {
   shadow: SHADOW,
 } as const;
 
+/** Calm Rose palette for the dashboard cards. */
+export const calm = {
+  canvas: CANVAS,
+  card: WHITE,
+  ink: INK,
+  ink2: INK_SOFT,
+  muted: MUTED,
+  line: LINE,
+  line2: LINE_SOFT,
+  rose: indigo[500],
+  roseDeep: indigo[600],
+  plum: indigo[800],
+  roseSoft: ROSE_SOFT,
+  roseSofter: ROSE_SOFTER,
+  mint: MINT,
+  mintInk: MINT_INK,
+  mintSoft: MINT_SOFT,
+  amber: AMBER_DEEP,
+  amberSoft: AMBER_SOFT,
+  amberLine: AMBER_LINE,
+  red: RED,
+  redSoft: RED_SOFT,
+  neutralChip: NEUTRAL_CHIP,
+  countBg: COUNT_BG,
+  countLine: COUNT_LINE,
+  kpiIconLine: KPI_ICON_LINE,
+  ghostLine: GHOST_LINE,
+  ringTrack: RING_TRACK,
+  revTrack: REV_TRACK,
+  revPending: REV_PENDING,
+  avatarRoseBg: AVATAR_ROSE_BG,
+  avatarRoseInk: AVATAR_ROSE_INK,
+  avatarSandBg: AVATAR_SAND_BG,
+  avatarSandInk: AVATAR_SAND_INK,
+  avatarGreenBg: AVATAR_GREEN_BG,
+  avatarGreenInk: AVATAR_GREEN_INK,
+  crestFrom: CREST_FROM,
+  crestTo: CREST_TO,
+  crestInk: CREST_INK,
+  heroDeep: HERO_DEEP,
+  heroEyebrow: EYEBROW,
+  heroMeta: mix(WHITE, 0.82),
+  heroSep: mix(WHITE, 0.45),
+  heroChipBg: mix(CHIP_BG, 0.26),
+  heroChipLine: mix(CHIP_GOLD, 0.28),
+  heroChipGold: CHIP_GOLD,
+} as const;
+
+export const CARD_SHADOW =
+  `0 1px 2px ${mix(INK, 0.03)}, 0 16px 32px -28px ${mix(INK, 0.28)}`;
+
 export type EnamelTone = 'rose' | 'amber' | 'green' | 'blue' | 'violet';
 
 /** Vivid pastel squircle ramps: pale highlight, tinted mid, dried-pastel foot. */
@@ -97,51 +165,59 @@ export const enamel: Record<EnamelTone, { from: string; mid: string; to: string;
   violet: { from: '#EADFFF', mid: VIOLET_MID, to: '#BFA6F2', glow: mix(VIOLET_DEEP, 0.28) },
 };
 
-/** KPI tile families: a soft pastel wash, ink icon and its own chart hue. */
-export const kpiTone = {
-  rose:  { icon: 'rose' as EnamelTone,  wash: '#FFD9E4', ink: ROSE_DEEP, chart: ROSE_BRIGHT },
-  amber: { icon: 'amber' as EnamelTone, wash: AMBER, ink: AMBER_INK, chart: GOLD_DEEP },
-  mint:  { icon: 'green' as EnamelTone, wash: SAGE, ink: GREEN_INK, chart: GREEN_DEEP },
-} as const;
-
 /** The fixed warm ambient canvas behind the cards. */
 export const canvasBackground = [
-  `radial-gradient(720px 520px at 4% -4%, ${mix(indigo[400], 0.34)} 0%, ${mix(indigo[400], 0)} 62%)`,
-  `radial-gradient(680px 560px at 98% 0%, ${mix(ORANGE, 0.34)} 0%, ${mix(ORANGE, 0)} 60%)`,
-  `radial-gradient(620px 620px at 86% 88%, ${mix(GREEN, 0.26)} 0%, ${mix(GREEN, 0)} 62%)`,
-  `radial-gradient(680px 560px at 16% 86%, ${mix(VIOLET_DEEP, 0.24)} 0%, ${mix(VIOLET_DEEP, 0)} 64%)`,
+  `radial-gradient(60% 420px at 50% 0%, ${mix(indigo[450], 0.12)} 0%, ${mix(indigo[450], 0)} 70%)`,
   CANVAS,
 ].join(', ');
 
-/** Warm glass card. `wash` adds a faint family bloom. */
+/** Calm white card. `wash` adds a faint semantic bloom for status cards. */
 export function tileSurface(wash?: string): CSSProperties {
-  const base = `linear-gradient(170deg, ${mix(WHITE, 0.98)} 0%, ${mix(GLASS_TINT, 0.96)} 100%)`;
-  const washLayer = wash
-    ? `radial-gradient(120% 120% at 100% 0%, ${mix(wash, 0.26)} 0%, ${mix(WHITE, 0)} 55%), ${base}`
-    : base;
   return {
     backgroundColor: WHITE,
-    backgroundImage: washLayer,
-    border: `1px solid ${mix(WHITE, 0.72)}`,
-    boxShadow: wash
-      ? `inset 0 1px 0 ${mix(WHITE, 0.9)}, 0 1px 2px ${mix(SHADOW, 0.05)}, 0 24px 52px -34px ${mix(wash, 0.7)}`
-      : `inset 0 1px 0 ${mix(WHITE, 0.9)}, 0 1px 2px ${mix(SHADOW, 0.05)}, 0 24px 52px -34px ${mix(SHADOW, 0.38)}`,
+    ...(wash
+      ? { backgroundImage: `radial-gradient(120% 120% at 100% 0%, ${mix(wash, 0.10)} 0%, ${mix(WHITE, 0)} 55%)` }
+      : {}),
+    border: `1px solid ${LINE}`,
+    boxShadow: CARD_SHADOW,
   };
 }
 
-/** Vivid KPI tile; base fill comes from the card's bg class. */
-export function kpiSurface(wash: string): CSSProperties {
-  return {
-    backgroundColor: WHITE,
-    backgroundImage:
-      `radial-gradient(130% 130% at 100% 0%, ${mix(wash, 0.55)} 0%, ${mix(WHITE, 0)} 58%),`
-      + ` linear-gradient(165deg, ${mix(WHITE, 0.98)} 0%, ${mix(GLASS_TINT, 0.96)} 100%)`,
-    borderColor: mix(WHITE, 0.72),
-    boxShadow:
-      `inset 0 1.5px 0 ${mix(WHITE, 0.95)},`
-      + ` 0 20px 40px -28px ${mix(wash, 0.8)}, 0 4px 12px ${mix(SHADOW, 0.05)}`,
-  };
-}
+/** Calm Rose hero slab. */
+export const heroSurface: CSSProperties = {
+  color: WHITE,
+  backgroundColor: HERO_DEEP,
+  backgroundImage:
+    `radial-gradient(90% 160% at 12% 0%, ${mix(indigo[300], 0.34)} 0%, ${mix(indigo[300], 0)} 52%),`
+    + ` radial-gradient(80% 150% at 92% 10%, ${mix(indigo[450], 0.45)} 0%, ${mix(indigo[450], 0)} 55%),`
+    + ` linear-gradient(105deg, ${HERO_DEEP} 0%, ${indigo[700]} 48%, ${indigo[500]} 100%)`,
+  border: `1px solid ${mix(WHITE, 0.14)}`,
+  boxShadow:
+    `0 22px 40px -30px ${mix(indigo[800], 0.6)},`
+    + ` inset 0 1px 0 ${mix(WHITE, 0.2)}`,
+};
+
+/** Bottom vignette layered over the hero gradient. */
+export const heroVignette =
+  `radial-gradient(50% 90% at 50% 120%, ${mix(INK, 0.35)}, ${mix(INK, 0)} 70%)`;
+
+/** Primary / ghost / soft row actions. */
+export const primaryAction: CSSProperties = {
+  backgroundColor: indigo[500],
+  color: WHITE,
+  border: `1px solid ${indigo[500]}`,
+  boxShadow: `0 8px 16px -10px ${mix(indigo[500], 0.6)}`,
+};
+export const ghostAction: CSSProperties = {
+  backgroundColor: WHITE,
+  color: AVATAR_ROSE_INK,
+  border: `1px solid ${GHOST_LINE}`,
+};
+export const softAction: CSSProperties = {
+  backgroundColor: ROSE_SOFT,
+  color: AVATAR_ROSE_INK,
+  border: `1px solid ${mix(indigo[500], 0.10)}`,
+};
 
 /** Lilac glass card for the AI Coach board. */
 export const obsidianSurface: CSSProperties = {
@@ -154,77 +230,6 @@ export const obsidianSurface: CSSProperties = {
   boxShadow:
     `inset 0 1px 0 ${mix(WHITE, 0.55)}, 0 1px 2px ${mix(SHADOW, 0.05)},`
     + ` 0 24px 48px -30px ${mix(VIOLET_DEEP, 0.55)}`,
-};
-
-/** Deep indigo-rose focus card for "Do this next". */
-export const focusSurface: CSSProperties = {
-  color: WHITE,
-  backgroundColor: FOCUS_DARK,
-  backgroundImage:
-    `radial-gradient(110% 130% at 100% 0%, ${mix(FOCUS_GOLD, 0.48)} 0%, ${mix(FOCUS_GOLD, 0)} 48%),`
-    + ` radial-gradient(100% 120% at 0% 100%, ${mix(ROSE_BRIGHT, 0.45)} 0%, ${mix(ROSE_BRIGHT, 0)} 58%),`
-    + ` linear-gradient(145deg, ${FOCUS_DARK} 0%, ${FOCUS_MID} 46%, ${ROSE_DEEP} 100%)`,
-  border: `1px solid ${mix(WHITE, 0.24)}`,
-  boxShadow:
-    `inset 0 1px 0 ${mix(WHITE, 0.26)}, 0 2px 4px ${mix(INK, 0.08)},`
-    + ` 0 28px 48px -30px ${mix(FOCUS_MID, 0.85)}`,
-};
-
-/** Deep indigo-rose month panel for the target card. */
-export const monthSurface: CSSProperties = {
-  color: WHITE,
-  backgroundColor: INDIGO_DEEP,
-  backgroundImage: `linear-gradient(150deg, ${INDIGO_DEEP} 0%, ${INDIGO_MID} 46%, ${MONTH_END} 100%)`,
-  border: `1px solid ${mix(WHITE, 0.28)}`,
-  boxShadow:
-    `inset 0 1px 0 ${mix(WHITE, 0.26)}, 0 2px 4px ${mix(INK, 0.08)},`
-    + ` 0 28px 48px -30px ${mix(FOCUS_MID, 0.75)}`,
-};
-
-/** Rosy-to-sky glass for Today's Sessions. */
-export const scheduleSurface: CSSProperties = {
-  backgroundColor: indigo[50],
-  backgroundImage:
-    `linear-gradient(150deg, ${mix(ROSE, 0.55)} 0%, ${mix(WHITE, 0.62)} 26%, ${mix(AMBER, 0.26)} 58%, ${mix(BLUE, 0.55)} 100%)`,
-  border: `1px solid ${mix(WHITE, 0.72)}`,
-  boxShadow:
-    `inset 0 1px 0 ${mix(WHITE, 0.85)}, 0 2px 4px ${mix(SHADOW, 0.05)},`
-    + ` 0 24px 52px -34px ${mix(ROSE_BRIGHT, 0.45)}`,
-};
-
-/** Apricot money card for Today's Revenue. */
-export const revenueSurface: CSSProperties = {
-  backgroundColor: AMBER,
-  backgroundImage: `linear-gradient(150deg, ${AMBER} 0%, ${ORANGE} 48%, ${REVENUE_END} 100%)`,
-  border: `1px solid ${mix(WHITE, 0.55)}`,
-  boxShadow:
-    `inset 0 1px 0 ${mix(WHITE, 0.7)}, 0 2px 4px ${mix(SHADOW, 0.05)},`
-    + ` 0 24px 52px -34px ${mix(ORANGE, 0.65)}`,
-};
-
-/** Mint glass for Renewals Due. */
-export const renewalsSurface: CSSProperties = {
-  backgroundColor: WHITE,
-  backgroundImage:
-    `linear-gradient(150deg, ${SAGE} 0%, ${mix(SAGE, 0.40)} 52%, ${mix(VIOLET, 0.20)} 100%)`,
-  border: `1px solid ${mix(WHITE, 0.65)}`,
-  boxShadow:
-    `inset 0 1px 0 ${mix(WHITE, 0.8)}, 0 2px 4px ${mix(SHADOW, 0.04)},`
-    + ` 0 24px 52px -34px ${mix(GREEN_DEEP, 0.4)}`,
-};
-
-/** Deep plum arrival slab for the dashboard hero. */
-export const heroSurface: CSSProperties = {
-  color: WHITE,
-  backgroundColor: indigo[900],
-  backgroundImage:
-    `radial-gradient(100% 140% at 100% 0%, ${mix(ORANGE, 0.55)} 0%, ${mix(ORANGE, 0)} 46%),`
-    + ` radial-gradient(85% 130% at 0% 100%, ${mix(VIOLET_MID, 0.42)} 0%, ${mix(VIOLET_MID, 0)} 56%),`
-    + ` linear-gradient(130deg, ${indigo[900]} 0%, ${indigo[800]} 30%, ${indigo[600]} 58%, ${indigo[500]} 78%, ${indigo[450]} 100%)`,
-  border: `1px solid ${mix(WHITE, 0.22)}`,
-  boxShadow:
-    `inset 0 1px 0 ${mix(WHITE, 0.28)}, 0 2px 4px ${mix(INK, 0.08)},`
-    + ` 0 32px 58px -34px ${mix(indigo[900], 0.8)}`,
 };
 
 /** The 1.5px lilac rim around the AI cards. */
@@ -250,37 +255,6 @@ export const obsidianInk = {
   chip: mix(INK, 0.06),
   chipBorder: mix(INK, 0.10),
   secondary: mix(WHITE, 0.46),
-} as const;
-
-/** Text and panel inks for the deep indigo-rose focus card. */
-export const focusInk = {
-  primary: WHITE,
-  soft: mix(WHITE, 0.80),
-  muted: mix(WHITE, 0.66),
-  highlight: AMBER,
-  panel: mix(WHITE, 0.10),
-  panelBorder: mix(WHITE, 0.20),
-  panelSheen: `inset 0 1px 0 ${mix(WHITE, 0.18)}`,
-  chip: mix(WHITE, 0.12),
-  chipBorder: mix(WHITE, 0.22),
-  secondary: mix(WHITE, 0.14),
-} as const;
-
-/** Text inks for the indigo month panel. */
-export const monthInk = {
-  primary: WHITE,
-  soft: mix(WHITE, 0.78),
-  muted: mix(WHITE, 0.68),
-  hairline: mix(WHITE, 0.22),
-  track: mix(WHITE, 0.18),
-} as const;
-
-/** Text inks for the apricot money card. */
-export const revenueInk = {
-  ink: INK,
-  // Soft ink rather than muted grey: the card runs to pink at the far edge,
-  // where the muted tone falls under 4.5:1 for 12px copy.
-  muted: INK_SOFT,
 } as const;
 
 /** Vivid squircle fill for an icon glyph. */
@@ -313,10 +287,7 @@ export const wellSurface: CSSProperties = {
   boxShadow: `inset 0 1px 0 ${mix(WHITE, 0.9)}, 0 8px 18px -18px ${mix(SHADOW, 0.25)}`,
 };
 
-/** The ring's vivid sweep: rose → gold → violet → sky. */
-export const targetRingStops = [ROSE_DEEP, GOLD_DEEP, VIOLET_DEEP, BLUE_DEEP] as const;
-
-/** Vivid rose pill for primary actions. */
+/** Vivid rose pill for primary actions (first-run setup card). */
 export const roseAction: CSSProperties = {
   backgroundColor: ROSE_BRIGHT,
   backgroundImage: `linear-gradient(150deg, ${ROSE_BRIGHT} 0%, ${ROSE_DEEP} 52%, ${indigo[800]} 100%)`,
@@ -335,29 +306,12 @@ export const greenAction: CSSProperties = {
 
 /** Theme-agnostic variables the dashboard container scopes to itself. */
 export const glassVars = {
-  '--border': mix(LINE, 0.10),
-  '--border-2': mix(LINE, 0.16),
-  '--bg-subtle': mix(WHITE, 0.55),
+  '--border': LINE,
+  '--border-2': LINE_SOFT,
+  '--bg-subtle': COUNT_BG,
 } as const;
 
-/** Nested money bar, tinted mint (collected) or gold (pending). */
-export function moneyBarSurface(tone: 'green' | 'amber'): CSSProperties {
-  const c = tone === 'green' ? GREEN_DEEP : ORANGE;
-  return {
-    backgroundColor: WHITE,
-    backgroundImage:
-      `radial-gradient(120% 100% at 100% 0%, ${mix(c, 0.20)} 0%, ${mix(WHITE, 0)} 55%),`
-      + ` linear-gradient(165deg, ${mix(WHITE, 0.96)} 0%, ${mix(indigo[50], 0.94)} 100%)`,
-    border: `1px solid ${mix(WHITE, 0.72)}`,
-    boxShadow: `inset 0 1px 0 ${mix(WHITE, 0.9)}, 0 10px 20px -18px ${mix(SHADOW, 0.45)}`,
-  };
-}
-
-/** Hairlines for cards on the warm dashboard island. */
-export const hairline = mix(LINE, 0.10);
-export const hairlineWarm = mix(ROSE, 0.40);
-export const ringTrackSoft = mix(LINE, 0.10);
-export const skeletonFill = mix(LINE, 0.07);
+export const skeletonFill = mix(INK, 0.06);
 
 /** Fixed success/danger pills on the light dashboard island. */
 export const trendUp: CSSProperties = {
@@ -398,43 +352,11 @@ export const obsidianTones = {
   },
 } as const;
 
-/** Fixed urgency tones for the deep focus card. */
-export const focusTones = {
-  critical: {
-    fg: FOCUS_URGENT,
-    bg: mix(WHITE, 0.14),
-    border: mix(WHITE, 0.24),
-    label: 'Urgent',
-    enamel: 'rose' as EnamelTone,
-  },
-  warning: {
-    fg: FOCUS_SOON,
-    bg: mix(WHITE, 0.14),
-    border: mix(WHITE, 0.24),
-    label: 'Soon',
-    enamel: 'amber' as EnamelTone,
-  },
-  info: {
-    fg: FOCUS_INFO,
-    bg: mix(WHITE, 0.12),
-    border: mix(WHITE, 0.22),
-    label: 'Nice to do',
-    enamel: 'violet' as EnamelTone,
-  },
-} as const;
-
 /** Inset panel inside the lilac AI cards. */
 export const obsidianPanel: CSSProperties = {
   background: obsidianInk.panel,
   border: `1px solid ${obsidianInk.panelBorder}`,
   boxShadow: obsidianInk.panelSheen,
-};
-
-/** Inset panel inside the deep focus card. */
-export const focusPanel: CSSProperties = {
-  background: focusInk.panel,
-  border: `1px solid ${focusInk.panelBorder}`,
-  boxShadow: focusInk.panelSheen,
 };
 
 /** Dark pill for the primary AI-card action. */
@@ -444,15 +366,6 @@ export const aiAction: CSSProperties = {
   backgroundImage: `linear-gradient(180deg, ${INK_SOFT} 0%, ${INK} 100%)`,
   border: `1px solid ${mix(INK, 0.9)}`,
   boxShadow: `inset 0 1px 0 ${mix(WHITE, 0.18)}, 0 10px 20px -12px ${mix(INK, 0.55)}`,
-};
-
-/** Frost pill for the primary action on the deep focus card. */
-export const focusAction: CSSProperties = {
-  color: ROSE_DEEP,
-  backgroundColor: WHITE,
-  backgroundImage: `linear-gradient(170deg, ${WHITE} 0%, ${mix(ORANGE, 0.28)} 100%)`,
-  border: `1px solid ${mix(WHITE, 0.8)}`,
-  boxShadow: `inset 0 1px 0 ${mix(WHITE, 0.8)}, 0 10px 20px -14px ${mix(INK, 0.45)}`,
 };
 
 /** Soft semantic icon tile used for attention rows. */
