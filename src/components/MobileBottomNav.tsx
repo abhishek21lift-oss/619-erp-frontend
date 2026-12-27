@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarClock, Users, ScanFace, Bot, Home, Menu } from 'lucide-react';
+import { Users, ScanFace, Bot, Home, Menu } from 'lucide-react';
 import { m } from 'framer-motion';
 import { findItemByPath, isVisibleForFeature } from '@/lib/nav-config';
 import { useFeatures } from '@/lib/features-context';
@@ -11,36 +11,29 @@ import { useNavScroll } from '@/contexts/nav-scroll-context';
 // AI Coach replaced the Finance tab here. Finance was also the one tab gated
 // to admin/manager, which meant trainers and reception saw a 4-tab bar and
 // everyone else a 5-tab one; AI Coach is open to every studio role (see the
-// ai-coach group in nav-config.ts), so the bar is now the same five tabs for
-// everyone. Finance is still reachable from the sidebar's Finance group.
+// ai-coach group in nav-config.ts), so the bar is the same tabs for everyone.
+// Finance is still reachable from the sidebar's Finance group.
 //
-// More is the sixth tab, and it is a button rather than a link: it opens the
-// same drawer as the topbar's menu control. Before it, everything outside the
-// five destinations (Programs, Finance, Insights, Communication, Settings) had
-// no tab — and on those pages no tab was lit at all.
+// More is a button rather than a link: it opens the same drawer as the
+// topbar's menu control. Everything outside the primary destinations
+// (Programs, Finance, Insights, Communication, Settings) would have no tab
+// otherwise — and on those pages no tab was lit at all.
 //
-// Two of these five are feature-gated capabilities, so they carry the same
+// Two of these four are feature-gated capabilities, so they carry the same
 // keys the sidebar uses. A studio with AI Suite or Attendance switched off
 // gets a shorter bar rather than a tab that 403s — which is worse here than
-// in the sidebar, since this is the only navigation on a phone. Home, Clients
-// and Schedule are core and can never be switched off.
-// Schedule opens My Schedule — what is booked, today first — rather than
-// Session History, which is where the tab used to land. It stays lit on the
-// other session screens (history, booking) so the bar still says where you are.
+// in the sidebar, since this is the only navigation on a phone. Home and
+// Clients are core and can never be switched off.
 // Home opens the studio dashboard at `/` — the first screen after sign-in —
 // and uses the same Home icon as the member portal's first tab. It stays lit
 // on the Today queue, which the dashboard links to and which belongs to the
-// same Home section. Schedule uses a calendar rather than a dumbbell — it
-// opens a schedule, not a workout. Called "Schedule" rather than "Sessions"
-// because the drawer's Sessions group is the booking/history category; one
-// label, one meaning.
+// same Home section.
 const BASE_ITEMS: { href: string; icon: typeof Home; label: string; feature?: string }[] = [
   { href: '/',                   icon: Home,          label: 'Home'     },
   { href: '/pt-os/clients',      icon: Users,         label: 'Clients'  },
   // The AI Suite spans two route prefixes: `/ai-coach` and the `/ai` analysis
   // tools. The group id covers both without a second list here.
   { href: '/ai-coach',           icon: Bot,           label: 'AI Coach', feature: 'ai_suite' },
-  { href: '/pt-os/my-schedule',  icon: CalendarClock, label: 'Schedule' },
   { href: '/checkin/qr-scanner', icon: ScanFace,      label: 'Check-in', feature: 'attendance' },
 ];
 
@@ -49,7 +42,6 @@ const BASE_ITEMS: { href: string; icon: typeof Home; label: string; feature?: st
 const TAB_GROUP: Record<string, string> = {
   '/pt-os/clients': 'clients',
   '/ai-coach': 'ai-coach',
-  '/pt-os/my-schedule': 'sessions',
 };
 
 // This bar used to swap in four control-plane tabs — Overview, Studios,

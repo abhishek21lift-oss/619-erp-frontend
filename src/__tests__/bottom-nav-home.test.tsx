@@ -61,9 +61,9 @@ describe('the mobile bottom bar', () => {
       '/',
       '/pt-os/clients',
       '/ai-coach',
-      '/pt-os/my-schedule',
       '/checkin/qr-scanner',
     ]);
+    expect(screen.queryByRole('link', { name: /schedule/i })).not.toBeInTheDocument();
   });
 
   it('marks Home as the current page when the dashboard is open', () => {
@@ -77,7 +77,6 @@ describe('the mobile bottom bar', () => {
     render(<MobileBottomNav />);
 
     expect(screen.getByRole('link', { name: /home/i })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: /schedule/i })).not.toHaveAttribute('aria-current');
   });
 
   it('does not mark Home as current on another page, but keeps that page current', () => {
@@ -103,19 +102,11 @@ describe('the mobile bottom bar', () => {
     expect(screen.getByRole('link', { name: /home/i })).not.toHaveAttribute('aria-current');
   });
 
-  it('keeps Schedule current on the session screens', () => {
-    pathname.current = '/pt-os/sessions';
-    render(<MobileBottomNav />);
-
-    expect(screen.getByRole('link', { name: /schedule/i })).toHaveAttribute('aria-current', 'page');
-  });
-
   it('keeps Check-in current on the attendance dashboard', () => {
     pathname.current = '/checkin/dashboard';
     render(<MobileBottomNav />);
 
     expect(screen.getByRole('link', { name: /check-in/i })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: /schedule/i })).not.toHaveAttribute('aria-current');
   });
 
   it('offers a More tab that opens the drawer on pages no primary tab owns', () => {
@@ -135,11 +126,10 @@ describe('the mobile bottom bar', () => {
     expect(screen.getByRole('button', { name: /more/i })).not.toHaveAttribute('aria-current');
   });
 
-  it('keeps Check-in current on Attendance Records, not Schedule', () => {
+  it('keeps Check-in current on Attendance Records', () => {
     pathname.current = '/attendance';
     render(<MobileBottomNav />);
 
     expect(screen.getByRole('link', { name: /check-in/i })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: /schedule/i })).not.toHaveAttribute('aria-current');
   });
 });
