@@ -23,7 +23,7 @@ function previousFindings(previous: Record<string, unknown> | null): { view: Pos
 
 function SectionCard({ title, children, icon }: { title: string; children: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <section className="rounded-[18px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+    <section>
       <div className="mb-2.5 flex items-center gap-2">
         {icon && <span style={{ color: 'var(--brand)' }}>{icon}</span>}
         <h3 className="text-[12.5px] font-[800]" style={{ color: 'var(--text-primary)' }}>{title}</h3>
@@ -50,29 +50,29 @@ export function StepReview({ form, set, previous }: StepReviewProps) {
 
   return (
     <div className="space-y-4">
-      <section className="overflow-hidden rounded-[20px]" style={{ background: 'linear-gradient(135deg,var(--gray-900),var(--gray-800))', boxShadow: '0 12px 34px rgb(var(--rgb-gray-900) / 0.22)' }}>
+      <section className="overflow-hidden rounded-[16px]" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
         <div className="flex flex-wrap items-center gap-4 p-4 sm:p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-[13px]" style={{ background: 'rgb(var(--rgb-white) / 0.10)', color: 'var(--indigo-300)' }}>
+            <div className="flex h-11 w-11 items-center justify-center rounded-[13px]" style={{ background: 'var(--bg-card)', color: 'var(--brand)' }}>
               <ClipboardList size={19} />
             </div>
             <div>
-              <p className="text-[12px] font-[750] uppercase tracking-[0.14em]" style={{ color: 'rgb(var(--rgb-white) / 0.5)' }}>Ready to complete</p>
-              <p className="text-[15px] font-[820] text-white">{form.assessmentType.replace('_', ' ')} · {form.assessmentDate}</p>
+              <p className="text-[12px] font-[750] uppercase tracking-[0.14em]" style={{ color: 'var(--text-muted)' }}>Ready to complete</p>
+              <p className="text-[15px] font-[820] text-[color:var(--text-primary)]">{form.assessmentType.replace('_', ' ')} · {form.assessmentDate}</p>
             </div>
           </div>
           <div className="ml-auto flex gap-5 text-right">
             <div>
-              <p className="text-[22px] font-[850] leading-none text-white">{findings.length}</p>
-              <p className="text-[12px] font-[650] uppercase tracking-wide" style={{ color: 'rgb(var(--rgb-white) / 0.48)' }}>Findings</p>
+              <p className="text-[22px] font-[850] leading-none text-[color:var(--text-primary)]">{findings.length}</p>
+              <p className="text-[12px] font-[650] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Findings</p>
             </div>
             <div>
-              <p className="text-[22px] font-[850] leading-none text-white">{form.muscleImbalances.length}</p>
-              <p className="text-[12px] font-[650] uppercase tracking-wide" style={{ color: 'rgb(var(--rgb-white) / 0.48)' }}>Muscles</p>
+              <p className="text-[22px] font-[850] leading-none text-[color:var(--text-primary)]">{form.muscleImbalances.length}</p>
+              <p className="text-[12px] font-[650] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Muscles</p>
             </div>
             <div>
-              <p className="text-[22px] font-[850] leading-none text-white">{planCount}</p>
-              <p className="text-[12px] font-[650] uppercase tracking-wide" style={{ color: 'rgb(var(--rgb-white) / 0.48)' }}>Exercises</p>
+              <p className="text-[22px] font-[850] leading-none text-[color:var(--text-primary)]">{planCount}</p>
+              <p className="text-[12px] font-[650] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Exercises</p>
             </div>
           </div>
         </div>

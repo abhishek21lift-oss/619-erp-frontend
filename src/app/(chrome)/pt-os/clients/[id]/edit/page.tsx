@@ -4,11 +4,12 @@ import { use, useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { m } from 'framer-motion';
 import {
-  Save, User, Trash2, AlertTriangle, Camera, Loader2,
+  Save, Trash2, AlertTriangle, Camera, Loader2,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
 import { Button, FormField, SelectInput, TextInput } from '@/components/ui';
 import FloatInput from '@/components/ui/FloatInput';
+import { FormCard, FormSection } from '@/components/ui/form';
 import PhotoCropModal from '@/components/pt-os/PhotoCropModal';
 import SearchableSelect from '@/components/pt-os/SearchableSelect';
 import { api } from '@/lib/api';
@@ -18,28 +19,6 @@ import { readImageAsDataUrl, AVATAR_RULES } from '@/lib/forms/files';
 import { errorMessage } from '@/lib/forms/errors';
 import { clientUpdateSchema } from '@/lib/forms/schemas/client';
 import { dbDay } from '@/lib/format';
-
-function SectionCard({ title, icon, children }: {
-  title: string; icon: React.ReactNode; children: React.ReactNode;
-}) {
-  return (
-    <m.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="pb-8 border-b"
-      style={{ borderColor: 'var(--border)' }}
-    >
-      <div className="flex items-center gap-3 mb-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-[10px]"
-          style={{ background: 'var(--brand-soft)' }}>
-          <span style={{ color: 'var(--text-brand)' }}>{icon}</span>
-        </div>
-        <h2 className="text-[15px] font-[720]" style={{ color: 'var(--text-primary)' }}>{title}</h2>
-      </div>
-      {children}
-    </m.div>
-  );
-}
 
 export default function EditClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -299,7 +278,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
   return (
     <Guard>
       <div className="min-h-screen">
-        <div className="mx-auto max-w-3xl py-6 space-y-5">
+        <div className="mx-auto w-full max-w-[832px] py-6 space-y-5">
 
           {/* ── Hero ──
               Was a back arrow, a title and a Save Changes button crammed on
@@ -362,11 +341,12 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
           </m.div>
 
           {/* ── Personal Info ── */}
-          <SectionCard title="Personal Information" icon={<User size={16} />}>
+          <FormCard>
+          <FormSection index="01" title="Personal information">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FloatInput label="Full Name" required value={form.name} onChange={set('name')} error={fieldErrors.name} />
-              <FloatInput label="Phone Number" type="tel" value={form.mobile} onChange={set('mobile')} error={fieldErrors.mobile} />
-              <FloatInput label="Email Address" type="email" value={form.email} onChange={set('email')} error={fieldErrors.email} />
+              <FloatInput tone="brand" label="Full Name" required value={form.name} onChange={set('name')} error={fieldErrors.name} />
+              <FloatInput tone="brand" label="Phone Number" type="tel" value={form.mobile} onChange={set('mobile')} error={fieldErrors.mobile} />
+              <FloatInput tone="brand" label="Email Address" type="email" value={form.email} onChange={set('email')} error={fieldErrors.email} />
               <FormField label="Gender">
                 <SelectInput
                   value={form.gender}
@@ -377,16 +357,16 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                   <option value="Other">Other</option>
                 </SelectInput>
               </FormField>
-              <FloatInput label="Date of Birth" type="date" value={form.dob} onChange={set('dob')} error={fieldErrors.dob} />
+              <FloatInput tone="brand" label="Date of Birth" type="date" value={form.dob} onChange={set('dob')} error={fieldErrors.dob} />
               <div className="sm:col-span-2">
-                <FloatInput label="Address" value={form.address} onChange={set('address')} error={fieldErrors.address} />
+                <FloatInput tone="brand" label="Address" value={form.address} onChange={set('address')} error={fieldErrors.address} />
               </div>
               {/* Labels, options and field order match the intake form. The
                   same column called two different things on the screen that
                   captures it and the screen that corrects it is how a studio
                   ends up unsure which field it filled in. */}
-              <FloatInput label="Emergency Contact Name" value={form.emergency_contact} onChange={set('emergency_contact')} error={fieldErrors.emergency_contact} />
-              <FloatInput label="Emergency Contact Number" type="tel" value={form.emergency_phone} onChange={set('emergency_phone')} error={fieldErrors.emergency_phone} />
+              <FloatInput tone="brand" label="Emergency Contact Name" value={form.emergency_contact} onChange={set('emergency_contact')} error={fieldErrors.emergency_contact} />
+              <FloatInput tone="brand" label="Emergency Contact Number" type="tel" value={form.emergency_phone} onChange={set('emergency_phone')} error={fieldErrors.emergency_phone} />
               <SearchableSelect
                 label="Relationship"
                 value={form.emergency_contact_relationship}
@@ -401,7 +381,7 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
                 allowCustom={false}
               />
             </div>
-          </SectionCard>
+          </FormSection>
 
           {/* PT Assignment and Financial Details were here.
               They are gone from this form, and the PATCH no longer carries
@@ -411,18 +391,18 @@ export default function EditClientPage({ params }: { params: Promise<{ id: strin
               actually made; this page is for who the client is. */}
 
           {/* ── Save footer ── */}
-          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            className="flex items-center justify-end rounded-[16px] px-5 py-4"
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 2px 12px rgb(var(--rgb-gray-900) / 0.04)' }}>
+          <div className="mt-5 flex items-center justify-end">
             <div className="flex gap-3">
               <Button variant="outline" onClick={() => router.push(`/pt-os/clients/${id}`)}>
                 Cancel
               </Button>
-              <Button variant="primary" iconLeft={<Save size={14} />} onClick={handleSave} loading={saving}>
+              <Button iconLeft={<Save size={14} />} onClick={handleSave} loading={saving}
+                className="rounded-full" style={{ background: 'var(--gradient-brand)', color: '#fff' }}>
                 Save Changes
               </Button>
             </div>
-          </m.div>
+          </div>
+          </FormCard>
 
           {/* ── Danger zone ──
               Last on the page, visually separated, and gated on typing the

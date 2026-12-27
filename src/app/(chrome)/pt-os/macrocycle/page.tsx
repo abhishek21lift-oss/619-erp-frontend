@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Guard from '@/components/Guard';
 import { Button, PageContainer, PageHero, FormField, TextInput, SelectInput } from '@/components/ui';
-import { CheckboxField, type FieldLike, FormSection } from '@/components/ui/form';
+import { CheckboxField, type FieldLike, FormCard, FormSection } from '@/components/ui/form';
 import { AiClientPicker, type AiClientOption } from '@/components/ai/AiClientPicker';
 import { useClientTrainingFacts } from '@/lib/client-training-facts';
 import { api } from '@/lib/api';
@@ -123,7 +123,8 @@ export default function MacrocyclePage() {
 
         />
 
-        <div className="mb-3">
+        <div className="mx-auto w-full max-w-[832px] space-y-5">
+        <div>
           <AiClientPicker selected={client} onSelect={setClient} />
           {client && (
             <p className="mt-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
@@ -136,8 +137,9 @@ export default function MacrocyclePage() {
           )}
         </div>
 
-        <FormSection className="mb-5" icon={<CalendarRange size={14} />} title="Parameters"
-          description="Fill from the client’s record, or set it by hand" tone="emerald">
+        <FormCard>
+        <FormSection index="01" title="Parameters"
+          description="Fill from the client’s record, or set it by hand">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <FormField label="Goal">
             <SelectInput value={goal} onChange={(e) => setGoal(e.target.value as MacroGoal)}>
@@ -158,13 +160,8 @@ export default function MacrocyclePage() {
         </div>
         </FormSection>
 
-        <section className="mb-5">
-          <h2 className="mb-1 text-[15px] font-[700]">
-            {totalWeeks}-week block
-          </h2>
-          <p className="mb-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-            {days.join(' · ')}
-          </p>
+        <FormSection index="02" title={`${totalWeeks}-week block`}
+          description={days.join(' · ')} last>
           <div className="space-y-3">
             {cycle.phases.map((phase) => (
               <div
@@ -182,10 +179,11 @@ export default function MacrocyclePage() {
               </div>
             ))}
           </div>
-        </section>
+        </FormSection>
 
+        <div className="mt-5">
         {made ? (
-          <section className="rounded-[12px] border p-3" style={{ borderColor: 'var(--border)' }}>
+          <div className="rounded-[14px] border p-4" style={{ borderColor: 'var(--border)' }}>
             <h2 className="mb-2 text-[13px] font-[700]">Programmes created</h2>
             <ul className="space-y-2">
               {made.map((plan) => (
@@ -205,7 +203,7 @@ export default function MacrocyclePage() {
                 {createError.message}
               </p>
             )}
-          </section>
+          </div>
         ) : (
           <>
             <Button onClick={create} disabled={busy}>
@@ -219,6 +217,9 @@ export default function MacrocyclePage() {
             )}
           </>
         )}
+        </div>
+        </FormCard>
+        </div>
       </PageContainer>
     </Guard>
   );

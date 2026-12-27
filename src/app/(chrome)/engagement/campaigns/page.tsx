@@ -33,6 +33,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { m } from 'framer-motion';
 import Guard from '@/components/Guard';
 import { Button, PageActions, PageContainer, PageHero } from '@/components/ui';
+import { FormCard, FormSection } from '@/components/ui/form';
 import { ChartDataTable, PremiumBarChart, semantic, series as chartSeries } from '@/components/visualizations';
 import {
   TextField, SelectField, DateFieldControl, FormErrorBanner,
@@ -246,11 +247,9 @@ function CampaignContent() {
 
       {/* ── CREATE FORM ── */}
       {showForm && (
-        <m.div initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-          style={{ ...CARD, boxShadow: '0 4px 20px rgb(var(--rgb-black) / 0.08)', padding: 24 }}>
-          <h3 style={{ margin: '0 0 20px', fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', display: 'flex', gap: 8, alignItems: 'center' }}>
-            <TrendingUp size={16} color="var(--brand)" /> Create Campaign
-          </h3>
+        <m.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mx-auto w-full max-w-[832px]">
+          <FormCard>
+          <FormSection index="01" title="Create campaign" last>
           <form
             noValidate
             onSubmit={(e) => { e.preventDefault(); f.submit(); }}
@@ -311,15 +310,19 @@ function CampaignContent() {
                 )}
               </f.form.Field>
             </div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+            <div className="flex justify-end gap-2 pt-1">
               <button type="button" onClick={() => setShowForm(false)}
-                style={{ fontSize: 12, fontWeight: 700, padding: '8px 18px', borderRadius: 10, border: '1px solid var(--border-2)', background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer' }}>Cancel</button>
+                className="min-h-[44px] rounded-full border px-4 text-[12.5px] font-[700]"
+                style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>Cancel</button>
               <button type="submit" disabled={!f.canSubmit}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, padding: '8px 20px', borderRadius: 12, background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', color: '#fff', border: 'none', cursor: f.isSubmitting ? 'not-allowed' : 'pointer', opacity: f.isSubmitting ? 0.7 : 1, boxShadow: '0 4px 16px rgb(var(--rgb-brand) / 0.35)' }}>
+                className="flex min-h-[44px] items-center gap-1.5 rounded-full px-5 text-[12.5px] font-[700] text-white disabled:opacity-50"
+                style={{ background: 'var(--gradient-brand)', cursor: f.isSubmitting ? 'not-allowed' : 'pointer' }}>
                 {f.isSubmitting ? <><Loader2 size={13} className="animate-spin" /> Creating…</> : <><Plus size={13} /> Create Campaign</>}
               </button>
             </div>
           </form>
+          </FormSection>
+          </FormCard>
         </m.div>
       )}
 

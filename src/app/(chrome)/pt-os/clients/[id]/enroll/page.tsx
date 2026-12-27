@@ -13,7 +13,7 @@ import {
 import Guard from '@/components/Guard';
 import { Button, PageContainer, PageHero } from '@/components/ui';
 import FloatInput from '@/components/ui/FloatInput';
-import { FormSection } from '@/components/ui/form';
+import { FormCard, FormSection } from '@/components/ui/form';
 import SearchableSelect from '@/components/pt-os/SearchableSelect';
 import { AGREEMENT_TEXT, PAYMENT_METHODS, ageFrom } from '@/lib/enrollment';
 import { SignaturePad } from '@/components/pt-os/shared/SignaturePad';
@@ -883,7 +883,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
         )}
       </PageHero>
 
-      <div className="mx-auto max-w-3xl space-y-5">
+      <div className="mx-auto w-full max-w-[832px] space-y-5">
 
         {/* An existing term is edited below, but the page still has to say
             what is on file and let the trainer retrieve the signed form. */}
@@ -986,11 +986,11 @@ function EnrollForm({ clientId }: { clientId: string }) {
 
         {/* The enrolment form, in section cards. */}
         <m.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }}>
-          <div>
-            <div className="space-y-5">
+          <FormCard>
+            <div>
 
-              <FormSection icon={<Calendar size={14} />} title="Plan"
-                description="How long the term runs, and where it is trained" tone="rose">
+              <FormSection index="01" title="Plan"
+                description="How long the term runs, and where it is trained">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div ref={bindFieldRef('startDate')}>
                   <div className="mb-2 flex items-center justify-between">
@@ -1141,8 +1141,8 @@ function EnrollForm({ clientId }: { clientId: string }) {
               </div>
               </FormSection>
 
-              <FormSection icon={<IndianRupee size={14} />} title="Payment"
-                description="Leave it part-paid and the balance stays on the client" tone="amber">
+              <FormSection index="02" title="Payment"
+                description="Leave it part-paid and the balance stays on the client">
               <div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div ref={bindFieldRef('finalAmount')}>
@@ -1242,17 +1242,8 @@ function EnrollForm({ clientId }: { clientId: string }) {
                   for experience, time, days and sessions as four unrelated
                   fields; this card asks them together and shows the schedule
                   they produce. */}
-              <div
-                className="rounded-[20px] border p-5 sm:p-6"
-                style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}
-              >
-                <div className="mb-4 flex items-center gap-2">
-                  <Calendar size={15} style={{ color: 'var(--brand)' }} />
-                  <h3 className="text-[13px] font-[800] uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
-                    Training Availability
-                  </h3>
-                </div>
-
+              <FormSection index="03" title="Training availability"
+                description="The schedule this client will train on">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div ref={bindFieldRef('sessionsPerWeek')}>
                     <SearchableSelect
@@ -1388,13 +1379,13 @@ function EnrollForm({ clientId }: { clientId: string }) {
                     <li>Deload every 4-6 weeks; reassess every {availability.blueprint.reassessmentWeeks} weeks.</li>
                   </ul>
                 </div>
-              </div>
+              </FormSection>
 
               {/* Previously worked with a trainer — moved here from the PAR-Q
                   health screening. It's a training-history question that
                   belongs with the rest of this client's fitness background,
                   not in a medical screening. */}
-              <div>
+              <FormSection index="04" title="Training history" last>
                 <p className="mb-3 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                   Previously Worked With a Trainer?
                 </p>
@@ -1418,10 +1409,10 @@ function EnrollForm({ clientId }: { clientId: string }) {
                     );
                   })}
                 </div>
-              </div>
+              </FormSection>
 
             </div>
-          </div>
+          </FormCard>
         </m.div>
 
         {/* ── PROGRAM SUMMARY ── */}
@@ -1429,8 +1420,8 @@ function EnrollForm({ clientId }: { clientId: string }) {
           {(form.startDate || form.duration) && (
             <m.div
               initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
-              className="rounded-[20px] p-6"
-              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}
+              className="relative rounded-[21px] border px-3.5 py-5 sm:rounded-[26px] sm:px-8 sm:py-7"
+              style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}
             >
               <div className="flex items-center gap-2 mb-4">
                 <Calendar size={15} style={{ color: 'var(--brand)' }} />

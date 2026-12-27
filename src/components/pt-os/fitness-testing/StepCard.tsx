@@ -13,13 +13,12 @@ interface StepCardProps {
   children: ReactNode;
 }
 
-/** The fitness wizard's section shell. Local on purpose: FormSection's 3px
- *  top rule and tinted panel are a different anatomy, used by every other
- *  form screen. */
+/** One chapter of the fitness wizard, as an editorial section inside the
+ *  wizard's Quiet Studio form card. */
 export function StepCard({ icon: Icon, accent, title, description, badge, children }: StepCardProps) {
   return (
     <section
-      className="rounded-[24px] border bg-[var(--bg-card)] p-5 sm:p-7"
+      className="border-b pb-7 last:border-b-0 last:pb-0"
       style={{
         borderColor: 'var(--border)',
         // FloatInput focuses to --brand/--brand-soft, both derived from --gold.
@@ -38,7 +37,7 @@ export function StepCard({ icon: Icon, accent, title, description, badge, childr
           <Icon size={18} />
         </span>
         <div className="flex-1">
-          <h2 className="text-[18px] font-[780] leading-tight tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>
+          <h2 className="font-display text-[19px] font-[700] leading-tight tracking-[-0.018em]" style={{ color: 'var(--text-primary)' }}>
             {title}
           </h2>
           {description && <p className="mt-0.5 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>{description}</p>}
@@ -52,7 +51,7 @@ export function StepCard({ icon: Icon, accent, title, description, badge, childr
           </span>
         )}
       </div>
-      <div className="mt-5 space-y-4">{children}</div>
+      <div className="mt-4 space-y-4">{children}</div>
     </section>
   );
 }

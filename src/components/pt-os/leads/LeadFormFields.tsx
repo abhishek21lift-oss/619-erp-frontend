@@ -5,6 +5,7 @@
 // cannot drift apart the way copy-pasted ones eventually do.
 
 import { FloatInput } from '@/components/ui';
+import { FormSection } from '@/components/ui/form';
 import SearchableSelect from '@/components/pt-os/SearchableSelect';
 
 export const SOURCE_OPTIONS = [
@@ -33,35 +34,6 @@ export const emptyLeadForm: LeadFormState = {
   trainer_id: '', trainer_name: '', follow_up_date: '', notes: '',
 };
 
-/**
- * A titled group of fields inside the lead form.
- *
- * The label wears the same micro-label treatment as the KPI captions on the
- * leads page, so the form reads as part of that product rather than a
- * generic wizard dropped on top of it.
- */
-export function FormSection({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-3">
-      {/* The trailing rule is doing real work, not decoration. SearchableSelect
-          renders its own uppercase label above the field ("SOURCE", "TRAINER"),
-          so a group heading in the same case and a similar size reads as a
-          competing sibling rather than a level above it. The rule and the
-          darker ink settle which is which. */}
-      <div className="flex items-center gap-2.5">
-        <h3
-          className="shrink-0 text-[12px] font-[750] uppercase tracking-wide"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          {label}
-        </h3>
-        <span aria-hidden className="h-px flex-1" style={{ background: 'var(--border)' }} />
-      </div>
-      {children}
-    </section>
-  );
-}
-
 export function LeadFormFields({
   form, set, trainers,
 }: {
@@ -71,15 +43,15 @@ export function LeadFormFields({
 }) {
   return (
     <div className="flex flex-col gap-5">
-      <FormSection label="Contact">
-        <FloatInput label="Full Name" required value={form.name} onChange={(v) => set('name', v)} />
+      <FormSection index="01" title="Contact">
+        <FloatInput tone="brand" label="Full Name" required value={form.name} onChange={(v) => set('name', v)} />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <FloatInput label="Mobile" type="tel" value={form.mobile} onChange={(v) => set('mobile', v)} />
-          <FloatInput label="Email" type="email" value={form.email} onChange={(v) => set('email', v)} />
+          <FloatInput tone="brand" label="Mobile" type="tel" value={form.mobile} onChange={(v) => set('mobile', v)} />
+          <FloatInput tone="brand" label="Email" type="email" value={form.email} onChange={(v) => set('email', v)} />
         </div>
       </FormSection>
 
-      <FormSection label="Where they came from">
+      <FormSection index="02" title="Where they came from">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <SearchableSelect
             label="Source" allowCustom={false}
@@ -98,15 +70,15 @@ export function LeadFormFields({
         </div>
       </FormSection>
 
-      <FormSection label="What they want">
+      <FormSection index="03" title="What they want">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <FloatInput label="Interested Package" value={form.interested_package} onChange={(v) => set('interested_package', v)} />
-          <FloatInput label="Follow-up Date" type="date" value={form.follow_up_date} onChange={(v) => set('follow_up_date', v)} />
+          <FloatInput tone="brand" label="Interested Package" value={form.interested_package} onChange={(v) => set('interested_package', v)} />
+          <FloatInput tone="brand" label="Follow-up Date" type="date" value={form.follow_up_date} onChange={(v) => set('follow_up_date', v)} />
         </div>
       </FormSection>
 
-      <FormSection label="Notes">
-        <FloatInput label="Anything worth remembering" multiline rows={3} value={form.notes} onChange={(v) => set('notes', v)} />
+      <FormSection index="04" title="Notes" note="Optional" last>
+        <FloatInput tone="brand" label="Anything worth remembering" multiline rows={3} value={form.notes} onChange={(v) => set('notes', v)} />
       </FormSection>
     </div>
   );

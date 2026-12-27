@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Button, PageContainer, PageHero } from '@/components/ui';
+import { FormCard } from '@/components/ui/form';
 import type { ButtonProps } from '@/components/ui';
 import StepperTimeline from './StepperTimeline';
 
@@ -14,7 +15,7 @@ export const WIZARD_PRIMARY_STYLE = {
 
 /** A primary action in the wizard footer, so the gradient is defined once. */
 export function WizardPrimaryButton({ style, ...props }: ButtonProps) {
-  return <Button {...props} style={{ ...WIZARD_PRIMARY_STYLE, ...style }} />;
+  return <Button {...props} className="rounded-full" style={{ ...WIZARD_PRIMARY_STYLE, ...style }} />;
 }
 
 /** The full-page spinner every assessment page shows while it loads. */
@@ -61,7 +62,7 @@ export function AssessmentWizardFrame<Id extends number>({
 }: AssessmentWizardFrameProps<Id>) {
   return (
     <PageContainer>
-      <div className="mx-auto max-w-3xl pt-1">
+      <div className="mx-auto max-w-[832px] pt-1">
         <PageHero icon={icon} title={title} subtitle={subtitle}>
           {!reviewMode && steps && current != null && onStep && (
             <StepperTimeline steps={steps} current={current} onStep={onStep} />
@@ -69,14 +70,16 @@ export function AssessmentWizardFrame<Id extends number>({
         </PageHero>
       </div>
 
-      <div className="mx-auto max-w-3xl py-6 space-y-5">{children}</div>
+      <div className="mx-auto max-w-[832px] py-6 space-y-5">
+        {reviewMode ? children : <FormCard>{children}</FormCard>}
+      </div>
 
       {!hideFooter && (
       <div
         className="page-action-bar"
-        style={{ background: 'var(--bg-card)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}
+        style={{ background: 'var(--canvas-quiet, var(--bg-card))', borderTop: '1px solid var(--border)' }}
       >
-        <div className="mx-auto max-w-3xl px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+        <div className="mx-auto max-w-[832px] px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Button variant="outline" iconLeft={<ArrowLeft size={14} />} onClick={onBack} disabled={backDisabled}>
               Back

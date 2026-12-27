@@ -8,7 +8,7 @@ import { useAsync } from '@/lib/use-async';
 import { api, Client } from '@/lib/api';
 import { Button, PageHero } from '@/components/ui';
 import {
-  ChoiceChips, DateFieldControl, FormErrorBanner, NumberField, SelectField, TextAreaField, FormSection,
+  ChoiceChips, DateFieldControl, FormErrorBanner, NumberField, SelectField, TextAreaField, FormSection, FormCard,
 } from '@/components/ui/form';
 import { ChartDataTable, PremiumAreaChart, PremiumBarChart, semantic } from '@/components/visualizations';
 import WeeklyCheckinInsightCard from '@/components/pt-os/WeeklyCheckinInsightCard';
@@ -155,7 +155,7 @@ export default function WeeklyCheckinPage() {
 
   return (
     <Guard>
-      <div className="mx-auto w-full max-w-7xl py-6 sm:py-8">
+      <div className="mx-auto w-full max-w-[832px] py-6 sm:py-8">
         <PageHero
           className="mb-5"
           icon={<ClipboardCheck size={20} />}
@@ -163,10 +163,11 @@ export default function WeeklyCheckinPage() {
 
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <m.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-            <FormSection icon={<ClipboardCheck size={14} />} title="Log Check-In"
-              description="This week, as the client reported it" tone="rose">
+        <div className="space-y-5">
+          <m.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+            <FormCard>
+            <FormSection index="01" title="Log check-in"
+              description="This week, as the client reported it" last>
             <form
               noValidate
               onSubmit={(e) => { e.preventDefault(); submit(); }}
@@ -344,11 +345,12 @@ export default function WeeklyCheckinPage() {
               </Button>
             </form>
             </FormSection>
+            </FormCard>
           </m.div>
 
-          <m.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
-            className="rounded-[20px] p-6" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-            <h2 className="text-[18px] font-[760] mb-5" style={{ color: 'var(--text-primary)' }}>Recent Check-Ins</h2>
+          <m.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+            className="relative rounded-[21px] border px-3.5 py-5 sm:rounded-[26px] sm:px-8 sm:py-7" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}>
+            <h2 className="font-display text-[19px] font-[700] leading-tight tracking-[-0.018em] mb-5" style={{ color: 'var(--text-primary)' }}>Recent check-ins</h2>
             {clientId && checkinRows.length > 0 ? (
               <div className="mb-5">
                 <WeeklyCheckinInsightCard clientId={clientId} checkinsCount={checkinRows.length} />

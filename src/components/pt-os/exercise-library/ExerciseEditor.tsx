@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Badge, Button, cn } from '@/components/ui';
+import { FormCard } from '@/components/ui/form';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast';
 import type { ExerciseMeta, LibraryExercise } from '@/lib/api';
@@ -288,7 +289,7 @@ export function ExerciseEditor({
     // exercise could not be linked, reloaded or recovered with Back.
     <main
       aria-label={isEdit ? `Edit ${exercise?.name}` : 'Create exercise'}
-      className="mx-auto w-full max-w-3xl pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-1 lg:pb-24"
+      className="mx-auto w-full max-w-[832px] pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-1 lg:pb-24"
       style={toneVars(tone)}
     >
       <form
@@ -351,8 +352,8 @@ export function ExerciseEditor({
           {preview ? (
             <PreviewPane form={values} meta={meta} />
           ) : (
-            <div className="space-y-3.5">
-              <FormErrorBanner errors={f.errors} onRetry={handleSave} />
+            <FormCard>
+              <FormErrorBanner errors={f.errors} onRetry={handleSave} className="mb-5" />
 
               <Fieldset title="Identity" icon={Type}>
                 <form.Field name="name">
@@ -706,18 +707,19 @@ export function ExerciseEditor({
                 </form.Field>
               </Fieldset>
 
-              <Fieldset title="Discovery" icon={Tag}>
+              <Fieldset title="Discovery" icon={Tag} last>
                 <form.Field name="tags">
                   {(field) => (
                     <TagField value={field.state.value} onChange={field.handleChange} />
                   )}
                 </form.Field>
               </Fieldset>
-            </div>
+            </FormCard>
           )}
         </div>
 
-        <footer className="flex items-center justify-between gap-3 rounded-[22px] border border-slate-200/60 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_12px_32px_-18px_rgba(15,23,42,0.18)] dark:border-white/[0.07] dark:bg-white/[0.04] sm:px-5">
+        <footer className="mt-4 flex items-center justify-between gap-3 rounded-[21px] border px-4 py-3 sm:rounded-[26px] sm:px-6"
+          style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}>
           <p className="hidden text-[12px] text-[var(--text-muted)] sm:block">
             {saved ? '' : isDirty && !isEdit ? 'Draft saved automatically' : ''}
             {!isDirty && !saved && 'No changes yet'}
@@ -728,7 +730,8 @@ export function ExerciseEditor({
                 only communicates the state, and is no longer gated on validity
                 — a dead button cannot say WHY it is dead, and this form has
                 twenty-four fields to look through. */}
-            <Button type="submit" disabled={isSubmitting || saved}>
+            <Button type="submit" disabled={isSubmitting || saved} className="rounded-full"
+              style={{ background: 'var(--gradient-brand)', color: '#fff' }}>
               {saved ? (
                 <span className="flex items-center gap-1.5 animate-in zoom-in duration-200">
                   <Check size={14} /> Saved
@@ -832,30 +835,28 @@ function PreviewBlock({ title, children }: { title: string; children: React.Reac
 
 function inputCls(hasError: boolean) {
   return cn(
-    'w-full rounded-xl border bg-white px-3 py-2 text-[13px] text-[var(--text-primary)] outline-none transition-colors',
-    'placeholder:text-slate-400 dark:bg-white/[0.04] dark:placeholder:text-white/25',
+    'min-h-[44px] w-full rounded-[12px] border bg-[var(--bg-card)] px-3.5 py-2 text-[13px] text-[var(--text-primary)] outline-none transition-colors',
+    'placeholder:text-[color:var(--text-muted)]',
     hasError
-      ? 'border-[rgb(var(--rgb-red-500) / 0.5)] focus:border-[var(--danger)]'
-      : 'border-slate-200 focus:border-[rgb(var(--rgb-brand) / 0.5)] focus:ring-2 focus:ring-[rgb(var(--rgb-brand) / 0.15)] dark:border-white/10',
+      ? 'border-[var(--danger)] focus:border-[var(--danger)]'
+      : 'border-[var(--border)] focus:border-[var(--brand)]',
   );
 }
 
 function Fieldset({
-  title, children, columns, icon: Icon,
-}: { title: string; children: React.ReactNode; columns?: boolean; icon?: LucideIcon }) {
+  title, children, columns, icon: Icon, last = false,
+}: { title: string; children: React.ReactNode; columns?: boolean; icon?: LucideIcon; last?: boolean }) {
   return (
-    // The card is a div around the fieldset, not the fieldset itself: a
-    // bordered fieldset notches its border around the legend.
-    <div className="rounded-[22px] border border-slate-200/60 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:border-white/[0.07] dark:bg-white/[0.04] sm:p-5">
-      <fieldset>
-        <legend className="mb-3.5 flex items-center gap-2 text-[15px] font-[750] tracking-[-0.01em] text-[var(--text-primary)]">
+    <div className={cn(!last && 'mb-7 border-b pb-7')} style={last ? undefined : { borderColor: 'var(--border)' }}>
+      <fieldset className="m-0 min-w-0 border-0 p-0">
+        <legend className="mb-3.5 flex items-center gap-2 font-display text-[19px] font-[700] leading-tight tracking-[-0.018em] text-[var(--text-primary)]">
           {Icon && (
             <span
               aria-hidden
-              className="flex h-7 w-7 items-center justify-center rounded-[9px] text-white"
-              style={{ background: 'linear-gradient(135deg, var(--rg-from), var(--rg-to))' }}
+              className="flex h-8 w-8 items-center justify-center rounded-[10px]"
+              style={{ background: 'color-mix(in srgb, var(--rg-from) 12%, transparent)', color: 'var(--rg-from)' }}
             >
-              <Icon size={14} />
+              <Icon size={15} />
             </span>
           )}
           {title}

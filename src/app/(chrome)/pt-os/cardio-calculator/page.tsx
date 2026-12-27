@@ -21,6 +21,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import Guard from '@/components/Guard';
 import { PageContainer, PageHero, FormField, TextInput, SelectInput } from '@/components/ui';
+import { FormCard, FormSection } from '@/components/ui/form';
 import { AiClientPicker, type AiClientOption } from '@/components/ai/AiClientPicker';
 import { useClientTrainingFacts } from '@/lib/client-training-facts';
 import { HeartPulse, Save, Trash2, TriangleAlert } from 'lucide-react';
@@ -148,28 +149,6 @@ function Metric({
           </span>
         )}
       </dd>
-    </div>
-  );
-}
-
-/** Numbered section heading: inputs → prescription → results → guidance → saved. */
-function SectionHeading({
-  step, title, children,
-}: { step: string; title: string; children?: ReactNode }) {
-  return (
-    <div className="mb-3">
-      <div className="flex items-center gap-2">
-        <span
-          className="flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-[800]"
-          style={{ background: 'rgb(var(--rgb-brand) / 0.10)', color: 'var(--brand)' }}
-        >
-          {step}
-        </span>
-        <h2 className="text-[15px] font-[700]">{title}</h2>
-      </div>
-      {children && (
-        <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>{children}</p>
-      )}
     </div>
   );
 }
@@ -481,12 +460,11 @@ export default function CardioCalculatorPage() {
           title="Cardio Calculator"
         />
 
-        <div className="space-y-5">
+        <div className="mx-auto w-full max-w-[832px]">
+          <FormCard>
           {/* ── 1. Inputs ─────────────────────────────────────────────────── */}
-          <section className="rounded-[14px] border p-4" style={{ borderColor: 'var(--border)' }}>
-            <SectionHeading step="1" title="Client inputs and assessment values">
-              Measured max HR is preferred; the age estimate is used only when it is absent.
-            </SectionHeading>
+          <FormSection index="01" title="Client inputs and assessment values"
+            description="Measured max HR is preferred; the age estimate is used only when it is absent.">
 
             <AiClientPicker selected={client} onSelect={setClient} />
             {client && (
@@ -572,15 +550,11 @@ export default function CardioCalculatorPage() {
                 <NoticeList tone="error" items={inputErrors} />
               </div>
             )}
-          </section>
+          </FormSection>
 
           {/* ── 2. Prescription inputs ────────────────────────────────────── */}
-          <section className="rounded-[14px] border p-4" style={{ borderColor: 'var(--border)' }}>
-            <SectionHeading step="2" title="FITT prescription">
-              Frequency {K11_FITT_REFERENCE.frequencyPerWeek.min}–{K11_FITT_REFERENCE.frequencyPerWeek.max} sessions/week,
-              time {K11_FITT_REFERENCE.sessionMinutes.min}–{K11_FITT_REFERENCE.sessionMinutes.max} min per session
-              (warm-up and cool-down included). Main work below is the workout’s work phase, not the full session.
-            </SectionHeading>
+          <FormSection index="02" title="FITT prescription"
+            description={`Frequency ${K11_FITT_REFERENCE.frequencyPerWeek.min}–${K11_FITT_REFERENCE.frequencyPerWeek.max} sessions/week, time ${K11_FITT_REFERENCE.sessionMinutes.min}–${K11_FITT_REFERENCE.sessionMinutes.max} min per session (warm-up and cool-down included). Main work below is the workout’s work phase, not the full session.`}>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <FormField label="Target calculation">
@@ -652,13 +626,11 @@ export default function CardioCalculatorPage() {
             {fittWarnings.length > 0 && (
               <div className="mt-3"><NoticeList tone="warning" items={fittWarnings} /></div>
             )}
-          </section>
+          </FormSection>
 
           {/* ── 3. Results ────────────────────────────────────────────────── */}
-          <section className="rounded-[14px] border p-4" style={{ borderColor: 'var(--border)' }}>
-            <SectionHeading step="3" title="Calculations and results">
-              Nothing here is stored until it is saved below.
-            </SectionHeading>
+          <FormSection index="03" title="Calculations and results"
+            description="Nothing here is stored until it is saved below.">
 
             <div className="grid gap-4 xl:grid-cols-2">
               {/* K11 target */}
@@ -925,11 +897,10 @@ export default function CardioCalculatorPage() {
                 </div>
               )}
             </div>
-          </section>
+          </FormSection>
 
           {/* ── 4. Recommendations ────────────────────────────────────────── */}
-          <section className="rounded-[14px] border p-4" style={{ borderColor: 'var(--border)' }}>
-            <SectionHeading step="4" title="Recommendations" />
+          <FormSection index="04" title="Recommendations">
 
             {suggestedBand && suggestedBand.key !== intensity && (
               <Notice tone="info">
@@ -959,23 +930,19 @@ export default function CardioCalculatorPage() {
               Max HR estimates are not measurements. This page does not provide medical clearance, diagnosis
               or a universal safe ceiling; use clinical judgement and the client’s recorded restrictions.
             </p>
-          </section>
+          </FormSection>
 
           {/* ── 5. Saved assessment ───────────────────────────────────────── */}
-          <section className="rounded-[14px] border p-4" style={{ borderColor: 'var(--border)' }}>
-            <SectionHeading step="5" title="Saved assessment">
-              Saving writes a draft to this browser only — there is no server-side cardio history. The
-              workout builder shows an Apply action on cardio rows; nothing is saved to a plan until that
-              action is used.
-            </SectionHeading>
+          <FormSection index="05" title="Saved assessment" last
+            description="Saving writes a draft to this browser only — there is no server-side cardio history. The workout builder shows an Apply action on cardio rows; nothing is saved to a plan until that action is used.">
 
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={saveDraft}
                 disabled={!canSave}
-                className="inline-flex h-[44px] items-center gap-2 rounded-[12px] px-4 text-[13px] font-[700] text-white disabled:opacity-40"
-                style={{ background: 'var(--brand)' }}
+                className="inline-flex h-[44px] items-center gap-2 rounded-full px-5 text-[13px] font-[700] text-white disabled:opacity-40"
+                style={{ background: 'var(--gradient-brand)' }}
               >
                 <Save size={15} /> Save for plan builder
               </button>
@@ -983,7 +950,7 @@ export default function CardioCalculatorPage() {
                 <>
                   <Link
                     href="/pt-os/workout-plans"
-                    className="inline-flex h-[44px] items-center rounded-[12px] border px-4 text-[13px] font-[700]"
+                    className="inline-flex h-[44px] items-center rounded-full border px-5 text-[13px] font-[700]"
                     style={{ borderColor: 'var(--border)', color: 'var(--brand)' }}
                   >
                     Open workout plans
@@ -991,7 +958,7 @@ export default function CardioCalculatorPage() {
                   <button
                     type="button"
                     onClick={clearDraft}
-                    className="inline-flex h-[44px] items-center gap-1.5 rounded-[12px] border px-3 text-[12px] font-[700]"
+                    className="inline-flex h-[44px] items-center gap-1.5 rounded-full border px-4 text-[12px] font-[700]"
                     style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
                   >
                     <Trash2 size={14} /> Clear saved draft
@@ -1024,7 +991,8 @@ export default function CardioCalculatorPage() {
                 </Notice>
               </div>
             )}
-          </section>
+          </FormSection>
+          </FormCard>
         </div>
       </PageContainer>
     </Guard>

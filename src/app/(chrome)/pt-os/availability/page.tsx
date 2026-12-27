@@ -22,6 +22,7 @@ import Guard from '@/components/Guard';
 import {
   Button, EmptyState, FormField, PageContainer, PageHero, TextInput,
 } from '@/components/ui';
+import { FormCard, FormSection } from '@/components/ui/form';
 import { api } from '@/lib/api';
 import type { AvailabilityWindow, BookingSettings, TimeOff, TrainerAvailability } from '@/lib/api';
 import { apiBase } from '@/lib/http';
@@ -222,14 +223,11 @@ function Editor({ data, onSaved }: { data: TrainerAvailability; onSaved: () => P
   });
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto w-full max-w-[832px] space-y-5">
+      <FormCard>
       {/* ── Weekly windows ─────────────────────────────────────────────── */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4">
-        <h2 className="text-[15px] font-[700]">Weekly hours</h2>
-        <p className="mb-4 text-[12px] text-slate-500">
-          Clients can book inside these windows only. Adding a window does not
-          create sessions — it opens the hour.
-        </p>
+      <FormSection index="01" title="Weekly hours"
+        description="Clients can book inside these windows only. Adding a window does not create sessions — it opens the hour.">
 
         <div className="space-y-3">
           {WEEKDAYS.map((name, weekday) => {
@@ -239,10 +237,10 @@ function Editor({ data, onSaved }: { data: TrainerAvailability; onSaved: () => P
 
             return (
               <div key={name} className="grid gap-2 sm:grid-cols-[110px_1fr] sm:items-start">
-                <p className="pt-2 text-[13px] font-semibold text-slate-700">{name}</p>
+                <p className="pt-2 text-[13px] font-semibold text-[color:var(--text-primary)]">{name}</p>
                 <div className="space-y-2">
                   {day.length === 0 && (
-                    <p className="pt-2 text-[12px] text-slate-400">Closed</p>
+                    <p className="pt-2 text-[12px] text-[color:var(--text-muted)]">Closed</p>
                   )}
                   {day.map(({ w, index }) => (
                     <div key={index} className="flex items-center gap-2">
@@ -252,7 +250,7 @@ function Editor({ data, onSaved }: { data: TrainerAvailability; onSaved: () => P
                         value={w.start_time}
                         onChange={(e) => patchWindow(index, { start_time: e.target.value })}
                       />
-                      <span className="text-slate-400">–</span>
+                      <span className="text-[color:var(--text-muted)]">–</span>
                       <TextInput
                         type="time"
                         aria-label={`${name} end`}
@@ -263,7 +261,7 @@ function Editor({ data, onSaved }: { data: TrainerAvailability; onSaved: () => P
                         type="button"
                         aria-label={`Remove ${name} window`}
                         onClick={() => removeWindow(index)}
-                        className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-red-600"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-[color:var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[color:var(--danger-text)]"
                       >
                         <Trash2 size={15} />
                       </button>
@@ -272,7 +270,7 @@ function Editor({ data, onSaved }: { data: TrainerAvailability; onSaved: () => P
                   <button
                     type="button"
                     onClick={() => addWindow(weekday)}
-                    className="inline-flex items-center gap-1 text-[12px] font-semibold text-violet-700 hover:underline"
+                    className="inline-flex min-h-[44px] items-center gap-1 text-[12px] font-[680] text-[color:var(--brand)] hover:underline"
                   >
                     <Plus size={13} /> Add window
                   </button>
@@ -283,19 +281,16 @@ function Editor({ data, onSaved }: { data: TrainerAvailability; onSaved: () => P
         </div>
 
         <div className="mt-4 flex justify-end">
-          <Button onClick={saveWeek} disabled={busy !== null}>
+          <Button onClick={saveWeek} disabled={busy !== null} className="rounded-full"
+            style={{ background: 'var(--gradient-brand)', color: '#fff' }}>
             {busy === 'week' ? 'Saving…' : 'Save weekly hours'}
           </Button>
         </div>
-      </section>
+      </FormSection>
 
       {/* ── Time off ───────────────────────────────────────────────────── */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4">
-        <h2 className="text-[15px] font-[700]">Time off</h2>
-        <p className="mb-4 text-[12px] text-slate-500">
-          Whole days with no bookings. Days that already have a session are
-          refused — move those sessions first.
-        </p>
+      <FormSection index="02" title="Time off"
+        description="Whole days with no bookings. Days that already have a session are refused — move those sessions first.">
 
         <div className="grid gap-2 sm:grid-cols-4">
           <FormField label="From">
@@ -311,25 +306,25 @@ function Editor({ data, onSaved }: { data: TrainerAvailability; onSaved: () => P
               onChange={(e) => setRange((r) => ({ ...r, reason: e.target.value }))} />
           </FormField>
           <div className="self-end pb-0.5">
-            <Button variant="secondary" onClick={addTimeOff} disabled={busy !== null}>
+            <Button variant="outline" onClick={addTimeOff} disabled={busy !== null} className="rounded-full">
               {busy === 'timeoff' ? 'Adding…' : 'Add time off'}
             </Button>
           </div>
         </div>
 
         {timeOff.length > 0 && (
-          <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
+          <ul className="mt-4 divide-y border-t" style={{ borderColor: 'var(--border)' }}>
             {timeOff.map((t) => (
               <li key={t.id} className="flex items-center justify-between gap-3 py-2.5">
-                <p className="text-[13px] text-slate-700">
+                <p className="text-[13px] text-[color:var(--text-primary)]">
                   {t.starts_on === t.ends_on ? t.starts_on : `${t.starts_on} → ${t.ends_on}`}
-                  {t.reason ? <span className="text-slate-400"> · {t.reason}</span> : null}
+                  {t.reason ? <span className="text-[color:var(--text-muted)]"> · {t.reason}</span> : null}
                 </p>
                 <button
                   type="button"
                   aria-label={`Remove time off ${t.starts_on}`}
                   onClick={() => removeTimeOff(t.id)}
-                  className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-red-600"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-[color:var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[color:var(--danger-text)]"
                 >
                   <Trash2 size={15} />
                 </button>
@@ -337,14 +332,11 @@ function Editor({ data, onSaved }: { data: TrainerAvailability; onSaved: () => P
             ))}
           </ul>
         )}
-      </section>
+      </FormSection>
 
       {/* ── Slot settings ──────────────────────────────────────────────── */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4">
-        <h2 className="text-[15px] font-[700]">Booking settings</h2>
-        <p className="mb-4 text-[12px] text-slate-500">
-          These decide how a window becomes bookable slots.
-        </p>
+      <FormSection index="03" title="Booking settings"
+        description="These decide how a window becomes bookable slots.">
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <FormField label="Session length (min)">
@@ -365,21 +357,16 @@ function Editor({ data, onSaved }: { data: TrainerAvailability; onSaved: () => P
         </div>
 
         <div className="mt-4 flex justify-end">
-          <Button onClick={saveSettings} disabled={busy !== null}>
+          <Button onClick={saveSettings} disabled={busy !== null} className="rounded-full"
+            style={{ background: 'var(--gradient-brand)', color: '#fff' }}>
             {busy === 'settings' ? 'Saving…' : 'Save settings'}
           </Button>
         </div>
-      </section>
+      </FormSection>
 
       {/* ── Calendar feed ──────────────────────────────────────────────── */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4">
-        <h2 className="text-[15px] font-[700]">Calendar feed</h2>
-        <p className="mb-3 text-[12px] text-slate-500">
-          A read-only subscription: booked sessions appear in your calendar, and
-          nothing in the calendar can change them. Saving booking settings the
-          first time creates the link; later saves keep it. Treat the link as a
-          password — anyone holding it can read your sessions.
-        </p>
+      <FormSection index="04" title="Calendar feed"
+        description="A read-only subscription: booked sessions appear in your calendar, and nothing in the calendar can change them. Saving booking settings the first time creates the link; later saves keep it. Treat the link as a password — anyone holding it can read your sessions.">
 
         {feedUrl ? (
           <div className="space-y-2">
@@ -387,7 +374,7 @@ function Editor({ data, onSaved }: { data: TrainerAvailability; onSaved: () => P
               onFocus={(e) => e.currentTarget.select()} />
             <div className="flex flex-wrap gap-2">
               <Button
-                variant="secondary"
+                variant="outline" className="rounded-full"
                 onClick={() => {
                   navigator.clipboard.writeText(feedUrl)
                     .then(() => toast.success('Link copied'))
@@ -401,35 +388,38 @@ function Editor({ data, onSaved }: { data: TrainerAvailability; onSaved: () => P
                   href={googleUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-[13px] font-semibold text-slate-700 hover:border-slate-300"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 text-[13px] font-[660] text-[color:var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
+                  style={{ borderColor: 'var(--border)' }}
                 >
                   <ExternalLink size={14} /> Add to Google Calendar
                 </a>
               )}
-              <Button variant="secondary" onClick={rotateToken} disabled={busy !== null}>
+              <Button variant="outline" className="rounded-full" onClick={rotateToken} disabled={busy !== null}>
                 <RefreshCw size={14} /> {busy === 'token' ? 'Rotating…' : 'Rotate link'}
               </Button>
             </div>
           </div>
         ) : (
-          <p className="inline-flex items-center gap-1.5 text-[12px] text-slate-500">
+          <p className="inline-flex items-center gap-1.5 text-[12px] text-[color:var(--text-muted)]">
             <Check size={13} /> Save booking settings once to create your link.
           </p>
         )}
-      </section>
+      </FormSection>
 
       {/* ── Reminders ──────────────────────────────────────────────────── */}
-      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-        <p className="flex flex-wrap items-center gap-2 text-[13px] text-slate-600">
-          <Bell size={15} className="text-violet-600" />
+      <FormSection index="05" title="Reminders" last>
+        <p className="flex flex-wrap items-center gap-2 rounded-[14px] px-3.5 py-3 text-[13px]"
+          style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
+          <Bell size={15} style={{ color: 'var(--brand)' }} />
           Clients get an in-app reminder 24 hours and 2 hours before every
           session. To also send it on WhatsApp, turn on the session reminder
           rule.
-          <Link href="/engagement/automation" className="font-semibold text-violet-700 hover:underline">
+          <Link href="/engagement/automation" className="font-[680]" style={{ color: 'var(--brand)' }}>
             Open Automation
           </Link>
         </p>
-      </section>
+      </FormSection>
+      </FormCard>
     </div>
   );
 }

@@ -16,7 +16,7 @@ import {
 } from '@/lib/forms/schemas/sessionBalance';
 import { Button, PageContainer, PageHero } from '@/components/ui';
 import {
-  TextField, NumberField, SelectField, DateFieldControl, FormErrorBanner, FormSection,
+  TextField, NumberField, SelectField, DateFieldControl, FormErrorBanner, FormSection, FormCard,
 } from '@/components/ui/form';
 
 /**
@@ -99,6 +99,7 @@ function SessionBalanceInner() {
 
         />
 
+        <div className="mx-auto w-full max-w-[832px] space-y-5">
         {/* Low Balance Alert */}
         {(balances.data as any[] || []).length > 0 && (
           <m.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
@@ -114,10 +115,9 @@ function SessionBalanceInner() {
           </m.div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div>
-            <FormSection icon={<Plus size={14} />} title="Add Session Package"
-              description="Sessions left are counted from this package" tone="rose">
+        <FormCard>
+            <FormSection index="01" title="Add session package"
+              description="Sessions left are counted from this package" last>
             <form noValidate onSubmit={(e) => { e.preventDefault(); void f.submit(); }} className="space-y-3">
               <form.Field name="client_id">
                 {(field) => (
@@ -157,9 +157,9 @@ function SessionBalanceInner() {
               </Button>
             </form>
             </FormSection>
-          </div>
+        </FormCard>
 
-          <div className="rounded-[20px] p-6" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+          <div className="relative rounded-[21px] border px-3.5 py-5 sm:rounded-[26px] sm:px-8 sm:py-7" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-[18px] font-[760]" style={{ color: 'var(--text-primary)' }}>
                 {scope === 'low' ? 'Low Balances' : 'All Balances'}
@@ -217,16 +217,14 @@ function SessionBalanceInner() {
               )}
             </div>
           </div>
-        </div>
 
         {/* PT session ledger (migration 311): balances, terms, corrections,
             manual credits, policy and append-only history for the selected
             client. Legacy balances above stay untouched. */}
         {selectedClientId && (
-          <div className="mt-6">
-            <SessionLedgerPanel clientId={selectedClientId} onChanged={reloadBalances} />
-          </div>
+          <SessionLedgerPanel clientId={selectedClientId} onChanged={reloadBalances} />
         )}
+        </div>
       </PageContainer>
     </Guard>
   );

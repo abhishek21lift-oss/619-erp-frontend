@@ -18,7 +18,7 @@ import { MultiSelectChips } from '@/components/pt-os/MultiSelectChips';
 import {
   NumberField, SelectField, TextAreaField, useStandaloneField,
 } from '@/components/ui/form';
-import { gray, indigo, rgba, semantic } from '@/lib/palette';
+import { indigo, rgba, semantic } from '@/lib/palette';
 import {
   sectionAnswered, visibleControls,
   type Answers, type InterviewControl, type InterviewField, type InterviewSection as Section,
@@ -33,7 +33,6 @@ export function InterviewSection({
   onChange: (field: InterviewField, next: string | string[]) => void;
 }) {
   const titleId = useId();
-  const Icon = section.icon;
   const progress = sectionAnswered(section, answers);
   const complete = progress.total > 0 && progress.answered === progress.total;
 
@@ -41,22 +40,13 @@ export function InterviewSection({
     <section
       id={`section-${section.id}`}
       aria-labelledby={titleId}
-      className="scroll-mt-20 rounded-[20px] p-4 sm:p-5"
-      style={{
-        background: 'var(--bg-card)',
-        border: `1px solid ${complete ? rgba(semantic.success, 0.30) : 'var(--border)'}`,
-        boxShadow: complete ? `0 10px 30px -24px ${rgba(semantic.success, 0.55)}` : 'none',
-      }}
+      className="scroll-mt-24 border-b pb-7 last:border-b-0 last:pb-0"
+      style={{ borderColor: 'var(--border)' }}
     >
-      <div className="flex items-start gap-3.5">
-        <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px]"
-          style={{ background: gray[900] }}>
-          <Icon size={20} color={indigo[300]} />
-        </span>
-
+      <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="text-[12px] font-[800] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
+            <span className="font-display text-[12px] font-[700] tracking-[0.03em]" style={{ color: 'var(--warning-text)' }}>
               {String(index + 1).padStart(2, '0')} · {section.label}
             </span>
             {complete && (
@@ -71,14 +61,14 @@ export function InterviewSection({
               </span>
             )}
           </div>
-          <h2 id={titleId} className="mt-1 text-[17px] font-[780] leading-snug tracking-[-0.018em] sm:text-[19px]"
+          <h2 id={titleId} className="mt-0.5 font-display text-[19px] font-[700] leading-snug tracking-[-0.018em]"
             style={{ color: 'var(--text-primary)', textWrap: 'balance' }}>
             {section.prompt}
           </h2>
         </div>
       </div>
 
-      <div className="mt-4 space-y-4">
+      <div className="mt-3.5 space-y-4">
         {visibleControls(section, answers).map((control) => (
           <Control key={control.key} control={control} value={answers[control.key]} onChange={onChange} />
         ))}
@@ -261,22 +251,19 @@ export function SourceFactsCard({ clientId, lifestyle, unavailable = false }: {
     <section
       id="section-source"
       aria-labelledby={titleId}
-      className="scroll-mt-20 overflow-hidden rounded-[20px]"
-      style={{
-        background: 'linear-gradient(155deg, var(--bg-card) 0%, var(--bg-subtle) 100%)',
-        border: '1px solid var(--border)',
-      }}
+      className="scroll-mt-20 mb-7 border-b pb-7"
+      style={{ borderColor: 'var(--border)' }}
     >
-      <div className="flex items-start gap-3.5 p-4 sm:p-5">
-        <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]"
-          style={{ background: rgba(indigo[500], 0.10), border: `1px solid ${rgba(indigo[500], 0.14)}` }}>
-          <HeartPulse size={19} color={indigo[600]} />
+      <div className="flex items-start gap-3">
+        <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]"
+          style={{ background: 'color-mix(in srgb, var(--brand) 10%, transparent)' }}>
+          <HeartPulse size={17} style={{ color: 'var(--brand)' }} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-[800] uppercase tracking-[0.12em]" style={{ color: 'var(--text-muted)' }}>
+          <p className="font-display text-[12px] font-[700] tracking-[0.03em]" style={{ color: 'var(--warning-text)' }}>
             From the Lifestyle Assessment
           </p>
-          <h2 id={titleId} className="mt-0.5 text-[16px] font-[780] tracking-[-0.015em]"
+          <h2 id={titleId} className="mt-0.5 font-display text-[19px] font-[700] leading-tight tracking-[-0.018em]"
             style={{ color: 'var(--text-primary)' }}>
             Lifestyle habits
           </h2>
@@ -291,9 +278,9 @@ export function SourceFactsCard({ clientId, lifestyle, unavailable = false }: {
         </Link>
       </div>
 
-      <dl className="grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-4" style={{ background: 'var(--border)' }}>
+      <dl className="mt-3.5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {facts.map((fact) => (
-          <div key={fact.label} className="px-4 py-3 sm:px-5" style={{ background: 'var(--bg-card)' }}>
+          <div key={fact.label} className="rounded-[14px] px-3.5 py-3" style={{ background: 'var(--bg-subtle)' }}>
             <dt className="text-[12px] font-[760] uppercase tracking-[0.10em]" style={{ color: 'var(--text-muted)' }}>
               {fact.label}
             </dt>
@@ -305,7 +292,7 @@ export function SourceFactsCard({ clientId, lifestyle, unavailable = false }: {
       </dl>
 
       {unavailable ? (
-        <p className="px-4 pb-4 text-[12px] leading-snug sm:px-5" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-3 text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>
           The Lifestyle Assessment could not be loaded.{' '}
           <Link href={`/pt-os/lifestyle-assessment?client_id=${clientId}`} className="font-[720]" style={{ color: indigo[600] }}>
             Open it
@@ -313,7 +300,7 @@ export function SourceFactsCard({ clientId, lifestyle, unavailable = false }: {
           to check.
         </p>
       ) : !lifestyle && (
-        <p className="px-4 pb-4 text-[12px] leading-snug sm:px-5" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-3 text-[12px] leading-snug" style={{ color: 'var(--text-muted)' }}>
           No Lifestyle Assessment yet.{' '}
           <Link href={`/pt-os/lifestyle-assessment?client_id=${clientId}`} className="font-[720]" style={{ color: indigo[600] }}>
             Record one

@@ -30,6 +30,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle2, Clock3, Loader2, MessagesSquare, Pencil, Plus, User } from 'lucide-react';
 import Guard from '@/components/Guard';
 import { Button, HeroChip, PageContainer, PageHero } from '@/components/ui';
+import { FormCard } from '@/components/ui/form';
 import ClientPicker from '@/components/pt-os/shared/ClientPicker';
 import { InterviewSection, SourceFactsCard, type LifestyleFacts } from '@/components/pt-os/interview/InterviewSection';
 import JourneyNextButton from '@/components/pt-os/client/JourneyNextButton';
@@ -290,17 +291,21 @@ function InterviewForm({ clientId }: { clientId: string }) {
         <>
           <SectionNav answers={answers} />
 
-          <form id="interview-form" className="mx-auto w-full max-w-3xl space-y-3 pb-32"
+          <form id="interview-form" className="mx-auto w-full max-w-[832px] pb-32"
             onSubmit={(e) => { e.preventDefault(); save(current?.status === 'completed' ? 'changes' : 'completed'); }}>
-            <SourceFactsCard clientId={clientId} lifestyle={lifestyle} unavailable={lifestyleFailed} />
-            {INTERVIEW_SECTIONS.map((section, i) => (
-              <InterviewSection key={section.id} section={section} index={i} answers={answers}
-                onChange={setField} />
-            ))}
+            <FormCard>
+              <SourceFactsCard clientId={clientId} lifestyle={lifestyle} unavailable={lifestyleFailed} />
+              <div className="space-y-7">
+                {INTERVIEW_SECTIONS.map((section, i) => (
+                  <InterviewSection key={section.id} section={section} index={i} answers={answers}
+                    onChange={setField} />
+                ))}
+              </div>
+            </FormCard>
           </form>
 
-          <div className="page-action-bar" style={{ background: 'var(--bg-card)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
-            <div className="mx-auto max-w-3xl px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+          <div className="page-action-bar" style={{ background: 'var(--canvas-quiet, var(--bg-card))', borderTop: '1px solid var(--border)' }}>
+            <div className="mx-auto max-w-[832px] px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
               <p className="min-w-0 flex-1 text-[12.5px] font-[650]" style={{ color: 'var(--text-muted)' }} aria-live="polite">
                 <span className="tabular-nums" style={{ color: 'var(--text-primary)' }}>{progress.answered}</span> of {progress.total} answered
               </p>
@@ -311,7 +316,7 @@ function InterviewForm({ clientId }: { clientId: string }) {
                       Cancel
                     </Button>
                     <Button type="submit" form="interview-form" disabled={saving !== null} loading={saving === 'changes'}
-                      style={{ background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', color: '#fff' }}>
+                      className="rounded-full" style={{ background: 'var(--gradient-brand)', color: '#fff' }}>
                       Save changes
                     </Button>
                   </>
@@ -321,7 +326,7 @@ function InterviewForm({ clientId }: { clientId: string }) {
                       Save draft
                     </Button>
                     <Button type="submit" form="interview-form" disabled={saving !== null || progress.answered === 0} loading={saving === 'completed'}
-                      style={{ background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', color: '#fff' }}>
+                      className="rounded-full" style={{ background: 'var(--gradient-brand)', color: '#fff' }}>
                       Complete interview
                     </Button>
                   </>
@@ -338,7 +343,7 @@ function InterviewForm({ clientId }: { clientId: string }) {
 /** The section anchors, with how much of each section is answered. */
 function SectionNav({ answers }: { answers: Answers }) {
   return (
-    <nav aria-label="Interview sections" className="mx-auto w-full max-w-3xl">
+    <nav aria-label="Interview sections" className="mx-auto w-full max-w-[832px]">
       <ul className="flex gap-2 overflow-x-auto pb-0.5">
         {INTERVIEW_SECTIONS.map((section) => {
           const Icon = section.icon;
@@ -380,7 +385,7 @@ function InterviewSummary({
   onBack: () => void;
 }) {
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-3">
+    <div className="mx-auto w-full max-w-[832px] space-y-3">
       <div role="status" className="flex items-center gap-3 rounded-[18px] p-4"
         style={{ background: 'linear-gradient(135deg, rgb(var(--rgb-emerald-500) / 0.10), rgb(var(--rgb-emerald-500) / 0.04))', border: `1px solid ${rgba(semantic.success, 0.22)}` }}>
         <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px]"
