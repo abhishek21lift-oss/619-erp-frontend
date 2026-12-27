@@ -483,7 +483,6 @@ export function ExercisePickerPanel({
               type="text" value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search exercises"
-              placeholder="Search exercises"
               // The right inset clears whatever sits in the gutter: the
               // spinner alone, or the spinner beside the mic.
               className={cn(
@@ -492,6 +491,15 @@ export function ExercisePickerPanel({
               )}
               style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
             />
+            {!search && (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute left-[38px] top-1/2 -translate-y-1/2 text-[13px]"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                Search exercises
+              </span>
+            )}
             <div className="absolute right-[3px] top-1/2 flex -translate-y-1/2 items-center gap-1">
               {loading && (
                 <Loader2 size={13} className="animate-spin" style={{ color: 'var(--text-muted)' }} />
@@ -849,7 +857,7 @@ export function ExercisePickerPanel({
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-1.5">
                               <span className="truncate text-[13.5px] font-[650] leading-tight" style={{ color: 'var(--text-primary)' }}>{ex.name}</span>
-                              {ex.is_favorite && <Star size={11} className="shrink-0" style={{ color: 'var(--warning)' }} fill="currentColor" />}
+                              {ex.is_favorite && <Star size={11} className="shrink-0" style={{ color: 'var(--warning-text)' }} fill="currentColor" />}
                               {ex.is_custom && (
                                 <span className="shrink-0 rounded px-1 py-px text-[12px] font-bold uppercase tracking-wide" style={{ background: 'rgb(var(--rgb-brand) / 0.10)', color: 'var(--text-brand)' }}>
                                   Custom
