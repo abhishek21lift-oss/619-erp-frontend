@@ -32,7 +32,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { ArrowLeft, Dumbbell, Plus } from 'lucide-react';
 import Guard from '@/components/Guard';
-import { Button, EmptyState, PageActions, PageContainer, PageHero } from '@/components/ui';
+import { EmptyState, PageContainer, PageHero } from '@/components/ui';
 import { ExercisePickerPanel } from '@/components/pt-os/workout-log/ExercisePicker';
 import { addSequentially } from '@/components/pt-os/builder/addSequentially';
 import { api } from '@/lib/api';
@@ -199,24 +199,30 @@ export default function AddExercisesScreen({
           title="Add exercises"
           subtitle={`${DAY_NAMES[day]} · pick as many as you like`}
         />
-        <PageActions>
-          <Button onClick={openNewExercise} iconLeft={<Plus size={16} />}>
-            New exercise
-          </Button>
-          <Button variant="secondary" onClick={goBack} iconLeft={<ArrowLeft size={16} />}>
-            Back to builder
-          </Button>
-        </PageActions>
 
-        <div className="mx-auto w-full max-w-3xl">
-          <div
-            className="rounded-[20px] p-4 sm:p-5"
-            style={{
-              background: 'var(--bg-elevated)',
-              border: '1px solid var(--border)',
-              boxShadow: '0 4px 24px rgb(var(--rgb-gray-900) / 0.06)',
-            }}
-          >
+        <div className="mx-auto mt-[5px] w-full max-w-3xl">
+          <div className="flex h-11 items-center justify-between px-1">
+            <button
+              type="button"
+              onClick={goBack}
+              className="inline-flex h-11 items-center gap-1.5 rounded-full px-1 text-[12px] font-[650] transition hover:opacity-70"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              <ArrowLeft size={15} /> Back to builder
+            </button>
+            <button
+              type="button"
+              onClick={openNewExercise}
+              className="inline-flex h-11 items-center gap-1.5 rounded-full px-1 text-[12px] font-[690] transition hover:opacity-70"
+              style={{ color: 'var(--text-brand)' }}
+            >
+              <Plus size={14} /> New exercise
+            </button>
+          </div>
+
+          {/* Room for the floating batch dock (only present while a batch is
+              selected) so the last row can scroll clear of it. */}
+          <div className="mt-1 pb-20">
             <ExercisePickerPanel
               live
               multiple

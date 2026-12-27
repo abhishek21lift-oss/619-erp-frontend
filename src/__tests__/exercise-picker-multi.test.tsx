@@ -22,11 +22,12 @@ import { ExercisePicker } from '@/components/pt-os/workout-log/ExercisePicker';
 vi.mock('@/lib/toast', () => ({ useToast: () => ({ toast: { error: vi.fn(), success: vi.fn() } }) }));
 
 const listMock = vi.fn();
+const metaMock = vi.fn();
 const markUsed = vi.fn(async () => ({}));
 vi.mock('@/lib/api', () => ({
   api: {
     exercises: {
-      meta: async () => ({ muscles_by_region: {}, equipment: [] }),
+      meta: (...a: unknown[]) => metaMock(...a),
       recent: async () => ({ exercises: [] }),
       list: (...a: unknown[]) => listMock(...a),
       markUsed: (...a: unknown[]) => markUsed(...a),
@@ -56,6 +57,8 @@ function setup(props: Partial<React.ComponentProps<typeof ExercisePicker>> = {})
 
 beforeEach(() => {
   listMock.mockReset();
+  metaMock.mockReset();
+  metaMock.mockResolvedValue({ muscles_by_region: {}, equipment: [] });
   markUsed.mockClear();
   listMock.mockResolvedValue({ exercises: [SQUAT, BENCH, ROW] });
 });
@@ -93,7 +96,19 @@ describe('selecting does not close the dialog', () => {
     fireEvent.click(row);
     fireEvent.click(row);
     expect(row).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByRole('button', { name: /^add$/i })).toBeDisabled();
+    // The floating dock only exists while something is picked.
+    expect(screen.queryByRole('button', { name: /^add( \d+)?$/i })).toBeNull();
+  });
+
+  it('shows picked names in order in the dock', async () => {
+    setup();
+    await settle();
+    fireEvent.click(await screen.findByText('Barbell Bench Press'));
+    fireEvent.click(screen.getByText('Back Squat'));
+
+    expect(screen.getByText('2 selected')).toBeInTheDocument();
+    expect(screen.getByText('Barbell Bench Press · Back Squat')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Clear selection' })).toBeInTheDocument();
   });
 });
 
@@ -149,7 +164,8 @@ describe('adding the batch', () => {
   it('does nothing when nothing is selected', async () => {
     const { onSelectMany, onClose } = setup();
     await settle();
-    expect(screen.getByRole('button', { name: /^add$/i })).toBeDisabled();
+    // Nothing selected means no dock and no commit button at all.
+    expect(screen.queryByRole('button', { name: /^add( \d+)?$/i })).toBeNull();
 
     // Driven through the KEYBOARD, not by clicking the button. A disabled
     // button swallows fireEvent.click, so clicking it passes whether or not
@@ -166,8 +182,9 @@ describe('adding the batch', () => {
     const { onClose } = setup();
     await settle();
     fireEvent.click(await screen.findByText('Back Squat'));
+    expect(screen.getByRole('button', { name: /add 1/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /clear/i }));
-    expect(screen.getByRole('button', { name: /^add$/i })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /^add( \d+)?$/i })).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -273,7 +290,69 @@ describe('a batch never outlives the dialog', () => {
       <ExercisePicker open onClose={() => {}} onSelect={() => {}} onSelectMany={onSelectMany} multiple />,
     );
     await settle();
-    expect(screen.getByRole('button', { name: /^add$/i })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /^add( \d+)?$/i })).toBeNull();
+  });
+});
+
+describe('filters as dropdowns', () => {
+  beforeEach(() => {
+    metaMock.mockResolvedValue({
+      body_groups: [
+        { slug: 'chest', name: 'Chest' },
+        { slug: 'back', name: 'Back' },
+      ],
+      muscles_by_region: {},
+      equipment: [{ slug: 'barbell', name: 'Barbell' }, { slug: 'dumbbell', name: 'Dumbbell' }],
+    });
+  });
+
+  it('filters by body part and equipment, and closes the menu on pick', async () => {
+    setup();
+    await settle();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Body part' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Chest' }));
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Chest' })).toBeInTheDocument();
+    await waitFor(() => expect(listMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ body_group: 'chest' }),
+    ));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Equipment' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Barbell' }));
+    await waitFor(() => expect(listMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ body_group: 'chest', equipment: 'barbell' }),
+    ));
+  });
+
+  it('dismisses an open menu on outside press and on Escape', async () => {
+    const { onClose } = setup();
+    await settle();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Body part' }));
+    expect(screen.getByRole('listbox', { name: 'Body part' })).toBeInTheDocument();
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('listbox')).toBeNull();
+
+    const equipment = screen.getByRole('button', { name: 'Equipment' });
+    fireEvent.click(equipment);
+    expect(screen.getByRole('listbox', { name: 'Equipment' })).toBeInTheDocument();
+    // Escape from the focused trigger closes the menu, not the dialog.
+    fireEvent.keyDown(equipment, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('toggles the favourites-only filter', async () => {
+    setup();
+    await settle();
+    const fav = screen.getByRole('button', { name: 'Favourites only' });
+    expect(fav).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(fav);
+    expect(fav).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => expect(listMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ favorites_only: 'true' }),
+    ));
   });
 });
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, Dumbbell, X, Clock, Star, Loader2, CornerDownLeft, Check, PlusCircle, Mic } from 'lucide-react';
+import { Search, X, Clock, Star, Loader2, Check, PlusCircle, Mic, ChevronDown, Plus } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useSearchFieldFocus } from '@/lib/search-field-focus';
 import { useVoiceSearch } from '@/hooks/useVoiceSearch';
@@ -126,7 +126,9 @@ export interface ExercisePickerPanelProps {
 
 
 const PAGE_SIZE = 60;
-const ROW_HEIGHT = 56;
+// Option B cards: 64px tall with an 8px gap; the virtualiser steps by 72.
+const ROW_HEIGHT = 72;
+const ROW_CARD_HEIGHT = 64;
 // The scrolling list's height. Raised from 360 with batch mode: picking six
 // movements through a six-row window means scrolling the library more than
 // reading it, and the whole point of collecting a batch is seeing enough of
@@ -162,6 +164,7 @@ export function ExercisePickerPanel({
   const [region, setRegion] = useState('');
   const [equipment, setEquipment] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [openMenu, setOpenMenu] = useState<'region' | 'equipment' | null>(null);
   const [meta, setMeta] = useState<ExerciseMeta | null>(null);
   const [exercises, setExercises] = useState<LibraryExercise[]>([]);
   const [recent, setRecent] = useState<LibraryExercise[]>([]);
@@ -170,6 +173,7 @@ export function ExercisePickerPanel({
 
   const reqId = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
+  const filterRef = useRef<HTMLDivElement>(null);
 
   const existing = useMemo(() => new Set(existingIds), [existingIds]);
 
@@ -209,9 +213,31 @@ export function ExercisePickerPanel({
   useEffect(() => {
     if (!live) {
       setSearch(''); setRegion(''); setEquipment('');
-      setFavoritesOnly(false); setActive(0);
+      setFavoritesOnly(false); setActive(0); setOpenMenu(null);
     }
   }, [live]);
+
+  // The dropdown is a popover, not a modal: a tap anywhere else dismisses it.
+  useEffect(() => {
+    if (!openMenu) return;
+    const onDown = (e: MouseEvent) => {
+      if (!filterRef.current?.contains(e.target as Node)) setOpenMenu(null);
+    };
+    // Escape closes the menu first. Capture on window so a surrounding dialog
+    // does not also close on the same press.
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      setOpenMenu(null);
+    };
+    document.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onEsc, true);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onEsc, true);
+    };
+  }, [openMenu]);
 
   const load = useCallback(async () => {
     const id = ++reqId.current;
@@ -328,7 +354,7 @@ export function ExercisePickerPanel({
   const showVoice = voiceSearch && voice.supported;
   const voiceNote = voice.error || (voice.listening ? 'Listening… say an exercise name.' : '');
 
-  const showRecentChips = !search && !region && !equipment && !favoritesOnly && recentNames.length > 0;
+  const showRecentChips = !multiple && !search && !region && !equipment && !favoritesOnly && recentNames.length > 0;
   const showRecentList  = !search && !region && !equipment && !favoritesOnly && recent.length > 0;
   const rows = showRecentList ? recent : exercises;
   // The name is only offered for authoring when the library does not already
@@ -337,6 +363,22 @@ export function ExercisePickerPanel({
     ? rows.some((ex) => ex.name.trim().toLowerCase() === customName.toLowerCase())
     : false;
   const showCreate = Boolean(onCreateExercise && customName && !exactMatch);
+
+  const hasFilters = Boolean(region || equipment || favoritesOnly);
+  const searching = Boolean(search.trim());
+  const sectionTitle = searching
+    ? 'Search results'
+    : hasFilters
+      ? 'Matching exercises'
+      : showRecentList
+        ? 'You programme often'
+        : 'All exercises';
+  const sectionHint = searching || hasFilters ? `${rows.length} found` : 'Tap + to add';
+
+  const clearFilters = () => {
+    setSearch(''); setRegion(''); setEquipment('');
+    setFavoritesOnly(false); setOpenMenu(null); setActive(0);
+  };
 
   const virtual = useVirtualList(rows, ROW_HEIGHT, VIEWPORT);
 
@@ -351,6 +393,11 @@ export function ExercisePickerPanel({
   // can never outlive the state it reads.
   const onKeyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   onKeyRef.current = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && openMenu) {
+      e.preventDefault();
+      setOpenMenu(null);
+      return;
+    }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActive((i) => Math.min(i + 1, rows.length - 1));
@@ -390,49 +437,64 @@ export function ExercisePickerPanel({
     else if (top + ROW_HEIGHT > el.scrollTop + VIEWPORT) el.scrollTop = top + ROW_HEIGHT - VIEWPORT;
   }, [active]);
 
-  const regions = useMemo(
-    () => meta?.body_groups?.length
-      ? meta.body_groups.map((g) => g.slug)
-      : Object.keys(meta?.muscles_by_region || {}),
-    [meta]
-  );
+  const regionOptions = useMemo(() => {
+    if (meta?.body_groups?.length) {
+      return meta.body_groups.map((g) => ({ value: g.slug, label: g.name || g.slug }));
+    }
+    return Object.keys(meta?.muscles_by_region || {}).map((r) => ({ value: r, label: r }));
+  }, [meta]);
 
   /**
-   * The equipment filter chips.
+   * The equipment filter options.
    *
-   * Read the same defensive way as `regions` above, which is the point: the
-   * chip row below tested `meta && meta.equipment.length`, guarding the object
-   * and not the field. /api/exercises/meta answering without `equipment` —
-   * an older deployment, a partial response, a proxy trimming the body — then
-   * threw on `.length` during render, and a throw in render takes the whole
-   * /pt-os segment to its error boundary. The trainer sees "Something went
-   * wrong" where they wanted a list of exercises, over a filter row that is
-   * decoration.
+   * Read defensively for the same reason as `regionOptions`: the old chip row
+   * tested `meta && meta.equipment.length`, guarding the object and not the
+   * field. /api/exercises/meta answering without `equipment` — an older
+   * deployment, a partial response, a proxy trimming the body — then threw on
+   * `.length` during render, and a throw in render takes the whole /pt-os
+   * segment to its error boundary. The trainer sees "Something went wrong"
+   * where they wanted a list of exercises, over a filter row that is decoration.
    */
-  const equipmentFilters = useMemo(() => meta?.equipment ?? [], [meta]);
+  const equipmentFilters = useMemo(
+    () => (meta?.equipment ?? []).map((q) => ({ value: q.slug, label: q.name || q.slug })),
+    [meta],
+  );
+
+  const regionLabel = regionOptions.find((o) => o.value === region)?.label || region || 'Body part';
+  const equipmentLabel = equipmentFilters.find((o) => o.value === equipment)?.label || equipment || 'Equipment';
+  const menuOptions = openMenu === 'region'
+    ? [{ value: '', label: 'All body parts' }, ...regionOptions]
+    : [{ value: '', label: 'All equipment' }, ...equipmentFilters];
 
   return (
     <>
-
-        <div className="mb-3">
+        <div
+          className="rounded-[20px] border p-[10px]"
+          style={{
+            background: 'var(--bg-elevated)',
+            borderColor: 'var(--border)',
+            boxShadow: '0 1px 2px rgb(var(--rgb-gray-950) / 0.03), 0 16px 30px -24px rgb(var(--rgb-gray-950) / 0.35)',
+          }}
+        >
           <div className="relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-disabled)' }} />
+            <Search size={16} className="pointer-events-none absolute left-[12px] top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
             <input
               ref={searchRef}
               type="text" value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search exercises"
+              placeholder="Search exercises"
               // The right inset clears whatever sits in the gutter: the
               // spinner alone, or the spinner beside the mic.
               className={cn(
-                'w-full rounded-[10px] py-2.5 pl-9 text-[13px] outline-none',
-                showVoice ? 'pr-[76px]' : 'pr-9',
+                'h-[46px] w-full rounded-[13px] border pl-[38px] text-[13px] outline-none transition placeholder:text-[var(--text-muted)]',
+                showVoice ? 'pr-[70px]' : 'pr-[38px]',
               )}
-              style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
+              style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
             />
-            <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
+            <div className="absolute right-[3px] top-1/2 flex -translate-y-1/2 items-center gap-1">
               {loading && (
-                <Loader2 size={13} className="animate-spin" style={{ color: 'var(--text-disabled)' }} />
+                <Loader2 size={13} className="animate-spin" style={{ color: 'var(--text-muted)' }} />
               )}
               {showVoice && (
                 <button
@@ -445,19 +507,15 @@ export function ExercisePickerPanel({
                   aria-pressed={voice.listening}
                   aria-label={voice.listening ? 'Stop listening' : 'Search by voice'}
                   title={voice.listening ? 'Stop listening' : 'Search by voice'}
-                  // 44px of TARGET around a 32px circle of PAINT. This file
-                  // already argues the case a few lines up — the sheet opens
-                  // on a phone mid-session, where a 24px control is
-                  // unhittable — but a 44px disc would tower over a 40px
-                  // input, so the hit area overhangs the field by ~2px and
-                  // only the inner span is ever visible.
-                  className="group relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-transparent"
+                  // 44px of TARGET around a 34px circle of PAINT, so the mic
+                  // stays thumb-sized on a phone without towering over the field.
+                  className="group relative flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-transparent"
                 >
                   <span
-                    className="flex h-8 w-8 items-center justify-center rounded-full transition"
+                    className="flex h-[34px] w-[34px] items-center justify-center rounded-full transition"
                     style={{
-                      background: voice.listening ? 'var(--brand)' : 'transparent',
-                      color: voice.listening ? '#fff' : 'var(--text-disabled)',
+                      background: voice.listening ? 'var(--brand)' : 'rgb(var(--rgb-brand) / 0.08)',
+                      color: voice.listening ? 'var(--indigo-50)' : 'var(--text-brand)',
                     }}
                   >
                     {/* The listening cue is a ring around the disc rather than
@@ -467,7 +525,7 @@ export function ExercisePickerPanel({
                     {voice.listening && (
                       <span
                         aria-hidden
-                        className="animate-pulse absolute inset-1.5 rounded-full"
+                        className="animate-pulse absolute inset-[5px] rounded-full"
                         style={{ boxShadow: '0 0 0 3px color-mix(in srgb, var(--brand) 30%, transparent)' }}
                       />
                     )}
@@ -493,45 +551,144 @@ export function ExercisePickerPanel({
           >
             {voiceNote}
           </p>
-        </div>
 
-        <div className="mb-3 flex flex-wrap gap-1.5">
-          <Chip active={!region && !equipment && !favoritesOnly} onClick={() => { setRegion(''); setEquipment(''); setFavoritesOnly(false); }}>
-            All
-          </Chip>
-          <Chip active={favoritesOnly} onClick={() => setFavoritesOnly((v) => !v)}>
-            <Star size={11} className="mr-1 inline" fill={favoritesOnly ? 'currentColor' : 'none'} />
-            Favorites
-          </Chip>
-          {regions.map((r) => (
-            <Chip key={r} active={region === r} onClick={() => setRegion(r === region ? '' : r)}>
-              {r}
-            </Chip>
-          ))}
-        </div>
+          <div ref={filterRef} className="relative mt-[10px]">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setOpenMenu((m) => (m === 'region' ? null : 'region'))}
+                aria-haspopup="listbox"
+                aria-expanded={openMenu === 'region'}
+                title={regionLabel}
+                className="flex h-[42px] min-w-0 flex-1 items-center justify-between gap-1.5 rounded-full border px-[11px] pl-[14px] text-left text-[12px] font-[630] transition"
+                style={{
+                  background: region || openMenu === 'region' ? 'var(--indigo-900)' : 'var(--bg-elevated)',
+                  borderColor: region || openMenu === 'region' ? 'var(--indigo-900)' : 'var(--border-2)',
+                  color: region || openMenu === 'region' ? 'var(--indigo-50)' : 'var(--text-secondary)',
+                  boxShadow: openMenu === 'region' ? '0 5px 10px -6px rgb(var(--rgb-gray-950) / 0.5)' : undefined,
+                }}
+              >
+                <span className="min-w-0 truncate">{region ? regionLabel : 'Body part'}</span>
+                <ChevronDown
+                  size={14}
+                  className="shrink-0"
+                  style={{ color: region || openMenu === 'region' ? 'var(--indigo-200)' : 'var(--text-muted)' }}
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpenMenu((m) => (m === 'equipment' ? null : 'equipment'))}
+                aria-haspopup="listbox"
+                aria-expanded={openMenu === 'equipment'}
+                title={equipmentLabel}
+                className="flex h-[42px] min-w-0 flex-1 items-center justify-between gap-1.5 rounded-full border px-[11px] pl-[14px] text-left text-[12px] font-[630] transition"
+                style={{
+                  background: equipment || openMenu === 'equipment' ? 'var(--indigo-900)' : 'var(--bg-elevated)',
+                  borderColor: equipment || openMenu === 'equipment' ? 'var(--indigo-900)' : 'var(--border-2)',
+                  color: equipment || openMenu === 'equipment' ? 'var(--indigo-50)' : 'var(--text-secondary)',
+                  boxShadow: openMenu === 'equipment' ? '0 5px 10px -6px rgb(var(--rgb-gray-950) / 0.5)' : undefined,
+                }}
+              >
+                <span className="min-w-0 truncate">{equipment ? equipmentLabel : 'Equipment'}</span>
+                <ChevronDown
+                  size={14}
+                  className="shrink-0"
+                  style={{ color: equipment || openMenu === 'equipment' ? 'var(--indigo-200)' : 'var(--text-muted)' }}
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFavoritesOnly((v) => !v);
+                  setOpenMenu(null);
+                  setActive(0);
+                }}
+                aria-pressed={favoritesOnly}
+                aria-label="Favourites only"
+                title="Favourites only"
+                className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border transition"
+                style={{
+                  background: favoritesOnly ? 'rgb(var(--rgb-amber-500) / 0.12)' : 'var(--bg-elevated)',
+                  borderColor: favoritesOnly ? 'rgb(var(--rgb-amber-500) / 0.38)' : 'var(--border-2)',
+                  color: favoritesOnly ? 'var(--warning-text)' : 'var(--text-muted)',
+                }}
+              >
+                <Star size={16} fill={favoritesOnly ? 'currentColor' : 'none'} />
+              </button>
+            </div>
 
-        {equipmentFilters.length > 0 && (
-          <div className="mb-3 flex flex-wrap gap-1.5">
-            {equipmentFilters.slice(0, 7).map((q) => (
-              <Chip key={q.slug} small active={equipment === q.slug} onClick={() => setEquipment(q.slug === equipment ? '' : q.slug)}>
-                {q.name}
-              </Chip>
-            ))}
+            {openMenu && (
+              <div
+                role="listbox"
+                aria-label={openMenu === 'region' ? 'Body part' : 'Equipment'}
+                className="scrollbar-hide absolute left-[-10px] right-[-10px] top-[calc(100%+8px)] z-30 max-h-[392px] overflow-y-auto rounded-[20px] border p-1.5"
+                style={{
+                  background: 'var(--bg-elevated)',
+                  borderColor: 'var(--border-2)',
+                  boxShadow: '0 24px 46px -18px rgb(var(--rgb-gray-950) / 0.32), 0 4px 10px rgb(var(--rgb-gray-950) / 0.05)',
+                }}
+              >
+                <div
+                  className="flex items-center justify-between px-2.5 pb-1.5 pt-2 text-[12px] font-[700] uppercase tracking-[0.1em]"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  <span>{openMenu === 'region' ? 'Body part' : 'Equipment'}</span>
+                </div>
+                {menuOptions.map((opt) => {
+                  const current = (openMenu === 'region' ? region : equipment) === opt.value;
+                  return (
+                    <button
+                      key={opt.value || '__all'}
+                      type="button"
+                      role="option"
+                      aria-selected={current}
+                      onClick={() => {
+                        if (openMenu === 'region') setRegion(opt.value);
+                        else setEquipment(opt.value);
+                        setOpenMenu(null);
+                        setActive(0);
+                      }}
+                      className={cn(
+                        'flex h-[44px] w-full items-center gap-2.5 rounded-[12px] px-2.5 text-left text-[13px] transition',
+                        current ? 'font-[650]' : 'font-[500]',
+                      )}
+                      style={{
+                        background: current ? 'rgb(var(--rgb-brand) / 0.08)' : 'transparent',
+                        color: current ? 'var(--text-brand)' : 'var(--text-primary)',
+                      }}
+                    >
+                      <span
+                        className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border"
+                        style={{
+                          borderColor: current ? 'transparent' : 'var(--border-3)',
+                          background: current ? 'var(--brand)' : 'var(--bg-elevated)',
+                          color: 'var(--indigo-50)',
+                        }}
+                      >
+                        {current && <Check size={11} strokeWidth={3} />}
+                      </span>
+                      <span className="truncate">{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
+        </div>
 
         {showRecentChips && (
-          <div className="mb-3">
-            <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-[650] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>
-              <Clock size={11} /> This client&apos;s recent
+          <div className="mt-3">
+            <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-[650] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+              <Clock size={12} /> This client&apos;s recent
             </p>
             <div className="flex flex-wrap gap-1.5">
               {recentNames.slice(0, 6).map((name) => (
                 <button
                   key={name}
+                  type="button"
                   onClick={() => { onSelect({ id: '', name }); onClose(); }}
                   className="flex h-[44px] items-center rounded-full px-3.5 text-[12px] font-[650] transition hover:opacity-80"
-                  style={{ background: 'rgb(var(--rgb-amber-500) / 0.1)', color: 'var(--amber-600)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)' }}
+                  style={{ background: 'rgb(var(--rgb-amber-500) / 0.10)', color: 'var(--warning-text)', border: '1px solid rgb(var(--rgb-amber-500) / 0.25)' }}
                 >
                   {name}
                 </button>
@@ -540,216 +697,265 @@ export function ExercisePickerPanel({
           </div>
         )}
 
-        {showRecentList && (
-          <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-[650] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>
-            <Clock size={11} /> You programme often
-          </p>
-        )}
-
         {/* Authoring a missing movement, pinned above the list for the same
             reason the custom row is: the trainer has just typed its name and
             should not scroll past near-misses to find the way forward. */}
-        {showCreate && (
-          <button
-            type="button"
-            onClick={() => onCreateExercise!(customName)}
-            data-testid="create-exercise"
-            className="mb-2 flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left transition hover:opacity-90"
-            style={{ background: 'rgb(var(--rgb-brand) / 0.07)', border: '1px dashed rgb(var(--rgb-brand) / 0.38)', minHeight: 48 }}
-          >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]" style={{ background: 'var(--brand)', color: '#fff' }}>
-              <PlusCircle size={15} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-[650]" style={{ color: 'var(--text-primary)' }}>
-                Create “{customName}”
-              </span>
-              <span className="block truncate text-[12px]" style={{ color: 'var(--text-disabled)' }}>
-                Not in the library — add it to your studio’s exercises.
-              </span>
-            </span>
-          </button>
+        {(showCreate || allowCustom) && (
+          <div className="mt-3 space-y-2">
+            {showCreate && (
+              <button
+                type="button"
+                onClick={() => onCreateExercise!(customName)}
+                data-testid="create-exercise"
+                className="flex min-h-[48px] w-full items-center gap-3 rounded-[16px] px-3 py-2.5 text-left transition hover:opacity-90"
+                style={{ background: 'rgb(var(--rgb-brand) / 0.06)', border: '1px dashed rgb(var(--rgb-brand) / 0.38)' }}
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]" style={{ background: 'var(--brand)', color: 'var(--indigo-50)' }}>
+                  <PlusCircle size={15} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-[650]" style={{ color: 'var(--text-primary)' }}>
+                    Create “{customName}”
+                  </span>
+                  <span className="block truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                    Not in the library — add it to your studio’s exercises.
+                  </span>
+                </span>
+              </button>
+            )}
+
+            {/* Custom — pinned above the list rather than at the end of it, so it
+                does not require scrolling past sixty near-misses to reach. */}
+            {allowCustom && (
+              <button
+                type="button"
+                onClick={addCustom}
+                data-testid="custom-exercise"
+                className="flex min-h-[48px] w-full items-center gap-3 rounded-[16px] px-3 py-2.5 text-left transition hover:opacity-90"
+                style={{
+                  background: customName ? 'rgb(var(--rgb-brand) / 0.06)' : 'var(--bg-elevated)',
+                  border: `1px dashed ${customName ? 'rgb(var(--rgb-brand) / 0.38)' : 'var(--border-2)'}`,
+                }}
+              >
+                <span
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]"
+                  style={{ background: customName ? 'var(--brand)' : 'var(--bg-subtle)', color: customName ? 'var(--indigo-50)' : 'var(--text-muted)' }}
+                >
+                  <PlusCircle size={15} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5">
+                    <span className="truncate text-[13px] font-[650]" style={{ color: 'var(--text-primary)' }}>
+                      {customName ? `Use “${customName}”` : 'Custom exercise'}
+                    </span>
+                    <span className="shrink-0 rounded px-1 py-px text-[12px] font-bold uppercase tracking-wide"
+                      style={{ background: 'rgb(var(--rgb-brand) / 0.12)', color: 'var(--text-brand)' }}>
+                      Custom
+                    </span>
+                  </span>
+                  <span className="block truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                    {customName
+                      ? 'Not in the library — logged against this session by name.'
+                      : 'Type a name above to log something not in the library.'}
+                  </span>
+                </span>
+              </button>
+            )}
+          </div>
         )}
 
-        {/* Custom — pinned above the list rather than at the end of it, so it
-            does not require scrolling past sixty near-misses to reach. */}
-        {allowCustom && (
-          <button
-            type="button"
-            onClick={addCustom}
-            data-testid="custom-exercise"
-            className="mb-2 flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left transition hover:opacity-90"
-            style={{
-              background: customName ? 'rgb(var(--rgb-brand) / 0.07)' : 'var(--bg-subtle)',
-              border: `1px dashed ${customName ? 'rgb(var(--rgb-brand) / 0.38)' : 'var(--border)'}`,
-              minHeight: 48,
-            }}
+        <div className="mt-3.5">
+          <div className="mb-2.5 flex items-baseline justify-between gap-2.5 px-0.5">
+            <h3 className="font-display text-[19px] font-[700] leading-tight tracking-[-0.02em]" style={{ color: 'var(--text-primary)' }}>
+              {sectionTitle}
+            </h3>
+            <span className="shrink-0 text-[12px] font-[500]" style={{ color: 'var(--text-muted)' }}>{sectionHint}</span>
+          </div>
+
+          <div
+            ref={listRef}
+            onScroll={virtual.onScroll}
+            className="overflow-y-auto"
+            style={{ maxHeight: VIEWPORT }}
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]"
-              style={{ background: customName ? 'var(--brand)' : 'var(--bg-card)', color: customName ? '#fff' : 'var(--gray-400)' }}>
-              <PlusCircle size={15} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5">
-                <span className="truncate text-[13px] font-[650]" style={{ color: 'var(--text-primary)' }}>
-                  {customName ? `Use “${customName}”` : 'Custom exercise'}
-                </span>
-                <span className="shrink-0 rounded px-1 py-px text-[12px] font-bold uppercase tracking-wide"
-                  style={{ background: 'rgb(var(--rgb-brand) / 0.12)', color: 'var(--brand-lo)' }}>
-                  Custom
-                </span>
-              </span>
-              <span className="block truncate text-[12px]" style={{ color: 'var(--text-disabled)' }}>
-                {customName
-                  ? 'Not in the library — logged against this session by name.'
-                  : 'Type a name above to log something not in the library.'}
-              </span>
-            </span>
-          </button>
-        )}
+            {loading && rows.length === 0 && (
+              <p className="py-8 text-center text-[12.5px]" style={{ color: 'var(--text-muted)' }}>Loading…</p>
+            )}
+            {!loading && rows.length === 0 && (
+              <div className="px-3.5 py-8 text-center">
+                <p className="text-[12.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  {search
+                    ? <>Nothing matches “{search}”.{allowCustom && <><br />Use the Custom option above to log it anyway.</>}</>
+                    : 'No exercises found.'}
+                </p>
+                {(search || hasFilters) && (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="mt-3 h-[38px] rounded-[11px] border px-[15px] text-[12px] font-[650]"
+                    style={{ borderColor: 'var(--border-2)', background: 'var(--bg-elevated)', color: 'var(--text-brand)' }}
+                  >
+                    Clear filters
+                  </button>
+                )}
+              </div>
+            )}
 
-        <div
-          ref={listRef}
-          onScroll={virtual.onScroll}
-          className="overflow-y-auto"
-          style={{ maxHeight: VIEWPORT }}
-        >
-          {loading && rows.length === 0 && (
-            <p className="py-8 text-center text-[12.5px]" style={{ color: 'var(--text-disabled)' }}>Loading…</p>
-          )}
-          {!loading && rows.length === 0 && (
-            <p className="py-8 text-center text-[12.5px]" style={{ color: 'var(--text-disabled)' }}>
-              {search
-                ? <>Nothing matches “{search}”.{allowCustom && <><br />Use the Custom option above to log it anyway.</>}</>
-                : 'No exercises found.'}
-            </p>
-          )}
-
-          {rows.length > 0 && (
-            <div style={{ height: virtual.totalHeight }}>
-              <div style={{ paddingTop: virtual.padTop, paddingBottom: virtual.padBottom }}>
-                {virtual.slice.map((ex, i) => {
-                  const index = rows.indexOf(ex);
-                  const already = existing.has(ex.id);
-                  const chosen = selectedIds.has(ex.id);
-                  return (
-                    <button
-                      key={ex.id}
-                      onClick={() => pick(ex)}
-                      onMouseEnter={() => setActive(index)}
-                      disabled={already}
-                      // In batch mode the row is a toggle, so it reports its
-                      // state rather than behaving like a menu item that fires
-                      // once. Screen readers otherwise announce nothing at all
-                      // when a selection changes, because the dialog does not
-                      // move focus or close.
-                      aria-pressed={multiple ? chosen : undefined}
-                      style={{ height: ROW_HEIGHT }}
-                      className={cn(
-                        'flex w-full items-center gap-3 rounded-[10px] px-3 text-left transition',
-                        index === active && !already && !chosen && 'bg-slate-100 dark:bg-white/[0.06]',
-                        already ? 'cursor-not-allowed opacity-45' : 'hover:bg-slate-50 dark:hover:bg-white/[0.04]',
-                      )}
-                    >
-                      <span
-                        className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[8px] transition"
-                        style={{
-                          background: chosen ? 'linear-gradient(135deg, var(--brand), var(--indigo-400))' : 'var(--bg-subtle)',
-                          color: chosen ? '#fff' : undefined,
-                        }}
+            {rows.length > 0 && (
+              <div style={{ height: virtual.totalHeight }}>
+                <div style={{ paddingTop: virtual.padTop, paddingBottom: virtual.padBottom }}>
+                  {virtual.slice.map((ex) => {
+                    const index = rows.indexOf(ex);
+                    const already = existing.has(ex.id);
+                    const chosen = selectedIds.has(ex.id);
+                    const highlighted = index === active && !already && !chosen;
+                    return (
+                      <div
+                        key={ex.id}
+                        style={{ height: ROW_HEIGHT, paddingBottom: ROW_HEIGHT - ROW_CARD_HEIGHT }}
                       >
-                        {already
-                          ? <Check size={14} style={{ color: 'var(--emerald-500)' }} />
-                          : chosen
-                            ? <Check size={14} />
-                            : <Dumbbell size={14} style={{ color: 'var(--gray-400)' }} />}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-1.5">
-                          <span className="truncate text-[13px] font-[650] text-[var(--text-primary)]">{ex.name}</span>
-                          {ex.is_favorite && <Star size={9} className="shrink-0 text-amber-500" fill="currentColor" />}
-                          {ex.is_custom && (
-                            <span className="shrink-0 rounded px-1 py-px text-[12px] font-bold uppercase tracking-wide text-[var(--brand)]" style={{ background: 'var(--brand-glow, rgb(var(--rgb-red-500) / 0.1))' }}>
-                              Custom
+                        <button
+                          type="button"
+                          onClick={() => pick(ex)}
+                          onMouseEnter={() => setActive(index)}
+                          disabled={already}
+                          // In batch mode the row is a toggle, so it reports its
+                          // state rather than behaving like a menu item that fires
+                          // once. Screen readers otherwise announce nothing at all
+                          // when a selection changes, because the dialog does not
+                          // move focus or close.
+                          aria-pressed={multiple ? chosen : undefined}
+                          className={cn(
+                            'flex h-full w-full items-center gap-2.5 rounded-[16px] border px-[13px] py-2.5 text-left transition',
+                            already ? 'cursor-not-allowed' : 'cursor-pointer',
+                          )}
+                          style={{
+                            background: chosen && multiple
+                              ? 'color-mix(in srgb, var(--brand) 5%, var(--bg-elevated))'
+                              : highlighted
+                                ? 'var(--bg-subtle)'
+                                : 'var(--bg-elevated)',
+                            borderColor: chosen && multiple
+                              ? 'rgb(var(--rgb-brand) / 0.45)'
+                              : highlighted
+                                ? 'rgb(var(--rgb-brand) / 0.28)'
+                                : 'var(--border)',
+                            boxShadow: chosen && multiple
+                              ? '0 8px 18px -14px rgb(var(--rgb-brand) / 0.5)'
+                              : '0 1px 2px rgb(var(--rgb-gray-950) / 0.025)',
+                            opacity: already ? 0.72 : 1,
+                          }}
+                        >
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center gap-1.5">
+                              <span className="truncate text-[13.5px] font-[650] leading-tight" style={{ color: 'var(--text-primary)' }}>{ex.name}</span>
+                              {ex.is_favorite && <Star size={11} className="shrink-0" style={{ color: 'var(--warning)' }} fill="currentColor" />}
+                              {ex.is_custom && (
+                                <span className="shrink-0 rounded px-1 py-px text-[12px] font-bold uppercase tracking-wide" style={{ background: 'rgb(var(--rgb-brand) / 0.10)', color: 'var(--text-brand)' }}>
+                                  Custom
+                                </span>
+                              )}
+                            </span>
+                            <span className="mt-0.5 block truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                              {already ? 'Already in this day' : (
+                                <span className="capitalize">
+                                  {ex.primary_muscle || ex.target_muscle || ex.muscle_group}
+                                  {ex.equipment_name || ex.equipment ? ` · ${ex.equipment_name || ex.equipment}` : ''}
+                                  {ex.mechanic ? ` · ${ex.mechanic}` : ''}
+                                </span>
+                              )}
+                            </span>
+                          </span>
+                          {already ? (
+                            <span
+                              className="inline-flex h-[36px] min-w-[74px] shrink-0 items-center justify-center gap-1 rounded-[11px] px-[11px] text-[12px] font-[700]"
+                              style={{ background: 'rgb(var(--rgb-emerald-500) / 0.12)', color: 'var(--success-text)' }}
+                            >
+                              <Check size={13} strokeWidth={3} /> In this day
+                            </span>
+                          ) : (
+                            <span
+                              className="inline-flex h-[36px] min-w-[74px] shrink-0 items-center justify-center gap-1 rounded-[11px] px-[11px] text-[12px] font-[700]"
+                              style={chosen && multiple
+                                ? {
+                                    background: 'var(--gradient-brand)',
+                                    color: 'var(--indigo-50)',
+                                    boxShadow: '0 5px 10px -6px rgb(var(--rgb-brand) / 0.65)',
+                                  }
+                                : {
+                                    background: 'rgb(var(--rgb-brand) / 0.08)',
+                                    color: 'var(--text-brand)',
+                                  }}
+                            >
+                              {chosen && multiple
+                                ? <><Check size={13} strokeWidth={3} /> Added</>
+                                : <><Plus size={12} strokeWidth={2.4} /> Add</>}
                             </span>
                           )}
-                        </span>
-                        <span className="block truncate text-[12px] capitalize text-slate-400">
-                          {already
-                            ? 'Already in this day'
-                            : <>
-                                {ex.primary_muscle || ex.target_muscle || ex.muscle_group}
-                                {ex.equipment_name || ex.equipment ? ` · ${ex.equipment_name || ex.equipment}` : ''}
-                                {ex.mechanic ? ` · ${ex.mechanic}` : ''}
-                              </>}
-                        </span>
-                      </span>
-                      {index === active && !already && (
-                        <CornerDownLeft size={12} className="shrink-0 text-slate-300" />
-                      )}
-                    </button>
-                  );
-                })}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {multiple ? (
-          <div
-            className="mt-3 flex items-center gap-3 pt-3"
-            style={{ borderTop: '1px solid var(--border)' }}
-          >
-            <div className="min-w-0 flex-1">
-              <p className="text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>
-                {selected.length === 0
-                  ? 'Nothing selected yet'
-                  : `${selected.length} selected`}
-              </p>
-              <p className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                {selected.length === 0
-                  ? 'Tap exercises to build the day — they are added in the order you pick them.'
-                  : selected.map((e) => e.name).join(' · ')}
-              </p>
-              <p className="hidden text-[12px] sm:block" style={{ color: 'var(--text-disabled)' }}>
-                ↑↓ navigate · ↵ toggle · ⌘↵ add
-              </p>
-            </div>
-            {selected.length > 0 && (
-              <button
-                onClick={() => setSelected([])}
-                className="h-[44px] shrink-0 rounded-[10px] px-3 text-[12px] font-[650]"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                Clear
-              </button>
-            )}
-            <button
-              onClick={addSelected}
-              disabled={selected.length === 0 || busy}
-              className="flex h-[44px] shrink-0 items-center gap-1.5 rounded-[12px] px-4 text-[13px] font-[700] text-white transition-transform active:scale-[0.98] disabled:opacity-40"
+          selected.length > 0 ? (
+            <div
+              className="above-bottom-nav fixed left-1/2 z-30 flex w-[calc(100%-24px)] max-w-3xl -translate-x-1/2 items-center gap-2 rounded-[20px] border p-[10px] pl-4"
               style={{
-                background: 'linear-gradient(135deg, var(--brand), var(--indigo-400))',
-                boxShadow: selected.length > 0 ? '0 4px 14px -4px rgb(var(--rgb-brand) / 0.5)' : 'none',
+                background: 'linear-gradient(135deg, var(--indigo-800) 0%, var(--indigo-900) 100%)',
+                borderColor: 'rgb(var(--rgb-white) / 0.10)',
+                boxShadow: '0 22px 38px -16px rgb(var(--rgb-black) / 0.65), inset 0 1px 0 rgb(var(--rgb-white) / 0.08)',
               }}
             >
-              {busy ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-              {busy
-                ? 'Adding…'
-                : selected.length === 0
-                  ? 'Add'
-                  : `Add ${selected.length}`}
-            </button>
-          </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-[700] leading-tight" style={{ color: 'var(--indigo-50)' }}>
+                  {selected.length} selected
+                </p>
+                <p className="mt-0.5 truncate text-[12px] leading-tight" style={{ color: 'rgb(var(--rgb-white) / 0.64)' }}>
+                  {selected.map((e) => e.name).join(' · ')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelected([])}
+                disabled={busy}
+                aria-label="Clear selection"
+                title="Clear selection"
+                className="flex h-[44px] w-9 shrink-0 items-center justify-center rounded-[10px] transition disabled:opacity-40"
+                style={{ color: 'rgb(var(--rgb-white) / 0.68)' }}
+              >
+                <X size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={addSelected}
+                disabled={busy}
+                className="inline-flex h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-[13px] px-[15px] text-[12.5px] font-[700] transition-transform active:scale-[0.98] disabled:opacity-50"
+                style={{
+                  background: 'linear-gradient(135deg, var(--indigo-50) 0%, var(--indigo-100) 100%)',
+                  color: 'var(--indigo-900)',
+                  boxShadow: '0 6px 14px -8px rgb(var(--rgb-black) / 0.5)',
+                }}
+              >
+                {busy ? <Loader2 size={14} className="animate-spin" /> : <Check size={13} strokeWidth={3} />}
+                {busy ? 'Adding…' : `Add ${selected.length}`}
+              </button>
+            </div>
+          ) : null
         ) : (
-          <div className="mt-2 flex items-center justify-between">
-            <span className="hidden text-[12px] text-slate-400 sm:block">↑↓ navigate · ↵ add</span>
+          <div className="mt-2 flex items-center justify-end">
             <button
+              type="button"
               onClick={onClose}
-              className="flex h-[44px] items-center gap-1.5 rounded-[10px] px-3.5 text-[12px] font-[650]"
-              style={{ color: 'var(--gray-500)' }}
+              className="flex h-[44px] items-center gap-1.5 rounded-[12px] px-3.5 text-[12px] font-[650] transition hover:opacity-80"
+              style={{ color: 'var(--text-muted)' }}
             >
-              <X size={13} /> Cancel
+              <X size={14} /> Cancel
             </button>
           </div>
         )}
@@ -788,31 +994,5 @@ export function ExercisePicker({ open, ...rest }: ExercisePickerProps) {
   );
 }
 
-
-function Chip({
-  active, onClick, children, small,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-  small?: boolean;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        'flex items-center justify-center rounded-full font-[650] transition',
-        small ? 'h-[36px] px-3 text-[12px]' : 'h-[44px] min-w-[44px] px-3.5 text-[12px]',
-      )}
-      style={{
-        background: active ? 'var(--gray-900)' : 'var(--bg-subtle)',
-        color: active ? '#fff' : 'var(--gray-500)',
-      }}
-    >
-      {children}
-    </button>
-  );
-}
 
 export default ExercisePicker;
