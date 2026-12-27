@@ -4,7 +4,7 @@ import { Container, Reveal } from './primitives';
 import { C, PRIMARY_BUTTON } from './tokens';
 
 /** Closing panel — the page's one unmissable CTA, on the grey band. */
-export default function FinalCta({ trialDays = 7 }: { trialDays?: number }) {
+export default function FinalCta({ trialDays = 3 }: { trialDays?: number }) {
   return (
     <section aria-labelledby="final-cta-title" style={{ background: C.canvasAlt }}>
       <Container className="py-24 text-center sm:py-32">

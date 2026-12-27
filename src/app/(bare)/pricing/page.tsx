@@ -15,7 +15,7 @@ import { toJsonLd } from '@/lib/schema-org';
 export const metadata: Metadata = {
   title: 'Pricing — Gym & Personal Trainer Software',
   description:
-    'MY PT STUDIO pricing in INR for gyms and personal trainers in India. Live plans, a 7-day free trial after approval and no card required — clients, training, payments and WhatsApp in one place.',
+    'MY PT STUDIO pricing in INR for gyms and personal trainers in India. Live plans, a 3-day free trial after approval and no card required — clients, training, payments and WhatsApp in one place.',
   robots: {
     index: true,
     follow: true,
@@ -28,18 +28,18 @@ export const metadata: Metadata = {
     siteName: 'MY PT STUDIO',
     title: 'Pricing — Gym & Personal Trainer Software',
     description:
-      'MY PT STUDIO pricing in INR for gyms and personal trainers in India. Live plans, a 7-day free trial after approval and no card required.',
+      'MY PT STUDIO pricing in INR for gyms and personal trainers in India. Live plans, a 3-day free trial after approval and no card required.',
     type: 'website',
   },
 };
 
 const DESCRIPTION =
-  'MY PT STUDIO pricing in INR for gyms and personal trainers in India. Live plans, a 7-day free trial after approval and no card required.';
+  'MY PT STUDIO pricing in INR for gyms and personal trainers in India. Live plans, a 3-day free trial after approval and no card required.';
 
 export default async function PricingPage() {
   const data = await getPublicLandingData();
   const plans = data?.plans ?? [];
-  const trialDays = data?.trialDays ?? 7;
+  const trialDays = data?.trialDays ?? 3;
 
   const jsonLd = toJsonLd(
     buildPublicPageStructuredData({
@@ -62,7 +62,7 @@ export default async function PricingPage() {
       <PageHero
         eyebrow="Pricing"
         title="Pricing for gym & personal trainer software in India"
-        sub="Every plan is billed in Indian rupees (INR) and shown live from the same catalogue checkout uses. Start with a 7-day free trial — no card required, and your trial begins once our team approves your studio."
+        sub="Every plan is billed in Indian rupees (INR) and shown live from the same catalogue checkout uses. Start with a 3-day free trial — no card required, and your trial begins once our team approves your studio."
         actions={
           <>
             <Link href="/start-free" className={`${PRIMARY_BUTTON} h-[44px] w-auto max-sm:w-full px-7 text-[17px]`}>
@@ -92,8 +92,8 @@ export default async function PricingPage() {
           <InfoCard title="GST-aware invoices">
             Set your GST rate in UPI settings so receipts show the tax breakdown. Your MY PT STUDIO subscription invoice carries its own GST details.
           </InfoCard>
-          <InfoCard title="7-day trial, then choose">
-            Every plan starts with a 7-day free trial from the day your studio application is approved. No card is required to apply.
+          <InfoCard title="3-day trial, then choose">
+            Every plan starts with a 3-day free trial from the day your studio application is approved. No card is required to apply.
           </InfoCard>
         </div>
       </PageSection>

@@ -27,7 +27,7 @@ India.
 
 ## Pricing and trial
 
-- 7-day free trial, starting once your studio application is approved. No card required
+- 3-day free trial, starting once your studio application is approved. No card required
   to apply.
 - Prices are in INR and shown live at https://myptstudio.com/pricing. Plans differ by
   billing period and active-client limit. The live pricing section is the only

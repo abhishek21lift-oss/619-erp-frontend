@@ -91,7 +91,7 @@ export default function GymSoftwareIndiaPage() {
             </Link>
           </>
         }
-        note="Web-based · 7-day free trial after approval · No card required"
+        note="Web-based · 3-day free trial after approval · No card required"
       />
 
       <PageSection
