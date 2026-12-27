@@ -16,10 +16,13 @@ export const auth = {
   registerStudio: (body: {
     full_name: string; business_name: string; mobile: string; email: string; password: string;
   }) =>
-    http<{ data: { status: string } }>('/api/registrations', {
-      method: 'POST',
-      body: JSON.stringify(body),
-    }),
+    http<{ data: { status: 'pending' | 'approved'; organization_id?: string | null } }>(
+      '/api/registrations',
+      {
+        method: 'POST',
+        body: JSON.stringify(body),
+      },
+    ),
   /**
    * `portal` says which sign-in screen the person used: 'trainer' for
    * Trainer Login, 'member' for Member Login, 'platform' for the Command

@@ -359,7 +359,7 @@ export const superAdmin = {
       { method: 'POST' },
     ),
 
-  /** Alert delivery + host thresholds, operator-tunable. */
+  /** Alert delivery, registration auto-approval and host thresholds, operator-tunable. */
   commandCenterSettings: () =>
     http<{ data: CommandCenterSettings }>('/api/platform/command-center/settings'),
 
@@ -367,6 +367,7 @@ export const superAdmin = {
     alert_webhook_url?: string | null;
     alert_sms_numbers?: string[];
     alert_whatsapp_numbers?: string[];
+    auto_approve_registrations?: boolean;
     host_thresholds?: Partial<CommandCenterSettings['host_thresholds']>;
   }) =>
     http<{ data: CommandCenterSettings }>('/api/platform/command-center/settings', {

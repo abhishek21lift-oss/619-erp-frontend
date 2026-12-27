@@ -2,14 +2,15 @@
 
 // The queue of studios asking to join.
 //
-// Nothing is provisioned until someone here approves it, so this tab is the
-// gate between a landing-page form and a live tenant. Approving creates the
-// organisation, the trainer and the admin user, and starts the 3-day trial
-// from that moment — an application that sat here for two days must not arrive
-// with one day left on it.
+// By default nothing is provisioned until someone here approves it, so this
+// tab is the gate between a landing-page form and a live tenant. Approving
+// creates the organisation, the trainer and the admin user, and starts the
+// 3-day trial from that moment — an application that sat here for two days must
+// not arrive with one day left on it. The toggle at the top can move that gate:
+// when auto-approval is on, new signups are provisioned immediately instead.
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Building2, Check, Clock, Loader2, Mail, MessageCircle, Phone, RefreshCw, User, X,
+  Building2, Check, Clock, Loader2, Mail, MessageCircle, Phone, RefreshCw, ToggleLeft, ToggleRight, User, X,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useCommandCenterRefresh } from '@/contexts/command-center-refresh';
@@ -45,6 +46,9 @@ export default function RegistrationsTab() {
   const [filter, setFilter] = useState<Filter>('pending');
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [autoApprove, setAutoApprove] = useState<boolean | null>(null);
+  const [autoApproveBusy, setAutoApproveBusy] = useState(false);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
 
   const load = useCallback(async (f: Filter) => {
     setLoading(true);
@@ -60,8 +64,18 @@ export default function RegistrationsTab() {
     }
   }, [toast]);
 
-  useEffect(() => { void load(filter); }, [filter, load]);
-  useCommandCenterRefresh(() => load(filter));
+  const loadSettings = useCallback(async () => {
+    try {
+      const res = await api.superAdmin.commandCenterSettings();
+      setAutoApprove(res.data?.auto_approve_registrations === true);
+      setSettingsError(null);
+    } catch (err) {
+      setSettingsError(errorMessage(err, 'Could not load registration settings.'));
+    }
+  }, []);
+
+  useEffect(() => { void load(filter); void loadSettings(); }, [filter, load, loadSettings]);
+  useCommandCenterRefresh(() => Promise.all([load(filter), loadSettings()]));
 
   const approve = useCallback(async (r: StudioRegistration) => {
     if (!window.confirm(`Approve ${r.business_name} and start their 3-day trial now?`)) return;
@@ -90,8 +104,69 @@ export default function RegistrationsTab() {
     } finally { setBusyId(null); }
   }, [filter, load, toast]);
 
+  const toggleAutoApprove = useCallback(async () => {
+    if (autoApprove === null || autoApproveBusy) return;
+    const next = !autoApprove;
+    setAutoApproveBusy(true);
+    setSettingsError(null);
+    try {
+      const res = await api.superAdmin.updateCommandCenterSettings({
+        auto_approve_registrations: next,
+      });
+      if (res.data?.auto_approve_registrations !== next) {
+        throw new Error('The setting did not save.');
+      }
+      setAutoApprove(next);
+      toast.success(next
+        ? 'Auto-approval is on. New studio signups go live immediately.'
+        : 'Auto-approval is off. New studio signups wait for your approval.');
+    } catch (err) {
+      const message = errorMessage(err, 'Could not update registration approval.');
+      setSettingsError(message);
+      toast.error(message);
+    } finally { setAutoApproveBusy(false); }
+  }, [autoApprove, autoApproveBusy, toast]);
+
   return (
     <div>
+      <div className="mb-4 rounded-[16px] p-4"
+        style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-xs)' }}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[13.5px] font-[750]" style={{ color: 'var(--text-primary)' }}>
+              Auto-approve new registrations
+            </p>
+            <p className="mt-0.5 text-[12.5px] leading-relaxed"
+              role={settingsError ? 'alert' : undefined}
+              style={{ color: settingsError ? 'var(--red-600)' : 'var(--text-muted)' }}>
+              {settingsError ?? (autoApprove === null
+                ? 'Loading current setting…'
+                : autoApprove
+                  ? 'On — new Start Free signups go live immediately and their 3-day trial starts right away.'
+                  : 'Off — new Start Free signups wait in the queue below for your approval.')}
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={autoApprove === true}
+            aria-label="Auto-approve new studio registrations"
+            aria-busy={autoApproveBusy}
+            disabled={autoApprove === null || autoApproveBusy}
+            onClick={() => void toggleAutoApprove()}
+            className="flex h-11 shrink-0 items-center gap-2 rounded-full px-3.5 text-[12.5px] font-[750] transition disabled:opacity-50"
+            style={autoApprove
+              ? { background: 'rgb(var(--rgb-emerald-500) / 0.12)', color: 'var(--emerald-600)' }
+              : { background: 'var(--bg-subtle)', color: 'var(--gray-500)' }}
+          >
+            {autoApproveBusy
+              ? <Loader2 size={16} className="animate-spin" />
+              : autoApprove ? <ToggleRight size={22} /> : <ToggleLeft size={22} />}
+            {autoApprove === null ? (settingsError ? 'Unavailable' : 'Loading') : autoApprove ? 'On' : 'Off'}
+          </button>
+        </div>
+      </div>
+
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {(['pending', 'approved', 'rejected', 'all'] as Filter[]).map((f) => (
           <button key={f} type="button" onClick={() => setFilter(f)}
@@ -109,7 +184,7 @@ export default function RegistrationsTab() {
             )}
           </button>
         ))}
-        <button type="button" onClick={() => load(filter)} aria-label="Refresh"
+        <button type="button" onClick={() => { void load(filter); void loadSettings(); }} aria-label="Refresh"
           className="ml-auto flex h-11 w-11 items-center justify-center rounded-full"
           style={{ background: 'var(--bg-subtle)', color: 'var(--gray-500)' }}>
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />

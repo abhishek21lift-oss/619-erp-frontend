@@ -2745,13 +2745,16 @@ export interface CommandCenterApprovalRequired {
   approval: CommandCenterApproval;
 }
 
-/** Operator-tunable Command Center settings: alert delivery and host
- *  thresholds. The webhook URL is a credential — the server returns it so an
- *  operator can edit it, and never copies it into the audit log. */
+/** Operator-tunable Command Center settings: alert delivery, registration
+ *  auto-approval and host thresholds. The webhook URL is a credential — the
+ *  server returns it so an operator can edit it, and never copies it into the
+ *  audit log. */
 export interface CommandCenterSettings {
   alert_webhook_url: string | null;
   alert_sms_numbers: string[];
   alert_whatsapp_numbers: string[];
+  /** When true, new Start Free signups are provisioned immediately instead of waiting in the queue. */
+  auto_approve_registrations: boolean;
   host_thresholds: {
     cpu: { warning: number };
     memory: { warning: number; critical: number };
