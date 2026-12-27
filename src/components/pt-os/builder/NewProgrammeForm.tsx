@@ -9,6 +9,7 @@ import { useStore } from '@tanstack/react-form';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Dumbbell, Loader2 } from 'lucide-react';
 import { Button, PageActions, PageContainer, PageHero } from '@/components/ui';
+import { FormCard, FormSection } from '@/components/ui/form';
 import {
   ChoiceChips, FormErrorBanner, NumberField, RadioField, SearchField, SubmitStatus,
   TextField, type FieldLike,
@@ -192,17 +193,11 @@ export function NewProgrammeForm({ presetClientId }: NewProgrammeFormProps) {
         </Button>
       </PageActions>
 
-      {/* A column of inputs is unusable at full width — max-w-2xl keeps this
-          the same reading measure as the sheet it replaces, just no longer
-          boxed inside one. */}
-      <div className="mx-auto w-full max-w-2xl pb-24 lg:pb-8">
-        <form
-          noValidate
-          onSubmit={(e) => { e.preventDefault(); void submit(); }}
-          className="rounded-[20px] p-5 sm:p-6"
-          style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-xs)' }}
-        >
+      <div className="mx-auto w-full max-w-[832px] pb-24 lg:pb-8">
+        <form noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+          <FormCard>
           {!presetClientId && (
+            <FormSection index="01" title="Assignment" note="Optional" description="Pick a client to assign the programme, or leave it unassigned.">
             <form.Field name="client_id">
               {(field) => (
                 <RadioField
@@ -212,7 +207,6 @@ export function NewProgrammeForm({ presetClientId }: NewProgrammeFormProps) {
                     { value: '', label: 'No client (create unassigned)' },
                     ...filtered.map((c) => ({ value: c.id, label: c.name })),
                   ]}
-                  description="Optional — pick a client to assign the programme, or leave it unassigned."
                   serverError={errors.fieldErrors.client_id}
                   className="mb-3"
                   optionsClassName="max-h-44 overflow-y-auto overscroll-contain pr-1"
@@ -229,8 +223,11 @@ export function NewProgrammeForm({ presetClientId }: NewProgrammeFormProps) {
                 />
               )}
             </form.Field>
+            </FormSection>
           )}
 
+          <FormSection index={presetClientId ? '01' : '02'} title="Programme details" last={Boolean(presetClientId)}>
+          <div className="space-y-3">
           <form.Field name="name">
             {(field) => (
               <TextField
@@ -288,17 +285,20 @@ export function NewProgrammeForm({ presetClientId }: NewProgrammeFormProps) {
           <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
             Sessions per week come from the days you programme in the builder.
           </p>
+          </div>
+          </FormSection>
 
           <FormErrorBanner errors={errors} onRetry={() => void submit()} className="mt-4" />
+          </FormCard>
         </form>
       </div>
 
-      <div className="page-action-bar" style={{ background: 'rgb(var(--rgb-white) / 0.95)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
-        <div className="mx-auto flex max-w-2xl items-center justify-end gap-2 px-5 py-3.5 sm:px-6">
+      <div className="page-action-bar" style={{ background: 'var(--canvas-quiet, var(--bg-card))', borderTop: '1px solid var(--border)' }}>
+        <div className="mx-auto flex max-w-[832px] items-center justify-end gap-2 px-5 py-3 sm:px-8">
           <button
             type="button"
             onClick={handleCancel}
-            className="inline-flex h-[44px] items-center justify-center rounded-[12px] px-4 text-[13px] font-[650] transition-transform active:scale-[0.98]"
+            className="inline-flex h-[44px] items-center justify-center rounded-full px-4 text-[13px] font-[650] transition-transform active:scale-[0.98]"
             style={{ border: '1px solid var(--border)', color: 'var(--text-primary)', background: 'var(--bg-card)' }}
           >
             Cancel
@@ -308,8 +308,8 @@ export function NewProgrammeForm({ presetClientId }: NewProgrammeFormProps) {
             onClick={() => void submit()}
             disabled={isSubmitting}
             aria-busy={isSubmitting}
-            className="inline-flex h-[44px] items-center justify-center gap-2 rounded-[12px] px-5 text-[13px] font-[700] text-white transition-transform active:scale-[0.98] disabled:opacity-60"
-            style={{ background: 'var(--brand)', boxShadow: '0 8px 24px rgb(var(--rgb-brand) / 0.24)' }}
+            className="inline-flex h-[44px] items-center justify-center gap-2 rounded-full px-5 text-[13px] font-[700] text-white transition-transform active:scale-[0.98] disabled:opacity-60"
+            style={{ background: 'var(--gradient-brand)', boxShadow: 'var(--shadow-brand)' }}
           >
             {isSubmitting && <Loader2 size={16} className="animate-spin" />}
             {isSubmitting ? 'Creating…' : 'Create and add exercises'}

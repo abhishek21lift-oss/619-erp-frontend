@@ -4,6 +4,7 @@ import * as React from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import Guard from '@/components/Guard';
 import { PageHero } from '@/components/ui';
+import { FormCard, FormSection } from '@/components/ui/form';
 import { Search, Check, Smartphone, Banknote, CreditCard, Wallet, Delete } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { Client } from '@/lib/api';
@@ -144,7 +145,7 @@ export default function RecordPaymentPage() {
 
   return (
     <Guard role="trainer">
-      <div className="relative z-10 mt-1 max-w-[560px] mx-auto pb-8">
+      <div className="relative z-10 mx-auto mt-1 w-full max-w-[832px] pb-8">
 
         {/* No back-arrow row. Every sibling page — Today's Sale, Collected
             Payments, Workout Plans — goes straight from the shell to its
@@ -163,7 +164,8 @@ export default function RecordPaymentPage() {
             <m.div key="done"
               initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-gradient-to-br from-emerald-500/10 via-teal-500/10 to-cyan-500/10 p-10 backdrop-blur-xl shadow-[0_10px_40px_rgba(0,0,0,0.08)] flex flex-col items-center justify-center gap-3 text-center"
+              className="relative flex flex-col items-center justify-center gap-3 rounded-[21px] border p-10 text-center sm:rounded-[26px]"
+              style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}
             >
               <m.div
                 initial={{ scale: 0 }} animate={{ scale: 1 }}
@@ -180,30 +182,12 @@ export default function RecordPaymentPage() {
               </div>
             </m.div>
           ) : (
-            <m.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-4">
-
+            <m.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <FormCard>
               {/* ── Amount hero ── */}
-              <div className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--bg-subtle)] p-6 sm:p-8 backdrop-blur-xl shadow-[0_10px_40px_rgba(0,0,0,0.08)] text-center">
-                {/* Corner glows as ONE unfiltered gradient layer, replacing two
-                    `blur-3xl` circles. `filter: blur()` promotes a child to its own
-                    compositing layer, and WebKit then applies this card's rounded
-                    `overflow-hidden` clip to that layer as a RECTANGLE — so the blob's
-                    square corner paints outside the rounded corner. Reported on iOS
-                    against the client profile card, which had the identical pattern.
-                    A gradient needs no filter, so nothing is promoted and the clip holds.
-                    240px, and the averaged colour for each two-tone blob, were fitted
-                    against the old rendering by pixel comparison: 0.99/255 mean
-                    difference, where two offset radials per blob scored 2.10. */}
-                <div
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    backgroundImage: [
-                      'radial-gradient(circle 240px at calc(100% - 32px) 32px, var(--brand-glow-soft), transparent 70%)',
-                      'radial-gradient(circle 240px at 32px calc(100% - 32px), var(--brand-glow-soft), transparent 70%)',
-                    ].join(', '),
-                  }}
-                  aria-hidden
-                />
+              <FormSection index="01" title="Amount">
+              <div className="relative overflow-hidden rounded-[16px] p-6 text-center sm:p-8"
+                style={{ background: 'var(--bg-subtle)' }}>
                 <p className="relative text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                   Amount
                 </p>
@@ -218,16 +202,19 @@ export default function RecordPaymentPage() {
                   </span>
                 </div>
                 {amountError && (
-                  <div className="relative mt-2 text-[12px] font-semibold text-rose-500">Enter an amount</div>
+                  <div className="relative mt-2 text-[12px] font-semibold" style={{ color: 'var(--danger-text)' }}>Enter an amount</div>
                 )}
               </div>
+              </FormSection>
 
               {/* ── Client + method card ── */}
-              <div ref={pickerRef} className="relative z-20 overflow-visible rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] divide-y divide-[var(--border)]">
+              <FormSection index="02" title="Client and method">
+              <div ref={pickerRef} className="relative z-20 divide-y rounded-[16px] border"
+                style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
 
                 {/* Client row */}
                 <button onClick={() => { setPickerOpen(v => !v); setClientError(false); setTimeout(() => searchRef.current?.focus(), 50); }}
-                  className="w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[var(--bg-hover)] rounded-t-3xl">
+                  className="flex min-h-[60px] w-full items-center gap-3 rounded-t-[16px] px-4 py-3.5 text-left transition-colors hover:bg-[var(--bg-hover)]">
                   {selected ? (
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white"
                       style={{ background: avatarColor(selected.name) }}>
@@ -327,9 +314,11 @@ export default function RecordPaymentPage() {
                   </div>
                 </div>
               </div>
+              </FormSection>
 
               {/* ── Number pad ── */}
-              <div className="rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] p-2">
+              <FormSection index="03" title="Enter amount" last>
+              <div className="rounded-[16px] border p-2" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
                 {[['1','2','3'],['4','5','6'],['7','8','9'],['.','0','⌫']].map((row, ri) => (
                   <div key={ri} className="flex">
                     {row.map(d => (
@@ -342,18 +331,24 @@ export default function RecordPaymentPage() {
                   </div>
                 ))}
               </div>
+              </FormSection>
 
               {/* ── Submit ── */}
+              <div className="pt-5">
               <m.button onClick={handleSubmit} whileTap={{ scale: 0.98 }} disabled={saving}
-                className={`w-full rounded-2xl text-[16px] font-bold tracking-[-0.01em] transition-all duration-200 ${
+                className={`w-full rounded-full text-[15px] font-bold tracking-[-0.01em] transition-all duration-200 ${
                   amount && selected
-                    ? 'bg-[var(--brand)] text-white shadow-[0_4px_16px_var(--brand-glow)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_var(--brand-glow)]'
+                    ? 'text-white hover:-translate-y-0.5'
                     : 'bg-[var(--bg-subtle)] text-[var(--text-disabled)]'
                 } ${saving ? 'cursor-wait' : 'cursor-pointer'}`}
-                style={{ height: 54 }}>
+                style={{
+                  height: 52,
+                  ...(amount && selected ? { background: 'var(--gradient-brand)', boxShadow: 'var(--shadow-brand)' } : {}),
+                }}>
                 {saving ? 'Recording…' : amount ? `Record ₹${parseFloat(amount).toLocaleString('en-IN')}` : 'Record Payment'}
               </m.button>
-
+              </div>
+            </FormCard>
             </m.div>
           )}
         </AnimatePresence>

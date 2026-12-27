@@ -143,7 +143,7 @@ export default function StepSchedule({ form, set, step }: StepScheduleProps) {
           </FormField>
         </div>
 
-        <div className="rounded-[16px] p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+        <div className="rounded-[16px] p-5" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
           <div className="flex items-center gap-2 mb-3">
             <Dumbbell size={16} color="var(--brand-lo)" />
             <p className="text-[13px] font-[760] text-[color:var(--text-primary)]">Routine Blueprint Preview</p>

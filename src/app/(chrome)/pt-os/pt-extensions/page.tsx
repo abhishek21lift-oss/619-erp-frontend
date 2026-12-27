@@ -19,7 +19,7 @@ import {
 import Guard from '@/components/Guard';
 import { Button, PageContainer, PageHero } from '@/components/ui';
 import {
-  DateFieldControl, FormErrorBanner, FormSection, TextAreaField,
+  DateFieldControl, FormErrorBanner, FormSection, FormCard, TextAreaField,
 } from '@/components/ui/form';
 import { api, type PtClosurePreview, type PtGymClosure } from '@/lib/api';
 import { useAsync, refetchQuietly } from '@/lib/use-async';
@@ -103,10 +103,11 @@ export default function PtExtensionsPage() {
           subtitle="Give PT clients their days back when the gym is closed."
         />
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="mx-auto w-full max-w-[832px] space-y-5">
           {/* ── Closure form + preview ── */}
-          <FormSection icon={<CalendarOff size={14} />} title="Gym closure"
-            description="Preview who is affected before anything is changed.">
+          <FormCard>
+          <FormSection index="01" title="Gym closure"
+            description="Preview who is affected before anything is changed." last>
             <form onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); void f.submit(); }}
               noValidate className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -209,18 +210,19 @@ export default function PtExtensionsPage() {
               </div>
             )}
           </FormSection>
+          </FormCard>
 
           {/* ── History ── */}
-          <section className="rounded-[20px] p-6"
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+          <section className="relative rounded-[21px] border px-3.5 py-5 sm:rounded-[26px] sm:px-8 sm:py-7"
+            style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}>
             <div className="mb-4 flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-[11px]"
                 style={{ background: 'rgb(var(--rgb-brand) / 0.12)', border: '1px solid rgb(var(--rgb-brand) / 0.2)' }}>
                 <History size={15} style={{ color: 'var(--brand-lo)' }} />
               </div>
               <div>
-                <h2 className="text-[15px] font-[760]" style={{ color: 'var(--text-primary)' }}>Closure history</h2>
-                <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                <h2 className="font-display text-[19px] font-[700] leading-tight tracking-[-0.018em]" style={{ color: 'var(--text-primary)' }}>Closure history</h2>
+                <p className="mt-0.5 text-[12.5px]" style={{ color: 'var(--text-muted)' }}>
                   Every closure recorded for this studio, newest first
                 </p>
               </div>

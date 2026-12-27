@@ -168,7 +168,7 @@ function OffersContent() {
 
       {/* ── CREATE FORM ── */}
       {showForm&&(
-        <m.div initial={{ opacity: 0, y: -10, scale:0.98 }} animate={{ opacity: 1, y: 0, scale:1 }}>
+        <m.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mx-auto w-full max-w-[832px]">
           <OfferForm
             // Keyed on the record: React remounts when the edited offer
             // changes, which is the strongest form of the reset contract —

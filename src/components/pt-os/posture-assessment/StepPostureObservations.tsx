@@ -60,7 +60,7 @@ export function StepPostureObservations({ form, set }: StepPostureObservationsPr
 
   return (
     <div className="space-y-4">
-      <section className="overflow-hidden rounded-[20px]" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+      <section className="overflow-hidden">
         <div className="flex flex-wrap gap-2 border-b p-3 sm:p-4" style={{ borderColor: 'var(--border)' }}>
           {VIEW_TABS.map((key) => {
             const selected = activeView === key;
@@ -166,7 +166,7 @@ export function StepPostureObservations({ form, set }: StepPostureObservationsPr
         </div>
       </section>
 
-      <section className="rounded-[20px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+      <section>
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
             <h3 className="text-[14px] font-[800]" style={{ color: 'var(--text-primary)' }}>Posture Photographs</h3>
@@ -227,7 +227,7 @@ export function StepPostureObservations({ form, set }: StepPostureObservationsPr
         </div>
       </section>
 
-      <section className="rounded-[20px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+      <section>
         <FloatInput
           label="Additional observations"
           multiline

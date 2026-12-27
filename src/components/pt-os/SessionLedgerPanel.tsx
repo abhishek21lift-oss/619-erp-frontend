@@ -27,7 +27,7 @@ import { fmtDateMedium } from '@/lib/format';
 import { toIntegerOrNull } from '@/lib/forms/normalize';
 import { Button } from '@/components/ui';
 import {
-  CheckboxField, FormField, FormSection, SelectInput, TextInput, useStandaloneField,
+  CheckboxField, FormField, FormCard, FormSection, SelectInput, TextInput, useStandaloneField,
 } from '@/components/ui/form';
 
 function parseInteger(raw: string): number | null {
@@ -562,8 +562,9 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
 
         {/* Manual credits + adjustments */}
         <div className="space-y-4">
-          <FormSection icon={<Wallet size={14} />} title="Manual session credits"
-            description="Separate bucket — never auto-consumed by PT completions or renewals." tone="rose">
+          <FormCard>
+          <FormSection index="01" title="Manual session credits" last
+            description="Separate bucket — never auto-consumed by PT completions or renewals.">
             <div className="mb-3 flex items-center justify-between gap-3 rounded-[14px] p-3"
               style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
               <div>
@@ -603,6 +604,7 @@ export function SessionLedgerPanel({ clientId, onChanged }: {
               </Button>
             </div>
           </FormSection>
+          </FormCard>
 
           <section aria-label="Adjust session credits"
             className="rounded-[20px] p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>

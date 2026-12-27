@@ -10,7 +10,7 @@
 // one file rather than eleven.
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { indigo, gray, rgba } from '@/lib/palette';
+import { indigo } from '@/lib/palette';
 import { LAST_STEP } from './types';
 
 interface GoalStepCardProps {
@@ -28,35 +28,29 @@ interface GoalStepCardProps {
 
 export function GoalStepCard({ icon: Icon, title, hint, step, badge, children }: GoalStepCardProps) {
   return (
-    <section
-      className="rounded-[24px] overflow-hidden"
-      style={{ background: 'var(--bg-card)', border: `1px solid ${gray[200]}`, boxShadow: `0 4px 24px ${rgba(gray[900], 0.06)}` }}
-    >
-      <div className="h-1 w-full" style={{ background: `linear-gradient(90deg, ${indigo[500]}, ${indigo[300]})` }} />
-      <div className="p-7 sm:p-10">
-        {title && (
-          <header className="mb-7 flex items-start gap-4">
-            {Icon && (
-              <div
-                className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[16px]"
-                style={{ background: indigo[50], border: `1px solid ${indigo[100]}` }}
-              >
-                <Icon size={20} strokeWidth={1.75} style={{ color: indigo[600] }} />
-              </div>
-            )}
-            <div className="min-w-0 flex-1">
-              <h2 className="text-[20px] font-[840] tracking-[-0.03em] text-[color:var(--text-primary)] leading-none">{title}</h2>
-              {(step || hint) && (
-                <p className="text-[13px] text-[color:var(--text-muted)] mt-1.5">
-                  {step ? `Step ${step} of ${LAST_STEP}${hint ? ` — ${hint}` : ''}` : hint}
-                </p>
-              )}
+    <section>
+      {title && (
+        <header className="mb-4 flex items-start gap-3.5">
+          {Icon && (
+            <div
+              className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[13px]"
+              style={{ background: `color-mix(in srgb, ${indigo[600]} 12%, transparent)`, color: indigo[600] }}
+            >
+              <Icon size={18} strokeWidth={1.75} />
             </div>
-            {badge && <div className="flex-shrink-0">{badge}</div>}
-          </header>
-        )}
-        {children}
-      </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-[19px] font-[700] leading-tight tracking-[-0.018em] text-[color:var(--text-primary)]">{title}</h2>
+            {(step || hint) && (
+              <p className="mt-1 text-[12.5px] text-[color:var(--text-muted)]">
+                {step ? `Step ${step} of ${LAST_STEP}${hint ? ` — ${hint}` : ''}` : hint}
+              </p>
+            )}
+          </div>
+          {badge && <div className="flex-shrink-0">{badge}</div>}
+        </header>
+      )}
+      {children}
     </section>
   );
 }

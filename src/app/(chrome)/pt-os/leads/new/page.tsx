@@ -14,6 +14,7 @@ import { m } from 'framer-motion';
 import { UserSearch, Check, X } from 'lucide-react';
 import Guard from '@/components/Guard';
 import { Button, PageContainer, PageHero } from '@/components/ui';
+import { FormCard } from '@/components/ui/form';
 import { LeadFormFields, emptyLeadForm } from '@/components/pt-os/leads/LeadFormFields';
 import type { LeadFormState } from '@/components/pt-os/leads/LeadFormFields';
 import { useAsync } from '@/lib/use-async';
@@ -77,19 +78,19 @@ function NewLeadForm() {
       {/* A column of inputs is unusable at full width — max-w-2xl keeps this
           the same reading measure as the dialog it replaces, just no longer
           boxed inside one. */}
-      <div className="mx-auto w-full max-w-2xl pb-24 lg:pb-8">
+      <div className="mx-auto w-full max-w-[832px] pb-24 lg:pb-8">
         <m.div
           initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-[20px] p-5 sm:p-6"
-          style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-xs)' }}
         >
-          <LeadFormFields form={form} set={set} trainers={trainers.data ?? []} />
+          <FormCard>
+            <LeadFormFields form={form} set={set} trainers={trainers.data ?? []} />
+          </FormCard>
         </m.div>
       </div>
 
-      <div className="page-action-bar" style={{ background: 'rgb(var(--rgb-white) / 0.95)', backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border)' }}>
-        <div className="mx-auto flex max-w-2xl items-center justify-end gap-2 px-5 py-3.5 sm:px-6">
+      <div className="page-action-bar" style={{ background: 'var(--canvas-quiet, var(--bg-card))', borderTop: '1px solid var(--border)' }}>
+        <div className="mx-auto flex max-w-3xl items-center justify-end gap-2 px-5 py-3 sm:px-8">
           <Button type="button" variant="outline" iconLeft={<X size={14} />} onClick={handleCancel}>
             Cancel
           </Button>
@@ -97,7 +98,8 @@ function NewLeadForm() {
             type="button" loading={saving} disabled={saving}
             iconLeft={!saving ? <Check size={15} /> : undefined}
             onClick={handleSave}
-            style={{ background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', color: '#fff' }}
+            className="rounded-full"
+            style={{ background: 'var(--gradient-brand)', color: '#fff' }}
           >
             {saving ? 'Saving…' : 'Add Lead'}
           </Button>

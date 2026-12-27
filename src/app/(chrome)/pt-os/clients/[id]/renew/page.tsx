@@ -2,7 +2,7 @@
 
 import { use, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Repeat, CheckCircle, IndianRupee, Calendar, User, Dumbbell, FileText, UserPlus } from 'lucide-react';
+import { Repeat, CheckCircle, Calendar, UserPlus } from 'lucide-react';
 import Guard from '@/components/Guard';
 import { Button, PageContainer, PageHero } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -16,7 +16,7 @@ import {
   renewPtSchema, blankRenewPt, toRenewPtPayload, ptEndDate, renewalBalance,
 } from '@/lib/forms/schemas/renewPt';
 import {
-  NumberField, DateFieldControl, TextAreaField, FormErrorBanner, FormSection,
+  NumberField, DateFieldControl, TextAreaField, FormErrorBanner, FormSection, FormCard,
 } from '@/components/ui/form';
 
 const fmtINR = (n: number | string | null | undefined) =>
@@ -132,12 +132,11 @@ export default function RenewPtPage({ params }: { params: Promise<{ id: string }
 
         />
 
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto w-full max-w-[832px]">
 
         {/* Current subscription summary */}
-        {client && (
-          <div className="rounded-[18px] p-5 mb-6"
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: '0 1px 4px rgb(var(--rgb-black) / 0.05)' }}>
+        {client && hasPtTerm(client) && (
+          <FormCard className="mb-5">
             <p className="text-[12px] font-[700] uppercase tracking-wider mb-3" style={{ color: 'var(--text-muted)' }}>Current Subscription</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
@@ -152,15 +151,14 @@ export default function RenewPtPage({ params }: { params: Promise<{ id: string }
                 </div>
               ))}
             </div>
-          </div>
+          </FormCard>
         )}
 
         {/* A renewal continues a term. A client who has none is enrolled, and
             the server refuses this form for them (409 NOT_ENROLLED), so say so
             before they fill it in rather than after. */}
         {client && !hasPtTerm(client) && (
-          <div className="mb-6 rounded-[18px] p-5 text-center"
-            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+          <FormCard className="text-center">
             <p className="text-[15px] font-[700]" style={{ color: 'var(--text-primary)' }}>
               {client.name} has no PT term to renew yet
             </p>
@@ -172,18 +170,18 @@ export default function RenewPtPage({ params }: { params: Promise<{ id: string }
                 Enroll in PT
               </Button>
             </div>
-          </div>
+          </FormCard>
         )}
 
         {(!client || hasPtTerm(client)) && (
+        <FormCard>
         <form
           noValidate
           onSubmit={(e) => { e.preventDefault(); void f.submit(); }}
-          className="space-y-6"
         >
 
-          <FormSection icon={<Dumbbell size={14} />} title="Package Details"
-            description="Start, length and the new end date" tone="rose">
+          <FormSection index="01" title="Package details"
+            description="Start, length and the new end date">
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <form.Field name="startDate">
@@ -211,8 +209,8 @@ export default function RenewPtPage({ params }: { params: Promise<{ id: string }
             </div>
           </FormSection>
 
-          <FormSection icon={<IndianRupee size={14} />} title="Financial Details"
-            description="What this term is worth, and what is collected today" tone="emerald">
+          <FormSection index="02" title="Financial details"
+            description="What this term is worth, and what is collected today">
             <div className="space-y-4">
               <form.Field name="finalAmount">
                 {(field) => (
@@ -240,8 +238,8 @@ export default function RenewPtPage({ params }: { params: Promise<{ id: string }
             </div>
           </FormSection>
 
-          <FormSection icon={<FileText size={14} />} title="Notes"
-            description="Optional — anything to remember about this renewal" tone="amber">
+          <FormSection index="03" title="Notes" note="Optional" last
+            description="Anything to remember about this renewal">
             <form.Field name="notes">
               {(field) => (
                 <TextAreaField field={field} label="Notes" labelHidden rows={3} maxLength={1000} showCount
@@ -258,12 +256,15 @@ export default function RenewPtPage({ params }: { params: Promise<{ id: string }
               but a "₹0" could. The fields say what is wrong now. */}
           <div className="flex gap-3 pt-2">
             <Button type="button" variant="outline" onClick={() => router.back()} disabled={isSubmitting}>Cancel</Button>
-            <Button type="submit" variant="success" loading={isSubmitting} disabled={isSubmitting}
+            <Button type="submit" loading={isSubmitting} disabled={isSubmitting}
+              className="rounded-full"
+              style={{ background: 'var(--gradient-brand)', color: '#fff' }}
               iconLeft={<CheckCircle size={14} />}>
               Confirm Renewal
             </Button>
           </div>
         </form>
+        </FormCard>
         )}
       </div>
       </PageContainer>

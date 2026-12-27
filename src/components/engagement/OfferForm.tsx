@@ -28,6 +28,7 @@
  */
 
 import { Gift, Plus, Loader2 } from 'lucide-react';
+import { FormCard, FormSection } from '../ui/form';
 import { useAppForm } from '../../lib/forms/useAppForm';
 import {
   offerFormSchema,
@@ -78,14 +79,6 @@ function generateCode(): string {
   return Math.random().toString(36).slice(2, 8).toUpperCase();
 }
 
-const card: React.CSSProperties = {
-  borderRadius: 20,
-  background: 'var(--gray-0)',
-  border: '1px solid var(--gray-200)',
-  boxShadow: '0 4px 20px rgb(var(--rgb-black) / 0.08)',
-  padding: 24,
-};
-
 export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
   const f = useAppForm({
     schema: offerFormSchema,
@@ -102,20 +95,13 @@ export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
   const { form } = f;
 
   return (
-    <div style={card}>
-      <h3
-        style={{
-          margin: '0 0 20px',
-          fontSize: 15,
-          fontWeight: 700,
-          color: 'var(--gray-900)',
-          display: 'flex',
-          gap: 8,
-          alignItems: 'center',
-        }}
-      >
-        <Gift size={16} color="var(--brand)" /> {editing ? 'Edit Offer' : 'Create New Offer'}
-      </h3>
+    <FormCard>
+      <div className="mb-5 flex items-center gap-2">
+        <Gift size={17} style={{ color: 'var(--brand)' }} />
+        <h2 className="font-display text-[19px] font-[700] leading-tight tracking-[-0.018em]" style={{ color: 'var(--text-primary)' }}>
+          {editing ? 'Edit Offer' : 'Create New Offer'}
+        </h2>
+      </div>
 
       <form
         noValidate
@@ -123,10 +109,11 @@ export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
           e.preventDefault();
           void f.submit();
         }}
-        style={{ display: 'grid', gap: 16 }}
       >
-        <FormErrorBanner errors={f.errors} onRetry={() => void f.submit()} />
+        <FormErrorBanner errors={f.errors} onRetry={() => void f.submit()} className="mb-5" />
 
+        <FormSection index="01" title="Offer details">
+        <div className="space-y-4">
         <form.Field name="name">
           {(field) => (
             <TextField
@@ -138,7 +125,7 @@ export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
           )}
         </form.Field>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3" style={{ gap: 14 }}>
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
           <form.Field name="type">
             {(field) => (
               <SelectField
@@ -187,7 +174,7 @@ export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
           </form.Field>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: 14 }}>
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <form.Field name="code">
             {(field) => (
               <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start' }}>
@@ -204,19 +191,8 @@ export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
                 <button
                   type="button"
                   onClick={() => field.handleChange(generateCode())}
-                  style={{
-                    marginTop: 22,
-                    flexShrink: 0,
-                    fontSize: 12,
-                    fontWeight: 700,
-                    height: 44,
-                    padding: '0 14px',
-                    borderRadius: 10,
-                    border: '1px solid var(--brand)',
-                    background: 'rgb(var(--rgb-brand) / 0.08)',
-                    color: 'var(--brand)',
-                    cursor: 'pointer',
-                  }}
+                  className="mt-[22px] h-11 flex-shrink-0 rounded-full border px-4 text-[12px] font-[700]"
+                  style={{ borderColor: 'var(--brand)', background: 'rgb(var(--rgb-brand) / 0.08)', color: 'var(--brand)' }}
                 >
                   Auto
                 </button>
@@ -233,7 +209,12 @@ export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
               />
             )}
           </form.Field>
+        </div>
+        </div>
+        </FormSection>
 
+        <FormSection index="02" title="Validity" last>
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <form.Field name="validFrom">
             {(field) => (
               <DateFieldControl
@@ -255,23 +236,16 @@ export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
           </form.Field>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        </FormSection>
+
+        <div className="flex justify-end gap-2 pt-5">
           <SubmitStatus isSubmitting={f.isSubmitting} />
           <button
             type="button"
             onClick={onCancel}
             disabled={f.isSubmitting}
-            style={{
-              fontSize: 12,
-              fontWeight: 700,
-              padding: '8px 18px',
-              borderRadius: 10,
-              border: '1px solid var(--gray-300)',
-              background: 'transparent',
-              color: 'var(--gray-500)',
-              cursor: f.isSubmitting ? 'not-allowed' : 'pointer',
-              opacity: f.isSubmitting ? 0.6 : 1,
-            }}
+            className="min-h-[44px] rounded-full border px-4 text-[12.5px] font-[700] disabled:opacity-60"
+            style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
           >
             Cancel
           </button>
@@ -281,21 +255,8 @@ export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
             // communicates the state. See useAppForm's note on why `disabled`
             // alone cannot stop a double submit.
             disabled={f.isSubmitting}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              fontSize: 12,
-              fontWeight: 700,
-              padding: '8px 20px',
-              borderRadius: 12,
-              background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))',
-              color: '#fff',
-              border: 'none',
-              cursor: f.isSubmitting ? 'not-allowed' : 'pointer',
-              opacity: f.isSubmitting ? 0.7 : 1,
-              boxShadow: '0 4px 16px rgb(var(--rgb-brand) / 0.35)',
-            }}
+            className="flex min-h-[44px] items-center gap-1.5 rounded-full px-5 text-[12.5px] font-[700] text-white disabled:opacity-60"
+            style={{ background: 'var(--gradient-brand)' }}
           >
             {f.isSubmitting ? (
               <Loader2 size={13} className="animate-spin" aria-hidden />
@@ -306,7 +267,7 @@ export function OfferForm({ editing, onSubmit, onCancel }: OfferFormProps) {
           </button>
         </div>
       </form>
-    </div>
+    </FormCard>
   );
 }
 

@@ -92,7 +92,7 @@ export function StepMuscleImbalance({ form, set }: StepMuscleImbalanceProps) {
           const Icon = group.icon;
           const matches = group.list.filter((m) => m.toLowerCase().includes(group.search.trim().toLowerCase()));
           return (
-            <section key={group.title} className="rounded-[18px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+            <section key={group.title}>
               <div className="mb-3 flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-[9px]" style={{ background: `color-mix(in srgb, ${group.tone} 7.84%, transparent)`, color: group.tone }}>
                   <Icon size={14} />
@@ -146,7 +146,7 @@ export function StepMuscleImbalance({ form, set }: StepMuscleImbalanceProps) {
         })}
       </div>
 
-      <section className="rounded-[18px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+      <section>
         <div className="mb-3 flex items-baseline justify-between gap-2">
           <h3 className="text-[13px] font-[800]" style={{ color: 'var(--text-primary)' }}>Confirmed Findings</h3>
           <span className="text-[12px] font-[700]" style={{ color: 'var(--text-muted)' }}>

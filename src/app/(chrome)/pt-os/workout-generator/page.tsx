@@ -18,7 +18,7 @@ import Link from 'next/link';
 import Guard from '@/components/Guard';
 import { PageContainer, PageHero, Button, FormField, TextInput, SelectInput } from '@/components/ui';
 import ClientPicker from '@/components/pt-os/shared/ClientPicker';
-import { FormSection } from '@/components/ui/form';
+import { FormCard, FormSection } from '@/components/ui/form';
 import { api } from '@/lib/api';
 import { assignWorkoutPlan } from '@/lib/workoutAssign';
 import { useToast } from '@/lib/toast';
@@ -318,7 +318,8 @@ function GeneratorScreen({ clientId }: { clientId: string }) {
         subtitle="Rule-based programme with powerlifting blocks and training maxes."
       />
 
-      <p className="mb-4 text-[12.5px]">
+      <div className="mx-auto w-full max-w-[832px] space-y-5">
+      <p className="text-[12.5px]">
         <Link
           href={`/ai/workout-generator${clientId ? `?client_id=${clientId}` : ''}`}
           className="font-[700]"
@@ -328,8 +329,9 @@ function GeneratorScreen({ clientId }: { clientId: string }) {
         </Link>
       </p>
 
-      <FormSection className="mb-5" icon={<Dumbbell size={14} />} title="Build the block"
-        description="These values decide every exercise in the plan" tone="sky">
+      <FormCard>
+      <FormSection index="01" title="Build the block"
+        description="These values decide every exercise in the plan">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <FormField label="Goal">
           <SelectInput value={goal} onChange={(e) => setGoal(e.target.value)}>
@@ -379,8 +381,7 @@ function GeneratorScreen({ clientId }: { clientId: string }) {
       </FormSection>
 
       {periodization === 'powerlifting_block' && (
-        <section className="mb-5 rounded-[14px] border p-4" style={{ borderColor: 'var(--border)' }}>
-          <h2 className="mb-1 text-[15px] font-[700]">Training maxes</h2>
+        <FormSection index="02" title="Training maxes">
           <p className="mb-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>
             Every competition lift is loaded as a percentage of the max you set here.
             A suggestion from logged sets is advice, never applied automatically; a lift
@@ -419,11 +420,10 @@ function GeneratorScreen({ clientId }: { clientId: string }) {
               ))}
             </ul>
           )}
-        </section>
+        </FormSection>
       )}
 
-      <section className="mb-5 rounded-[14px] border p-4" style={{ borderColor: 'var(--border)' }}>
-        <h2 className="mb-1 text-[15px] font-[700]">Cardio prescription (optional)</h2>
+      <FormSection index="03" title="Cardio prescription" note="Optional">
         <p className="mb-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>
           Blank fields keep the application defaults. A target heart rate appears only when
           age or measured max HR is supplied together with resting HR; the generator never invents one.
@@ -473,11 +473,14 @@ function GeneratorScreen({ clientId }: { clientId: string }) {
               onChange={(e) => setMeasuredMhr(e.target.value)} />
           </FormField>
         </div>
-      </section>
-
-      <Button onClick={generate} disabled={busy} className="mb-6">
-        {busy ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} Generate
-      </Button>
+      </FormSection>
+      <div className="pt-2">
+        <Button onClick={generate} disabled={busy} className="rounded-full"
+          style={{ background: 'var(--gradient-brand)', color: '#fff' }}>
+          {busy ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} Generate
+        </Button>
+      </div>
+      </FormCard>
 
       {warnings.length > 0 && (
         <div className="mb-4 rounded-[12px] border border-[var(--amber-500)]/40 bg-[var(--amber-500)]/10 p-3 text-[13px]">
@@ -559,6 +562,7 @@ function GeneratorScreen({ clientId }: { clientId: string }) {
           </Button>
         </div>
       )}
+      </div>
     </PageContainer>
   );
 }

@@ -9,6 +9,7 @@ import { getSheetCacheSync, lookupByMobile } from '@/lib/sheet-import';
 import { useRouter } from 'next/navigation';
 import Guard from '@/components/Guard';
 import { Button, PageContainer, PageHero } from '@/components/ui';
+import { FormCard, FormSection } from '@/components/ui/form';
 import { api } from '@/lib/api';
 import FloatInput from '@/components/ui/FloatInput';
 import PhotoCropModal from '@/components/pt-os/PhotoCropModal';
@@ -100,29 +101,6 @@ const DRAFT_KEY = 'pt-os.new-client.draft.v2';
 /* ─────────────────────────────────────────────────────── PAGE EXPORT */
 export default function NewPTClientPage() {
   return <Guard><NewClientForm /></Guard>;
-}
-
-/* ─────────────────────────────────────────────────────── SECTION (editorial dividers inside the form container) */
-interface SectionProps {
-  index: string;
-  title: string;
-  note?: string;
-  last?: boolean;
-  children: React.ReactNode;
-}
-function Section({ index, title, note, last, children }: SectionProps) {
-  return (
-    <section className={last ? '' : 'mb-7 border-b pb-7'} style={last ? undefined : { borderColor: 'var(--border)' }}>
-      <div className="flex items-baseline justify-between gap-3">
-        <div className="flex items-baseline gap-2">
-          <span className="font-display text-[12px] font-[700] tracking-[0.03em]" style={{ color: 'var(--warning-text)' }}>{index}</span>
-          <h2 className="font-display text-[19px] font-[700] leading-tight tracking-[-0.018em]" style={{ color: 'var(--text-primary)' }}>{title}</h2>
-        </div>
-        {note && <span className="shrink-0 text-[12px] font-[560]" style={{ color: 'var(--text-muted)' }}>{note}</span>}
-      </div>
-      <div className="mt-3.5">{children}</div>
-    </section>
-  );
 }
 
 /* ─────────────────────────────────────────────────────── MAIN FORM */
@@ -410,12 +388,11 @@ function NewClientForm() {
 
         <m.div
           initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }}
-          className="relative rounded-[21px] border px-3.5 py-5 sm:rounded-[26px] sm:px-8 sm:py-7"
-          style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}
         >
+          <FormCard>
 
           {/* ═══ 01 BASIC INFORMATION ═══ */}
-          <Section index="01" title="Basic information">
+          <FormSection index="01" title="Basic information">
             <div className="flex flex-col gap-4">
               <FloatInput tone="brand"
                 label="Full Name" required value={form.name}
@@ -524,10 +501,10 @@ function NewClientForm() {
                 error={errors.email}
               />
             </div>
-          </Section>
+          </FormSection>
 
           {/* ═══ 02 EMERGENCY CONTACT ═══ */}
-          <Section index="02" title="Emergency contact">
+          <FormSection index="02" title="Emergency contact">
             <div className="flex flex-col gap-4">
               <FloatInput tone="brand"
                 label="Emergency Contact Name" optional value={form.emergencyContact}
@@ -569,10 +546,10 @@ function NewClientForm() {
                 multiline autoGrow
               />
             </div>
-          </Section>
+          </FormSection>
 
           {/* ═══ 03 PROFILE PHOTO ═══ */}
-          <Section index="03" title="Profile photo" note="Optional" last>
+          <FormSection index="03" title="Profile photo" note="Optional" last>
             {form.photoDataUrl ? (
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -626,8 +603,8 @@ function NewClientForm() {
                 </span>
               </div>
             )}
-          </Section>
-
+          </FormSection>
+          </FormCard>
         </m.div>
       </div>
 

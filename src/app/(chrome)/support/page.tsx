@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import Guard from '@/components/Guard';
 import { Button, PageActions, PageHero, FormField, TextArea, TextInput } from '@/components/ui';
+import { FormCard, FormSection } from '@/components/ui/form';
 import { api } from '@/lib/api';
 import type { SupportTicket, TicketStatus, TicketPriority, TicketCategory } from '@/lib/api';
 import { useToast } from '@/lib/toast';
@@ -140,8 +141,8 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
             </FormField>
             <button
               onClick={send} disabled={busy || !body.trim()}
-              className="mt-2 flex h-10 items-center gap-1.5 rounded-[11px] px-4 text-[12.5px] font-[700] text-white disabled:opacity-50"
-              style={{ background: 'var(--brand)' }}
+              className="mt-2 flex h-11 items-center gap-1.5 rounded-full px-5 text-[12.5px] font-[700] text-white disabled:opacity-50"
+              style={{ background: 'var(--gradient-brand)' }}
             >
               {busy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} Send
             </button>
@@ -176,62 +177,74 @@ function NewTicket({ onClose, onCreated }: { onClose: () => void; onCreated: () 
     : { background: 'var(--bg-subtle)', color: 'var(--text-muted)', border: '1px solid var(--border)' });
 
   return (
-    <div className="rounded-[16px] p-4" style={cardStyle}>
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <p className="text-[13px] font-[750]" style={{ color: 'var(--text-primary)' }}>New request</p>
-        <button onClick={onClose} aria-label="Close" style={{ color: 'var(--text-muted)' }}><X size={16} /></button>
+    <FormCard>
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <h2 className="font-display text-[19px] font-[700] leading-tight tracking-[-0.018em]" style={{ color: 'var(--text-primary)' }}>
+          New request
+        </h2>
+        <button onClick={onClose} aria-label="Close"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[color:var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)]">
+          <X size={16} />
+        </button>
       </div>
 
-      <div className="space-y-3">
-        <FormField label="Subject" density="compact">
-          <TextInput value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200}
-            />
-        </FormField>
+      <FormSection index="01" title="What happened">
+        <div className="space-y-3">
+          <FormField label="Subject">
+            <TextInput value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200} />
+          </FormField>
 
-        <FormField label="What is happening?" density="compact">
-          <TextArea value={body} onChange={(e) => setBody(e.target.value)} rows={4} maxLength={10000}
-            className="resize-y" />
-        </FormField>
+          <FormField label="What is happening?">
+            <TextArea value={body} onChange={(e) => setBody(e.target.value)} rows={4} maxLength={10000}
+              className="resize-y" />
+          </FormField>
+        </div>
+      </FormSection>
 
-        <div>
-          <span className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>Category</span>
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {CATEGORIES.map((c) => (
-              <button key={c.id} type="button" onClick={() => setCategory(c.id)} aria-pressed={category === c.id}
-                className="min-h-[32px] rounded-[9px] px-2.5 text-[12px] font-[700]" style={chip(category === c.id)}>
-                {c.label}
-              </button>
-            ))}
+      <FormSection index="02" title="Category and urgency" last>
+        <div className="space-y-4">
+          <div>
+            <span className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Category</span>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {CATEGORIES.map((c) => (
+                <button key={c.id} type="button" onClick={() => setCategory(c.id)} aria-pressed={category === c.id}
+                  className="min-h-[44px] rounded-full px-3.5 text-[12px] font-[700]" style={chip(category === c.id)}>
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <span className="text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>How urgent?</span>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {PRIORITIES.map((p) => (
+                <button key={p.id} type="button" onClick={() => setPriority(p.id)} aria-pressed={priority === p.id}
+                  title={p.hint}
+                  className="min-h-[44px] rounded-full px-3.5 text-[12px] font-[700]" style={chip(priority === p.id)}>
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            {/* The hint is shown, not just a tooltip — on a phone there is no
+                hover, and "urgent" means nothing without a yardstick. */}
+            <p className="mt-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
+              {PRIORITIES.find((p) => p.id === priority)?.hint}
+            </p>
           </div>
         </div>
+      </FormSection>
 
-        <div>
-          <span className="text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-disabled)' }}>How urgent?</span>
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {PRIORITIES.map((p) => (
-              <button key={p.id} type="button" onClick={() => setPriority(p.id)} aria-pressed={priority === p.id}
-                title={p.hint}
-                className="min-h-[32px] rounded-[9px] px-2.5 text-[12px] font-[700]" style={chip(priority === p.id)}>
-                {p.label}
-              </button>
-            ))}
-          </div>
-          {/* The hint is shown, not just a tooltip — on a phone there is no
-              hover, and "urgent" means nothing without a yardstick. */}
-          <p className="mt-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-            {PRIORITIES.find((p) => p.id === priority)?.hint}
-          </p>
-        </div>
+      <div className="pt-5">
+        <button
+          onClick={submit} disabled={busy || !subject.trim() || !body.trim()}
+          className="flex h-11 items-center gap-1.5 rounded-full px-5 text-[12.5px] font-[700] text-white disabled:opacity-50"
+          style={{ background: 'var(--gradient-brand)' }}
+        >
+          {busy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} Send request
+        </button>
       </div>
-
-      <button
-        onClick={submit} disabled={busy || !subject.trim() || !body.trim()}
-        className="mt-4 flex h-10 items-center gap-1.5 rounded-[11px] px-4 text-[12.5px] font-[700] text-white disabled:opacity-50"
-        style={{ background: 'var(--brand)' }}
-      >
-        {busy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} Send request
-      </button>
-    </div>
+    </FormCard>
   );
 }
 
@@ -251,7 +264,7 @@ function SupportPage() {
   useEffect(() => { load(); }, [load]);
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 pt-1">
+    <div className="mx-auto w-full max-w-[832px] space-y-4 pt-1">
       <PageHero
         icon={<LifeBuoy size={20} />}
         title="Support"

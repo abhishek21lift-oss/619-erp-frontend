@@ -77,7 +77,7 @@ function ExerciseSection({
   };
 
   return (
-    <section className="rounded-[18px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+    <section>
       <div className="mb-3 flex items-start gap-2.5">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]" style={{ background: 'rgb(var(--rgb-brand) / 0.10)', color: 'var(--brand)' }}>
           <Icon size={15} />
@@ -160,7 +160,7 @@ export function StepCorrectivePlan({ form, set }: StepCorrectivePlanProps) {
   const plan = form.correctivePlan;
   return (
     <div className="space-y-4">
-      <section className="rounded-[18px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+      <section>
         <h3 className="text-[13px] font-[800]" style={{ color: 'var(--text-primary)' }}>Assessment Summary</h3>
         <p className="mb-3 mt-0.5 text-[12px]" style={{ color: 'var(--text-muted)' }}>
           The trainer's read of what was recorded. This is the narrative the report leads with.
@@ -190,7 +190,7 @@ export function StepCorrectivePlan({ form, set }: StepCorrectivePlanProps) {
         />
       ))}
 
-      <section className="rounded-[18px] p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+      <section>
         <h3 className="mb-0.5 text-[13px] font-[800]" style={{ color: 'var(--text-primary)' }}>Trainer Recommendations</h3>
         <p className="mb-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>Carried into the client report and the next programme review.</p>
         <div className="grid gap-2.5 sm:grid-cols-2">

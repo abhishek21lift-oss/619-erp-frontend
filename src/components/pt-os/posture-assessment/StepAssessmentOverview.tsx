@@ -25,7 +25,7 @@ function previousLabel(previous: Record<string, unknown> | null): string {
 export function StepAssessmentOverview({ form, set, clientName, previous, assessmentNumber }: StepOverviewProps) {
   return (
     <div className="space-y-4">
-      <section className="rounded-[20px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+      <section>
         <div className="mb-4 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-[12px]" style={{ background: 'rgb(var(--rgb-brand) / 0.10)', color: 'var(--brand)' }}>
             <UserRound size={17} />
@@ -56,7 +56,7 @@ export function StepAssessmentOverview({ form, set, clientName, previous, assess
         </div>
       </section>
 
-      <section className="rounded-[20px] p-4 sm:p-5" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+      <section>
         <div className="flex items-start gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
             <History size={15} />
