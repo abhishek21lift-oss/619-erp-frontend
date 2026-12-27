@@ -114,6 +114,18 @@ describe('state', () => {
     expect(screen.getByText('*')).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('tags an optional field without changing required semantics', () => {
+    render(
+      <>
+        <FormField label="Nickname" optional><TextInput /></FormField>
+        <FormField label="Full Name" required optional><TextInput /></FormField>
+      </>,
+    );
+    expect(screen.getAllByText('Optional')).toHaveLength(1);
+    expect(screen.getByLabelText('Nickname')).not.toBeRequired();
+    expect(screen.getByLabelText('Full Name')).toBeRequired();
+  });
+
   it('disables the control from the field', () => {
     render(<FormField label="Locked" disabled><TextInput /></FormField>);
     expect(screen.getByLabelText('Locked')).toBeDisabled();

@@ -228,6 +228,17 @@ describe('Client Source', () => {
   });
 });
 
+describe('the quiet studio actions', () => {
+  it('keeps Save Draft and Create Client, with Back replacing Cancel', () => {
+    render(<NewPTClientPage />);
+    expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save Draft' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /create client/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+    expect(screen.getByText('Draft autosaved')).toBeTruthy();
+  });
+});
+
 describe('the option lists are shared, not copied', () => {
   it('gives Relationship a list with the common cases in it', () => {
     for (const r of ['Spouse', 'Mother', 'Father', 'Friend']) {

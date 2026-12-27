@@ -211,6 +211,8 @@
   --field-border-hover: var(--brand);
   --field-label:        var(--indigo-700);
   --field-icon:         var(--brand);
+  --choice-selected-bg: var(--indigo-900);
+  --choice-selected-fg: var(--gray-0);
 
   /* ── Text ────────────────────────────────────────────────── */
   --text-primary:   var(--gray-950);
@@ -441,6 +443,8 @@
   --field-border-hover: var(--indigo-300);
   --field-label:        var(--indigo-200);
   --field-icon:         var(--indigo-300);
+  --choice-selected-bg: var(--indigo-800);
+  --choice-selected-fg: var(--gray-0);
 
   /* Text */
   --text-primary:   #F8FAFC;
@@ -548,6 +552,10 @@
    palette steps and alpha: no new family, no new hex. */
 [data-app="studio"] {
   --bg-canvas: var(--indigo-50);
+  --canvas-quiet: color-mix(in srgb, var(--indigo-50) 42%, var(--gray-0));
+  --field-bg: color-mix(in srgb, var(--indigo-100) 30%, var(--gray-100));
+  --field-bg-focus: var(--bg-card);
+  --field-label: color-mix(in srgb, var(--indigo-700) 55%, var(--gray-500));
   --gradient-aurora-soft: none;
   --topbar-wash: none;
   --bg-subtle: rgba(163,55,87,0.045);
@@ -565,6 +573,10 @@
 .dark [data-app="studio"],
 [data-theme="dark"] [data-app="studio"] {
   --bg-canvas: var(--gray-950);
+  --canvas-quiet: color-mix(in srgb, var(--gray-950) 78%, var(--indigo-900));
+  --field-bg: color-mix(in srgb, var(--indigo-900) 78%, var(--indigo-800));
+  --field-bg-focus: var(--bg-card);
+  --field-label: color-mix(in srgb, var(--indigo-200) 78%, var(--gray-300));
   --bg-base: var(--indigo-900);
   --bg-card: var(--indigo-900);
   --bg-elevated: var(--indigo-900);
@@ -672,7 +684,7 @@ p { text-wrap: pretty; }
 .shell-root {
   display: flex;
   min-height: 100dvh;
-  background: var(--bg-canvas);
+  background: var(--canvas-quiet, var(--bg-canvas));
 }
 .shell-sidebar {
   position: fixed;
@@ -921,16 +933,16 @@ select.form-control { cursor: pointer; }
    :focus. --brand/--brand-soft are set by FloatInput (and tinted per chapter
    by StepCard), so the ring follows the field's accent. */
 .control-soft {
-  min-height: 48px;
+  min-height: 50px;
   /* Same reason as `.field-control`: a native date/select has an intrinsic
      width that a `w-full` class alone does not cap. */
   min-width: 0;
   max-width: 100%;
-  border-radius: 14px;
-  background: var(--bg-subtle);
+  border-radius: 13px;
+  background: var(--field-bg);
   border: 1px solid transparent;
-  font-size: 14px;
-  font-weight: 550;
+  font-size: 13.5px;
+  font-weight: 500;
 }
 textarea.control-soft { padding-top: 12px; padding-bottom: 12px; }
 .control-soft:hover { background: var(--bg-hover); }
@@ -949,12 +961,21 @@ textarea.control-soft { padding-top: 12px; padding-bottom: 12px; }
 .field-control {
   background: var(--field-surface, var(--field-bg));
   border: 1px solid var(--border-input);
+  border-radius: 13px;
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease), box-shadow 150ms var(--ease);
 }
+input.field-control,
+select.field-control,
+button.field-control { height: 50px; }
+textarea.field-control { min-height: 50px; }
 .field-control:hover:not(:disabled) { border-color: var(--field-border-hover); }
-.field-control:focus {
+.field-control:focus,
+.field-control[aria-expanded="true"] {
   background: var(--field-bg-focus);
   border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--brand-soft);
 }
+.field-control:focus-visible { border-radius: 13px; }
 .field-control[aria-invalid="true"],
 .field-control[aria-invalid="true"]:hover { border-color: var(--danger); }
 

@@ -23,6 +23,8 @@ interface SearchableSelectProps {
   options: readonly (SearchableSelectOption | string)[];
   error?: string;
   required?: boolean;
+  /** Tags the field as optional when it is not required. */
+  optional?: boolean;
   /** When true (default), unmatched search text can be used as a freeform value. */
   allowCustom?: boolean;
   /** Hides the visible uppercase label above the field — `label` still drives
@@ -32,7 +34,7 @@ interface SearchableSelectProps {
 
 /** A closed dropdown with an in-list filter input, and an optional freeform fallback. */
 export function SearchableSelect({
-  label, value, onChange, options, error, required, allowCustom = true, hideLabel = false,
+  label, value, onChange, options, error, required, optional, allowCustom = true, hideLabel = false,
 }: SearchableSelectProps) {
   const normalized: SearchableSelectOption[] = options.map((o) =>
     typeof o === 'string' ? { value: o, label: o } : o,
@@ -91,9 +93,14 @@ export function SearchableSelect({
   return (
     <div className="relative" ref={wrapRef}>
       {!hideLabel && (
-        <p className="mb-2 text-[12px] font-[620] uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-          {label} {required && <span style={{ color: 'var(--brand-lo)' }}>*</span>}
-        </p>
+        <div className="mb-1.5 flex items-baseline justify-between gap-2">
+          <p className="text-[12px] font-[650] leading-none" style={{ color: 'var(--field-label)' }}>
+            {label} {required && <span style={{ color: 'var(--brand-lo)' }}>*</span>}
+          </p>
+          {optional && !required && (
+            <span className="text-[12px] font-[560]" style={{ color: 'var(--text-muted)' }}>Optional</span>
+          )}
+        </div>
       )}
       <button
         type="button"
@@ -108,20 +115,20 @@ export function SearchableSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={toggleOpen}
-        className="flex w-full items-center gap-3 rounded-[13px] px-4 py-3.5 text-left transition-all"
+        className="flex w-full items-center gap-3 rounded-[13px] px-3.5 text-left transition-[border-color,background-color,box-shadow] duration-150"
         style={{
-          background: open || surface === 'nested'
-            ? 'var(--bg-card)'
-            : surface === 'soft' ? 'var(--bg-subtle)' : 'var(--field-bg)',
+          background: open
+            ? 'var(--field-bg-focus)'
+            : surface === 'nested' ? 'var(--bg-card)' : 'var(--field-bg)',
           border: error
             ? '1.5px solid rgb(var(--rgb-red-500) / 0.5)'
             : open
-              ? `1.5px solid ${surface === 'soft' ? 'var(--brand)' : 'rgb(var(--rgb-brand) / 0.50)'}`
-              : surface === 'soft' ? '1px solid transparent' : '1.5px solid var(--border-input)',
-          borderRadius: surface === 'soft' ? 14 : 13,
-          minHeight: surface === 'soft' ? 48 : undefined,
+              ? '1px solid var(--brand)'
+              : surface === 'soft' ? '1px solid transparent' : '1px solid var(--border-input)',
+          borderRadius: 13,
+          minHeight: 50,
           boxShadow: open
-            ? (surface === 'soft' ? '0 0 0 4px var(--brand-soft)' : '0 0 0 3px rgb(var(--rgb-brand) / 0.08)')
+            ? '0 0 0 4px var(--brand-soft)'
             : surface === 'soft' ? 'none' : '0 1px 2px rgb(var(--rgb-gray-900) / 0.04)',
         }}
       >

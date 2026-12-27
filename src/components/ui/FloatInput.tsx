@@ -83,6 +83,8 @@ interface FloatInputProps {
   suffix?: React.ReactNode;
   prefix?: React.ReactNode;
   required?: boolean;
+  /** Tags the field as optional when it is not required. */
+  optional?: boolean;
   multiline?: boolean;
   rows?: number;
   /** Multiline only: grows the textarea to fit content instead of a fixed row count. */
@@ -167,6 +169,7 @@ export function FloatInput({
   suffix,
   prefix,
   required,
+  optional,
   multiline,
   rows = 3,
   autoGrow = false,
@@ -221,6 +224,7 @@ export function FloatInput({
         labelClassName={upperLifted ? 'uppercase tracking-[0.03em] text-[12px]' : undefined}
         error={error}
         required={required}
+        optional={optional}
         disabled={disabled}
         className={className}
       >
