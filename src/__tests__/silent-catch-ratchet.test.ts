@@ -82,7 +82,7 @@ function sites(): string[] {
 const KNOWN = [
   'app/(bare)/start-free/page.tsx:81',
   'app/(chrome)/ai-coach/knowledge/page.tsx:76',
-  'app/(chrome)/engagement/notifications/page.tsx:45',
+  'app/(chrome)/engagement/notifications/page.tsx:46',
   // The three /stats catches are the reasoned ones: when the SQL aggregate is
   // unavailable the page falls back to summing the rows it has, which is
   // correct under the endpoint's own row cap and is documented at each site.
@@ -148,8 +148,8 @@ const KNOWN = [
   // expires at its TTL and auth.js refuses the token. The fire-and-forget
   // shape is the point — an unload handler must not block or surface an error.
   'lib/http.ts:381',
-  'components/pt-os/builder/NewProgrammeForm.tsx:137',
-  'components/pt-os/builder/NewProgrammeForm.tsx:140',
+  'components/pt-os/builder/NewProgrammeForm.tsx:138',
+  'components/pt-os/builder/NewProgrammeForm.tsx:141',
   'components/pt-os/analytics/LandmarkEditor.tsx:82',
   'components/pt-os/workout-log/ExercisePicker.tsx:283',
   'components/pt-os/workout-log/ExercisePicker.tsx:297',

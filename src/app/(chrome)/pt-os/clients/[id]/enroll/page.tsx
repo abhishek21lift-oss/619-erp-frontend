@@ -1242,7 +1242,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                   for experience, time, days and sessions as four unrelated
                   fields; this card asks them together and shows the schedule
                   they produce. */}
-              <FormSection index="03" title="Training availability"
+              <FormSection index="03" title="Training Availability"
                 description="The schedule this client will train on">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div ref={bindFieldRef('sessionsPerWeek')}>

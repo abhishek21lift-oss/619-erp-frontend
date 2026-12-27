@@ -197,7 +197,7 @@ export function NewProgrammeForm({ presetClientId }: NewProgrammeFormProps) {
         <form noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }}>
           <FormCard>
           {!presetClientId && (
-            <FormSection index="01" title="Client" note="Optional" description="Pick a client to assign the programme, or leave it unassigned.">
+            <FormSection index="01" title="Assignment" note="Optional" description="Pick a client to assign the programme, or leave it unassigned.">
             <form.Field name="client_id">
               {(field) => (
                 <RadioField
