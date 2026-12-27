@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
-  Check, Camera, CheckCircle2, Award, FileSpreadsheet, X, Sparkles, ArrowLeft, Plus,
+  Check, Camera, CheckCircle2, Award, FileSpreadsheet, X, Sparkles, Plus,
 } from 'lucide-react';
 import { getSheetCacheSync, lookupByMobile } from '@/lib/sheet-import';
 import { useRouter } from 'next/navigation';
@@ -102,7 +102,7 @@ export default function NewPTClientPage() {
   return <Guard><NewClientForm /></Guard>;
 }
 
-/* ─────────────────────────────────────────────────────── SECTION (editorial dividers, no card) */
+/* ─────────────────────────────────────────────────────── SECTION (editorial dividers inside the form container) */
 interface SectionProps {
   index: string;
   title: string;
@@ -242,11 +242,6 @@ function NewClientForm() {
     toast[ok ? 'success' : 'error'](ok ? 'Draft saved.' : 'Could not save draft — storage unavailable.');
   };
 
-  const handleCancel = () => {
-    if (isDirty && !window.confirm('Discard unsaved changes?')) return;
-    router.back();
-  };
-
   const handleSubmit = async () => {
     const result = clientCreateSchema.safeParse(form);
     if (!result.success) {
@@ -367,40 +362,8 @@ function NewClientForm() {
   return (
     <PageContainer>
 
-      {/* Quiet studio top row: Back replaces the old footer Cancel; the hero
-          below remains the live shared PageHero, unchanged. */}
-      <div className="flex w-full items-center gap-2.5">
-        <button
-          type="button"
-          onClick={handleCancel}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full pr-1 text-[12px] font-[620] transition-opacity hover:opacity-80 active:opacity-70"
-          style={{ color: 'var(--text-muted)' }}
-        >
-          <span
-            aria-hidden
-            className="flex h-[38px] w-[38px] items-center justify-center rounded-full border"
-            style={{
-              background: 'var(--bg-card)',
-              borderColor: 'var(--border)',
-              color: 'var(--text-primary)',
-              boxShadow: '0 1px 2px rgb(var(--rgb-gray-900) / 0.04)',
-            }}
-          >
-            <ArrowLeft size={17} strokeWidth={2.1} />
-          </span>
-          Back
-        </button>
-        <span
-          className="ml-auto inline-flex items-center gap-1.5 text-[12px] font-[650]"
-          style={{ color: 'var(--text-muted)' }}
-        >
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--gold)' }} />
-          Draft autosaved
-        </span>
-      </div>
-
       {/* ── PAGE HEADER ── */}
-      {/* The form keeps its max-w-3xl reading measure — a column of inputs is
+      {/* The form keeps a max-w-[832px] reading measure — a column of inputs is
           unusable at 1280px — but the hero and the container around it now sit
           where the dashboard's do — currently `pt-1`, read off PageContainer
           rather than repeated here so a future change there does not leave
@@ -427,7 +390,7 @@ function NewClientForm() {
         </div>
       </PageHero>
 
-      <div className="mx-auto w-full max-w-3xl">
+      <div className="mx-auto w-full max-w-[832px]">
         {/* ── SHEET IMPORT BANNER ── */}
         {sheetRowCount !== null && (
           <m.div
@@ -445,10 +408,14 @@ function NewClientForm() {
           </m.div>
         )}
 
-        <m.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }}>
+        <m.div
+          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }}
+          className="relative rounded-[21px] border px-3.5 py-5 sm:rounded-[26px] sm:px-8 sm:py-7"
+          style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}
+        >
 
           {/* ═══ 01 BASIC INFORMATION ═══ */}
-          <Section index="01" title="Basic information" note="* required">
+          <Section index="01" title="Basic information">
             <div className="flex flex-col gap-4">
               <FloatInput tone="brand"
                 label="Full Name" required value={form.name}
