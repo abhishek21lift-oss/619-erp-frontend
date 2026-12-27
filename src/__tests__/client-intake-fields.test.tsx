@@ -229,13 +229,14 @@ describe('Client Source', () => {
 });
 
 describe('the quiet studio actions', () => {
-  it('keeps Save Draft and Create Client, with Back replacing Cancel', () => {
+  it('keeps Save Draft and Create Client, without the Back or draft-status row', () => {
     render(<NewPTClientPage />);
-    expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Save Draft' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /create client/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
-    expect(screen.getByText('Draft autosaved')).toBeTruthy();
+    expect(screen.queryByText('Draft autosaved')).toBeNull();
+    expect(screen.queryByText('* required')).toBeNull();
   });
 });
 

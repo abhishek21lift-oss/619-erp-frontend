@@ -218,10 +218,10 @@ describe('pages that had their own width and their own top gap', () => {
   });
 
   it('the new-client form keeps a reading measure but not its own top gap', () => {
-    // max-w-3xl is right for a column of inputs — 1280px of text fields is
+    // max-w-[832px] is right for a column of inputs — 1280px of text fields is
     // unusable. What was wrong was the page starting at pt-1.
     const form = src('app', 'pt-os', 'new-client', 'page.tsx');
-    expect(form).toContain('max-w-3xl');
+    expect(form).toContain('max-w-[832px]');
     expect(form).not.toContain('className="pt-1"');
   });
 
