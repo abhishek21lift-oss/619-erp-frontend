@@ -80,7 +80,7 @@ function sites(): string[] {
  * wants reading, not renumbering.
  */
 const KNOWN = [
-  'app/(bare)/start-free/page.tsx:81',
+  'app/(bare)/start-free/page.tsx:85',
   'app/(chrome)/ai-coach/knowledge/page.tsx:76',
   'app/(chrome)/engagement/notifications/page.tsx:46',
   // The three /stats catches are the reasoned ones: when the SQL aggregate is

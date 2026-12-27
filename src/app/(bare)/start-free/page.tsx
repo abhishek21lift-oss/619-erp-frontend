@@ -6,10 +6,11 @@
 // that button is aimed at. This is a public page — no Guard, no AppShell —
 // because the applicant has nothing to authenticate with.
 //
-// Nothing is provisioned here. The application goes into a queue and a human at
-// the Command Centre approves it, so the honest end state of this page is
-// "pending", not "welcome". Saying "your studio is ready" and then bouncing
-// them off a login they cannot pass would be worse than saying nothing.
+// The application usually goes into a queue and a human at the Command Centre
+// approves it, so the honest end state is "pending" — not a welcome screen with
+// a login button that refuses them. If the Command Centre has switched on
+// registration auto-approval, the API provisions the studio in the same
+// request and the response says so.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -17,7 +18,9 @@ import PublicNav, { PUBLIC_NAV_CLEARANCE } from '@/components/PublicNav';
 import AuthShell, { AuthCard, type AuthAside } from '@/components/landing/AuthShell';
 import AuthInput, { RevealButton } from '@/components/landing/AuthField';
 import { C, PRIMARY_BUTTON, SECONDARY_BUTTON } from '@/components/landing/tokens';
-import { AlertTriangle, ArrowRight, Building2, Clock, Loader2, Lock, Mail, Phone, User } from 'lucide-react';
+import {
+  AlertTriangle, ArrowRight, Building2, CheckCircle2, Clock, Loader2, Lock, Mail, Phone, User,
+} from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { startFreeRedirect } from '@/lib/portals';
@@ -51,6 +54,7 @@ export default function StartFreePage() {
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState('');
   const [done, setDone] = useState(false);
+  const [approved, setApproved] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   // Live trial length from the same public endpoint the landing page uses.
   // Null until it loads: the page says "free trial" rather than guess a number.
@@ -98,13 +102,14 @@ export default function StartFreePage() {
     setSubmitting(true);
     setServerError('');
     try {
-      await api.auth.registerStudio({
+      const res = await api.auth.registerStudio({
         full_name: form.full_name.trim(),
         business_name: form.business_name.trim(),
         mobile: form.mobile.trim(),
         email: form.email.trim(),
         password: form.password,
       });
+      setApproved(res.data?.status === 'approved');
       setDone(true);
     } catch (err) {
       setServerError(errorMessage(err, 'Something went wrong. Please try again.'));
@@ -116,7 +121,9 @@ export default function StartFreePage() {
   if (done) return (
     <>
       <PublicPullToRefresh />
-      <PendingApproval email={form.email.trim()} trialDays={trialDays} />
+      {approved
+        ? <StudioLive email={form.email.trim()} trialDays={trialDays} />
+        : <PendingApproval email={form.email.trim()} trialDays={trialDays} />}
     </>
   );
 
@@ -281,8 +288,58 @@ export default function StartFreePage() {
   );
 }
 
+/** Shown when auto-approval is on and the studio was provisioned immediately. */
+function StudioLive({ email, trialDays }: { email: string; trialDays: number | null }) {
+  return (
+    <AuthShell
+      nav={<PublicNav action="sign-in" />}
+      mainStyle={{
+        paddingTop: PUBLIC_NAV_CLEARANCE,
+        paddingBottom: 'calc(env(safe-area-inset-bottom) + 3rem)',
+        paddingLeft: 'max(1rem, env(safe-area-inset-left))',
+        paddingRight: 'max(1rem, env(safe-area-inset-right))',
+      }}
+      aside={{
+        eyebrow: 'Studio approved',
+        headline: 'Your studio is live.',
+        sub: 'Your account is active and your free trial starts now. Sign in with the email and password you just created.',
+      }}
+    >
+      <AuthCard
+        title={
+          <span className="flex items-center gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px]" style={{ background: C.emeraldSoft, color: C.emerald }}>
+              <CheckCircle2 size={20} />
+            </span>
+            Your studio is live
+          </span>
+        }
+      >
+        <p className="mt-4 text-[14px] leading-relaxed" style={{ color: C.body }}>
+          Your studio account is active and your {trialDays ? `${trialDays}-day ` : ''}free trial
+          has started. Nothing has been charged.
+        </p>
+
+        {email && (
+          <p className="mt-3 text-[13px]" style={{ color: C.muted }}>
+            Sign in with <span className="font-[600]" style={{ color: C.ink }}>{email}</span> and the
+            password you just created.
+          </p>
+        )}
+
+        <Link href="/login" className={`${PRIMARY_BUTTON} mt-6 h-12 w-full text-[14px]`}>
+          Sign in to your studio <ArrowRight size={16} strokeWidth={2.5} />
+        </Link>
+        <Link href="/" className={`${SECONDARY_BUTTON} mt-3 h-12 w-full text-[14px]`}>
+          Back to home
+        </Link>
+      </AuthCard>
+    </AuthShell>
+  );
+}
+
 /**
- * What actually happens next.
+ * What happens when registration is waiting for manual approval.
  *
  * Deliberately not a success page that implies they can now log in — approval
  * is a human step, and a "Go to login" button here would send them to a door
