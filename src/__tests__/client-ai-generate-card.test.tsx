@@ -621,6 +621,24 @@ describe('a diet the context says is not ready', () => {
     await waitFor(() => expect(mockGenerateDiet).toHaveBeenCalled());
     expect(mockGenerateDiet.mock.calls[0][0]).toEqual({ client_id: 'cl-1', goal: 'fat_loss' });
   });
+
+  it('lets the trainer state activity level when only that is missing', async () => {
+    mockGenerateDiet.mockResolvedValue({ data: DIET_PLAN });
+    await renderWith({ ...DIET_CONTEXT, diet: { missing: ['activity_level'] } });
+
+    const diet = () => screen.getByText('Generate AI Diet').closest('button') as HTMLButtonElement;
+    expect(diet().disabled).toBe(true);
+
+    fireEvent.click(screen.getByText('Add what you know for this generation'));
+    fireEvent.change(await screen.findByLabelText('Activity level'), { target: { value: 'moderately_active' } });
+    expect(diet().disabled).toBe(false);
+
+    fireEvent.click(diet());
+    await waitFor(() => expect(mockGenerateDiet).toHaveBeenCalled());
+    expect(mockGenerateDiet.mock.calls[0][0]).toEqual({
+      client_id: 'cl-1', activity_level: 'moderately_active',
+    });
+  });
 });
 
 describe('errors', () => {
@@ -1123,6 +1141,51 @@ describe('a client already on a programme', () => {
     fireEvent.click(screen.getByText('Generate AI Workout'));
     await waitFor(() => expect(mockGenerateWorkout).toHaveBeenCalledTimes(2));
     expect(mockGenerateWorkout.mock.calls[1][0].mode).toBe('new');
+  });
+});
+
+// ── An unscreened client gets the explicit override, not a repeated 409 ─────
+describe('a client nobody has screened', () => {
+  const UNSCREENED = {
+    client: { id: 'cl-1', name: 'Test Client' },
+    facts: {
+      age: { value: 44, source: 'pt_clients.dob', origin: 'recorded' },
+      gender: { value: 'male', source: 'pt_clients.gender', origin: 'recorded' },
+      weight_kg: { value: 93.5, source: 'pt_assessments.weight', origin: 'recorded' },
+      height_cm: { value: 175.3, source: 'pt_assessments.height_cm', origin: 'recorded' },
+      goal: { value: 'fat_loss', source: 'pt_clients.goal', origin: 'recorded' },
+      experience_level: { value: 'advanced', source: 'pt_clients.workout_experience_level', origin: 'recorded' },
+      training_days: { value: 6, source: 'pt_clients.sessions_per_week', origin: 'recorded' },
+      equipment: { value: null, source: null, origin: 'missing' },
+    },
+    data_quality: {
+      recorded: [], stated: [], missing: [], conflicting: [], blocking: [], completeness_pct: 88,
+    },
+    safety: null,
+    current_program: { active: false },
+    training_history: null,
+  };
+
+  it('shows the override and repeats the request with acknowledge_unscreened', async () => {
+    mockWorkoutContext.mockResolvedValue(UNSCREENED);
+    mockGenerateWorkout
+      .mockRejectedValueOnce(new ApiError('This client has no health screening on file', 409, 'CLEARANCE_REQUIRED'))
+      .mockResolvedValueOnce({ data: WORKOUT_PLAN });
+
+    renderCard();
+    await screen.findByText('What the AI will use');
+    fireEvent.click(screen.getByText('Generate AI Workout'));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('no health screening on file');
+    expect(mockToastError).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('Generate without a screen'));
+    await waitFor(() => expect(mockGenerateWorkout).toHaveBeenCalledTimes(2));
+    expect(mockGenerateWorkout.mock.calls[1][0]).toEqual({
+      client_id: 'cl-1', acknowledge_unscreened: true,
+    });
+    await screen.findByText('8-Week Hypertrophy Foundation');
   });
 });
 

@@ -50,6 +50,7 @@ export type StatedValues = Partial<Record<
 >> & {
   injuries?: string;
   /** Diet fields the resolver reads; none of them is an `AiClientFactField`. */
+  activity_level?: string;
   target_weight_kg?: string;
   workout_time?: string;
   workout_duration_minutes?: string;
@@ -58,17 +59,28 @@ export type StatedValues = Partial<Record<
   meal_timing_preference?: string;
 };
 
+const ACTIVITY_OPTIONS = [
+  { value: '', label: 'Select…' },
+  { value: 'sedentary', label: 'Sedentary (desk job)' },
+  { value: 'lightly_active', label: 'Lightly Active' },
+  { value: 'moderately_active', label: 'Moderately Active' },
+  { value: 'very_active', label: 'Very Active' },
+  { value: 'extra_active', label: 'Extra Active (athlete)' },
+];
+
 const FIELDS: Array<{
   key: keyof StatedValues;
   label: string;
   numeric?: boolean;
   diet?: true;
+  options?: ReadonlyArray<{ value: string; label: string }>;
 }> = [
   { key: 'goal', label: 'Goal' },
   { key: 'experience_level', label: 'Experience' },
   { key: 'training_days', label: 'Days / week', numeric: true },
   { key: 'equipment', label: 'Equipment today' },
   { key: 'injuries', label: 'Constraint today' },
+  { key: 'activity_level', label: 'Activity level', diet: true, options: ACTIVITY_OPTIONS },
   { key: 'target_weight_kg', label: 'Target weight', numeric: true, diet: true },
   { key: 'workout_time', label: 'Workout time', diet: true },
   { key: 'workout_duration_minutes', label: 'Session min', numeric: true, diet: true },
@@ -129,19 +141,35 @@ export default function TrainerStatedFields({
         <span className="w-[104px] shrink-0 font-[650]" style={{ color: 'var(--text-secondary)' }}>
           {f.label}
         </span>
-        <input
-          type="text"
-          inputMode={f.numeric ? 'numeric' : undefined}
-          value={values[f.key] ?? ''}
-          onChange={(e) => set(f.key, e.target.value)}
-          className="min-w-0 flex-1 rounded-[9px] px-2 py-1 text-[12px] outline-none"
-          style={{
-            background: 'var(--bg-base)',
-            border: '1px solid var(--border)',
-            color: 'var(--text-primary)',
-            opacity: recorded && f.key !== 'equipment' ? 0.55 : 1,
-          }}
-        />
+        {f.options ? (
+          <select
+            value={values[f.key] ?? ''}
+            onChange={(e) => set(f.key, e.target.value)}
+            style={{
+              background: 'var(--bg-base)',
+              border: '1px solid var(--border)',
+              color: 'var(--text-primary)',
+              opacity: recorded && f.key !== 'equipment' ? 0.55 : 1,
+            }}
+            className="min-w-0 flex-1 rounded-[9px] px-2 py-1 text-[12px] outline-none"
+          >
+            {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        ) : (
+          <input
+            type="text"
+            inputMode={f.numeric ? 'numeric' : undefined}
+            value={values[f.key] ?? ''}
+            onChange={(e) => set(f.key, e.target.value)}
+            className="min-w-0 flex-1 rounded-[9px] px-2 py-1 text-[12px] outline-none"
+            style={{
+              background: 'var(--bg-base)',
+              border: '1px solid var(--border)',
+              color: 'var(--text-primary)',
+              opacity: recorded && f.key !== 'equipment' ? 0.55 : 1,
+            }}
+          />
+        )}
       </label>
     );
   };
