@@ -137,6 +137,16 @@ function refusedProgramFrom(err: unknown): AiProgramState | null {
   return program && typeof program === 'object' ? program : null;
 }
 
+/**
+ * The other 409 the card can answer: nobody has screened this client. The
+ * server accepts an explicit trainer override, and without this the same
+ * refusal repeated on every press. The decision stays a button, never a default.
+ */
+function clearanceRequiredFrom(err: unknown): string | null {
+  if (!(err instanceof ApiError) || err.status !== 409 || err.code !== 'CLEARANCE_REQUIRED') return null;
+  return 'This client has no health screening on file. Generate anyway only if you have assessed them yourself — the programme will be written without a screen.';
+}
+
 export default function ClientAiGenerateCard({ client, goalType }: ClientAiGenerateCardProps) {
   const { toast } = useToast();
   const router = useRouter();
@@ -197,6 +207,8 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
   const [savedDiet, setSavedDiet] = useState(false);
   const savingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  /** The 409 CLEARANCE_REQUIRED refusal, waiting for the trainer's override. */
+  const [clearance, setClearance] = useState<string | null>(null);
   // State updates are async; a ref is the guard that actually stops a double
   // tap from billing the studio for two generations.
   const busyRef = useRef(false);
@@ -257,16 +269,18 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
     setSaving(false);
     setSavedDiet(false);
     setError(null);
+    setClearance(null);
     setRefusedProgram(null);
   }, [client.id]);
 
-  const generate = async (kind: 'workout' | 'diet') => {
+  const generate = async (kind: 'workout' | 'diet', acknowledgeUnscreened = false) => {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(kind);
     setResult(null);
     setSavedDiet(false);
     setError(null);
+    setClearance(null);
 
     try {
       if (kind === 'workout') {
@@ -282,6 +296,7 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
           // Only when the client is on a live programme. Sending it otherwise
           // would be answering a question the server never asked.
           ...(onLiveProgramme ? { mode } : {}),
+          ...(acknowledgeUnscreened ? { acknowledge_unscreened: true } : {}),
           ...(stated.goal ? { goal: stated.goal } : {}),
           ...(stated.experience_level ? { experience_level: stated.experience_level } : {}),
           ...(stated.training_days ? { training_days: Number(stated.training_days) } : {}),
@@ -302,6 +317,7 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
           // The only trainer-stated fields the diet resolver reads. Sending
           // them is what lets the pre-flight count a typed value as answered.
           ...(stated.goal ? { goal: stated.goal } : {}),
+          ...(stated.activity_level ? { activity_level: stated.activity_level } : {}),
           ...(stated.target_weight_kg ? { target_weight_kg: Number(stated.target_weight_kg) } : {}),
           ...(stated.workout_time ? { workout_time: stated.workout_time } : {}),
           ...(stated.workout_duration_minutes
@@ -327,9 +343,16 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
       // refusal itself carries the programme the choice is about.
       const refused = kind === 'workout' ? refusedProgramFrom(err) : null;
       if (refused) setRefusedProgram(refused);
-      const msg = readableError(generationErrorMessage(err, 'Generation failed. Please try again.'));
-      setError(msg);
-      toast.error(msg);
+      // Nobody has screened this client: offer the explicit override instead
+      // of repeating the same 409 on every press.
+      const unscreened = kind === 'workout' ? clearanceRequiredFrom(err) : null;
+      if (unscreened) {
+        setClearance(unscreened);
+      } else {
+        const msg = readableError(generationErrorMessage(err, 'Generation failed. Please try again.'));
+        setError(msg);
+        toast.error(msg);
+      }
       // A refused generation is usually a record problem, and the panel is
       // where the trainer reads which field to fill in.
       void loadContext();
@@ -441,7 +464,10 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
   // `context.diet` absent is an older server, not a complete record, so the
   // button stays open and the server answers with its own field list.
   const dietMissing = (context?.diet?.missing ?? [])
-    .filter((field) => !(field === 'goal' && (stated.goal ?? '').trim()));
+    .filter((field) => !(
+      (field === 'goal' && (stated.goal ?? '').trim())
+      || (field === 'activity_level' && (stated.activity_level ?? '').trim())
+    ));
   const dietMissingWords = listWords(dietMissing.map((field) => FIELD_WORDS[field] ?? field));
 
   // The journey's own verdict on whether a programme can be assigned yet.
@@ -577,6 +603,28 @@ export default function ClientAiGenerateCard({ client, goalType }: ClientAiGener
                 {journeyLinkLabel}
               </Link>
             </span>
+          </div>
+        )}
+
+        {clearance && (
+          <div
+            role="alert"
+            className="mt-3 rounded-[12px] px-3 py-2.5 text-[12px] leading-relaxed"
+            style={{ background: rgba(palette.amber[500], 0.1), color: palette.amber[600], border: '1px solid var(--border)' }}
+          >
+            <div className="flex items-start gap-1.5">
+              <AlertTriangle size={12} className="mt-0.5 shrink-0" />
+              <span>{clearance}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void generate('workout', true)}
+              disabled={busy !== null}
+              className="mt-2 rounded-[10px] px-3 py-1.5 text-[12px] font-[700] disabled:opacity-50"
+              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
+            >
+              Generate without a screen
+            </button>
           </div>
         )}
 
