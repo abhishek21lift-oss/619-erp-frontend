@@ -40,6 +40,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ChevronDown, PencilLine } from 'lucide-react';
+import { SelectInput } from '@/components/ui';
 import type { AiClientFactField, AiWorkoutContext } from '@/lib/api';
 import { palette, rgba } from '@/lib/palette';
 
@@ -142,19 +143,21 @@ export default function TrainerStatedFields({
           {f.label}
         </span>
         {f.options ? (
-          <select
-            value={values[f.key] ?? ''}
-            onChange={(e) => set(f.key, e.target.value)}
-            style={{
-              background: 'var(--bg-base)',
-              border: '1px solid var(--border)',
-              color: 'var(--text-primary)',
-              opacity: recorded && f.key !== 'equipment' ? 0.55 : 1,
-            }}
-            className="min-w-0 flex-1 rounded-[9px] px-2 py-1 text-[12px] outline-none"
-          >
-            {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
+          <div className="min-w-0 flex-1">
+            <SelectInput
+              value={values[f.key] ?? ''}
+              onChange={(e) => set(f.key, e.target.value)}
+              className="px-2 py-1 text-[12px]"
+              style={{
+                background: 'var(--bg-base)',
+                border: '1px solid var(--border)',
+                color: 'var(--text-primary)',
+                opacity: recorded && f.key !== 'equipment' ? 0.55 : 1,
+              }}
+            >
+              {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </SelectInput>
+          </div>
         ) : (
           <input
             type="text"
