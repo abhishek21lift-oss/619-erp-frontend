@@ -195,8 +195,14 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
   // behind the session, and the trainer can edit it from here even when the
   // session itself is locked. The two write paths never meet.
   const locked = session?.source === 'member';
-  const snapshotOnly = session?.planned?.source === 'snapshot';
+  // Trainer-led sessions snapshot their prescription too (POST /workout-log/sessions),
+  // so a snapshot source alone is not a member review screen: only a member
+  // session's snapshot is the read-only record. A trainer session's card is
+  // still today's working plan and keeps Load All / + Add.
+  const snapshotOnly = locked && session?.planned?.source === 'snapshot';
   const canEditProgramme = Boolean(programme?.editable && programme.plan_id);
+  // A snapshot card has no plan_id of its own; the live programme carries it.
+  const plannedPlanId = session?.planned?.plan_id ?? programme?.plan_id;
 
   // Only the FIRST load may blank the page.
   //
@@ -373,7 +379,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
         return;
       }
       const planned = session?.planned;
-      if (!planned?.plan_id) {
+      if (!planned || !plannedPlanId) {
         toast.success('Added to session only — this session has no linked plan.');
         return;
       }
@@ -382,7 +388,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
         return;
       }
       try {
-        await api.workouts.plans.exercises.add(planned.plan_id, {
+        await api.workouts.plans.exercises.add(plannedPlanId, {
           exercise_id: picked.id,
           day_of_week: planned.day_of_week,
           week_number: planned.week,
@@ -409,7 +415,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
 
   const handleRemovePlanned = async (ex: WorkoutPlannedExercise) => {
     const planned = session?.planned;
-    if (!planned?.plan_id) {
+    if (!planned || !plannedPlanId) {
       toast.error('This session has no linked plan to remove from.');
       return;
     }
@@ -420,7 +426,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
       `Remove ${ex.name} from the plan? This changes the programme for every client assigned to this plan, ${scope}. Sets already logged in this session stay.`,
     )) return;
     try {
-      await api.workouts.plans.exercises.remove(planned.plan_id, ex.row_id, week);
+      await api.workouts.plans.exercises.remove(plannedPlanId, ex.row_id, week);
       await loadSession();
       toast.success('Removed from the plan.');
     } catch (err: unknown) {

@@ -215,6 +215,49 @@ describe('member session programme editing', () => {
   });
 });
 
+describe('trainer session with a prescription snapshot', () => {
+  // POST /workout-log/sessions snapshots the prescription for trainer-led
+  // sessions too. Only a member session's snapshot is read-only; a trainer
+  // still needs the controls that load the prescribed exercises into the log.
+  const studioSnapshot = {
+    ...session,
+    source: 'studio',
+    planned: {
+      plan_name: 'PPL', day_of_week: 1, week: 2, source: 'snapshot',
+      exercises: [{
+        row_id: 'we-1', exercise_id: 'ex-1', name: 'Bench Press',
+        sets: 3, reps: 8, rest_seconds: 90, target_weight: 55,
+      }],
+    },
+    programme: memberSession.programme,
+  };
+
+  it('keeps Load All, + Add and plan editing on the planned card', async () => {
+    getSession.mockResolvedValue({ data: studioSnapshot });
+    open();
+
+    await screen.findByText(/Planned for Today/);
+    expect(screen.queryByText(/Prescribed at start/)).toBeNull();
+    expect(screen.queryByText(/Programme — PPL/)).toBeNull();
+    expect(screen.getByText('Load All')).toBeTruthy();
+    expect(screen.getByText('+ Add')).toBeTruthy();
+    expect(screen.getByLabelText('Remove Bench Press from plan')).toBeTruthy();
+  });
+
+  it('adds to the live plan through the programme plan id', async () => {
+    getSession.mockResolvedValue({ data: studioSnapshot });
+    open();
+    await screen.findByText('Add Exercise');
+    fireEvent.click(screen.getByText('Add Exercise'));
+    fireEvent.click(screen.getByText('pick-exercise'));
+
+    await waitFor(() => expect(addPlan).toHaveBeenCalledWith('plan-1', {
+      exercise_id: 'ex-9', day_of_week: 1, week_number: 2,
+      sets: 3, reps: 12, rest_seconds: 60,
+    }));
+  });
+});
+
 describe('adding an exercise', () => {
   it('adds a library exercise to the session and the plan', async () => {
     open();
