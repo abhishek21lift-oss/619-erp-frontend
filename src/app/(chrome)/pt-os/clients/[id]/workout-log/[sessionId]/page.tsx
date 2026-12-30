@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { m, AnimatePresence } from 'framer-motion';
 import {
   Plus, Trash2, Copy, Check, Loader2, AlertCircle,
-  Dumbbell, ChevronDown, ChevronLeft, Award, Clock, X, Minus, Pencil, ClipboardList, Layers,
+  Dumbbell, ChevronDown, ChevronLeft, Award, Clock, X, Minus, Pencil, Layers,
 } from 'lucide-react';
 import Guard from '@/components/Guard';
 import ReviewPanel from '@/components/pt-os/workout-log/ReviewPanel';
@@ -547,91 +547,92 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
   const statusLabel = session.status === 'completed' ? 'Completed' : session.status === 'voided' ? 'Voided' : 'In Progress';
 
   return (
-    // Inside the shell's padding, like every other page. The white sheet is
-    // inset with the same radii the other heroes use, but carries no gradient
-    // or shadow-heavy chrome: the journal rows are the screen.
-    <div className="pt-1 pb-32">
-      <div className="mx-auto max-w-3xl">
-        <div className="overflow-hidden rounded-[20px] sm:rounded-[24px]"
-          style={{ background: 'var(--bg-base)', border: '1px solid var(--border)' }}>
-          <div className="px-4 pb-8 pt-2 sm:px-7">
-            <div className="flex items-center justify-between gap-2">
-              <button type="button" onClick={goToLog} aria-label="Back to workout log"
-                className="-ml-2 flex h-[44px] w-[44px] items-center justify-center rounded-full transition active:scale-95"
-                style={{ color: 'var(--text-primary)' }}>
-                <ChevronLeft size={22} />
+    <div className="pt-1 pb-40">
+      <div className="mx-auto max-w-2xl">
+        <div className="flex items-center justify-between gap-2">
+          <button type="button" onClick={goToLog} aria-label="Back to workout log"
+            className="-ml-2 flex h-[44px] items-center gap-0.5 rounded-full pr-2 text-[15px] font-[600] transition active:opacity-60"
+            style={{ color: 'var(--brand)' }}>
+            <ChevronLeft size={24} />
+            Back
+          </button>
+          <span className="text-[16px] font-[650]" style={{ color: 'var(--text-primary)' }}>Workout</span>
+          <div className="flex items-center gap-0.5">
+            {!locked && (
+              <button type="button" onClick={() => setHeaderOpen((o) => !o)}
+                aria-expanded={headerOpen}
+                aria-label={headerOpen ? 'Close session details' : 'Edit session details'}
+                className="flex h-[44px] w-[44px] items-center justify-center rounded-full transition active:opacity-60"
+                style={{ color: 'var(--text-muted)' }}>
+                {headerOpen ? <ChevronDown size={18} /> : <Pencil size={16} />}
               </button>
-              <div className="flex items-center gap-0.5">
-                {!locked && (
-                  <button type="button" onClick={() => setHeaderOpen((o) => !o)}
-                    aria-expanded={headerOpen}
-                    aria-label={headerOpen ? 'Close session details' : 'Edit session details'}
-                    className="flex h-[44px] w-[44px] items-center justify-center rounded-full transition active:scale-95"
-                    style={{ color: 'var(--text-muted)' }}>
-                    {headerOpen ? <ChevronDown size={18} /> : <Pencil size={16} />}
-                  </button>
-                )}
-                <button type="button" onClick={goToLog}
-                  className="flex h-[44px] items-center rounded-full px-1.5 text-[12px] font-[750] transition active:opacity-70"
-                  style={{ color: 'var(--brand)' }}>
-                  Save &amp; exit
-                </button>
-              </div>
-            </div>
+            )}
+            <button type="button" onClick={goToLog}
+              className="-mr-1 flex h-[44px] items-center rounded-full pl-1 text-[15px] font-[600] transition active:opacity-60"
+              style={{ color: 'var(--brand)' }}>
+              Save &amp; Exit
+            </button>
+          </div>
+        </div>
 
-            <header className="pt-1">
-              <p className="text-[12px] font-[800] uppercase tracking-[0.11em]" style={{ color: 'var(--text-muted)' }}>
-                {fmtDate(session.session_date)}
-                {sessionMeta ? ` · ${sessionMeta}` : ''}
-              </p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
-                <span className="inline-flex items-center gap-1.5">
-                  {/* A dot as well as a colour: the states must not be
-                      distinguishable by hue alone. */}
-                  <span className="h-1.5 w-1.5 rounded-full"
-                    style={{ background: session.status === 'completed' ? 'var(--success)' : session.status === 'voided' ? 'var(--text-disabled)' : 'var(--warning)' }} />
-                  {statusLabel}
+        <header className="px-1 pt-1">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-[500]" style={{ color: 'var(--text-muted)' }}>
+            <span className="inline-flex items-center gap-1.5 font-[600]" style={{ color: 'var(--text-secondary)' }}>
+              {/* A dot as well as a colour: the states must not be
+                  distinguishable by hue alone. */}
+              <span className="h-1.5 w-1.5 rounded-full"
+                style={{ background: session.status === 'completed' ? 'var(--success)' : session.status === 'voided' ? 'var(--text-disabled)' : 'var(--warning)' }} />
+              {statusLabel}
+            </span>
+            <span className="h-[3px] w-[3px] rounded-full" style={{ background: 'var(--border-3)' }} />
+            <SessionClock
+              plain
+              startedAt={session.created_at}
+              completed={session.status === 'completed'}
+              durationMinutes={session.duration_minutes}
+            />
+            {session.planned?.week != null && (
+              <>
+                <span className="h-[3px] w-[3px] rounded-full" style={{ background: 'var(--border-3)' }} />
+                <span>
+                  Week {session.planned.week}
+                  {session.planned.duration_weeks ? ` of ${session.planned.duration_weeks}` : ''}
                 </span>
-                <SessionClock
-                  plain
-                  startedAt={session.created_at}
-                  completed={session.status === 'completed'}
-                  durationMinutes={session.duration_minutes}
-                />
-                {session.planned?.week != null && (
-                  <span>
-                    Week {session.planned.week}
-                    {session.planned.duration_weeks ? ` of ${session.planned.duration_weeks}` : ''}
-                  </span>
-                )}
-              </div>
-            </header>
+              </>
+            )}
+          </div>
+          <h2 className="mt-3 text-[26px] font-[700] leading-[1.12] tracking-[-0.028em]" style={{ color: 'var(--text-primary)' }}>
+            {sessionMeta || 'Workout Session'}
+          </h2>
+          <p className="mt-1.5 text-[13px] font-[500]" style={{ color: 'var(--text-muted)' }}>
+            {fmtDate(session.session_date)}
+          </p>
+        </header>
 
-            <div className="my-3 h-px" style={{ background: 'var(--border)' }} />
+        <div className="mt-4 space-y-4">
+          {session.review_status === 'pending' && (
+            <ReviewPanel detail={session} onReviewed={loadSession} />
+          )}
 
-            <div className="mx-auto max-w-3xl space-y-5">
-              {session.review_status === 'pending' && (
-                <ReviewPanel detail={session} onReviewed={loadSession} />
-              )}
-              {/* The editable detail, unchanged in behaviour: still a disclosure,
-                  so the exercises stay reachable without scrolling past a wall of
-                  fields. */}
-              <AnimatePresence initial={false}>
-                {headerOpen && !locked && (
-                  <m.div
-                    initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2, ease: EASE }}
-                    className="overflow-hidden rounded-[16px]"
-                    style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}
-                  >
-                    <div className="space-y-4 px-4 pb-5 pt-2 sm:px-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+          {/* The editable detail, unchanged in behaviour: still a disclosure,
+              so the exercises stay reachable without scrolling past a wall of
+              fields. */}
+          <AnimatePresence initial={false}>
+            {headerOpen && !locked && (
+              <m.div
+                initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2, ease: EASE }}
+                className="overflow-hidden"
+              >
+                <div className="space-y-4 rounded-[20px] p-4"
+                  style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <FloatInput label="Date" type="date" value={dbDay(session.session_date)}
                       onChange={(v) => setSession((p) => (p ? { ...p, session_date: v } : p))}
                       onBlur={() => handleHeaderSave({ session_date: session.session_date })} />
                     {session.workout_assignment_id ? (
                       <div>
-                        <p className="mb-1.5 text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Program</p>
+                        <p className="mb-1.5 text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Program</p>
                         <p className="rounded-[10px] px-3 py-2.5 text-[13px] font-[650]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}>{session.program_name}</p>
                       </div>
                     ) : (
@@ -641,7 +642,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
                     )}
                     {session.workout_assignment_id && dayOptions.length > 0 ? (
                       <div>
-                        <label htmlFor="wl-day" className="mb-1.5 block text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Workout Day</label>
+                        <label htmlFor="wl-day" className="mb-1.5 block text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Workout Day</label>
                         <select id="wl-day" value={session.workout_day || ''}
                           onChange={(e) => { setSession((p) => (p ? { ...p, workout_day: e.target.value } : p)); handleHeaderSave({ workout_day: e.target.value || null }); }}
                           className="w-full rounded-[10px] px-3 py-2.5 text-[13px] font-[650] outline-none" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}>
@@ -661,192 +662,226 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
                   <FloatInput label="Duration (minutes)" numeric="decimal" value={session.duration_minutes != null ? String(session.duration_minutes) : ''}
                     onChange={(v) => setSession((p) => (p ? { ...p, duration_minutes: v ? Number(v) : null } : p))}
                     onBlur={() => handleHeaderSave({ duration_minutes: session.duration_minutes })} />
-                  {savingHeader && <p className="text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>Saving…</p>}
+                  {savingHeader && <p className="text-[11px] font-[500]" style={{ color: 'var(--text-muted)' }}>Saving…</p>}
                 </div>
               </m.div>
             )}
-        </AnimatePresence>
+          </AnimatePresence>
 
-        {/* Planned for Today — prescribed exercises for this plan/day, when linked */}
-        {session.planned && session.planned.exercises.length > 0 && (
-          <section className="border-t pt-4" style={{ borderColor: 'var(--border)' }}>
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-start gap-2">
-                <ClipboardList size={14} className="mt-0.5 shrink-0" style={{ color: 'var(--text-brand)' }} />
-                <div className="min-w-0">
-                  <p className="truncate text-[12.5px] font-[760]" style={{ color: 'var(--text-brand)' }}>
-                    {snapshotOnly ? 'Prescribed at start' : 'Planned for Today'} — {session.planned.plan_name}
-                  </p>
-                  {/* Which week these numbers are for. A programme progresses,
-                      so "3 × 8 at 65 kg" is only meaningful alongside the week
-                      it belongs to — and if the trainer wrote this week by hand
-                      it is an instruction, not something the rule produced. */}
-                  {session.planned.week != null && (
-                    <p className="mt-0.5 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
-                      Week {session.planned.week}
-                      {session.planned.duration_weeks ? ` of ${session.planned.duration_weeks}` : ''}
-                      {session.planned.source === 'override' ? ' · written for this week' : ''}
-                    </p>
-                  )}
-                </div>
+          {/* Exercises — the active work comes first, one focused card each. */}
+          <div className="space-y-4">
+            {session.exercises.map((ex) => {
+              const plannedEx = session.planned?.exercises.find((pe) =>
+                ex.exercise_id ? pe.exercise_id === ex.exercise_id : pe.name === ex.exercise_name);
+              const target = plannedEx
+                ? describePrescription({
+                    kind: effectiveKind(plannedEx),
+                    sets: plannedEx.sets,
+                    reps: plannedEx.reps,
+                    target_weight: plannedEx.target_weight,
+                    ...timedTargets(plannedEx.config),
+                  }) || null
+                : null;
+              return (
+                <ExerciseBlock
+                  key={ex.id}
+                  exercise={ex}
+                  target={target}
+                  previous={previousByExercise[ex.id]}
+                  expanded={Boolean(expanded[ex.id])}
+                  onToggle={() => setExpanded((prev) => ({ ...prev, [ex.id]: !prev[ex.id] }))}
+                  onRemove={() => handleRemoveExercise(ex.id)}
+                  onChanged={loadSession}
+                  locked={locked}
+                />
+              );
+            })}
+            {session.exercises.length === 0 && (
+              <div className="rounded-[20px] px-4 py-9 text-center"
+                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+                <Dumbbell size={24} style={{ color: 'var(--text-disabled)', margin: '0 auto 8px' }} />
+                <p className="text-[14px] font-[500]" style={{ color: 'var(--text-muted)' }}>No exercises logged yet.</p>
               </div>
-              {/* A member session's card is a record of what they were shown.
-                  Loading it into their log is the write the member-session
-                  lock refuses, so the control is not offered. */}
-              {!snapshotOnly && (
-                <button type="button" onClick={handleLoadAllPlanned} disabled={loadingPlanned}
-                  className="flex h-[44px] shrink-0 items-center gap-1.5 rounded-full px-2 text-[12px] font-[750] transition active:opacity-70 disabled:opacity-50"
-                  style={{ color: 'var(--brand)' }}>
-                  <Layers size={12} /> Load All
-                </button>
-              )}
-            </div>
-            <div>
-              {session.planned.exercises.map((ex, i) => {
-                const alreadyAdded = ex.exercise_id ? session.exercises.some((se) => se.exercise_id === ex.exercise_id) : false;
-                return (
-                  <div key={`${ex.exercise_id || ex.name}-${i}`} className="flex items-center justify-between gap-2 border-b py-1.5" style={{ borderColor: 'var(--border)' }}>
-                    <div className="min-w-0">
-                      <p className="truncate text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{ex.name}</p>
-                      {/* The load belongs here. It used to be dropped: the
-                          server resolved the week's prescribed weight and the
-                          card showed only sets × reps, so the one number that
-                          changes from week to week was invisible on the only
-                          screen used at the rack. */}
-                      <PrescriptionLine ex={ex} />
-                    </div>
-                    {!snapshotOnly && (
-                      <div className="flex flex-shrink-0 items-center gap-0.5">
-                        <button type="button" onClick={() => handleRemovePlanned(ex)} aria-label={`Remove ${ex.name} from plan`}
-                          className="flex h-[44px] w-[44px] items-center justify-center rounded-full transition active:opacity-70">
-                          <Trash2 size={14} style={{ color: 'var(--danger-text)' }} />
-                        </button>
-                        <button type="button" onClick={() => handleLoadOnePlanned(ex)} disabled={loadingPlanned || alreadyAdded}
-                          className="flex h-[44px] flex-shrink-0 items-center rounded-full px-3 text-[12px] font-[750] disabled:opacity-50"
-                          style={{ background: alreadyAdded ? 'var(--bg-subtle)' : 'var(--brand-soft)', color: alreadyAdded ? 'var(--text-disabled)' : 'var(--text-brand)' }}>
-                          {alreadyAdded ? 'Added' : '+ Add'}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            {snapshotOnly && (
-              <p className="mt-3 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                This is the prescription the member started with. Edit the live programme below —
-                their logged sets stay as they are.
-              </p>
             )}
-          </section>
-        )}
+          </div>
 
-        {/* The live programme behind a member session.
-            `planned` above is the snapshot the member was shown; this is what
-            the plan says now, and the only thing the edit controls write to.
-            A studio session's planned card is already live, so this would be
-            a duplicate there. */}
-        {programme && (!session.planned || snapshotOnly) && (
-          <section className="border-t pt-4" style={{ borderColor: 'var(--border)' }}>
-            <div className="flex items-start gap-2">
-              <Dumbbell size={14} className="mt-0.5 shrink-0" style={{ color: 'var(--text-brand)' }} />
-              <div className="min-w-0">
-                <p className="truncate text-[12.5px] font-[760]" style={{ color: 'var(--text-brand)' }}>
+          {!locked && (
+            <button type="button" onClick={() => setPickerOpen(true)}
+              className="flex h-[48px] w-full items-center justify-center gap-1.5 rounded-[16px] text-[15px] font-[600] transition active:scale-[0.99]"
+              style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--brand)', boxShadow: 'var(--shadow-card)' }}>
+              <Plus size={16} />
+              Add Exercise
+            </button>
+          )}
+
+          {/* Planned for Today — prescribed exercises for this plan/day, when linked */}
+          {session.planned && session.planned.exercises.length > 0 && (
+            <section className="pt-2">
+              <div className="mb-2 flex items-center justify-between gap-3 px-1">
+                <div className="min-w-0">
+                  <p className="text-[11.5px] font-[600] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+                    {snapshotOnly ? 'Prescribed at start' : 'Planned for Today'}
+                  </p>
+                  <p className="mt-0.5 truncate text-[13px] font-[600]" style={{ color: 'var(--text-secondary)' }}>
+                    {session.planned.plan_name}
+                    {session.planned.week != null && (
+                      <> · Week {session.planned.week}{session.planned.duration_weeks ? ` of ${session.planned.duration_weeks}` : ''}</>
+                    )}
+                    {session.planned.source === 'override' ? ' · written for this week' : ''}
+                  </p>
+                </div>
+                {/* A member session's card is a record of what they were shown.
+                    Loading it into their log is the write the member-session
+                    lock refuses, so the control is not offered. */}
+                {!snapshotOnly && (
+                  <button type="button" onClick={handleLoadAllPlanned} disabled={loadingPlanned}
+                    className="flex h-[44px] shrink-0 items-center gap-1.5 rounded-full px-2 text-[14px] font-[600] transition active:opacity-60 disabled:opacity-50"
+                    style={{ color: 'var(--brand)' }}>
+                    <Layers size={14} /> Load All
+                  </button>
+                )}
+              </div>
+              <div className="overflow-hidden rounded-[20px]"
+                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+                {session.planned.exercises.map((ex, i) => {
+                  const alreadyAdded = ex.exercise_id ? session.exercises.some((se) => se.exercise_id === ex.exercise_id) : false;
+                  return (
+                    <div key={`${ex.exercise_id || ex.name}-${i}`}
+                      className="flex items-center gap-2 px-4 py-3"
+                      style={{ borderTop: i > 0 ? '1px solid var(--border)' : undefined }}>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[15.5px] font-[600] tracking-[-0.01em]" style={{ color: 'var(--text-primary)' }}>{ex.name}</p>
+                        {/* The load belongs here. It used to be dropped: the
+                            server resolved the week's prescribed weight and the
+                            card showed only sets × reps, so the one number that
+                            changes from week to week was invisible on the only
+                            screen used at the rack. */}
+                        <PrescriptionLine ex={ex} />
+                      </div>
+                      {!snapshotOnly && (
+                        <div className="flex flex-shrink-0 items-center gap-0.5">
+                          <button type="button" onClick={() => handleRemovePlanned(ex)} aria-label={`Remove ${ex.name} from plan`}
+                            className="flex h-[44px] w-[36px] items-center justify-center rounded-full transition active:opacity-60">
+                            <Trash2 size={15} style={{ color: 'var(--text-disabled)' }} />
+                          </button>
+                          <button type="button" onClick={() => handleLoadOnePlanned(ex)} disabled={loadingPlanned || alreadyAdded}
+                            className="flex h-[36px] flex-shrink-0 items-center rounded-full px-3.5 text-[13.5px] font-[600] transition active:scale-[0.97] disabled:opacity-60"
+                            style={{ background: alreadyAdded ? 'var(--bg-subtle)' : 'var(--brand-soft)', color: alreadyAdded ? 'var(--text-disabled)' : 'var(--text-brand)' }}>
+                            {alreadyAdded ? 'Added' : '+ Add'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              {snapshotOnly && (
+                <p className="mt-2 px-1 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  This is the prescription the member started with. Edit the live programme below —
+                  their logged sets stay as they are.
+                </p>
+              )}
+            </section>
+          )}
+
+          {/* The live programme behind a member session.
+              `planned` above is the snapshot the member was shown; this is what
+              the plan says now, and the only thing the edit controls write to.
+              A studio session's planned card is already live, so this would be
+              a duplicate there. */}
+          {programme && (!session.planned || snapshotOnly) && (
+            <section className="pt-2">
+              <div className="mb-2 px-1">
+                <p className="truncate text-[11.5px] font-[600] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
                   Programme — {programme.plan_name}
                 </p>
-                <p className="mt-0.5 text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-0.5 text-[13px] font-[500]" style={{ color: 'var(--text-muted)' }}>
                   Week {programme.week}
                   {programme.duration_weeks ? ` of ${programme.duration_weeks}` : ''}
                   {programme.source === 'override' ? ' · written for this week' : ''}
                   {' · '}changes the shared plan
                 </p>
               </div>
-            </div>
 
-            {programme.exercises.length === 0 ? (
-              <p className="mt-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                No exercises on this programme day yet.
-              </p>
-            ) : (
-              <div className="mt-1">
-                {programme.exercises.map((ex, i) => (
-                  <div key={ex.row_id || `${ex.exercise_id || ex.name}-${i}`}
-                    className="flex items-center justify-between gap-2 border-b py-1.5"
-                    style={{ borderColor: 'var(--border)' }}>
-                    <div className="min-w-0">
-                      <p className="truncate text-[12.5px] font-[700]" style={{ color: 'var(--text-primary)' }}>{ex.name}</p>
-                      <PrescriptionLine ex={ex} />
-                    </div>
-                    {canEditProgramme && ex.row_id && (
-                      <button type="button" onClick={() => handleRemoveProgrammeExercise(ex)} aria-label={`Remove ${ex.name} from programme`}
-                        className="flex h-[44px] w-[44px] flex-shrink-0 items-center justify-center rounded-full transition active:opacity-70">
-                        <Trash2 size={14} style={{ color: 'var(--danger-text)' }} />
-                      </button>
-                    )}
+              <div className="overflow-hidden rounded-[20px]"
+                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+                {programme.exercises.length === 0 ? (
+                  <p className="px-4 py-4 text-[14px]" style={{ color: 'var(--text-muted)' }}>
+                    No exercises on this programme day yet.
+                  </p>
+                ) : (
+                  <div>
+                    {programme.exercises.map((ex, i) => (
+                      <div key={ex.row_id || `${ex.exercise_id || ex.name}-${i}`}
+                        className="flex items-center gap-2 px-4 py-3"
+                        style={{ borderTop: i > 0 ? '1px solid var(--border)' : undefined }}>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[15.5px] font-[600] tracking-[-0.01em]" style={{ color: 'var(--text-primary)' }}>{ex.name}</p>
+                          <PrescriptionLine ex={ex} />
+                        </div>
+                        {canEditProgramme && ex.row_id && (
+                          <button type="button" onClick={() => handleRemoveProgrammeExercise(ex)} aria-label={`Remove ${ex.name} from programme`}
+                            className="flex h-[44px] w-[36px] flex-shrink-0 items-center justify-center rounded-full transition active:opacity-60">
+                            <Trash2 size={15} style={{ color: 'var(--text-disabled)' }} />
+                          </button>
+                        )}
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
-            )}
 
-            {canEditProgramme ? (
-              <Button variant="outline" iconLeft={<Plus size={14} />}
-                onClick={() => setProgrammePickerOpen(true)} className="mt-3 h-[44px] w-full">
-                Add to programme
-              </Button>
-            ) : (
-              <p className="mt-3 text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                This is a shared platform template. It can be assigned, but only the studio that owns it can change its exercises.
+              {canEditProgramme ? (
+                <Button variant="outline" iconLeft={<Plus size={14} />}
+                  onClick={() => setProgrammePickerOpen(true)} className="mt-3 h-[46px] w-full rounded-[16px]">
+                  Add to programme
+                </Button>
+              ) : (
+                <p className="mt-3 px-1 text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                  This is a shared platform template. It can be assigned, but only the studio that owns it can change its exercises.
+                </p>
+              )}
+              <p className="mt-2 px-1 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                Changes apply to the live programme for every client on this plan. Logged sets are
+                not changed; a workout already in progress keeps the prescription it started with.
               </p>
-            )}
-            <p className="mt-2 text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-              Changes apply to the live programme for every client on this plan. Logged sets are
-              not changed; a workout already in progress keeps the prescription it started with.
-            </p>
-          </section>
-        )}
-
-        {/* Exercises */}
-        <div className="space-y-4">
-          {session.exercises.map((ex) => {
-            const plannedEx = session.planned?.exercises.find((pe) =>
-              ex.exercise_id ? pe.exercise_id === ex.exercise_id : pe.name === ex.exercise_name);
-            const target = plannedEx
-              ? describePrescription({
-                  kind: effectiveKind(plannedEx),
-                  sets: plannedEx.sets,
-                  reps: plannedEx.reps,
-                  target_weight: plannedEx.target_weight,
-                  ...timedTargets(plannedEx.config),
-                }) || null
-              : null;
-            return (
-              <ExerciseBlock
-                key={ex.id}
-                exercise={ex}
-                target={target}
-                previous={previousByExercise[ex.id]}
-                expanded={Boolean(expanded[ex.id])}
-                onToggle={() => setExpanded((prev) => ({ ...prev, [ex.id]: !prev[ex.id] }))}
-                onRemove={() => handleRemoveExercise(ex.id)}
-                onChanged={loadSession}
-                locked={locked}
-              />
-            );
-          })}
-          {session.exercises.length === 0 && (
-            <div className="rounded-[16px] border border-dashed py-10 text-center" style={{ borderColor: 'var(--border-2)' }}>
-              <Dumbbell size={24} style={{ color: 'var(--text-disabled)', margin: '0 auto 8px' }} />
-              <p className="text-[13px] font-[600]" style={{ color: 'var(--text-muted)' }}>No exercises logged yet.</p>
-            </div>
+            </section>
           )}
-        </div>
 
-        {!locked && (
-          <Button variant="outline" iconLeft={<Plus size={14} />} onClick={() => setPickerOpen(true)} className="h-[44px] w-full">
-            Add Exercise
-          </Button>
-        )}
-            </div>
+          <div className="pt-1">
+            {session.source === 'member' ? (
+              // A member's submission is immutable by design, so Delete is not
+              // offered. These are the two ways it can still be corrected.
+              session.status === 'completed' && (
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => void handleReopenSession()}
+                    className="h-[46px] flex-1 rounded-[16px] text-[13px] font-[600] transition active:opacity-70"
+                    style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}>
+                    Reopen for correction
+                  </button>
+                  <button type="button" onClick={() => void handleVoidSession()} disabled={voiding}
+                    className="h-[46px] flex-1 rounded-[16px] text-[13px] font-[600] transition active:opacity-70 disabled:opacity-50"
+                    style={{ background: 'var(--danger-bg)', color: 'var(--danger-text)' }}>
+                    {voiding ? 'Voiding…' : 'Void this workout'}
+                  </button>
+                </div>
+              )
+            ) : (
+              <>
+                {session.status === 'completed' && (
+                  <button type="button" onClick={() => void handleReverseCompletion()} disabled={reversing}
+                    className="mb-2 flex h-[46px] w-full items-center justify-center rounded-[16px] text-[13px] font-[600] transition active:opacity-70 disabled:opacity-50"
+                    style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
+                    {reversing ? 'Reversing…' : 'Reverse completion'}
+                  </button>
+                )}
+                <button type="button" onClick={() => void handleDeleteSession()} disabled={deleting}
+                  className="flex h-[44px] w-full items-center justify-center rounded-full text-center text-[13px] font-[600] transition active:opacity-60 disabled:opacity-50"
+                  style={{ color: 'var(--danger-text)' }}>
+                  {deleting ? 'Deleting…' : 'Delete this session'}
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -868,63 +903,31 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
 
       {/* Floating summary + finish capsule, like the journal's foot */}
       <div className="page-action-bar"
-        style={{ background: 'linear-gradient(to top, var(--bg-canvas) 68%, transparent)' }}>
-        <div className="mx-auto max-w-3xl px-4 pb-3 pt-3 sm:px-8">
-          <div className="flex h-[58px] items-center justify-between gap-3 rounded-full py-1.5 pl-5 pr-1.5"
+        style={{ background: 'linear-gradient(to top, var(--bg-canvas) 70%, transparent)' }}>
+        <div className="mx-auto max-w-2xl px-4 pb-3 pt-3 sm:px-4">
+          <div className="flex items-center justify-between gap-3 rounded-[26px] border py-2 pl-4 pr-2 backdrop-blur-xl"
             style={{
-              background: 'linear-gradient(135deg, var(--gray-950) 0%, var(--brand-lo) 100%)',
-              boxShadow: 'var(--shadow-xl)',
+              background: 'var(--glass-bg)',
+              borderColor: 'var(--glass-border)',
+              boxShadow: 'var(--glass-shadow)',
             }}>
             <div className="min-w-0">
-              <p className="truncate text-[12.5px] font-[800] leading-tight text-white">
-                {s.total_sets} sets · {Math.round(s.total_volume)} kg · {s.total_reps} reps
+              <p className="truncate text-[13.5px] font-[650] leading-tight" style={{ color: 'var(--text-primary)' }}>
+                {s.exercises_completed} of {s.exercises_total} exercises
               </p>
-              <p className="mt-0.5 truncate text-[12px] font-[600] text-white/65">
-                {s.exercises_completed}/{s.exercises_total} exercises · Avg RPE {s.avg_rpe ?? '—'}
+              <p className="mt-0.5 truncate text-[11.5px] font-[500] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                {s.total_sets} sets · {Math.round(s.total_volume)} kg · {s.total_reps} reps · Avg RPE {s.avg_rpe ?? '—'}
               </p>
             </div>
             <button type="button" onClick={handleFinish}
               disabled={session.status !== 'in_progress' && session.status !== 'abandoned'}
               aria-label={session.status === 'completed' ? 'Completed' : session.status === 'voided' ? 'Voided' : 'Finish Workout'}
-              className="flex h-[46px] shrink-0 items-center gap-1.5 rounded-full px-4 text-[13px] font-[800] text-white transition active:scale-[0.98] disabled:opacity-60"
-              style={{ background: 'var(--gradient-brand)', boxShadow: 'var(--shadow-brand)' }}>
-              <Check size={14} strokeWidth={3} />
+              className="flex h-[46px] shrink-0 items-center gap-1.5 rounded-full px-5 text-[15px] font-[650] text-white transition active:scale-[0.98] disabled:opacity-60"
+              style={{ background: 'var(--brand)', boxShadow: 'var(--shadow-brand)' }}>
+              <Check size={16} strokeWidth={3} />
               {session.status === 'completed' ? 'Completed' : session.status === 'voided' ? 'Voided' : 'Finish'}
             </button>
           </div>
-          {session.source === 'member' ? (
-            // A member's submission is immutable by design, so Delete is not
-            // offered. These are the two ways it can still be corrected.
-            session.status === 'completed' && (
-              <div className="mt-1.5 flex gap-2">
-                <button type="button" onClick={() => void handleReopenSession()}
-                  className="h-[44px] flex-1 rounded-full text-[12px] font-[700] transition active:opacity-70"
-                  style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}>
-                  Reopen for correction
-                </button>
-                <button type="button" onClick={() => void handleVoidSession()} disabled={voiding}
-                  className="h-[44px] flex-1 rounded-full text-[12px] font-[700] transition active:opacity-70 disabled:opacity-50"
-                  style={{ background: 'var(--danger-bg)', color: 'var(--danger-text)' }}>
-                  {voiding ? 'Voiding…' : 'Void this workout'}
-                </button>
-              </div>
-            )
-          ) : (
-            <>
-              {session.status === 'completed' && (
-                <button type="button" onClick={() => void handleReverseCompletion()} disabled={reversing}
-                  className="mt-1.5 flex h-[44px] w-full items-center justify-center rounded-full text-[12px] font-[700] transition active:opacity-70 disabled:opacity-50"
-                  style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
-                  {reversing ? 'Reversing…' : 'Reverse completion'}
-                </button>
-              )}
-              <button type="button" onClick={() => void handleDeleteSession()} disabled={deleting}
-                className="mt-1 flex h-[44px] w-full items-center justify-center text-center text-[12px] font-[650] transition active:opacity-70 disabled:opacity-50"
-                style={{ color: 'var(--danger-text)' }}>
-                {deleting ? 'Deleting…' : 'Delete this session'}
-              </button>
-            </>
-          )}
         </div>
       </div>
     </div>
@@ -934,7 +937,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
 /** The prescription line shared by the planned card and the live programme card. */
 function PrescriptionLine({ ex }: { ex: WorkoutPlannedExercise }) {
   return (
-    <p className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
+    <p className="mt-0.5 text-[13px] font-[500] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
       {describePrescription({
         kind: effectiveKind(ex),
         sets: ex.sets, reps: ex.reps, target_weight: ex.target_weight,
@@ -1062,42 +1065,46 @@ function ExerciseBlock({ exercise, target, previous, expanded, onToggle, onRemov
 
   const anyPr = exercise.sets.some((s) => s.is_pr_weight || s.is_pr_reps || s.is_pr_volume);
   const completedCount = exercise.sets.filter((s) => s.completed).length;
+  const pendingCount = exercise.sets.filter((s) => !s.completed).length;
   const firstPendingId = exercise.sets.find((s) => !s.completed)?.id;
+  const allDone = exercise.sets.length > 0 && completedCount === exercise.sets.length;
 
   return (
-    <section className="border-b" style={{ borderColor: 'var(--border)' }}>
+    <section className="rounded-[22px] px-4 py-1"
+      style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
       <div className="flex items-center gap-0.5">
         <button type="button" onClick={onToggle} aria-expanded={expanded} className="flex min-w-0 flex-1 items-center gap-2 py-3 text-left">
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-[22px] font-[840] leading-[1.1] tracking-[-0.03em]" style={{ color: 'var(--text-primary)' }}>
+              <span className="truncate text-[21px] font-[650] leading-[1.15] tracking-[-0.024em]" style={{ color: 'var(--text-primary)' }}>
                 {exercise.exercise_name}
               </span>
               {anyPr && (
-                <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[800]" style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
-                  <Award size={10} /> PR
+                <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[600]" style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
+                  <Award size={11} /> PR
+                </span>
+              )}
+              {allDone && (
+                <span className="flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-full"
+                  style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>
+                  <Check size={12} strokeWidth={3} />
                 </span>
               )}
             </span>
-            <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] font-[600]" style={{ color: 'var(--text-muted)' }}>
+            <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-[500]" style={{ color: 'var(--text-muted)' }}>
               <span>
                 {exercise.sets.length} set{exercise.sets.length !== 1 ? 's' : ''}
                 {completedCount > 0 ? ` · ${completedCount}/${exercise.sets.length} done` : ''}
                 {restSeconds ? ` · ${restSeconds}s rest` : ''}
               </span>
-              {target && (
-                <span className="rounded-full px-2 py-0.5 text-[12px] font-[750]"
-                  style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
-                  Target {target}
-                </span>
-              )}
+              {target && <span>· Target {target}</span>}
             </span>
           </span>
-          <ChevronDown size={18} style={{ color: 'var(--text-muted)', transform: expanded ? 'rotate(180deg)' : undefined, transition: 'transform 0.2s' }} />
+          <ChevronDown size={18} style={{ color: 'var(--text-disabled)', transform: expanded ? 'rotate(180deg)' : undefined, transition: 'transform 0.2s' }} />
         </button>
         {!locked && (
           <button type="button" onClick={onRemove} aria-label="Remove exercise"
-            className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full transition"
+            className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full transition active:opacity-60"
             style={{ color: 'var(--text-disabled)' }}>
             <Trash2 size={15} />
           </button>
@@ -1107,19 +1114,19 @@ function ExerciseBlock({ exercise, target, previous, expanded, onToggle, onRemov
       <AnimatePresence initial={false}>
         {expanded && (
           <m.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2, ease: EASE }}>
-            <fieldset disabled={locked} className="pb-2 min-w-0">
+            <fieldset disabled={locked} className="min-w-0 pb-3">
               {previous && previous.sets.length > 0 && (
-                <div className="flex items-center justify-between gap-2 pb-1">
-                  <p className="min-w-0 text-[12px] font-[600] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                <div className="flex items-center justify-between gap-2 border-b pb-1" style={{ borderColor: 'var(--border)' }}>
+                  <p className="min-w-0 text-[12.5px] font-[500] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                     <span className="inline-flex items-center gap-1">
-                      <Clock size={11} /> Last time
-                      <span className="font-[750]" style={{ color: 'var(--text-secondary)' }}>
+                      <Clock size={12} /> Last time
+                      <span className="font-[600]" style={{ color: 'var(--text-secondary)' }}>
                         {previous.sets.map(previousChip).join(' · ')}
                       </span>
                     </span>
                   </p>
                   <button type="button" onClick={handleAutoFillPrevious} disabled={busy}
-                    className="-my-2 flex h-[44px] shrink-0 items-center rounded-full px-2 text-[12px] font-[780] transition active:opacity-70 disabled:opacity-40"
+                    className="-my-2 flex h-[44px] shrink-0 items-center rounded-full px-2 text-[13.5px] font-[600] transition active:opacity-60 disabled:opacity-40"
                     style={{ color: 'var(--brand)' }}>
                     Use last
                   </button>
@@ -1131,7 +1138,7 @@ function ExerciseBlock({ exercise, target, previous, expanded, onToggle, onRemov
                   <SetRow key={set.id} set={set} kind={kind} modes={cardioModes} onChanged={onChanged} current={set.id === firstPendingId} />
                 ))}
                 {exercise.sets.length === 0 && (
-                  <p className="border-b py-3 text-[12px]" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
+                  <p className="border-b py-3 text-[13px]" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
                     No sets yet.
                   </p>
                 )}
@@ -1149,40 +1156,40 @@ function ExerciseBlock({ exercise, target, previous, expanded, onToggle, onRemov
                 that did NOT go to plan is edited set by set, which is the
                 rarer case and the one worth the taps.
               */}
-              {exercise.sets.some((s) => !s.completed) && (
+              {pendingCount > 0 && (
                 <button
                   onClick={handleCompleteAll}
                   disabled={busy}
-                  className="mt-3 flex h-[44px] w-full items-center justify-center gap-2 rounded-[12px] text-[12.5px] font-[760] transition active:scale-[0.99] disabled:opacity-60"
-                  style={{ background: 'var(--success-bg)', border: '1px solid var(--success-border)', color: 'var(--success-text)' }}
+                  className="mt-3 flex h-[50px] w-full items-center justify-center gap-2 rounded-[16px] text-[15.5px] font-[650] text-white transition active:scale-[0.99] disabled:opacity-60"
+                  style={{ background: 'var(--brand)', boxShadow: 'var(--shadow-brand)' }}
                 >
-                  <Check size={15} strokeWidth={3} />
-                  Mark all {exercise.sets.filter((s) => !s.completed).length} sets done
+                  <Check size={17} strokeWidth={3} />
+                  {pendingCount === 1 ? 'Complete set' : `Complete ${pendingCount} sets`}
                 </button>
               )}
 
               {/*
-                Journal rows instead of boxed buttons. Touch targets stay at
+                Text actions instead of boxed buttons. Touch targets stay at
                 44px: the screen is used standing up, one-handed, between sets.
               */}
-              <button type="button" onClick={() => handleAddSet()} disabled={busy}
-                className="flex h-[46px] w-full items-center gap-2.5 border-b pl-0.5 text-left text-[12.5px] font-[780] transition active:opacity-70 disabled:opacity-60"
-                style={{ borderColor: 'var(--border)', color: 'var(--brand)' }}>
-                <span className="flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full border border-[var(--border-3)]">
-                  <Plus size={13} />
-                </span>
-                Add Set
-              </button>
+              <div className="mt-1 flex items-center justify-between gap-1">
+                <button type="button" onClick={() => handleAddSet()} disabled={busy}
+                  className="flex h-[46px] items-center gap-2 rounded-full pl-0.5 pr-2 text-[14px] font-[600] transition active:opacity-60 disabled:opacity-50"
+                  style={{ color: 'var(--brand)' }}>
+                  <span className="flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full" style={{ background: 'var(--brand-soft)' }}>
+                    <Plus size={14} />
+                  </span>
+                  Add Set
+                </button>
 
-              {exercise.sets.length > 0 && (
-                <div className="flex items-center pt-0.5">
+                {exercise.sets.length > 0 && (
                   <button type="button" onClick={handleDuplicateLast} disabled={busy}
-                    className="flex h-[44px] items-center gap-1.5 rounded-full px-1 text-[12px] font-[700] transition active:opacity-70 disabled:opacity-35"
+                    className="flex h-[46px] items-center gap-1.5 rounded-full px-2 text-[13.5px] font-[500] transition active:opacity-60 disabled:opacity-35"
                     style={{ color: 'var(--text-muted)' }}>
-                    <Copy size={12} /> Duplicate Last
+                    <Copy size={13} /> Duplicate Last
                   </button>
-                </div>
-              )}
+                )}
+              </div>
             </fieldset>
           </m.div>
         )}
@@ -1399,73 +1406,40 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
   const prLabel = [set.is_pr_weight && 'Weight', set.is_pr_reps && 'Reps', set.is_pr_volume && 'Volume'].filter(Boolean).join(' & ');
   const done = set.completed;
   const valueColor = done ? 'var(--text-primary)' : current ? 'var(--text-primary)' : 'var(--text-muted)';
-  const lineColor = done ? 'var(--border-2)' : current ? 'var(--brand)' : 'var(--border)';
-  const indexLabel = set.set_type === 'warmup' ? 'W' : String(set.set_number).padStart(2, '0');
+  const tileBase = 'min-w-0 rounded-[14px] focus-within:ring-2 focus-within:ring-[var(--brand)]';
+  const tileStyle = { background: 'var(--bg-subtle)' };
 
   return (
-    <div className="border-b py-2" style={{ borderColor: 'var(--border)' }}>
-      <div className="flex flex-wrap items-center gap-x-1">
-        <span className="w-[20px] shrink-0 text-[12px] font-[800] tracking-[0.06em] tabular-nums"
-          style={{ color: done ? 'var(--success-text)' : 'var(--text-disabled)' }}>
-          {indexLabel}
-        </span>
-
-        {!isCardio && (
-          <>
-            <span className="sr-only">{shape.loadLabel} (kg)</span>
-            <input type="text" inputMode="decimal" value={weight}
-              aria-label={`${shape.loadLabel} (kg)`}
-              onChange={(e) => setWeight(e.target.value)}
-              onBlur={(e) => saveNum('weight_kg', e.target.value)}
-              className="h-[44px] w-[44px] shrink-0 rounded-[4px] border-b-2 bg-transparent text-center font-[820] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-              style={{ fontSize: 17, color: valueColor, borderColor: lineColor }} />
-            <span className="text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>kg</span>
-            {shape.reps && (
-              <>
-                <span className="text-[12px] font-[550]" style={{ color: 'var(--text-disabled)' }}>×</span>
-                <input type="text" inputMode="numeric" value={reps}
-                  aria-label="Reps"
-                  onChange={(e) => setReps(e.target.value)}
-                  onBlur={(e) => saveNum('reps', e.target.value)}
-                  className="h-[44px] w-[44px] shrink-0 rounded-[4px] border-b-2 bg-transparent text-center font-[820] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-                  style={{ fontSize: 17, color: valueColor, borderColor: lineColor }} />
-                <span className="text-[12px] font-[650]" style={{ color: 'var(--text-muted)' }}>reps</span>
-              </>
-            )}
-            <span className="ml-auto flex items-center gap-0.5">
-              <label className="flex h-[44px] min-w-[44px] items-center justify-center gap-0.5 text-[12px] font-[700] tabular-nums"
-                style={{ color: 'var(--text-muted)' }}>
-                <span>RPE</span>
-                <input type="text" inputMode="decimal" min={0} max={10} value={rpe} placeholder="—"
-                  onChange={(e) => setRpe(e.target.value)}
-                  onBlur={(e) => saveNum('rpe', e.target.value)}
-                  className="h-[44px] w-[24px] min-w-0 border-b bg-transparent text-center text-[12px] font-[750] outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-                  style={{ color: 'var(--text-primary)', borderColor: rpe ? lineColor : 'var(--border)' }} />
-              </label>
-              <label className="flex h-[44px] min-w-[44px] items-center justify-center gap-0.5 text-[12px] font-[700] tabular-nums"
-                style={{ color: 'var(--text-muted)' }}>
-                <span>RIR</span>
-                <input type="text" inputMode="numeric" min={0} max={10} value={rir} placeholder="—"
-                  onChange={(e) => setRir(e.target.value)}
-                  onBlur={(e) => saveNum('rir', e.target.value)}
-                  className="h-[44px] w-[24px] min-w-0 border-b bg-transparent text-center text-[12px] font-[750] outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-                  style={{ color: 'var(--text-primary)', borderColor: rir ? lineColor : 'var(--border)' }} />
-              </label>
+    <div className="border-b py-3" style={{ borderColor: 'var(--border)' }}>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <span className="text-[13px] font-[600]" style={{ color: current ? 'var(--brand)' : 'var(--text-secondary)' }}>
+            Set {set.set_number}
+          </span>
+          {set.set_type === 'warmup' && (
+            <span className="rounded-full px-2 py-0.5 text-[10px] font-[600]" style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>
+              Warm-up
             </span>
-          </>
-        )}
+          )}
+          {isPr && (
+            <span className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[600]"
+              style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
+              <Award size={10} /> New PR — {prLabel}
+            </span>
+          )}
+        </div>
 
         {/*
           Completion is what feeds volume, PR flags, summary and analytics.
-          The 44px target sits alone at the right end of the journal line,
-          away from delete — this is the most repeated tap on the screen.
+          The 44px target sits alone at the right end of the row, away from
+          delete — this is the most repeated tap on the screen.
         */}
         <button type="button"
           onClick={() => save({ completed: !set.completed })}
           disabled={saving}
           aria-pressed={done}
           aria-label={done ? 'Done' : 'Mark done'}
-          className={`flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-60 ${isCardio ? 'ml-auto' : ''}`}>
+          className="-mr-1 flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-60">
           <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full"
             style={{
               background: done ? 'var(--success-bg)' : 'transparent',
@@ -1478,24 +1452,22 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
       </div>
 
       {/* Cardio actuals: only the fields this exercise's prescription
-          vocabulary publishes, two per row at thumb height. No weight/reps —
-          forcing cardio into sets × reps is exactly what the prescription
-          upgrade removed everywhere else. */}
+          vocabulary publishes, as large tiles two per row. */}
       {visibleCardioFields.length > 0 && (
-        <div className={`grid ${visibleCardioFields.length === 1 && !showCardioRpe ? 'grid-cols-1' : 'grid-cols-2'} gap-x-3 gap-y-1 ${isCardio ? 'mt-0.5' : 'mt-1'}`}>
+        <div className={`grid ${visibleCardioFields.length === 1 && !showCardioRpe ? 'grid-cols-1' : 'grid-cols-2'} gap-2 ${isCardio ? 'mt-0.5' : 'mt-1'}`}>
           {visibleCardioFields.map((field) => (
-            <label key={field.key} className="flex min-w-0 items-center gap-1 border-b"
-              style={{ borderColor: current ? 'var(--brand)' : 'var(--border)' }}>
-              <span className="shrink-0 text-[12px] font-[750] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>{field.label}</span>
+            <label key={field.key} className={`${tileBase} grid min-h-[66px] grid-cols-[1fr_auto] items-end gap-x-1 px-3 pb-2 pt-2.5`}
+              style={tileStyle}>
+              <span className="col-span-2 self-start text-[10.5px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{field.label}</span>
               <input type="text" inputMode="decimal" min={0} value={cardio[field.key] ?? ''} placeholder="—"
                 onChange={(e) => setCardio((prev) => ({ ...prev, [field.key]: e.target.value }))}
                 onBlur={(e) => saveCardio(field, e.target.value)}
-                className="h-[44px] w-full min-w-0 bg-transparent text-right font-[750] tabular-nums outline-none"
-                style={{ fontSize: 14, color: valueColor }} />
+                className="h-[34px] w-full min-w-0 bg-transparent font-[600] tabular-nums outline-none"
+                style={{ fontSize: 22, color: valueColor }} />
               {field.unit === 'distance' && (
                 <select aria-label={`Distance unit for ${field.label}`} value={distUnit}
                   onChange={(e) => saveDistanceUnit(e.target.value as WorkoutDistanceUnit)}
-                  className="h-[44px] shrink-0 bg-transparent pr-0.5 text-[12px] font-[700] outline-none"
+                  className="h-[34px] shrink-0 bg-transparent pr-0 text-[12.5px] font-[600] outline-none"
                   style={{ color: 'var(--text-secondary)' }}>
                   {DISTANCE_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
                 </select>
@@ -1503,7 +1475,7 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
               {field.unit === 'speed' && (
                 <select aria-label={`Speed unit for ${field.label}`} value={speedUnit}
                   onChange={(e) => saveSpeedUnit(e.target.value as WorkoutSpeedUnit)}
-                  className="h-[44px] shrink-0 bg-transparent pr-0.5 text-[12px] font-[700] outline-none"
+                  className="h-[34px] shrink-0 bg-transparent pr-0 text-[12.5px] font-[600] outline-none"
                   style={{ color: 'var(--text-secondary)' }}>
                   {SPEED_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
                 </select>
@@ -1511,20 +1483,69 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
             </label>
           ))}
           {showCardioRpe && (
-            <label className="flex min-w-0 items-center gap-1 border-b"
-              style={{ borderColor: current ? 'var(--brand)' : 'var(--border)' }}>
-              <span className="text-[12px] font-[750]" style={{ color: 'var(--text-muted)' }}>RPE</span>
+            <label className={`${tileBase} grid min-h-[66px] grid-cols-[1fr_auto] items-end px-3 pb-2 pt-2.5`} style={tileStyle}>
+              <span className="col-span-2 self-start text-[10.5px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>RPE</span>
               <input type="text" inputMode="decimal" min={0} max={10} value={rpe} placeholder="—"
                 onChange={(e) => setRpe(e.target.value)}
                 onBlur={(e) => saveNum('rpe', e.target.value)}
-                className="h-[44px] w-full min-w-0 bg-transparent text-right text-[14px] font-[750] tabular-nums outline-none"
-                style={{ color: valueColor }} />
+                className="h-[34px] w-full min-w-0 bg-transparent font-[600] tabular-nums outline-none"
+                style={{ fontSize: 22, color: valueColor }} />
             </label>
           )}
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-0.5">
+      {!isCardio && (
+        <div className="mt-0.5 space-y-2">
+          <div className={`grid gap-2 ${shape.reps ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            <div className={`${tileBase} flex min-h-[66px] flex-col justify-between px-3 pb-2 pt-2.5`} style={tileStyle}>
+              <span className="text-[10.5px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{shape.loadLabel} (kg)</span>
+              <span className="flex items-baseline gap-1">
+                <input type="text" inputMode="decimal" value={weight}
+                  aria-label={`${shape.loadLabel} (kg)`}
+                  onChange={(e) => setWeight(e.target.value)}
+                  onBlur={(e) => saveNum('weight_kg', e.target.value)}
+                  className="h-[34px] w-full min-w-0 bg-transparent font-[600] tabular-nums outline-none"
+                  style={{ fontSize: 22, color: valueColor }} />
+                <span className="text-[12.5px] font-[500]" style={{ color: 'var(--text-muted)' }}>kg</span>
+              </span>
+            </div>
+            {shape.reps && (
+              <div className={`${tileBase} flex min-h-[66px] flex-col justify-between px-3 pb-2 pt-2.5`} style={tileStyle}>
+                <span className="text-[10.5px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Reps</span>
+                <input type="text" inputMode="numeric" value={reps}
+                  aria-label="Reps"
+                  onChange={(e) => setReps(e.target.value)}
+                  onBlur={(e) => saveNum('reps', e.target.value)}
+                  className="h-[34px] w-full min-w-0 bg-transparent font-[600] tabular-nums outline-none"
+                  style={{ fontSize: 22, color: valueColor }} />
+              </div>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className={`${tileBase} flex min-h-[54px] flex-col justify-between px-3 pb-2 pt-2`} style={tileStyle}>
+              <span className="text-[10.5px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>RPE</span>
+              <input type="text" inputMode="decimal" min={0} max={10} value={rpe} placeholder="—"
+                aria-label="RPE"
+                onChange={(e) => setRpe(e.target.value)}
+                onBlur={(e) => saveNum('rpe', e.target.value)}
+                className="h-[28px] w-full min-w-0 bg-transparent font-[600] tabular-nums outline-none"
+                style={{ fontSize: 18, color: 'var(--text-primary)' }} />
+            </div>
+            <div className={`${tileBase} flex min-h-[54px] flex-col justify-between px-3 pb-2 pt-2`} style={tileStyle}>
+              <span className="text-[10.5px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>RIR</span>
+              <input type="text" inputMode="numeric" min={0} max={10} value={rir} placeholder="—"
+                aria-label="RIR"
+                onChange={(e) => setRir(e.target.value)}
+                onBlur={(e) => saveNum('rir', e.target.value)}
+                className="h-[28px] w-full min-w-0 bg-transparent font-[600] tabular-nums outline-none"
+                style={{ fontSize: 18, color: 'var(--text-primary)' }} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-1 flex flex-wrap items-center gap-0.5">
         {!isCardio && (
           <>
             <button type="button" onClick={() => adjustWeight(-2.5)} aria-label="Decrease weight"
@@ -1556,20 +1577,14 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
         <button type="button" onClick={() => save({ set_type: set.set_type === 'warmup' ? 'working' : 'warmup' })}
           aria-pressed={set.set_type === 'warmup'}
           aria-label={`Set ${set.set_number} ${set.set_type === 'warmup' ? 'is a warm-up' : 'mark as warm-up'}`}
-          className="flex h-[44px] shrink-0 items-center rounded-full px-2.5 text-[12px] font-[800] transition"
+          className="flex h-[44px] shrink-0 items-center rounded-full px-3 text-[12px] font-[600] transition active:opacity-60"
           style={set.set_type === 'warmup'
             ? { background: 'var(--success-bg)', color: 'var(--success-text)' }
             : { color: 'var(--text-muted)' }}>
           {set.set_type === 'warmup' ? 'Warm-up ✓' : 'Warm-up'}
         </button>
-        {isPr && (
-          <span className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[800]"
-            style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
-            <Award size={10} /> New PR — {prLabel}
-          </span>
-        )}
         <button type="button" onClick={handleDelete} aria-label={`Delete set ${set.set_number}`}
-          className="ml-auto flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full transition active:opacity-70">
+          className="ml-auto flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full transition active:opacity-60">
           <X size={15} style={{ color: 'var(--text-disabled)' }} />
         </button>
       </div>

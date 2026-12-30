@@ -67,7 +67,7 @@ export default function SessionClock({ startedAt, completed, durationMinutes, pl
   return (
     <span
       className={plain
-        ? 'inline-flex items-center gap-1 tabular-nums text-[12px] font-[650]'
+        ? 'inline-flex items-center gap-1 tabular-nums text-[13px] font-[500]'
         : 'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-[750] tabular-nums'}
       style={plain
         ? { color: 'var(--text-muted)' }
