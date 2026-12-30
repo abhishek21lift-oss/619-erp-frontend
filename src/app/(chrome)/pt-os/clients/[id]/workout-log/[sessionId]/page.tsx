@@ -547,7 +547,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
   const statusLabel = session.status === 'completed' ? 'Completed' : session.status === 'voided' ? 'Voided' : 'In Progress';
 
   return (
-    <div className="pt-1 pb-40">
+    <div className="pt-1 pb-32">
       <div className="mx-auto max-w-2xl">
         <div className="flex items-center justify-between gap-2">
           <button type="button" onClick={goToLog} aria-label="Back to workout log"
@@ -632,7 +632,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
                       onBlur={() => handleHeaderSave({ session_date: session.session_date })} />
                     {session.workout_assignment_id ? (
                       <div>
-                        <p className="mb-1.5 text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Program</p>
+                        <p className="mb-1.5 text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Program</p>
                         <p className="rounded-[10px] px-3 py-2.5 text-[13px] font-[650]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-primary)' }}>{session.program_name}</p>
                       </div>
                     ) : (
@@ -642,7 +642,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
                     )}
                     {session.workout_assignment_id && dayOptions.length > 0 ? (
                       <div>
-                        <label htmlFor="wl-day" className="mb-1.5 block text-[10.5px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Workout Day</label>
+                        <label htmlFor="wl-day" className="mb-1.5 block text-[12px] font-[700] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Workout Day</label>
                         <select id="wl-day" value={session.workout_day || ''}
                           onChange={(e) => { setSession((p) => (p ? { ...p, workout_day: e.target.value } : p)); handleHeaderSave({ workout_day: e.target.value || null }); }}
                           className="w-full rounded-[10px] px-3 py-2.5 text-[13px] font-[650] outline-none" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}>
@@ -662,7 +662,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
                   <FloatInput label="Duration (minutes)" numeric="decimal" value={session.duration_minutes != null ? String(session.duration_minutes) : ''}
                     onChange={(v) => setSession((p) => (p ? { ...p, duration_minutes: v ? Number(v) : null } : p))}
                     onBlur={() => handleHeaderSave({ duration_minutes: session.duration_minutes })} />
-                  {savingHeader && <p className="text-[11px] font-[500]" style={{ color: 'var(--text-muted)' }}>Saving…</p>}
+                  {savingHeader && <p className="text-[12px] font-[500]" style={{ color: 'var(--text-muted)' }}>Saving…</p>}
                 </div>
               </m.div>
             )}
@@ -719,7 +719,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
             <section className="pt-2">
               <div className="mb-2 flex items-center justify-between gap-3 px-1">
                 <div className="min-w-0">
-                  <p className="text-[11.5px] font-[600] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-[12px] font-[600] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
                     {snapshotOnly ? 'Prescribed at start' : 'Planned for Today'}
                   </p>
                   <p className="mt-0.5 truncate text-[13px] font-[600]" style={{ color: 'var(--text-secondary)' }}>
@@ -750,7 +750,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
                       className="flex items-center gap-2 px-4 py-3"
                       style={{ borderTop: i > 0 ? '1px solid var(--border)' : undefined }}>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[15.5px] font-[600] tracking-[-0.01em]" style={{ color: 'var(--text-primary)' }}>{ex.name}</p>
+                        <p className="truncate text-[15px] font-[600] tracking-[-0.01em]" style={{ color: 'var(--text-primary)' }}>{ex.name}</p>
                         {/* The load belongs here. It used to be dropped: the
                             server resolved the week's prescribed weight and the
                             card showed only sets × reps, so the one number that
@@ -792,7 +792,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
           {programme && (!session.planned || snapshotOnly) && (
             <section className="pt-2">
               <div className="mb-2 px-1">
-                <p className="truncate text-[11.5px] font-[600] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
+                <p className="truncate text-[12px] font-[600] uppercase tracking-[0.06em]" style={{ color: 'var(--text-muted)' }}>
                   Programme — {programme.plan_name}
                 </p>
                 <p className="mt-0.5 text-[13px] font-[500]" style={{ color: 'var(--text-muted)' }}>
@@ -816,7 +816,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
                         className="flex items-center gap-2 px-4 py-3"
                         style={{ borderTop: i > 0 ? '1px solid var(--border)' : undefined }}>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[15.5px] font-[600] tracking-[-0.01em]" style={{ color: 'var(--text-primary)' }}>{ex.name}</p>
+                          <p className="truncate text-[15px] font-[600] tracking-[-0.01em]" style={{ color: 'var(--text-primary)' }}>{ex.name}</p>
                           <PrescriptionLine ex={ex} />
                         </div>
                         {canEditProgramme && ex.row_id && (
@@ -915,7 +915,7 @@ function SessionLogger({ clientId, sessionId }: { clientId: string; sessionId: s
               <p className="truncate text-[13.5px] font-[650] leading-tight" style={{ color: 'var(--text-primary)' }}>
                 {s.exercises_completed} of {s.exercises_total} exercises
               </p>
-              <p className="mt-0.5 truncate text-[11.5px] font-[500] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-0.5 truncate text-[12px] font-[500] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                 {s.total_sets} sets · {Math.round(s.total_volume)} kg · {s.total_reps} reps · Avg RPE {s.avg_rpe ?? '—'}
               </p>
             </div>
@@ -1080,7 +1080,7 @@ function ExerciseBlock({ exercise, target, previous, expanded, onToggle, onRemov
                 {exercise.exercise_name}
               </span>
               {anyPr && (
-                <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[600]" style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
+                <span className="flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[600]" style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
                   <Award size={11} /> PR
                 </span>
               )}
@@ -1160,7 +1160,7 @@ function ExerciseBlock({ exercise, target, previous, expanded, onToggle, onRemov
                 <button
                   onClick={handleCompleteAll}
                   disabled={busy}
-                  className="mt-3 flex h-[50px] w-full items-center justify-center gap-2 rounded-[16px] text-[15.5px] font-[650] text-white transition active:scale-[0.99] disabled:opacity-60"
+                  className="mt-3 flex h-[50px] w-full items-center justify-center gap-2 rounded-[16px] text-[15px] font-[650] text-white transition active:scale-[0.99] disabled:opacity-60"
                   style={{ background: 'var(--brand)', boxShadow: 'var(--shadow-brand)' }}
                 >
                   <Check size={17} strokeWidth={3} />
@@ -1417,12 +1417,12 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
             Set {set.set_number}
           </span>
           {set.set_type === 'warmup' && (
-            <span className="rounded-full px-2 py-0.5 text-[10px] font-[600]" style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>
+            <span className="rounded-full px-2 py-0.5 text-[12px] font-[600]" style={{ background: 'var(--success-bg)', color: 'var(--success-text)' }}>
               Warm-up
             </span>
           )}
           {isPr && (
-            <span className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-[600]"
+            <span className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-[600]"
               style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)' }}>
               <Award size={10} /> New PR — {prLabel}
             </span>
@@ -1458,7 +1458,7 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
           {visibleCardioFields.map((field) => (
             <label key={field.key} className={`${tileBase} grid min-h-[66px] grid-cols-[1fr_auto] items-end gap-x-1 px-3 pb-2 pt-2.5`}
               style={tileStyle}>
-              <span className="col-span-2 self-start text-[10.5px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{field.label}</span>
+              <span className="col-span-2 self-start text-[12px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{field.label}</span>
               <input type="text" inputMode="decimal" min={0} value={cardio[field.key] ?? ''} placeholder="—"
                 onChange={(e) => setCardio((prev) => ({ ...prev, [field.key]: e.target.value }))}
                 onBlur={(e) => saveCardio(field, e.target.value)}
@@ -1484,7 +1484,7 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
           ))}
           {showCardioRpe && (
             <label className={`${tileBase} grid min-h-[66px] grid-cols-[1fr_auto] items-end px-3 pb-2 pt-2.5`} style={tileStyle}>
-              <span className="col-span-2 self-start text-[10.5px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>RPE</span>
+              <span className="col-span-2 self-start text-[12px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>RPE</span>
               <input type="text" inputMode="decimal" min={0} max={10} value={rpe} placeholder="—"
                 onChange={(e) => setRpe(e.target.value)}
                 onBlur={(e) => saveNum('rpe', e.target.value)}
@@ -1499,7 +1499,7 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
         <div className="mt-0.5 space-y-2">
           <div className={`grid gap-2 ${shape.reps ? 'grid-cols-2' : 'grid-cols-1'}`}>
             <div className={`${tileBase} flex min-h-[66px] flex-col justify-between px-3 pb-2 pt-2.5`} style={tileStyle}>
-              <span className="text-[10.5px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{shape.loadLabel} (kg)</span>
+              <span className="text-[12px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>{shape.loadLabel} (kg)</span>
               <span className="flex items-baseline gap-1">
                 <input type="text" inputMode="decimal" value={weight}
                   aria-label={`${shape.loadLabel} (kg)`}
@@ -1512,7 +1512,7 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
             </div>
             {shape.reps && (
               <div className={`${tileBase} flex min-h-[66px] flex-col justify-between px-3 pb-2 pt-2.5`} style={tileStyle}>
-                <span className="text-[10.5px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Reps</span>
+                <span className="text-[12px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>Reps</span>
                 <input type="text" inputMode="numeric" value={reps}
                   aria-label="Reps"
                   onChange={(e) => setReps(e.target.value)}
@@ -1524,7 +1524,7 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className={`${tileBase} flex min-h-[54px] flex-col justify-between px-3 pb-2 pt-2`} style={tileStyle}>
-              <span className="text-[10.5px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>RPE</span>
+              <span className="text-[12px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>RPE</span>
               <input type="text" inputMode="decimal" min={0} max={10} value={rpe} placeholder="—"
                 aria-label="RPE"
                 onChange={(e) => setRpe(e.target.value)}
@@ -1533,7 +1533,7 @@ function SetRow({ set, kind, modes, onChanged, current = false }: {
                 style={{ fontSize: 18, color: 'var(--text-primary)' }} />
             </div>
             <div className={`${tileBase} flex min-h-[54px] flex-col justify-between px-3 pb-2 pt-2`} style={tileStyle}>
-              <span className="text-[10.5px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>RIR</span>
+              <span className="text-[12px] font-[600] uppercase tracking-[0.05em]" style={{ color: 'var(--text-muted)' }}>RIR</span>
               <input type="text" inputMode="numeric" min={0} max={10} value={rir} placeholder="—"
                 aria-label="RIR"
                 onChange={(e) => setRir(e.target.value)}
