@@ -243,7 +243,7 @@ export function SignaturePad({ label, value, onChange, onClear, aspectRatio = 3,
           onPointerCancel={endStroke}
         />
         {!hasStroke && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2" style={{ color: 'var(--border-2)' }}>
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2" style={{ color: 'rgba(15,23,42,0.32)' }}>
             <PenLine size={14} aria-hidden />
             <span className="text-[12px] font-[600]">Sign here</span>
           </div>
@@ -271,7 +271,7 @@ export function SignaturePad({ label, value, onChange, onClear, aspectRatio = 3,
             }
           }}
           className="min-w-0 flex-1 rounded-[8px] px-2.5 py-1.5 text-[12px] disabled:opacity-40"
-          style={{ color: 'var(--text-primary)', background: '#fff', border: '1px solid var(--border)' }}
+          style={{ color: '#0f172a', background: '#fff', border: '1px solid rgba(15,23,42,0.18)' }}
         />
         <button
           type="button"

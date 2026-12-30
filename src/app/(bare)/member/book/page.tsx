@@ -134,7 +134,7 @@ function Inner() {
                   'shrink-0 rounded-xl border px-3 py-2 text-xs font-semibold transition',
                   d.date === activeDay
                     ? 'border-transparent bg-slate-900 text-white'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300',
+                    : 'border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-3)]',
                 )}
               >
                 {dayLabel(d.date)}
@@ -142,9 +142,9 @@ function Inner() {
             ))}
           </div>
 
-          <section className="mb-4 rounded-2xl border border-slate-200 bg-white p-4">
-            <h2 className="mb-1 text-sm font-semibold text-slate-900">{longDay(activeDay ?? '')}</h2>
-            <p className="mb-3 text-xs text-slate-500">
+          <section className="mb-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
+            <h2 className="mb-1 text-sm font-semibold text-[var(--text-primary)]">{longDay(activeDay ?? '')}</h2>
+            <p className="mb-3 text-xs text-[var(--text-muted)]">
               {availability.data?.settings.slot_minutes ?? 60} minute session
             </p>
             <div className="flex flex-wrap gap-2">
@@ -160,7 +160,7 @@ function Inner() {
                       'rounded-xl border px-3 py-2 text-sm font-medium transition',
                       chosen
                         ? 'border-transparent bg-violet-600 text-white'
-                        : 'border-slate-200 text-slate-700 hover:border-violet-300',
+                        : 'border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--border-3)]',
                     )}
                   >
                     {slot.start}
@@ -170,8 +170,8 @@ function Inner() {
             </div>
 
             {picked && (
-              <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                <p className="text-sm text-slate-600">
+              <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
+                <p className="text-sm text-[var(--text-secondary)]">
                   {dayLabel(picked.date)} at {picked.start}
                 </p>
                 <Button onClick={confirm} disabled={busy}>
@@ -183,24 +183,24 @@ function Inner() {
         </>
       )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-4">
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
           <CalendarClock size={16} /> My sessions
         </h2>
 
         {bookings.loading ? (
           <div className="flex justify-center py-6"><Loader2 className="h-4 w-4 animate-spin" /></div>
         ) : sessions.length === 0 ? (
-          <p className="text-sm text-slate-500">No sessions booked yet.</p>
+          <p className="text-sm text-[var(--text-muted)]">No sessions booked yet.</p>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-[var(--border)]">
             {sessions.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
-                  <p className="text-sm font-medium text-slate-900">
+                  <p className="text-sm font-medium text-[var(--text-primary)]">
                     {longDay(s.session_date)}, {s.start_time}–{s.end_time}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[var(--text-muted)]">
                     {s.can_cancel ? 'You can still change this session.' : 'Contact your trainer to change this session.'}
                   </p>
                 </div>

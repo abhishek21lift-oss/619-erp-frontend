@@ -42,6 +42,23 @@ function isLikelyBrokenPdfIframeHost(): boolean {
   return Boolean(standalone);
 }
 
+/**
+ * Only allow documents served from this app's own /uploads tree. The URL comes
+ * from the query string, so it must not be able to make the page fetch any
+ * same-origin (or third-party) address with the session cookie attached.
+ */
+function allowedDocumentUrl(raw: string): string | null {
+  try {
+    const origin = window.location.origin;
+    const parsed = new URL(raw, origin);
+    if (parsed.origin !== origin) return null;
+    if (!parsed.pathname.startsWith('/uploads/')) return null;
+    return `${parsed.pathname}${parsed.search}`;
+  } catch {
+    return null;
+  }
+}
+
 function PdfViewerScreen() {
   const params = useSearchParams();
   const router = useRouter();
@@ -59,6 +76,8 @@ function PdfViewerScreen() {
 
   useEffect(() => {
     if (!url) { setError('No document was specified.'); setLoading(false); return; }
+    const safeUrl = allowedDocumentUrl(url);
+    if (!safeUrl) { setError('This document link is not allowed.'); setLoading(false); return; }
     let cancelled = false;
     let objectUrl: string | null = null;
 
@@ -67,9 +86,12 @@ function PdfViewerScreen() {
         // Relative — the same proxy that already serves /uploads/* to the
         // frontend origin, so the session cookie travels with this request
         // exactly as it would for an <img> or <iframe> pointed at the same URL.
-        const res = await fetch(url, { credentials: 'include' });
+        const res = await fetch(safeUrl, { credentials: 'include' });
         if (!res.ok) {
           throw new Error(res.status === 404 ? 'This document could not be found.' : 'Could not load the document.');
+        }
+        if (res.headers.get('content-type')?.includes('pdf') === false) {
+          throw new Error('This link does not point to a PDF document.');
         }
         const b = await res.blob();
         if (cancelled) return;

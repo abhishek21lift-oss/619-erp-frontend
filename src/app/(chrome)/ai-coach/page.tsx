@@ -25,6 +25,7 @@ import { streamAiChat } from '@/lib/ai-stream';
 import { useToast } from '@/lib/toast';
 import type { AiConversation, Client } from '@/lib/api';
 import { errorMessage } from '@/lib/forms/errors';
+import { todayISO } from '@/lib/forms/domain';
 
 /* ── Types ─────────────────────────────────────────────────────────────── */
 
@@ -331,7 +332,7 @@ export default function AiCoachPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ai-coach-${new Date().toISOString().slice(0, 10)}.md`;
+    a.download = `ai-coach-${todayISO()}.md`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

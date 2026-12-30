@@ -34,6 +34,7 @@ import { PageActions, PageContainer, PageHero, PullToRefresh, KpiCard, Button } 
 import { refetchQuietly, useAsync } from '@/lib/use-async';
 import { api, PtClientBase } from '@/lib/api';
 import { csvCell } from '@/lib/csv';
+import { todayISO } from '@/lib/forms/domain';
 
 type BalanceItem = PtClientBase & {
   due_status: string;
@@ -81,7 +82,7 @@ function exportCSV(rows: BalanceItem[]) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `balance-sheet-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `balance-sheet-${todayISO()}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
