@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { jwtVerify } from 'jose';
+import { decodeProtectedHeader, importSPKI, jwtVerify } from 'jose';
 import { buildReportOnlyCsp } from '@/lib/security-headers';
 import {
   SESSIONLESS_PAGES,
@@ -136,6 +136,54 @@ function notFound(): NextResponse {
   });
 }
 
+function normalizePem(raw: string | undefined): string {
+  return (raw ?? '').trim().replace(/\\n/g, '\n');
+}
+
+// Imported public keys cached by PEM; the map key also makes test/env changes
+// pick up a fresh key instead of reusing a stale one.
+const publicKeyCache = new Map<string, ReturnType<typeof importSPKI>>();
+
+async function verifyAccessToken(token: string): Promise<boolean> {
+  let alg: string | undefined;
+  try {
+    alg = decodeProtectedHeader(token).alg;
+  } catch {
+    return false;
+  }
+
+  if (alg === 'RS256') {
+    const pem = normalizePem(process.env.JWT_PUBLIC_KEY);
+    if (!pem) return false;
+    try {
+      let key = publicKeyCache.get(pem);
+      if (!key) {
+        key = importSPKI(pem, 'RS256');
+        publicKeyCache.set(pem, key);
+      }
+      await jwtVerify(token, await key, { algorithms: ['RS256'] });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // Legacy deployment still signing HS256: only usable while JWT_SECRET is
+  // configured. Once removed from the frontend env, HS256 tokens are refused.
+  if (alg === 'HS256') {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) return false;
+    try {
+      await jwtVerify(token, new TextEncoder().encode(secret), { algorithms: ['HS256'] });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -182,21 +230,13 @@ export async function proxy(req: NextRequest) {
     return redirectToLogin(req);
   }
 
-  const secret = process.env.JWT_SECRET;
-  if (secret) {
-    try {
-      await jwtVerify(token, new TextEncoder().encode(secret));
-      return withReportOnlyCsp(req);
-    } catch {
-      return redirectToLogin(req, true);
-    }
+  if (await verifyAccessToken(token)) {
+    return withReportOnlyCsp(req);
   }
-
-  // JWT_SECRET is not set — refuse authentication rather than falling back to
-  // expiry-only validation. The fallback decoded the payload without verifying
-  // the signature, so a tampered token with a future expiry would pass.
-  // The real auth is the backend cookie anyway; this proxy runs before the
-  // Next.js rewrite, so nothing is lost by requiring a valid JWT_SECRET.
+  // No key configured or verification failed — refuse authentication rather
+  // than falling back to expiry-only validation. The real auth is the backend
+  // cookie anyway; this proxy runs before the Next.js rewrite, so nothing is
+  // lost by requiring a valid signature.
   return redirectToLogin(req, true);
 }
 
