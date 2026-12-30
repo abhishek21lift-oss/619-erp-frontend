@@ -17,7 +17,7 @@ npm run dev
 
 `npm run dev` and `npm run build` use `--webpack`. Do not switch to Turbopack without checking the Next.js docs shipped in `node_modules/next/dist/docs/`.
 
-`src/proxy.ts` verifies the httpOnly access cookie with `JWT_SECRET`, so `.env.local` must use the same value as the backend. Without it, signed-in requests redirect to `/login`.
+`src/proxy.ts` verifies the httpOnly access cookie. Set `JWT_PUBLIC_KEY` to the backend's RS256 public key (preferred — no signing secret in the frontend). Legacy HS256 setups can still set `JWT_SECRET` to the same value as the backend. Without either, signed-in requests redirect to `/login`.
 
 ## Commands
 
