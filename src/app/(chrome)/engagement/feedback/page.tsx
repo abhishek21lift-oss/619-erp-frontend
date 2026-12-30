@@ -151,7 +151,7 @@ function FeedbackContent() {
 
       />
 
-      {error && <div style={{ borderRadius: 14, padding: '14px 20px', background: 'var(--red-50)', border: '1px solid var(--red-200)', color: 'var(--red-600)', fontWeight: 600, fontSize: 13 }}>{error}</div>}
+      {error && <div role="alert" style={{ borderRadius: 14, padding: '14px 20px', background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', fontWeight: 600, fontSize: 13 }}>{error}</div>}
 
       {/* ── KPI CARDS ── */}
       <m.div variants={containerVariants} initial="hidden" animate="visible"
@@ -208,13 +208,13 @@ function FeedbackContent() {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {CATS.map(c => (
             <button key={c} onClick={() => setCat(c)}
-              style={{ padding: '7px 16px', borderRadius: 8, border: `1px solid ${cat === c ? 'var(--brand)' : 'var(--gray-200)'}`, fontSize: 12, fontWeight: 600, cursor: 'pointer',
-                background: cat === c ? 'linear-gradient(135deg, var(--brand), var(--brand-lo))' : 'var(--gray-0)', color: cat === c ? '#fff' : 'var(--gray-700)' }}>{c}</button>
+              style={{ padding: '7px 16px', borderRadius: 8, border: `1px solid ${cat === c ? 'var(--brand)' : 'var(--border)'}`, fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                background: cat === c ? 'linear-gradient(135deg, var(--brand), var(--brand-lo))' : 'var(--bg-card)', color: cat === c ? '#fff' : 'var(--text-secondary)' }}>{c}</button>
           ))}
         </div>
         <FormField label="Filter by status" labelHidden className="w-full max-w-[160px]">
           <SelectInput value={statusF} onChange={e => setStatusF(e.target.value as any)}
-            style={{ border: '1px solid var(--gray-300)', borderRadius: 10, padding: '7px 32px 7px 12px', fontSize: 12, fontWeight: 500, color: 'var(--text-primary)', background: 'var(--gray-0)', fontFamily: 'inherit' }}>
+            style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '7px 32px 7px 12px', fontSize: 12, fontWeight: 500, color: 'var(--text-primary)', background: 'var(--bg-card)', fontFamily: 'inherit' }}>
             <option value="all">All Status</option><option value="open">Open</option><option value="in_progress">In Progress</option><option value="resolved">Resolved</option>
           </SelectInput>
         </FormField>
@@ -222,12 +222,12 @@ function FeedbackContent() {
 
       {/* ── FEEDBACK LIST ── */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '60px 20px' }}><Loader2 size={32} color="var(--gray-300)" style={{ animation: 'spin 1s linear infinite' }} /></div>
+        <div style={{ textAlign: 'center', padding: '60px 20px' }}><Loader2 size={32} style={{ color: 'var(--border-3)', animation: 'spin 1s linear infinite' }} /></div>
       ) : (
         <m.div variants={containerVariants} initial="hidden" animate="visible" style={{ display: 'grid', gap: 12 }}>
           {filtered.map(f => (
             <m.div key={f.id} variants={itemVariants}
-              style={{ borderRadius: 20, background: 'var(--gray-0)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-xs)', overflow: 'hidden' }}>
+              style={{ borderRadius: 20, background: 'var(--bg-card)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-xs)', overflow: 'hidden' }}>
               <div style={{ padding: '18px 22px' }}>
                 <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
                   <div style={{ width: 46, height: 46, borderRadius: '50%', background: 'linear-gradient(135deg, rgb(var(--rgb-brand) / 0.12), rgb(var(--rgb-brand) / 0.06))', color: 'var(--brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, border: '1px solid rgb(var(--rgb-brand) / 0.15)' }}>
@@ -247,7 +247,7 @@ function FeedbackContent() {
                       {f.status !== 'resolved' && (
                         <>
                           <button onClick={() => setShowReply(showReply === f.id ? null : f.id)}
-                            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, padding: '5px 14px', borderRadius: 8, border: '1px solid var(--gray-300)', background: 'var(--bg-subtle)', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600, padding: '5px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-subtle)', color: 'var(--text-secondary)', cursor: 'pointer' }}>
                             <MessageSquare size={12} /> Reply
                           </button>
                           <button onClick={() => handleResolve(f.id)} disabled={resolving === f.id}
@@ -261,7 +261,7 @@ function FeedbackContent() {
                       <div style={{ marginTop: 14, display: 'flex', gap: 8 }}>
                         <FormField label="Reply to the member" labelHidden className="flex-1">
                           <TextInput value={reply} onChange={e => setReply(e.target.value)}
-                            style={{ border: '1px solid var(--gray-300)', borderRadius: 10, padding: '9px 14px', fontSize: 13, fontWeight: 500, color: 'var(--text-primary)', background: 'var(--bg-subtle)', fontFamily: 'inherit' }} />
+                            style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '9px 14px', fontSize: 13, fontWeight: 500, color: 'var(--text-primary)', background: 'var(--bg-subtle)', fontFamily: 'inherit' }} />
                         </FormField>
                         <button onClick={() => handleReply(f.id)}
                           style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, padding: '8px 18px', borderRadius: 10, background: 'linear-gradient(135deg, var(--brand), var(--brand-lo))', color: '#fff', border: 'none', cursor: 'pointer', boxShadow: '0 4px 14px rgb(var(--rgb-brand) / 0.3)' }}>
@@ -275,8 +275,8 @@ function FeedbackContent() {
             </m.div>
           ))}
           {filtered.length === 0 && (
-            <div style={{ padding: '64px 20px', textAlign: 'center', background: 'var(--gray-0)', borderRadius: 20, border: '1px solid var(--border)' }}>
-              <Star size={40} color="var(--gray-300)" style={{ marginBottom: 14 }} />
+            <div style={{ padding: '64px 20px', textAlign: 'center', background: 'var(--bg-card)', borderRadius: 20, border: '1px solid var(--border)' }}>
+              <Star size={40} style={{ color: 'var(--border-3)', marginBottom: 14 }} />
               <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-secondary)', margin: 0 }}>No feedback found</p>
               <p style={{ fontSize: 12, color: 'var(--text-disabled)', marginTop: 4 }}>Try adjusting your filters.</p>
             </div>

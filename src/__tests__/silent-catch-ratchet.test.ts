@@ -127,7 +127,7 @@ const KNOWN = [
   'app/(platform)/platform/_tabs/ActivityTab.tsx:48',
   'app/(platform)/platform/_tabs/CouponsTab.tsx:66',
   'app/(platform)/platform/_tabs/FinanceTab.tsx:602',
-  'app/(platform)/platform/_tabs/StudiosTab.tsx:378',
+  'app/(platform)/platform/_tabs/StudiosTab.tsx:379',
   'components/LandingPage.tsx:63',
   'components/LandingPage.tsx:70',
   'components/TrialBanner.tsx:19',

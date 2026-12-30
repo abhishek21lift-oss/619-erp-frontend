@@ -38,6 +38,7 @@ import { SelectInput } from '@/components/ui/form';
 import { semantic, rgba } from '@/lib/palette';
 import type { LogLine, LogTail, LogHistory, LogHistoryStats, PersistedLogLine } from '@/lib/api';
 import { errorMessage } from '@/lib/forms/errors';
+import { todayISO } from '@/lib/forms/domain';
 
 const POLL_MS = 3_000;
 
@@ -244,7 +245,7 @@ export default function LiveLogs() {
 
       const blob = await res.blob();
       const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1]
-        ?? `command-center-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+        ?? `command-center-logs-${todayISO()}.csv`;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

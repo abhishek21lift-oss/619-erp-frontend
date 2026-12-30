@@ -765,8 +765,8 @@ function EnrollForm({ clientId }: { clientId: string }) {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
         <AlertCircle size={32} style={{ color: 'var(--warning-text)', margin: '0 auto 12px' }} />
-        <p className="text-[15px] font-[700] text-slate-700">{clientName || 'This client'} has already renewed</p>
-        <p className="mt-2 text-[13px] text-slate-500">
+        <p className="text-[15px] font-[700] text-[var(--text-secondary)]">{clientName || 'This client'} has already renewed</p>
+        <p className="mt-2 text-[13px] text-[var(--text-muted)]">
           Start their next term from Renew PT, and record any money on the Payments tab. Enrolling again would
           overwrite what they have already paid.
         </p>
@@ -782,7 +782,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
         <AlertCircle size={32} style={{ color: 'var(--danger-text)', margin: '0 auto 12px' }} />
-        <p className="text-[14px] font-[600] text-slate-600">{loadError}</p>
+        <p className="text-[14px] font-[600] text-[var(--text-secondary)]">{loadError}</p>
         <Button variant="outline" className="mt-4" onClick={loadData}>Retry</Button>
       </div>
     );
@@ -803,10 +803,10 @@ function EnrollForm({ clientId }: { clientId: string }) {
         >
           <Check size={30} style={{ color: 'var(--success-text)' }} />
         </m.div>
-        <h2 className="mt-4 text-[19px] font-[820] tracking-[-0.02em] text-slate-900">
+        <h2 className="mt-4 text-[19px] font-[820] tracking-[-0.02em] text-[var(--text-primary)]">
           {editing ? 'Enrolment updated' : activationPending ? 'Enrolled — activation pending screening' : 'Enrolled'}
         </h2>
-        <p className="mt-1 text-[13px] font-[560] text-slate-500">
+        <p className="mt-1 text-[13px] font-[560] text-[var(--text-muted)]">
           {clientName} is on a {form.duration}-month programme starting {fmtDateLong(form.startDate)}.
         </p>
         {activationPending && (
@@ -842,7 +842,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
           <button
             type="button"
             onClick={() => router.push(`/pt-os/clients/${clientId}`)}
-            className="inline-flex h-[46px] items-center justify-center rounded-[14px] text-[13px] font-[700] text-slate-600"
+            className="inline-flex h-[46px] items-center justify-center rounded-[14px] text-[13px] font-[700] text-[var(--text-secondary)]"
             style={{ background: 'var(--bg-subtle)' }}
           >
             Go to client profile
@@ -1292,7 +1292,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                     })}
                   </div>
                   {form.trainingDays.length > 0 && (
-                    <p className="mt-2.5 text-[12px] font-[600] text-slate-500">
+                    <p className="mt-2.5 text-[12px] font-[600] text-[var(--text-muted)]">
                       {DAYS.filter((d) => form.trainingDays.includes(d.key)).map((d) => `✓ ${d.full}`).join('   ')}
                     </p>
                   )}
@@ -1541,7 +1541,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
               ref={agreementRef}
               data-no-pull-refresh
               role="dialog" aria-modal="true" aria-label="Digital agreement"
-              className="fixed inset-x-0 bottom-0 z-[140] flex max-h-[88dvh] flex-col overflow-hidden rounded-t-[24px] bg-white sm:inset-x-auto sm:bottom-8 sm:left-1/2 sm:w-[520px] sm:-translate-x-1/2 sm:rounded-[24px]"
+              className="fixed inset-x-0 bottom-0 z-[140] flex max-h-[88dvh] flex-col overflow-hidden rounded-t-[24px] bg-[var(--bg-card)] sm:inset-x-auto sm:bottom-8 sm:left-1/2 sm:w-[520px] sm:-translate-x-1/2 sm:rounded-[24px]"
               initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
               transition={{ duration: 0.3, ease: EASE }}
               style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
@@ -1552,17 +1552,17 @@ function EnrollForm({ clientId }: { clientId: string }) {
                   <FileSignature size={15} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[14px] font-[800] text-slate-900">Digital Agreement</p>
-                  <p className="text-[12px] font-[560] text-slate-400">{clientName}</p>
+                  <p className="text-[14px] font-[800] text-[var(--text-primary)]">Digital Agreement</p>
+                  <p className="text-[12px] font-[560] text-[var(--text-muted)]">{clientName}</p>
                 </div>
                 <button type="button" onClick={() => setAgreementOpen(false)} aria-label="Close agreement"
                   className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: 'var(--bg-subtle)' }}>
-                  <X size={15} className="text-slate-700" />
+                  <X size={15} style={{ color: 'var(--text-secondary)' }} />
                 </button>
               </div>
 
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
-                <p className="rounded-[14px] px-3.5 py-3 text-[12px] font-[540] leading-[1.6] text-slate-700"
+                <p className="rounded-[14px] px-3.5 py-3 text-[12px] font-[540] leading-[1.6] text-[var(--text-secondary)]"
                   style={{ background: 'var(--bg-subtle)' }}>
                   {AGREEMENT_TEXT}
                 </p>
@@ -1576,7 +1576,7 @@ function EnrollForm({ clientId }: { clientId: string }) {
                     onChange={(e) => setAgreementChecked(e.target.checked)}
                     className="mt-[2px] h-[18px] w-[18px] shrink-0 accent-[var(--brand)]"
                   />
-                  <span className="text-[12.5px] font-[680] leading-[1.45] text-slate-800">
+                  <span className="text-[12.5px] font-[680] leading-[1.45] text-[var(--text-primary)]">
                     I agree to the terms above on behalf of, and with the consent of, {clientName || 'the client'}.
                   </span>
                 </label>

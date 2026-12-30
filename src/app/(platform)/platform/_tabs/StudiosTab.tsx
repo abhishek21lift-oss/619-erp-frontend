@@ -31,6 +31,7 @@ import type { StudioFilter, StudioRow, StudioSort } from '../_shared/types';
 import { Center, ErrorState, IconBtn, MiniStat } from '../_shared/ui';
 import { errorMessage } from '@/lib/forms/errors';
 import { csvCell } from '@/lib/csv';
+import { todayISO } from '@/lib/forms/domain';
 import ImpersonationStartModal from '@/components/platform/impersonation-start-modal';
 import { checkFile, acceptAttribute, LOGO_RULES } from '@/lib/forms/files';
 import { clampNumericText } from '@/components/ui/FloatInput';
@@ -50,7 +51,7 @@ export function exportStudiosCsv(rows: StudioRow[]): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `studios-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `studios-${todayISO()}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
